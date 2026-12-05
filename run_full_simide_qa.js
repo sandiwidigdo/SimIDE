@@ -1333,6 +1333,23 @@ function staticSuites() {
       return bad.length ? "entries need '- `<base>..<head>` <date> <task>': " + bad.join(" | ") : true;
     },
   );
+  check(
+    "S5.31",
+    "licensing (FND-11): LICENSE + NOTICE exist, every MIT path keeps its LICENSE, every assets/vendor package is named in NOTICE, and MIT core modules import only each other (docs/LICENSING.md)",
+    () => {
+      const miss = ["LICENSE", "NOTICE", "LICENSES/MIT.txt", "assets/hostsim/LICENSE", "src/modules/LICENSE"].filter((f) => !exists(f));
+      if (miss.length) return "missing: " + miss.join(", ");
+      const notice = read("NOTICE");
+      const vend = fs.readdirSync(path.join(ROOT, "assets/vendor")).filter((d) => exists("assets/vendor/" + d + "/VENDOR.json"));
+      const unnamed = vend.filter((d) => !notice.includes(JSON.parse(read("assets/vendor/" + d + "/VENDOR.json")).name));
+      if (unnamed.length) return "vendor packages missing from NOTICE: " + unnamed.join(", ");
+      const leaks = fs
+        .readdirSync(path.join(ROOT, "src/modules"))
+        .filter((f) => f.endsWith(".mjs"))
+        .filter((f) => [...read("src/modules/" + f).matchAll(/^\s*import[^"']*["']([^"']+)["']/gm)].some((m) => !m[1].startsWith("./")));
+      return leaks.length ? "MIT modules import outside src/modules: " + leaks.join(", ") : true;
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");

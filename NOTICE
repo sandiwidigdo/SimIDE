@@ -1,0 +1,20 @@
+SimIDE — third-party components
+Copyright (c) 2026 Sandi Widigdo (SimIDE itself: see LICENSE)
+
+Bundled JavaScript (assets/vendor/, license text next to each copy):
+  avr8js 0.21.1              MIT        Copyright (c) Uri Shaked        https://github.com/wokwi/avr8js
+  @wokwi/elements 1.9.2      MIT        Copyright (c) 2020 Uri Shaked   https://github.com/wokwi/wokwi-elements
+                             (static SVG captures in src/02b_wokwi_offline_svgs.js, marked 'wokwi-elements@1.9.2')
+  chart.js 4.4.1             MIT        Copyright (c) Chart.js Contributors  https://www.chartjs.org
+
+Bundled Python packages for the offline dashboard (vendor_packages/, unmodified):
+  certifi 2026.01.04         MPL-2.0    https://github.com/certifi/python-certifi
+  charset_normalizer         MIT        https://github.com/jawah/charset_normalizer
+  click                      BSD-3-Clause  https://github.com/pallets/click
+  idna                       BSD-3-Clause  https://github.com/kjd/idna
+  itsdangerous 2.1.2         BSD-3-Clause  https://github.com/pallets/itsdangerous
+  jinja2 3.1.6               BSD-3-Clause  https://github.com/pallets/jinja
+  requests 2.32.5            Apache-2.0 https://github.com/psf/requests
+  urllib3                    MIT        https://github.com/urllib3/urllib3
+
+Developer tools (installed outside the app, not distributed): see tools/devtools/package.json and requirements.txt.

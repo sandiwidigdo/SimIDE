@@ -1,0 +1,13 @@
+SimIDE — Microcontroller & IoT Simulation Studio
+Copyright (c) 2026 Sandi Widigdo. All rights reserved.
+
+This software is proprietary. No right to use, copy, modify, distribute, sublicense or run it is granted
+except under a separate written commercial license agreement with the copyright holder. Every use requires
+such a paid license; there is no free tier.
+
+Exceptions — the following parts are open source under the MIT License (full text: LICENSES/MIT.txt):
+  - assets/hostsim/   host firmware shims (Arduino/ESP32 library stand-ins for the firmware twin)
+  - src/modules/      pure core modules (plain ES modules without UI)
+Third-party components keep their own licenses; see NOTICE.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. See docs/LICENSING.md for the licensing model.

@@ -46,6 +46,7 @@
 | `docs/IEC_SCHEMATIC_RULES.md` | **Applied IEC schematic engineering rules** (pages, ToC & numbering, ISO 7200 title block, IEC 81346 tags, conductors, interruption point labels, contact mirrors, tidy-up procedure) | Before changing schematic drawings, Auto-Arrange, title blocks, or tidying up user projects |
 | `docs/ESP32_EMULATION.md` | `.ino` firmware parser/simulator, signal trace, UART/RS485 bus, scenarios | When touching `src/04`, `04b`, `04c`, or scenarios |
 | `docs/QA_AUDIT_REPORT.md` | Latest QA result banner & details of the `S`/`U`/`R` suites | When changing QA, fixing regressions, or updating the QA banner |
+| `docs/LICENSING.md` | Open-core licensing (MIT: `assets/hostsim/`, `src/modules/`; rest proprietary, paid) and rules for third-party code | Before moving code into/out of an MIT path or adding a dependency |
 
 ### Tier 3 — Search via `grep` / Read Specific Sections Only (*DO NOT Read in Full Up Front*)
 | File | Size | Efficient Usage |
