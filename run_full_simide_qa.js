@@ -1322,6 +1322,17 @@ function staticSuites() {
     const bad = Object.keys(need).filter((f) => !exists(f) || !need[f].test(read(f)));
     return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
   });
+  check(
+    "S5.30",
+    "Drive sync PENDING (P165): the checkpoint has a '## Drive sync PENDING' section between 'In progress' and 'History'; every entry is '- `<base>..<head>` …' so the next Mac session can run tools/sync_drive.py from it",
+    () => {
+      const ck = read("SIMIDE_WORK_CHECKPOINT.md");
+      const m = /## In progress[\s\S]*\n## Drive sync PENDING\n([\s\S]*?)\n## History/.exec(ck);
+      if (!m) return "section '## Drive sync PENDING' missing (between In progress and History)";
+      const bad = m[1].split("\n").filter((l) => l.startsWith("- ") && !/^- `[0-9a-f]{7,40}\.\.[0-9a-f]{7,40}`/.test(l));
+      return bad.length ? "entries need '- `<base>..<head>` <date> <task>': " + bad.join(" | ") : true;
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");

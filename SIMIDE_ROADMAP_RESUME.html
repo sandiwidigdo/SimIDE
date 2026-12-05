@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="simide-source-sha256" content="82d3555e2f0dedf9e0f64a0e2c6075e6aaad31ba1cd24ea5184ee8b2093e1935">
+<meta name="simide-source-sha256" content="b041db9093f892eea06b1fc039fcd866fe532284be3ca01caf3b3c4a5b2312ad">
 <title>SimIDE Roadmap</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dee5;--acc:#1d4ed8;--th:#eef2f8;--code:#eef1f5}
 @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a1f29;--tx:#e5e7eb;--mut:#9aa3b2;--bd:#2f3745;--acc:#7aa2ff;--th:#222a36;--code:#252c38}}
@@ -40,8 +40,8 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <h2 id="1-active-baseline">1. Active Baseline</h2>
 <ul>
 <li><strong>Last Updated:</strong> 5 Dec 2026</li>
-<li><strong>Implementation Baseline:</strong> Request 164 / Batch 159 (<code>?v=0.1.0-faf4fa41</code>)</li>
-<li><strong>QA Gate v2 Status:</strong> <strong>201 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 5 Dec 2026)</li>
+<li><strong>Implementation Baseline:</strong> Request 165 / Batch 159 (<code>?v=0.1.0-faf4fa41</code>)</li>
+<li><strong>QA Gate v2 Status:</strong> <strong>202 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 5 Dec 2026)</li>
 </ul>
 <h2 id="1a-phase-map-proposed-order-awaiting-user-approv">1A. Phase Map (Proposed Order — Awaiting User Approval)</h2>
 <p>This order is a <strong>proposal</strong> to keep the work directed; no phase has been approved for execution except items whose status is not <span class="st wait">PENDING APPROVAL</span>.</p>
@@ -100,6 +100,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 </ul>
 <h2 id="5-roadmap-update-history">5. Roadmap Update History</h2>
 <ul>
+<li><strong>5 Dec 2026 (Rev 130)</strong> — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.</li>
 <li><strong>5 Dec 2026 (Rev 129)</strong> — Request 164: FND-12 <span class="st ok">DONE</span> (semver <code>VERSION</code>, <code>CHANGELOG.md</code>, release tags, <code>?v=</code> from the content hash). FND-11 license: options given to the user, decision pending.</li>
 <li><strong>5 Dec 2026 (Rev 128)</strong> — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 <span class="st ok">DONE</span>; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).</li>
 <li><strong>5 Dec 2026 (Rev 114)</strong> — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → <span class="st part">PARTIAL</span>.</li>

@@ -3053,7 +3053,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,852 lines
+### `run_full_simide_qa.js` — 1,863 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -3070,19 +3070,19 @@ run_full_simide_qa.js:137                        fn      staticSuites
 run_full_simide_qa.js:895                        const   ID_MONTHS
 run_full_simide_qa.js:995                        const   SIZE_BUDGET
 run_full_simide_qa.js:996                        const   SIZE_CAPS
-run_full_simide_qa.js:1418                       fn      unitSuites
-run_full_simide_qa.js:1462                       fn      freePort
-run_full_simide_qa.js:1475                       fn      copyProject
-run_full_simide_qa.js:1505                       fn      findChromium
-run_full_simide_qa.js:1534                       fn      playwrightChromiums
-run_full_simide_qa.js:1554                       fn      headlessFlags
-run_full_simide_qa.js:1570                       fn      httpJson
-run_full_simide_qa.js:1586                       const   BANNER_CHECKS
-run_full_simide_qa.js:1587                       fn      writeTrackerBanners
-run_full_simide_qa.js:1656                       const   PERF_BASELINE
-run_full_simide_qa.js:1657                       fn      median
-run_full_simide_qa.js:1661                       fn      perfCheck
-run_full_simide_qa.js:1703                       fn      runtimeSuites
+run_full_simide_qa.js:1429                       fn      unitSuites
+run_full_simide_qa.js:1473                       fn      freePort
+run_full_simide_qa.js:1486                       fn      copyProject
+run_full_simide_qa.js:1516                       fn      findChromium
+run_full_simide_qa.js:1545                       fn      playwrightChromiums
+run_full_simide_qa.js:1565                       fn      headlessFlags
+run_full_simide_qa.js:1581                       fn      httpJson
+run_full_simide_qa.js:1597                       const   BANNER_CHECKS
+run_full_simide_qa.js:1598                       fn      writeTrackerBanners
+run_full_simide_qa.js:1667                       const   PERF_BASELINE
+run_full_simide_qa.js:1668                       fn      median
+run_full_simide_qa.js:1672                       fn      perfCheck
+run_full_simide_qa.js:1714                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines

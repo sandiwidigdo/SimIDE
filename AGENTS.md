@@ -34,6 +34,7 @@
 Whenever resuming interrupted work (usage limit, dropped session, summarized context, the command "continue"):
 1. Read `SIMIDE_WORK_CHECKPOINT.md`.
 2. Re-verify the real state of the last task (files, tests, bundle/index, Drive sync, write-back) — notes or summaries are not evidence.
+   - **Drive sync PENDING (P165):** a session that cannot reach the local Google Drive folder (cloud session, another machine) never skips the mirror silently: after merging to `main` it adds a line to the `## Drive sync PENDING` section of `SIMIDE_WORK_CHECKPOINT.md` — `` - `<base commit>..<merged commit>` <date> <task id> `` — and says so in its report. The next session running on the Mac finishes it first (resume step 2): `git pull`, `python3 -B tools/sync_drive.py . "<Drive folder>" <tag> <base commit> --apply`, then deletes the line (back to `(none)`).
 3. Finish / fix that task first if it is not complete, then mark it `DONE`.
 4. Only then start the next task, and update the checkpoint before starting.
 

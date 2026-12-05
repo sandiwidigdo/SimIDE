@@ -70,6 +70,7 @@ node run_full_simide_qa.js
 - Add a regression test for every bug you fix (static check in `run_full_simide_qa.js`, runtime check in `qa/simide_runtime_suites.js`, bridge test in `tests/`, parser test in `tests_js/`).
 
 ## 4. Google Drive protocol (no duplicates)
+- **Drive sync PENDING (P165):** a session that cannot reach the local Google Drive folder (cloud session, another machine) never skips the mirror silently: after merging to `main` it adds a line to the `## Drive sync PENDING` section of `SIMIDE_WORK_CHECKPOINT.md` — `` - `<base commit>..<merged commit>` <date> <task id> `` — and says so in its report. The next session running on the Mac finishes it first (resume step 2): `git pull`, `python3 -B tools/sync_drive.py . "<Drive folder>" <tag> <base commit> --apply`, then deletes the line (back to `(none)`).
 - Uploading through the Drive API: first move the old file into `logs_sim_archive` (`1RYcmB52Q--hHtry2zoh-FBt-VTlAof7w`) renamed `_prev_<YYYYMMDD><letter>_<name>`, then upload with `mime_type: "application/octet-stream"` for `.html` and `.md` (prevents Google Docs conversion).
 - Editing the locally synced Drive folder: copy the old file to `logs_sim_archive/_prev_<YYYYMMDD><letter>_<name>` first, then replace in place (same file id, no duplicate).
 - Check that nobody changed the target since you copied it (compare modified time) before overwriting.

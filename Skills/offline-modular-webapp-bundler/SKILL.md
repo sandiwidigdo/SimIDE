@@ -63,3 +63,8 @@ Confirm all commands exit `0`, module counts match expected load order, and zero
 - **Hand-editing the compiled bundle:** Direct edits to the single-file HTML are wiped out on the next build and break `--check`. Always edit modular sources first.
 - **Unescaped `</script>` inside inlined JS:** A string literal containing `"</script>"` inside any JS module will break the entire compiled HTML page unless escaped during inlining.
 - **Missing utility class in offline CSS:** Offline Tailwind subsets do not include every Tailwind v3 utility (for example `.sr-only` or new arbitrary values); always verify visually in headless Chromium after adding new classes.
+
+## Content-hash cache-buster instead of a hand-typed ?v= (verified, SimIDE FND-12)
+- Keep the app version in a `VERSION` file (semver) and derive `?v=<semver>-<sha256 over the sorted source files>[:8]` with a small script (`--stamp` writes every tag, `--check` fails a QA gate when the HTML differs). Hash only the sources, never the HTML that holds the value (no circularity).
+- Any tool that reads `?v=` back must accept `.` and `-` (a `[A-Za-z0-9_]+` regex silently returned `0`).
+- Releases: `--release patch|minor|major` bumps `VERSION`, moves `## [Unreleased]` in a Keep-a-Changelog `CHANGELOG.md`, restamps; tag `vX.Y.Z` on the merged main.
