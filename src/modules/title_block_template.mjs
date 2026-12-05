@@ -8,7 +8,7 @@ export const BUILTIN = [
   { key: "project", label: "Project" }, { key: "drawing", label: "Page / drawing title" }, { key: "description", label: "Page description" },
   { key: "node", label: "System (=)" }, { key: "drawn_by", label: "Drawn by" }, { key: "revision", label: "Revision" },
   { key: "date", label: "Date" }, { key: "format", label: "Paper format" }, { key: "page", label: "Page x / N (or sheet)" },
-  { key: "doc_type", label: "Document type (automatic)" } // Permintaan 73: Circuit diagram / Table of contents
+  { key: "doc_type", label: "Document type (automatic)" } // Request 73: Circuit diagram / Table of contents
 ];
 const BUILTIN_KEYS = BUILTIN.map(a => a.key);
 const KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
@@ -19,7 +19,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Permintaan 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
+// Request 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
 // Row 1: owner | project | project / document number.  Row 2: page title | document type | = system | + location.
 // Row 3: created | approved | date | revision | language | format | page x / N.
 // Project-level values the user fills in (title block editor): owner, doc_no, location, approved, lang.
@@ -46,7 +46,7 @@ export function defaultTemplate() {
   ] };
 }
 
-// Permintaan 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
+// Request 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
 // saja"): 287 x 20 mm = the drawing width of an A4 landscape sheet (297 mm - 2 x 5 mm frame zone), two rows of 10 mm.
 // Text per ISO 3098 / IEC 61082-1: labels 1.8 mm (minimum), values 2.5 mm, page title and document number 3.5 mm.
 // fit "width": scaled uniformly to the frame's bottom row on any other paper.
@@ -138,7 +138,7 @@ const TB_MIN_TEXT_EM_MM = 2.6; // font em in mm -> capitals >= 1.8 mm even after
 function textLayout(it, value, s, x0, y0) {
   const X = x0 + it.x * s, Y = y0 + it.y * s, W = it.w * s, H = it.h * s;
   const pad = Math.min(1.2 * s, W * 0.1, H * 0.15);
-  const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Permintaan 49)
+  const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Request 49)
   const base = Math.max(it.size * s, minEm);
   const avail = Math.max(1, W - 2 * pad);
   const fs = Math.floor(Math.max(minEm, base * 0.62, Math.min(base, avail / (Math.max(1, value.length) * 0.6))) * 100) / 100;

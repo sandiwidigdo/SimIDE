@@ -768,7 +768,7 @@ src/02e_ino_parser_and_wire_roles.js:1158        window  window.simideLoadExampl
 
 ### `src/02b_wokwi_offline_svgs.js` — 20 lines
 
-> SimIDE — offline part drawings (Permintaan 49). Loaded after src/02, before the renderers (src/03b).
+> SimIDE — offline part drawings (Request 49). Loaded after src/02, before the renderers (src/03b).
 > Drawings marked src 'wokwi-elements@1.9.2' are static SVG captures of the open-source @wokwi/elements package:
 >   MIT License, Copyright (c) 2020 Uri Shaked — https://github.com/wokwi/wokwi-elements (see assets/vendor/wokwi-elements/).
 > Drawings marked 'simide-drawn' (Pi Pico, ATtiny85, MAX7219 matrix — not in that package) are SimIDE's own.
@@ -1376,7 +1376,7 @@ src/03f_design_export_and_checks.js:234          window  window.simideSubAssembl
 >   (reorder, duplicate, description, Check run counts per page), page override for Paper viewports and a
 >   multi-page PDF assembler with bookmarks ("plot all pages", used by src/06).
 > Pages are a concept of the Schematic (IEC) view only; the Wiring view stays the physical / panel layout that
->   shows every device (decision of Permintaan 28).
+>   shows every device (decision of Request 28).
 > Layout: @@SIMIDE_PAGES_BEGIN / _END is pure (frame geometry, columns, cross-reference text, page reordering,
 >   page duplication plan, PDF assembly) and is loaded by tests_js/test_schematic_pages.js; browser glue follows.
 > Main globals: simidePageFrameOf, simidePageFrameRect, simidePageColumnAt, simidePageRowAt, simideFormatXref,
@@ -1420,7 +1420,7 @@ src/03g_schematic_pages_eplan.js:285             window  window.simidePageCheckC
 >   T1 read-only tree (expand / collapse, open page / sub-assembly / node, Check run badges, search);
 >   T2 groups, drag & drop ordering, project-wide page numbers; T3 project-wide page numbers in cross-references /
 >   title block, and PDF / BOM exports per page set (node, group, project) with hierarchical bookmarks.
-> Decisions (Permintaan 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
+> Decisions (Request 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
 >   numbers default to project-wide ("project") and can be switched to per node. Conductors never span nodes, so
 >   "cross-system cross-references" means project-wide page numbers (node-to-node UART / RS485 links are not modelled).
 > Layout: @@SIMIDE_SCHEM_TREE_BEGIN / _END is pure (config, operations, index of one schematic, model + numbering,
@@ -1476,7 +1476,7 @@ src/03h_schematic_tree.js:640                    window  window.simideTreeDrop
 
 ### `src/03i_title_block_editor.js` — 600 lines
 
-> SimIDE Studio v3.0 — Module 03i: Title block template + editor (Permintaan 31)
+> SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 > Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
 >   filled per sheet: project, page title, node, page x / N, date, ... and the user's own attributes) placed in a box
 >   with a horizontal + vertical alignment. ONE template per project, in millimetres, stored as
@@ -1528,7 +1528,7 @@ src/03i_title_block_editor.js:523                fn·     propsOk
 
 ### `src/03j_sheets_and_viewports.js` — 888 lines
 
-> SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Permintaan 35, Paket A)
+> SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 > Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
 >   a frame sized from that paper, the project title block, and VIEWPORTS that show the Wiring (physical) model or a
 >   schematic inside the page. There is no separate Paper Layout any more: old layouts are converted into pages.
@@ -1606,7 +1606,7 @@ src/03j_sheets_and_viewports.js:860              window  window.simideOpenNamedV
 
 ### `src/03k_iec_annotations.js` — 1,643 lines
 
-> SimIDE — src/03k_iec_annotations.js (Permintaan 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
+> SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 > IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 >   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
 >            text along the longest segment (vertical text on vertical segments, read from the right), plus the project
@@ -1978,7 +1978,7 @@ src/04c_scenario_runner.js:454                   window  window.simideTraceClock
 
 ### `src/04d_ble_virtual.js` — 542 lines
 
-> SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Permintaan 119)
+> SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Request 119)
 > Purpose: run a Web Bluetooth dashboard (plain HTML that calls navigator.bluetooth) inside SimIDE against a
 >   virtual ESP32 BLE peripheral built from the node's main firmware — no PC server, no radio, 100% offline.
 >   Behavioral, not an emulator: the GATT profile (device name, service / characteristic UUIDs, properties) and the
@@ -2038,7 +2038,7 @@ src/04d_ble_virtual.js:499                       window  window.simideOpenBleDas
 
 ### `src/04e_live_circuit_fx.js` — 910 lines
 
-> SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Permintaan 133)
+> SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 > Purpose:
 >   1. window.simideTwin — ONE client for the host "firmware twin" (bridge /sim/hostfw/*, P132). Owners ("canvas" =
 >      ▶ Start Simulation, "ble" = BLE dashboard) share the same running process; it stops when the last owner leaves.
@@ -2116,7 +2116,7 @@ src/04e_live_circuit_fx.js:880                   window  window.simideGenericPan
 
 ### `src/04f_avr_emulator.js` — 257 lines
 
-> SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Permintaan 136)
+> SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Request 136)
 > Purpose: run the REAL compiled firmware (.hex from arduino-cli, /sim/avr/hex) of an ATmega2560 (Mega) or ATmega328P
 >   (Uno / Nano) instruction by instruction with avr8js (MIT, assets/vendor/avr8js), inside a Web Worker so the Canvas
 >   tick is never blocked. Every library works unchanged (no shims) and timing / int sizes / overflows are those of the
@@ -3052,7 +3052,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,650 lines
+### `run_full_simide_qa.js` — 1,660 lines
 
 ```text
 run_full_simide_qa.js:33                         const   ROOT
@@ -3066,14 +3066,14 @@ run_full_simide_qa.js:95                         fn      htmlModules
 run_full_simide_qa.js:103                        fn      stripJsComments
 run_full_simide_qa.js:128                        fn      staticSuites
 run_full_simide_qa.js:876                        const   ID_MONTHS
-run_full_simide_qa.js:966                        const   SIZE_BUDGET
-run_full_simide_qa.js:967                        const   SIZE_CAPS
-run_full_simide_qa.js:1378                       fn      unitSuites
-run_full_simide_qa.js:1422                       fn      freePort
-run_full_simide_qa.js:1435                       fn      copyProject
-run_full_simide_qa.js:1465                       fn      findChromium
-run_full_simide_qa.js:1491                       fn      httpJson
-run_full_simide_qa.js:1501                       fn      runtimeSuites
+run_full_simide_qa.js:976                        const   SIZE_BUDGET
+run_full_simide_qa.js:977                        const   SIZE_CAPS
+run_full_simide_qa.js:1388                       fn      unitSuites
+run_full_simide_qa.js:1432                       fn      freePort
+run_full_simide_qa.js:1445                       fn      copyProject
+run_full_simide_qa.js:1475                       fn      findChromium
+run_full_simide_qa.js:1501                       fn      httpJson
+run_full_simide_qa.js:1511                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,426 lines

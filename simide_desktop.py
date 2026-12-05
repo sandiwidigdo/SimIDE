@@ -370,7 +370,7 @@ def _find_pywebview_hwnd(window_title: str = APP_WINDOW_TITLE):
 
 
 def _titlebar_log(msg: str):
-    """Permintaan 60: one-line diagnostics of the Windows title bar setup (%TEMP%/simide_titlebar.log)."""
+    """Request 60: one-line diagnostics of the Windows title bar setup (%TEMP%/simide_titlebar.log)."""
     try:
         import tempfile
         with open(os.path.join(tempfile.gettempdir(), "simide_titlebar.log"), "a", encoding="utf-8") as fh:
@@ -518,7 +518,7 @@ def apply_windows_native_titlebar(api_instance=None):
     global _OS_TITLEBAR_METRICS
     if platform.system() != "Windows":
         return
-    # Permintaan 60: webview.start(func=...) runs this right away — wait until the window really exists and is shown
+    # Request 60: webview.start(func=...) runs this right away — wait until the window really exists and is shown
     hwnd = None
     try:
         import webview
@@ -571,7 +571,7 @@ def apply_windows_native_titlebar(api_instance=None):
             except Exception:
                 pass
 
-            # 3. Permintaan 60: caption removal + hit-testing in a C# NativeWindow (compiled at runtime by the .NET
+            # 3. Request 60: caption removal + hit-testing in a C# NativeWindow (compiled at runtime by the .NET
             #    Framework that pywebview already uses). The window procedure must NOT run Python: a Python WNDPROC on the
             #    WinForms UI thread deadlocks with pywebview threads (GIL / Invoke) — the app went "Not Responding".
             metrics_init = get_windows_native_titlebar_metrics(hwnd, native_nc_frame=True)
@@ -614,7 +614,7 @@ def update_macos_menubar_title_after_start(png_path: str, icns_path: str, app_na
             ns_img = NSImage.alloc().initWithContentsOfFile_(icon_file)
             if ns_img:
                 app.setApplicationIconImage_(ns_img)
-        # Merge native macOS traffic lights cleanly into Row 1 integrated menu bar (Permintaan 57 & 58)
+        # Merge native macOS traffic lights cleanly into Row 1 integrated menu bar (Request 57 & 58)
         primary_ns_win = None
         try:
             NSWindowStyleMaskFullSizeContentView = 1 << 15
@@ -836,7 +836,7 @@ class SimIdeDesktopApi:
 
     def window_minimize(self) -> dict:
         if platform.system() == "Windows":
-            # Permintaan 60: Win32 directly (thread-safe), like window_toggle_maximize
+            # Request 60: Win32 directly (thread-safe), like window_toggle_maximize
             try:
                 import ctypes
                 hwnd = _find_pywebview_hwnd(APP_WINDOW_TITLE)
@@ -855,7 +855,7 @@ class SimIdeDesktopApi:
         return {"ok": False}
 
     def window_start_drag(self) -> dict:
-        """Permintaan 60: Row 1 is the title bar — start the native Windows move loop (Aero Snap / shake keep working)."""
+        """Request 60: Row 1 is the title bar — start the native Windows move loop (Aero Snap / shake keep working)."""
         if platform.system() != "Windows":
             return {"ok": False}
         try:
@@ -874,7 +874,7 @@ class SimIdeDesktopApi:
     def window_toggle_maximize(self) -> dict:
         _titlebar_log("window_toggle_maximize called")
         if platform.system() == "Windows":
-            # Permintaan 60: Win32 directly (thread-safe); pywebview's restore() raised from the API thread on WinForms
+            # Request 60: Win32 directly (thread-safe); pywebview's restore() raised from the API thread on WinForms
             try:
                 import ctypes
                 hwnd = _find_pywebview_hwnd(APP_WINDOW_TITLE)
@@ -920,7 +920,7 @@ class SimIdeDesktopApi:
 
     def window_close(self) -> dict:
         if platform.system() == "Windows":
-            # Permintaan 60: WM_CLOSE (thread-safe) — WinForms closes the form normally and pywebview shuts down
+            # Request 60: WM_CLOSE (thread-safe) — WinForms closes the form normally and pywebview shuts down
             try:
                 import ctypes
                 hwnd = _find_pywebview_hwnd(APP_WINDOW_TITLE)
@@ -1210,7 +1210,7 @@ def build_and_launch_macos_simide_app_bundle(target_url: str, window_title: str,
 @end
 
 @implementation AppDelegate
-// Permintaan 59: the window's title bar is transparent and full-size, so the page's Row 1 IS the title bar.
+// Request 59: the window's title bar is transparent and full-size, so the page's Row 1 IS the title bar.
 // Push the live traffic-light geometry (AppKit) to the page so Row 1 leaves exactly the right space.
 - (void)pushTitlebarMetrics {
     if (!self.window || !self.webView) return;
@@ -1316,7 +1316,7 @@ def build_and_launch_macos_simide_app_bundle(target_url: str, window_title: str,
     NSRect frame = NSMakeRect(50, 50, 1480, 920);
     NSUInteger style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
                        NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable |
-                       NSWindowStyleMaskFullSizeContentView; // Permintaan 59: content under a transparent title bar
+                       NSWindowStyleMaskFullSizeContentView; // Request 59: content under a transparent title bar
     self.window = [[NSWindow alloc] initWithContentRect:frame
                                               styleMask:style
                                                 backing:NSBackingStoreBuffered
@@ -1793,7 +1793,7 @@ def main():
             return
         except Exception as err:
             print(f"  [PyWebView Notice] {err}")
-            # Permintaan 61: never fall back silently — keep the full reason, then try the desktop window once more in a
+            # Request 61: never fall back silently — keep the full reason, then try the desktop window once more in a
             # fresh process (WebView2 / .NET start-up can fail transiently) before using the browser window.
             try:
                 import tempfile

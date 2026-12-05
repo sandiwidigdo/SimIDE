@@ -2630,7 +2630,7 @@
     const DEFAULT_PAGE_FRAME = Object.freeze({ format: "A3", width: 3360, height: 2376, cols: 10, rows: 6, originX: -120, originY: -120, zone: 40, show: true });
     const num = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 
-    // Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Permintaan 35) > an explicit schem.pageFrame
+    // Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Request 35) > an explicit schem.pageFrame
     // width/height > the project default sheet (root.__simideProjectSheetFormat) > A3. pageId defaults to the active page.
     // The page's sheet (or the project default sheet when the frame has no explicit size) sets the frame size;
     // the page's frameAdjust is kept for later. Mutates f.
@@ -2662,7 +2662,7 @@
         zone: num(f.zone, 40, 10, 200),
         show: f.show !== false
       };
-      // Per-page frame position + proportional size (Permintaan 38): the frame is moved / scaled over the drawing,
+      // Per-page frame position + proportional size (Request 38): the frame is moved / scaled over the drawing,
       // the paper stays the same, so a smaller frame prints the content bigger. Zones and the title block scale with it.
       const adj = normalizeFrameAdjust(f.__adjust);
       const out = Object.assign(base, {
@@ -2771,7 +2771,7 @@
       return parts.join("");
     }
 
-    // ------------------------------------------------------------------ title block (ONE source, Permintaan 30)
+    // ------------------------------------------------------------------ title block (ONE source, Request 30)
     // The same cells and the same SVG are used by the page frame on the canvas, the Paper Layout title block on
     // screen and every PDF (the PDF writer vectorises this SVG), so screen and paper cannot drift apart.
     const TB_KEYS = ["project", "drawn_by", "revision"];
@@ -3199,7 +3199,7 @@
     }
     function subEntry(p, sub) {
       return { id: String(p.id), title: String(p.label || p.id).slice(0, 80), file: String(p.sub_file || ""), devices: sub.parts.length, connections: (sub.connections || []).length,
-        pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Permintaan 56: numbered like other pages; P76: titles for the ToC
+        pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Request 56: numbered like other pages; P76: titles for the ToC
     }
     const hasPartId = (p) => p && p.id !== undefined && p.id !== null;
     const designatorOf = (p, schem, o) => o.designator ? safeCall(() => o.designator(p, schem), "") : "";
@@ -3249,7 +3249,7 @@
     }
     // Node ids listed at the top level, groups expanded into their children (tree order).
     const topLevelNodeIds = (c) => c.root.flatMap(e => { const g = c.groups.find(x => x.id === e); return g ? g.children : [e]; });
-    // Permintaan 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
+    // Request 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
     // shown above every system and numbered first (IEC 61355 / EPLAN: project documents before the systems).
     function projectDocPages(c, byId, numberer) {
       const projectPages = [];
@@ -3572,7 +3572,7 @@
         notes.push(`layout "${clean(lay.name, 60)}" -> page ${pg.id} (${pg.viewports.length} viewport(s))`);
       });
       if (!(layouts.length || d.active_layout_id || d.layouts_file)) return;
-      d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Permintaan 35); kept for two releases, not used." };
+      d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Request 35); kept for two releases, not used." };
       delete d.layouts; delete d.active_layout_id; delete d.layouts_file;
       if (d.node_manifest && typeof d.node_manifest === "object") delete d.node_manifest.layouts_file;
     }
@@ -3594,7 +3594,7 @@
       return { diagram: d, changed: true, readOnly: false, from, notes };
     }
 
-    // Annotative text (Permintaan 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
+    // Annotative text (Request 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
     // text of the DRAWING is drawn k times its size to print at the same size on every page. SVG strings only.
     function scaleSvgText(str, k) {
       const f = Number(k);
@@ -3605,7 +3605,7 @@
         .replace(/font-size:\s*([0-9.]+)px/g, (m, v) => `font-size:${sc(v)}px`);
     }
 
-    // Page background (Permintaan 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
+    // Page background (Request 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
     const PAGE_BG_PRESETS = [
       { id: "white", label: "White", color: "#ffffff" }, { id: "cream", label: "Cream paper", color: "#fdf6e3" },
       { id: "grey", label: "Light grey", color: "#f1f5f9" }, { id: "blueprint", label: "Blueprint blue", color: "#0b2a4a" }
@@ -3662,7 +3662,7 @@
       { key: "project", label: "Project" }, { key: "drawing", label: "Page / drawing title" }, { key: "description", label: "Page description" },
       { key: "node", label: "System (=)" }, { key: "drawn_by", label: "Drawn by" }, { key: "revision", label: "Revision" },
       { key: "date", label: "Date" }, { key: "format", label: "Paper format" }, { key: "page", label: "Page x / N (or sheet)" },
-      { key: "doc_type", label: "Document type (automatic)" } // Permintaan 73: Circuit diagram / Table of contents
+      { key: "doc_type", label: "Document type (automatic)" } // Request 73: Circuit diagram / Table of contents
     ];
     const BUILTIN_KEYS = BUILTIN.map(a => a.key);
     const KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
@@ -3673,7 +3673,7 @@
     const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    // Permintaan 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
+    // Request 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
     // Row 1: owner | project | project / document number.  Row 2: page title | document type | = system | + location.
     // Row 3: created | approved | date | revision | language | format | page x / N.
     // Project-level values the user fills in (title block editor): owner, doc_no, location, approved, lang.
@@ -3700,7 +3700,7 @@
       ] };
     }
 
-    // Permintaan 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
+    // Request 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
     // saja"): 287 x 20 mm = the drawing width of an A4 landscape sheet (297 mm - 2 x 5 mm frame zone), two rows of 10 mm.
     // Text per ISO 3098 / IEC 61082-1: labels 1.8 mm (minimum), values 2.5 mm, page title and document number 3.5 mm.
     // fit "width": scaled uniformly to the frame's bottom row on any other paper.
@@ -3792,7 +3792,7 @@
     function textLayout(it, value, s, x0, y0) {
       const X = x0 + it.x * s, Y = y0 + it.y * s, W = it.w * s, H = it.h * s;
       const pad = Math.min(1.2 * s, W * 0.1, H * 0.15);
-      const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Permintaan 49)
+      const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Request 49)
       const base = Math.max(it.size * s, minEm);
       const avail = Math.max(1, W - 2 * pad);
       const fs = Math.floor(Math.max(minEm, base * 0.62, Math.min(base, avail / (Math.max(1, value.length) * 0.6))) * 100) / 100;

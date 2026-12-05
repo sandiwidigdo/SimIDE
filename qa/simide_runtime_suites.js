@@ -835,7 +835,7 @@
       root = getRootMainSchematic();
       var pg0 = window.getSchematicPages(root)[0];
       var firstNode = m.roots.reduce(function (a, r) { return a.concat(r.kind === "group" ? r.children : [r]); }, []).find(function (n) { return n.id === ids[1]; });
-      // Permintaan 56: the node's sub-assembly pages are numbered after its pages
+      // Request 56: the node's sub-assembly pages are numbered after its pages
       var firstNodePages = firstNode.pages.length + (firstNode.subs || []).reduce(function (t, x) { return t + (x.pages ? x.pages.length : 0); }, 0);
       if (window.simideDisplayPageNumber(root, pg0.id, pg0.num) !== firstNodePages + 1) problems.push("second node starts at " + window.simideDisplayPageNumber(root, pg0.id, pg0.num) + ", expected " + (firstNodePages + 1));
       simState.projectTree.schematic_tree = window.simideTreeSetNumbering(simState.projectTree.schematic_tree, "node");
@@ -886,7 +886,7 @@
       await sleep(300);
       return simState.projectTree.active_node_id === trNode ? true : "active node " + simState.projectTree.active_node_id;
     });
-    // ---- R18: "Halaman = Lembar" (Permintaan 30): one title block source, page sheets without a layout, print, layout from page
+    // ---- R18: "Halaman = Lembar" (Request 30): one title block source, page sheets without a layout, print, layout from page
     var pdfText = function (bytes) { return new TextDecoder("latin1").decode(bytes); };
     var pdfXrefBad = function (txt) {
       var pos = txt.lastIndexOf("\nxref\n") + 1, lines = txt.slice(pos).split("\n"), size = parseInt(lines[1].split(" ")[1], 10), bad = 0;
@@ -1041,7 +1041,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    // ---- R19: title block editor (Permintaan 31): rectangles, text and attributes with alignment, one project template
+    // ---- R19: title block editor (Request 31): rectangles, text and attributes with alignment, one project template
     var r19Snap = { tpl: JSON.stringify(simState.projectTree.title_block_template || null), tb: JSON.stringify(simState.projectTree.title_block || null), layouts: JSON.stringify(simState.projectTree.layouts || []) };
     var tbEdEv = function (type, mm, opts) {
       var svg = document.getElementById("tbEdSvg"), pt = svg.createSVGPoint();
@@ -1145,7 +1145,7 @@
       var tb = document.querySelector('#schematicSvgLayer [data-simide-layer="title-block"]');
       return tb && tb.innerHTML.indexOf("QA CHECKED") === -1 ? true : "QA text still on the canvas";
     });
-    // ---- R20: title block library + Pick filter (Permintaan 32)
+    // ---- R20: title block library + Pick filter (Request 32)
     await suite("R20.1", "Pick filter: Rect selects the cell line under its texts, click again reaches the outer frame; Text / Attr pick only their kind", async function () {
       window.simideOpenTitleBlockEditor();
       await sleep(200);
@@ -1204,7 +1204,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    // ---- R21: Title block properties popup (Permintaan 33): attribute | value, like iProperties
+    // ---- R21: Title block properties popup (Request 33): attribute | value, like iProperties
     var r21Snap = { tpl: JSON.stringify(simState.projectTree.title_block_template || null), tb: JSON.stringify(simState.projectTree.title_block || null), layouts: JSON.stringify(simState.projectTree.layouts || []) };
     await suite("R21.1", "Properties popup: editable project fields + own attributes, read-only automatic values; Esc keeps, OK / Enter saves everywhere", async function () {
       var problems = [];
@@ -1270,7 +1270,7 @@
       var tb = document.querySelector('#schematicSvgLayer [data-simide-layer="title-block"]');
       return tb && tb.innerHTML.indexOf("QA value 1") === -1 ? true : "QA value still on the canvas";
     });
-    // ---- R22: pages are sheets (Permintaan 35, Paket A): viewports, named views, paper per page, safe saves
+    // ---- R22: pages are sheets (Request 35, Paket A): viewports, named views, paper per page, safe saves
     var r22Root = getRootMainSchematic();
     var r22Snap = { pages: JSON.stringify(r22Root.schemPages || []), nv: JSON.stringify(r22Root.namedViews || null), frame: JSON.stringify(r22Root.pageFrame || null),
       active: window.getActiveSchemPageId(r22Root), fmt: JSON.stringify(simState.projectTree.sheet_format || null) };
@@ -1998,7 +1998,7 @@
       if (wasView !== "schematic") window.setCanvasViewMode(wasView);
       return problems.length ? problems.length + " symbols break the text rule — " + problems.slice(0, 5).join("; ") : true;
     });
-    await suite("R30.1", "schematic Auto-Arrange (Permintaan 51): on every page of the sample node no wire segment runs through a device that is not its own end, and every device stays inside the page frame", async function () {
+    await suite("R30.1", "schematic Auto-Arrange (Request 51): on every page of the sample node no wire segment runs through a device that is not its own end, and every device stays inside the page frame", async function () {
       var problems = [], wasView = simState.canvasViewMode, S = currentSchematic;
       if (!S || !Array.isArray(S.parts) || typeof window.arrangeSchematicWiresAndParts !== "function") return "no schematic / arrange function";
       var snap = JSON.stringify({ parts: S.parts, connections: S.connections, pages: S.schemPages || null });
@@ -2040,7 +2040,7 @@
       }
       return problems.length ? problems.length + " problem(s) — " + problems.slice(0, 5).join("; ") : true;
     });
-    await suite("R30.2", "IEC conductor routing + Conductor Style (Permintaan 52): after Auto-Arrange no two conductors of different nets closer than the Wire-to-Wire Spacing, no 4-way junction (IEC preset), symbols on the 4 mm grid; Paper look draws symbols and conductors in the print palette; Conductor Style dialog + diagram.json", async function () {
+    await suite("R30.2", "IEC conductor routing + Conductor Style (Request 52): after Auto-Arrange no two conductors of different nets closer than the Wire-to-Wire Spacing, no 4-way junction (IEC preset), symbols on the 4 mm grid; Paper look draws symbols and conductors in the print palette; Conductor Style dialog + diagram.json", async function () {
       var problems = [], wasView = simState.canvasViewMode, S = currentSchematic;
       var root = getRootMainSchematic();
       var snap = JSON.stringify({ parts: S.parts, connections: S.connections, pages: S.schemPages || null, cs: root.conductorStyle || null });
@@ -2103,7 +2103,7 @@
       }
       return problems.length ? problems.slice(0, 6).join("; ") : true;
     });
-    await suite("R30.3", "conductor route lock (Permintaan 53): a locked conductor keeps its drawn route and its two devices through schematic Auto-Arrange, shows a padlock, survives diagram.json; unlocking lets Auto-Arrange re-route it", async function () {
+    await suite("R30.3", "conductor route lock (Request 53): a locked conductor keeps its drawn route and its two devices through schematic Auto-Arrange, shows a padlock, survives diagram.json; unlocking lets Auto-Arrange re-route it", async function () {
       var problems = [], wasView = simState.canvasViewMode, S = currentSchematic;
       var snap = JSON.stringify({ parts: S.parts, connections: S.connections, pages: S.schemPages || null });
       var wasPage = window.getActiveSchemPageId(S);
@@ -2144,7 +2144,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R30.4", "interruption-point labels (Permintaan 54/55): after Auto-Arrange no label covers a device, conductors of other pins keep out of labels (≤ 2 residual per page), conductors of a labelled pin bend only past its label, labels stay 2.5 mm text; arranging one page never moves the devices of another page", async function () {
+    await suite("R30.4", "interruption-point labels (Request 54/55): after Auto-Arrange no label covers a device, conductors of other pins keep out of labels (≤ 2 residual per page), conductors of a labelled pin bend only past its label, labels stay 2.5 mm text; arranging one page never moves the devices of another page", async function () {
       var problems = [], wasView = simState.canvasViewMode, S = currentSchematic;
       var snap = JSON.stringify({ parts: S.parts, connections: S.connections, pages: S.schemPages || null });
       var wasPage = window.getActiveSchemPageId(S);
@@ -2174,7 +2174,7 @@
             }
           });
           if (foreign > 2) problems.push(pid + ": " + foreign + " conductor segments of other pins under labels");
-          // Permintaan 55: a conductor from a labelled pin leaves straight through its own label and bends only past its end
+          // Request 55: a conductor from a labelled pin leaves straight through its own label and bends only past its end
           var ownUnder = 0;
           (res.polylines || []).forEach(function (pts, i) {
             var c = S.connections[i];
@@ -2254,7 +2254,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R30.9", "interruption-point label style (Permintaan 64): flag / arrow / text shapes and the lead-out length are part of the Conductor Style in both presets, the label obstacle grows with the lead-out, canvas draws the arrow head", async function () {
+    await suite("R30.9", "interruption-point label style (Request 64): flag / arrow / text shapes and the lead-out length are part of the Conductor Style in both presets, the label obstacle grows with the lead-out, canvas draws the arrow head", async function () {
       var root = getRootMainSchematic(), S = currentSchematic, problems = [], wasView = simState.canvasViewMode;
       var keep = root.conductorStyle ? JSON.parse(JSON.stringify(root.conductorStyle)) : null;
       try {
@@ -2275,7 +2275,7 @@
         if (!r2 || Math.abs(len(r2) - len(r0) - 2 * ((window.SIMIDE_IEC_SYMBOL || {}).grid || 32)) > 0.6) problems.push("lead-out does not lengthen the label obstacle (" + len(r0) + " -> " + (r2 && len(r2)) + ")");
         renderSchematicCanvas(); await sleep(300);
         if (!document.querySelector(".iec-target-port-flag [data-ip-arrow]")) problems.push("arrow style draws no arrow head");
-        // Permintaan 67: the arrow stays in line with the conductor when the label is rotated
+        // Request 67: the arrow stays in line with the conductor when the label is rotated
         var fl = document.querySelector('.iec-target-port-flag[data-ip-part="' + r0.partId + '"][data-ip-pin="' + r0.pin + '"]');
         var horiz0 = r0.x2 - r0.x1 > r0.y2 - r0.y1;
         var ipPart = S.parts.find(function (p) { return p.id === r0.partId; });
@@ -2296,7 +2296,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R30.10", "moved / rotated interruption-point label (Permintaan 65/67): a label stored at an offset from its pin is drawn there with a routed conductor from the pin, its obstacle moves with it, and removing the offset restores the default place", async function () {
+    await suite("R30.10", "moved / rotated interruption-point label (Request 65/67): a label stored at an offset from its pin is drawn there with a routed conductor from the pin, its obstacle moves with it, and removing the offset restores the default place", async function () {
       var S = currentSchematic, problems = [], wasView = simState.canvasViewMode;
       if (simState.canvasViewMode !== "schematic") window.setCanvasViewMode("schematic");
       var page = (S.schemPages || []).find(function (pg) { window.setActiveSchemPageId(pg.id); return window.simideInterruptionFlagRects(S).length; });
@@ -2314,7 +2314,7 @@
         var g = document.querySelector('.iec-target-port-flag[data-ip-part="' + part.id + '"][data-ip-pin="' + r0.pin + '"]');
         if (!g || !g.querySelector("polyline[data-ip-moved]")) problems.push("moved label has no routed conductor");
         else if (g.querySelector("polyline[data-ip-moved]").getAttribute("points").split(" ").length < 3) problems.push("conductor to the moved label is not orthogonal");
-        // Permintaan 67: rotate toggles horizontal <-> vertical; the obstacle turns with it
+        // Request 67: rotate toggles horizontal <-> vertical; the obstacle turns with it
         window.simideRotateIpLabel(part.id, r0.pin);
         var r3 = window.simideInterruptionFlagRects(S).find(function (r) { return r.id === r0.id; });
         if (!r3 || !((r3.y2 - r3.y1) > (r3.x2 - r3.x1))) problems.push("rotated label is not vertical: " + JSON.stringify(r3));
@@ -2331,7 +2331,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.1", "IEC benchmark P1 (Permintaan 68): conductor data + inline terminal drawn on the conductor, terminal refs normalised, ERC-TRM-001 for a reused terminal, contact mirror rows with tag + /page.column under relays / contactors, table-of-contents page in Pages, ToC pages in front of the project PDF", async function () {
+    await suite("R31.1", "IEC benchmark P1 (Request 68): conductor data + inline terminal drawn on the conductor, terminal refs normalised, ERC-TRM-001 for a reused terminal, contact mirror rows with tag + /page.column under relays / contactors, table-of-contents page in Pages, ToC pages in front of the project PDF", async function () {
       var problems = [], wasView = simState.canvasViewMode, S = currentSchematic, root = getRootMainSchematic();
       if (window.simideNormalizeTerminalRef("x10 47") !== "-X10:47" || window.simideNormalizeTerminalRef("bad") !== "") problems.push("terminal normalisation");
       if (simState.canvasViewMode !== "schematic") window.setCanvasViewMode("schematic");
@@ -2377,18 +2377,18 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.2", "table of contents scope (system default / whole project) + conductor annotations as Auto-Arrange obstacles + documentation term System (=) (Permintaan 69)", async function () {
+    await suite("R31.2", "table of contents scope (system default / whole project) + conductor annotations as Auto-Arrange obstacles + documentation term System (=) (Request 69)", async function () {
       var problems = [], S = currentSchematic;
       var rows = window.simideTocRows({ scope: "project" });
       var systems = {}; rows.forEach(function (r) { systems[r.node || r.where] = 1; });
-      // Permintaan 71: default scope = this system only (its pages + sub-assemblies)
+      // Request 71: default scope = this system only (its pages + sub-assemblies)
       var act = simState.projectTree && simState.projectTree.active_node_id;
       var sysRows = window.simideTocRows({ scope: "system" });
       if (sysRows.some(function (r) { return r.node && r.node !== act; })) problems.push("system-scope ToC lists another system");
       if (window.simideTocScopeOf() !== "system") problems.push("default ToC scope is not 'system'");
       if (typeof window.simideApplyTocMode !== "function" || window.simideTocMode() !== (simState.projectTree && simState.projectTree.toc_mode === "project" ? "project" : "system")) problems.push("project-wide ToC mode API missing (P76)");
       if (typeof window.simideSetPageNumbering !== "function" || ["project", "node"].indexOf(window.simidePageNumberingMode()) === -1) problems.push("page numbering API missing (P77)");
-      // Permintaan 72: Whole project -> the ToC page moves to the project level (first, above every system) and its
+      // Request 72: Whole project -> the ToC page moves to the project level (first, above every system) and its
       // title block names the project
       var tocId = window.simideAddTocPage(); await sleep(300);
       window.simideSetTocScope("project"); await sleep(300);
@@ -2398,7 +2398,7 @@
       var tocPg = currentSchematic.schemPages.find(function (p) { return p.id === tocId; });
       var cells = window.simidePageTitleBlockCells(currentSchematic, tocPg, { num: 1, total: 1 }) || [];
       var proj = String((window.simideGetProjectTitleBlock().project) || "").trim() || "Project";
-      // Permintaan 73: the PROJECT field names the project; SYSTEM (=) stays empty on a project-level page (EPLAN)
+      // Request 73: the PROJECT field names the project; SYSTEM (=) stays empty on a project-level page (EPLAN)
       if (Array.isArray(cells) && cells.length) {
         var nodeCell = cells.find(function (c) { return c && c.key === "node"; }), projCell = cells.find(function (c) { return c && c.key === "project"; });
         if (!nodeCell || nodeCell.value !== "-") problems.push("SYSTEM (=) is not empty on the project ToC: " + (nodeCell && nodeCell.value));
@@ -2432,7 +2432,7 @@
       if (Array.isArray(tb) && tb.length && !tb.some(function (c) { return c && c.label === "SYSTEM (=)"; })) problems.push("title block still labels NODE");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.4", "BENCH-12 report pages: Parts list + Terminal diagram are pages in Pages, generated tables, continuation pages, DOCUMENT TYPE, never on a device page (Permintaan 96)", async function () {
+    await suite("R31.4", "BENCH-12 report pages: Parts list + Terminal diagram are pages in Pages, generated tables, continuation pages, DOCUMENT TYPE, never on a device page (Request 96)", async function () {
       var problems = [];
       if (typeof window.simideAddReportPage !== "function") return "simideAddReportPage missing";
       var S = currentSchematic, before = (S.schemPages || []).length, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S);
@@ -2472,7 +2472,7 @@
       void tp;
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.5", "BENCH-6 cables -W: define, assign conductors (cable + core), cable definition line + shield on the page, Cable list report page, Check run ERC-CBL-001/002, undo-safe cleanup (Permintaan 97)", async function () {
+    await suite("R31.5", "BENCH-6 cables -W: define, assign conductors (cable + core), cable definition line + shield on the page, Cable list report page, Check run ERC-CBL-001/002, undo-safe cleanup (Request 97)", async function () {
       var problems = [];
       if (typeof window.simideSetCable !== "function") return "simideSetCable missing";
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), pagesBefore = (S.schemPages || []).length;
@@ -2511,7 +2511,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.6", "abbreviations: device field + project list (Settings), List of abbreviations page, Check run ERC-ABR-001, Parts list Type without SCHEM BLOCK and description without legacy tag (Permintaan 98)", async function () {
+    await suite("R31.6", "abbreviations: device field + project list (Settings), List of abbreviations page, Check run ERC-ABR-001, Parts list Type without SCHEM BLOCK and description without legacy tag (Request 98)", async function () {
       var problems = [];
       if (typeof window.simideSetPartAbbreviation !== "function") return "simideSetPartAbbreviation missing";
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), pagesBefore = (S.schemPages || []).length;
@@ -2552,7 +2552,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.7", "BENCH-9 MCU I/O from firmware (label kind, PLC I/O overview page) + BENCH-10 function text / mechanical link + Generate from firmware (Permintaan 101)", async function () {
+    await suite("R31.7", "BENCH-9 MCU I/O from firmware (label kind, PLC I/O overview page) + BENCH-10 function text / mechanical link + Generate from firmware (Request 101)", async function () {
       var problems = [];
       if (typeof window.simideMcuPinIo !== "function") return "simideMcuPinIo missing";
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), pagesBefore = (S.schemPages || []).length;
@@ -2599,7 +2599,7 @@
       void pid; void page;
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.8", "report pages keep the IEC document order (ToC, abbreviations | circuit pages | PLC overview, terminals, cables, parts list) and cannot be moved by the user (Permintaan 102)", async function () {
+    await suite("R31.8", "report pages keep the IEC document order (ToC, abbreviations | circuit pages | PLC overview, terminals, cables, parts list) and cannot be moved by the user (Request 102)", async function () {
       var problems = [];
       if (!window.SIMIDE_REPORT_PAGE_ORDER) return "SIMIDE_REPORT_PAGE_ORDER missing";
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), before = S.schemPages.map(function (p) { return p.id; });
@@ -2624,7 +2624,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.9", "BENCH-1 cover sheet: first page, locked, project + rated data (user only, '—' when empty), no applied-standards list, IEC 60757 colours, double-click dialog + Settings › Cover page (Permintaan 103/104)", async function () {
+    await suite("R31.9", "BENCH-1 cover sheet: first page, locked, project + rated data (user only, '—' when empty), no applied-standards list, IEC 60757 colours, double-click dialog + Settings › Cover page (Request 103/104)", async function () {
       var problems = [];
       if (typeof window.simideCoverPageSvg !== "function") return "simideCoverPageSvg missing";
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), before = S.schemPages.map(function (p) { return p.id; });
@@ -2673,7 +2673,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.10", "sub-assembly pages are numbered with the circuit pages, before the back-matter reports (Permintaan 104)", async function () {
+    await suite("R31.10", "sub-assembly pages are numbered with the circuit pages, before the back-matter reports (Request 104)", async function () {
       if (typeof window.simideGetTreeModel !== "function") return "simideGetTreeModel missing";
       var S = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       if (!(S.parts || []).some(function (p) { return p && p.sub_schematic; })) return { status: "SKIP", details: "no sub-assembly in the QA project" };
@@ -2691,7 +2691,7 @@
       window.ensureSchematicPagesInitialized(S);
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.11", "table of contents has no 'Sub-assembly' column (IEC 61355: page, description, structure '=' only) (Permintaan 105)", async function () {
+    await suite("R31.11", "table of contents has no 'Sub-assembly' column (IEC 61355: page, description, structure '=' only) (Request 105)", async function () {
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), before = S.schemPages.map(function (p) { return p.id; }), problems = [];
       window.setCanvasViewMode("schematic");
       window.simideAddTocPage(); await sleep(150);
@@ -2704,7 +2704,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.12", "view toggle follows the selected device: Wiring -> its schematic page (selected, centred), Pages -> Wiring (selected) (Permintaan 106)", async function () {
+    await suite("R31.12", "view toggle follows the selected device: Wiring -> its schematic page (selected, centred), Pages -> Wiring (selected) (Request 106)", async function () {
       var S = currentSchematic, prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S), prevSel = simState.selectedPartId, problems = [];
       var part = (S.parts || []).find(function (p) { return p && window.getPartSchemPageId(p, S) !== prevPage; }) || (S.parts || [])[0];
       if (!part) return { status: "SKIP", details: "no device" };
@@ -2723,7 +2723,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.13", "multi-selection: Ctrl+click and selection rectangle, group rotate as one undo step, popover close keeps the selection, Esc ends it (Permintaan 107)", async function () {
+    await suite("R31.13", "multi-selection: Ctrl+click and selection rectangle, group rotate as one undo step, popover close keeps the selection, Esc ends it (Request 107)", async function () {
       document.querySelector('[data-tab="circuit"]').click(); if (simState.canvasSpaceMode === "paper" && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode("model"); await sleep(120); // the canvas must be visible (real mouse geometry)
       var S = currentSchematic, prevView = simState.canvasViewMode, problems = [];
       window.setCanvasViewMode("physical"); await sleep(80);
@@ -2777,7 +2777,7 @@
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.14", "select mode (cursor button): left drag on empty canvas draws a selection rectangle without panning; Esc returns to pan mode; Shift+click switches to it; shortcuts in Settings (Permintaan 108/109)", async function () {
+    await suite("R31.14", "select mode (cursor button): left drag on empty canvas draws a selection rectangle without panning; Esc returns to pan mode; Shift+click switches to it; shortcuts in Settings (Request 108/109)", async function () {
       document.querySelector('[data-tab="circuit"]').click(); if (simState.canvasSpaceMode === "paper" && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode("model"); await sleep(120); // the canvas must be visible (real mouse geometry)
       var vp = document.getElementById("schematicViewport"), problems = [];
       if (!document.getElementById("btnCanvasSelectMode")) return "cursor button missing";
@@ -2825,7 +2825,7 @@
       window.simideClearSelection(); renderSchematicCanvas();
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.15", "auto-generate from .ino: stand-alone ESP32 (BLE, PIN_ names, OneWire, MOSFET fan) -> ESP32 board, DS18B20, MOSFET, no ESP bridge / RS485 without code; clean Check run (Permintaan 118/121)", async function () {
+    await suite("R31.15", "auto-generate from .ino: stand-alone ESP32 (BLE, PIN_ names, OneWire, MOSFET fan) -> ESP32 board, DS18B20, MOSFET, no ESP bridge / RS485 without code; clean Check run (Request 118/121)", async function () {
       if (typeof window.generateSchematicFromActiveIno !== "function") return "generator missing";
       var keep = JSON.stringify(currentSchematic), problems = [];
       var ino = "#include <Arduino.h>\n#include <Preferences.h>\n#include <OneWire.h>\n#include <DallasTemperature.h>\n#include <BLEDevice.h>\n" +
@@ -2867,7 +2867,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.16", "firmware tree: 🎯 Main sets the node's main firmware (MAIN chip, ino_file, kept by the classifier), the old main can be restored (Permintaan 119)", async function () {
+    await suite("R31.16", "firmware tree: 🎯 Main sets the node's main firmware (MAIN chip, ino_file, kept by the classifier), the old main can be restored (Request 119)", async function () {
       if (typeof window.handleTreeSetMainIno !== "function") return "handleTreeSetMainIno missing";
       var node = (simState.projectTree.nodes || []).find(function (n) { return n.id === simState.projectTree.active_node_id; });
       var list = node ? window.ensureNodeInoFiles(node) : [];
@@ -2892,7 +2892,7 @@
       if (node.ino_file !== oldMain) problems.push("old main not restored");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Permintaan 119/120)", async function () {
+    await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Request 119/120)", async function () {
       if (typeof window.simideOpenBleDashboard !== "function") return "simideOpenBleDashboard missing";
       var fw = "#include <BLEDevice.h>\n#include <BLE2902.h>\n#define BLE_NAME \"QA-Kompresor\"\n#define SVC_UUID \"0000aaaa-0000-1000-8000-00805f9b34fb\"\n#define ST_UUID \"0000aaa1-0000-1000-8000-00805f9b34fb\"\n#define CMD_UUID \"0000aaa2-0000-1000-8000-00805f9b34fb\"\n" +
         "BLECharacteristic* chStatus = nullptr;\nvoid bleSetup(){ BLEDevice::init(BLE_NAME); BLEServer* srv = BLEDevice::createServer(); BLEService* svc = srv->createService(SVC_UUID);\n" +
@@ -2952,7 +2952,7 @@
       if (cfgAfter && cfgAfter.classList.contains("hidden") && !simState.serverRunning) problems.push("Server file view not restored after Stop");
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R32.2", "BLE ↔ Canvas: fields fed by input pins (obj.begin(PIN) + isHigh) and 1-Wire temperature follow the generated Canvas parts and are notified when the Canvas changes (Permintaan 121)", async function () {
+    await suite("R32.2", "BLE ↔ Canvas: fields fed by input pins (obj.begin(PIN) + isHigh) and 1-Wire temperature follow the generated Canvas parts and are notified when the Canvas changes (Request 121)", async function () {
       if (typeof window.simideBleCanvasValue !== "function") return "simideBleCanvasValue missing";
       var fw = "#include <BLEDevice.h>\n#include <OneWire.h>\n#include <DallasTemperature.h>\n#define SVC \"0000bbbb-0000-1000-8000-00805f9b34fb\"\n#define ST \"0000bbb1-0000-1000-8000-00805f9b34fb\"\n#define CM \"0000bbb2-0000-1000-8000-00805f9b34fb\"\n" +
         "const uint8_t PIN_SWITCH = 27;\nconst uint8_t PIN_TEMP = 4;\nstruct DebouncedInput { void begin(uint8_t p, uint32_t d){} bool isHigh(){return true;} };\nDebouncedInput pressureSw;\nOneWire oneWire(PIN_TEMP);\nDallasTemperature tempSensor(&oneWire);\nfloat tempC = 0.0f;\nBLECharacteristic* chStatus;\n" +
@@ -2996,7 +2996,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R32.3", "LIB-1 B: missing firmware libraries open a dialog with candidates (exact match preselected), nothing installs before the user confirms, the picks go to /sim/lib/install and the firmware is recompiled (Permintaan 123)", async function () {
+    await suite("R32.3", "LIB-1 B: missing firmware libraries open a dialog with candidates (exact match preselected), nothing installs before the user confirms, the picks go to /sim/lib/install and the firmware is recompiled (Request 123)", async function () {
       if (typeof window.simideOfferMissingLibraries !== "function") return "simideOfferMissingLibraries missing";
       if (!document.getElementById("btnCheckInoLibraries")) return "📚 Libraries button missing";
       var realFetch = window.fetch, realVerify = window.verifyActiveInoCode, calls = [], recompiled = 0, problems = [];
@@ -3038,7 +3038,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R32.4", "Toolchain-A: missing arduino-cli / board core opens a one-click setup dialog (steps listed, nothing installs before the click), the click starts /sim/toolchain/setup, progress is polled, the firmware is recompiled when ready (Permintaan 124)", async function () {
+    await suite("R32.4", "Toolchain-A: missing arduino-cli / board core opens a one-click setup dialog (steps listed, nothing installs before the click), the click starts /sim/toolchain/setup, progress is polled, the firmware is recompiled when ready (Request 124)", async function () {
       if (typeof window.simideOfferToolchainSetup !== "function") return "simideOfferToolchainSetup missing";
       var realFetch = window.fetch, realVerify = window.verifyActiveInoCode, calls = [], polls = 0, recompiled = 0, problems = [];
       window.fetch = function (url, o) {
@@ -3073,7 +3073,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R32.5", "LIB-2 Library Manager: 📚 lists installed libraries with usage (used / dependency / unused), 'pick unused' selects only unused ones, delete needs a second confirmation, then /sim/lib/uninstall gets exactly the picks and the list refreshes (Permintaan 125)", async function () {
+    await suite("R32.5", "LIB-2 Library Manager: 📚 lists installed libraries with usage (used / dependency / unused), 'pick unused' selects only unused ones, delete needs a second confirmation, then /sim/lib/uninstall gets exactly the picks and the list refreshes (Request 125)", async function () {
       if (typeof window.simideOpenLibraryManager !== "function") return "simideOpenLibraryManager missing";
       var realFetch = window.fetch, lists = 0, uninstalled = null, problems = [];
       var data = { status: "ok", firmware_scanned: ["a.ino"], libraries: [
@@ -3118,7 +3118,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R31.3", "frame Fit keeps interruption-point labels inside and accepts one drawing scale for several pages (Permintaan 70)", async function () {
+    await suite("R31.3", "frame Fit keeps interruption-point labels inside and accepts one drawing scale for several pages (Request 70)", async function () {
       var S = currentSchematic, problems = [], wasView = simState.canvasViewMode;
       if (simState.canvasViewMode !== "schematic") window.setCanvasViewMode("schematic");
       var page = (S.schemPages || []).find(function (pg) { return S.parts.some(function (p) { return window.getPartSchemPageId(p, S) === pg.id; }); });
@@ -3139,7 +3139,7 @@
       }
       return problems.length ? problems.slice(0, 4).join("; ") : true;
     });
-    await suite("R30.5", "sub-assembly pages are pages (Permintaan 56): Paper look draws the paper, the frame / title block / page bar carry the project-wide number after the node's pages, the title names the sub-assembly, the Schematic Tree shows P.n on SUB rows and the PDF of the project includes them", async function () {
+    await suite("R30.5", "sub-assembly pages are pages (Request 56): Paper look draws the paper, the frame / title block / page bar carry the project-wide number after the node's pages, the title names the sub-assembly, the Schematic Tree shows P.n on SUB rows and the PDF of the project includes them", async function () {
       var problems = [], wasView = simState.canvasViewMode, wasPaper = window.simidePaperLook ? window.simidePaperLook() : false;
       var root = getRootMainSchematic(), nodeId = simState.projectTree.active_node_id;
       var hosts = (root.parts || []).filter(function (p) { return p && p.sub_schematic && Array.isArray(p.sub_schematic.parts); });
@@ -3288,7 +3288,7 @@
       await sleep(60);
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R30.6", "2-row ECAD Menu Bar (Permintaan 57): Open Project & Save SVG icons + ERC..Help (?) in Row 1, SimIDE logo + View Tabs in Row 2, no duplicate floating Save button on canvas", async function () {
+    await suite("R30.6", "2-row ECAD Menu Bar (Request 57): Open Project & Save SVG icons + ERC..Help (?) in Row 1, SimIDE logo + View Tabs in Row 2, no duplicate floating Save button on canvas", async function () {
       var problems = [];
       var row1 = document.getElementById("simideMenuBarRow1");
       var row2 = document.getElementById("simideNavBarRow2");
@@ -3365,7 +3365,7 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
-    await suite("R30.7", "OS-adaptive native titlebar (Permintaan 58): macOS AppKit live traffic-lights spacer + Windows Win32/DWM Segoe Fluent/MDL2 & Maximize/Restore glyph sync", async function () {
+    await suite("R30.7", "OS-adaptive native titlebar (Request 58): macOS AppKit live traffic-lights spacer + Windows Win32/DWM Segoe Fluent/MDL2 & Maximize/Restore glyph sync", async function () {
       var problems = [];
       if (typeof window.simideApplyOsTitlebarMetrics !== "function") problems.push("missing simideApplyOsTitlebarMetrics");
       if (typeof window.simideSetWindowMaximized !== "function") problems.push("missing simideSetWindowMaximized");

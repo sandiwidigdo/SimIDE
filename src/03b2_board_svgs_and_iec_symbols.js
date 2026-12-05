@@ -205,7 +205,7 @@
       );
     }
 
-    // ---- Offline drawings for Wokwi elements that are NOT loaded (SimIDE is 100% offline; Permintaan 37).
+    // ---- Offline drawings for Wokwi elements that are NOT loaded (SimIDE is 100% offline; Request 37).
     // Natural sizes = WOKWI_DIRECT_NATURAL_SIZES and every lead ends exactly on its WOKWI_NATIVE_PIN_INFO pin, so wires
     // keep landing on the pins. Before these existed the pushbutton / LED / buzzer / resistor rendered nothing in the
     // Wiring view (only their pins), and the relay module card had an empty relay.
@@ -452,7 +452,7 @@
     }
     window.simideIecPinDisplayName = simideIecPinDisplayName;
 
-    // Annotative text scale of the shown page (Permintaan 38: texts grow by the frame scale after drawing). The symbol
+    // Annotative text scale of the shown page (Request 38: texts grow by the frame scale after drawing). The symbol
     // header lays out the device tag, the family text and the page reference with it so they never overlap (P68).
     function simideSymbolTextScale() {
       try {
@@ -465,7 +465,7 @@
     window.simideSymbolTextScale = simideSymbolTextScale;
 
     function renderIecSchematicSymbolSvg(part, activeNode, maxTank, plotStyleOverride = null) {
-      activeNode = activeNode || {}; // Help / previews / PDF have no live node state (Permintaan 49)
+      activeNode = activeNode || {}; // Help / previews / PDF have no live node state (Request 49)
       const isMega2 = (simState.activePreset === "mega2");
       const eff = getEffectivePartLayout(part);
       const w0 = eff.w0 || eff.w || 210;
@@ -491,7 +491,7 @@
       const errCol    = isMono ? "#0f172a" : (isLightSurface ? "#dc2626" : "#f43f5e");
       const warnCol   = isMono ? "#0f172a" : (isLightSurface ? "#b45309" : "#f59e0b");
 
-      // Compute inner symbol box bounds leaving margin for pin leads (IEC geometry, Permintaan 49)
+      // Compute inner symbol box bounds leaving margin for pin leads (IEC geometry, Request 49)
       const IEC = window.SIMIDE_IEC_SYMBOL || { lead: 16, header: 56, textPin: 28, textTag: 39, textName: 28, textMin: 20, charW: 16.8 };
       const bx = IEC.lead;
       const by = IEC.lead;
@@ -774,7 +774,7 @@
           ${isStructureBox ? `<rect data-iec-structure-box="1" x="${bx - 6}" y="${by - 6}" width="${bw + 12}" height="${bh + 12}" fill="none" stroke="${boxStroke}" stroke-width="0.9" stroke-dasharray="14 4 2 4"/>` : ""}
           <!-- Outer IEC 60617 / EPLAN Function Block Frame (Pure Line Style — No Black Background) -->
           <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="2.5" fill="none" stroke="${boxStroke}" stroke-width="${isSelected ? '2.0' : '1.4'}"/>
-          <!-- Header: device tag 3.5 mm + function text 2.5 mm (IEC 61082 / ISO 3098, Permintaan 49) -->
+          <!-- Header: device tag 3.5 mm + function text 2.5 mm (IEC 61082 / ISO 3098, Request 49) -->
           <title>${simideH(part.id)}</title>
           <line x1="${bx}" y1="${by + IEC.header}" x2="${bx + bw}" y2="${by + IEC.header}" stroke="${boxStroke}" stroke-width="0.9"/>
           <text x="${bx + 8}" y="${by + IEC.header / 2 + IEC.textTag * 0.35}" fill="${desigCol}" font-family="monospace" font-weight="bold" font-size="${IEC.textTag}">${simideH(desig.code)}</text>

@@ -1,4 +1,4 @@
-// SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Permintaan 133)
+// SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
 // Purpose:
 //   1. window.simideTwin — ONE client for the host "firmware twin" (bridge /sim/hostfw/*, P132). Owners ("canvas" =

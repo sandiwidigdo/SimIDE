@@ -1,7 +1,7 @@
 # SimIDE — UI & UX Rulebook (mandatory, all agents)
 
 > Detailed UI/UX rules for SimIDE, benchmarked on top-tier electrical CAD (EPLAN Electric P8, ELCAD / AUCOPLAN,
-> AutoCAD Electrical, SolidWorks Electrical) — Permintaan 127, 2 Dec 2026.
+> AutoCAD Electrical, SolidWorks Electrical) — Request 127, 2 Dec 2026.
 > **Relationship:** this file is the *rulebook* (principles, tokens, interaction and behaviour rules).
 > `docs/UI_STYLE_RULES.md` holds the *component specs* already enforced (menubar, dialog, popover pixel values,
 > language & glossary §5). If the two disagree, `UI_STYLE_RULES.md` wins for a concrete value; update both in the same session.

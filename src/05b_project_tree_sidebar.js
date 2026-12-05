@@ -1010,7 +1010,7 @@
                   }
                 });
               }
-              // diagram.json schema v2 (Permintaan 35): pages are sheets; Paper Layouts are converted into pages once.
+              // diagram.json schema v2 (Request 35): pages are sheets; Paper Layouts are converted into pages once.
               // Layouts kept only in the browser (never saved into diagram.json) are converted too.
               if (typeof window.simideMigrateDiagram === "function") {
                 if (!(Number(parsed.schema_version) >= 2) && !Array.isArray(parsed.layouts) && Array.isArray(node.layouts) && node.layouts.length) {

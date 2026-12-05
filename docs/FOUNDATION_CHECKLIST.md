@@ -1,36 +1,36 @@
-# Checklist "Fondasi selesai" (Definition of Done fondasi) — SimIDE
+# "Foundation done" checklist (Definition of Done for the foundation) — SimIDE
 
-Fondasi dianggap **selesai** hanya bila semua butir di bawah tercentang dan dibuktikan (perintah/QA/hash), bukan catatan.
-Keputusan yang mengikat: [`docs/adr/`](adr/README.md). Item roadmap: `SIMIDE_ROADMAP_RESUME.md` §2-N.
-Setelah semua tercentang, item CLEAN sisa (5b/6b/9b) dikerjakan di atas fondasi ini tanpa mengulang fondasi.
+The foundation is considered **done** only when every item below is checked and proven (command/QA/hash), not by notes.
+Binding decisions: [`docs/adr/`](adr/README.md). Roadmap items: `SIMIDE_ROADMAP_RESUME.md` §2-N.
+Once everything is checked, the remaining CLEAN items (5b/6b/9b) are done on top of this foundation without redoing the foundation.
 
-## Fase 0 — Keputusan
-- [x] ADR-0001..0004 ditulis dan `Accepted` (FND-0, FND-A1..A4).
-- [x] Checklist ini ada dan dirujuk dari `CLAUDE.md`/`AGENTS.md`.
+## Phase 0 — Decisions
+- [x] ADR-0001..0004 written and `Accepted` (FND-0, FND-A1..A4).
+- [x] This checklist exists and is referenced from `CLAUDE.md`/`AGENTS.md`.
 
-## Fase 1 — Version control & otomatisasi dasar
-- [x] Repo privat GitHub + salinan kerja `~/Developer/SimIDE`; Drive hanya cermin lewat `tools/sync_drive.py` (FND-1).
-- [x] Aturan branch per tugas + tag rilis tertulis dan dipakai; `main` dilindungi (merge hanya bila CI hijau) (FND-1).
-- [x] CI: QA statis + `tests_js` + `tests/` berjalan otomatis di setiap push/PR; gagal = merge diblok (FND-2).
-- [x] Formatter JS + Python, `.editorconfig`, pre-commit hook (format + lint + cek secret) (FND-4).
-- [x] Versi alat dikunci di repo: lockfile devtools, `.nvmrc`/`engines`, `pyproject.toml`, versi Python & esbuild (FND-5).
+## Phase 1 — Version control & basic automation
+- [x] Private GitHub repo + working copy `~/Developer/SimIDE`; Drive is only a mirror via `tools/sync_drive.py` (FND-1).
+- [x] Per-task branch rule + release tags written down and in use; `main` protected (merge only when CI is green) (FND-1).
+- [x] CI: static QA + `tests_js` + `tests/` run automatically on every push/PR; failure = merge blocked (FND-2).
+- [x] JS + Python formatter, `.editorconfig`, pre-commit hook (format + lint + secret check) (FND-4).
+- [x] Tool versions pinned in the repo: devtools lockfile, `.nvmrc`/`engines`, `pyproject.toml`, Python & esbuild versions (FND-5).
 
-## Fase 2 — Uji yang bisa dipercaya
-- [ ] Suite runtime berjalan headless tanpa navigasi manual agen, di lokal dan CI (FND-3).
-- [ ] Gerbang Python setara JS: ruff aturan luas (C901, B, UP) + format + cek tipe, dengan ratchet (FND-6).
-- [ ] Uji integrasi endpoint bridge `b50`–`b80`; cakupan naik dan dijaga S5.25 (FND-7).
-- [ ] Uji performa stabil (relatif terhadap baseline / diulang) dan dipisah dari gerbang utama; anggaran ukuran bundel + startup (FND-8).
-- [ ] Fixture data proyek per `schema_version` dibuka + di-upgrade di setiap QA (ADR-0004).
+## Phase 2 — Tests that can be trusted
+- [ ] The runtime suite runs headless without manual navigation by the agent, locally and in CI (FND-3).
+- [ ] Python gate on par with JS: broad ruff rules (C901, B, UP) + format + type check, with a ratchet (FND-6).
+- [ ] Integration tests for the `b50`–`b80` bridge endpoints; coverage goes up and is guarded by S5.25 (FND-7).
+- [ ] Stable performance tests (relative to a baseline / repeated) and separated from the main gate; bundle size + startup budget (FND-8).
+- [ ] Project data fixtures per `schema_version` opened + upgraded in every QA run (ADR-0004).
 
-## Fase 3 — Arsitektur, keamanan, rilis, dokumen
-- [ ] Cutover esbuild: seluruh `src` ES module, tanpa linker buatan sendiri, tanpa `?v=` manual (ADR-0002, FND-12).
-- [ ] Ratchet strict aktif untuk seluruh kode; `src/modules` 0 error strict (ADR-0003).
-- [ ] Deteksi kode mati + duplikat dengan ratchet (FND-9).
-- [ ] Pemindaian secret + audit dependensi + SAST di CI; model ancaman bridge tertulis; token lama sudah dirotasi (FND-10).
-- [ ] `LICENSE` + NOTICE/SBOM pihak ketiga (FND-11).
-- [ ] Versi semver + `CHANGELOG` + tag rilis; versi aset = hash isi (FND-12).
-- [ ] QA berjalan juga di Windows (FND-13).
-- [ ] Log terstruktur lokal + penanganan crash bridge/desktop (FND-14).
-- [ ] Satu sumber aturan agen (`AGENTS.md`); aturan berlaku dipisah dari riwayat (ADR/CHANGELOG) (FND-15).
-- [ ] `CONTRIBUTING`, diagram arsitektur ringkas (C4), dokumen besar dirampingkan (FND-16).
-- [ ] Laporan & banner QA dibangkitkan otomatis dari hasil QA (FND-17).
+## Phase 3 — Architecture, security, release, documents
+- [ ] esbuild cutover: all of `src` as ES modules, no homemade linker, no manual `?v=` (ADR-0002, FND-12).
+- [ ] Strict ratchet active for all code; `src/modules` has 0 strict errors (ADR-0003).
+- [ ] Dead code + duplicate detection with a ratchet (FND-9).
+- [ ] Secret scanning + dependency audit + SAST in CI; bridge threat model written; old token already rotated (FND-10).
+- [ ] `LICENSE` + third-party NOTICE/SBOM (FND-11).
+- [ ] Semver version + `CHANGELOG` + release tag; asset version = content hash (FND-12).
+- [ ] QA also runs on Windows (FND-13).
+- [ ] Local structured logs + bridge/desktop crash handling (FND-14).
+- [ ] A single source of agent rules (`AGENTS.md`); current rules separated from history (ADR/CHANGELOG) (FND-15).
+- [ ] `CONTRIBUTING`, a concise architecture diagram (C4), large documents slimmed down (FND-16).
+- [ ] QA reports & banners generated automatically from QA results (FND-17).

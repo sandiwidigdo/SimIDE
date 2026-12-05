@@ -171,7 +171,7 @@ function convertLegacyLayouts(d, notes) {
     notes.push(`layout "${clean(lay.name, 60)}" -> page ${pg.id} (${pg.viewports.length} viewport(s))`);
   });
   if (!(layouts.length || d.active_layout_id || d.layouts_file)) return;
-  d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Permintaan 35); kept for two releases, not used." };
+  d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Request 35); kept for two releases, not used." };
   delete d.layouts; delete d.active_layout_id; delete d.layouts_file;
   if (d.node_manifest && typeof d.node_manifest === "object") delete d.node_manifest.layouts_file;
 }
@@ -193,7 +193,7 @@ export function migrateDiagram(obj) {
   return { diagram: d, changed: true, readOnly: false, from, notes };
 }
 
-// Annotative text (Permintaan 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
+// Annotative text (Request 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
 // text of the DRAWING is drawn k times its size to print at the same size on every page. SVG strings only.
 export function scaleSvgText(str, k) {
   const f = Number(k);
@@ -204,7 +204,7 @@ export function scaleSvgText(str, k) {
     .replace(/font-size:\s*([0-9.]+)px/g, (m, v) => `font-size:${sc(v)}px`);
 }
 
-// Page background (Permintaan 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
+// Page background (Request 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
 export const PAGE_BG_PRESETS = [
   { id: "white", label: "White", color: "#ffffff" }, { id: "cream", label: "Cream paper", color: "#fdf6e3" },
   { id: "grey", label: "Light grey", color: "#f1f5f9" }, { id: "blueprint", label: "Blueprint blue", color: "#0b2a4a" }

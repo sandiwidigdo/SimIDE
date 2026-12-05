@@ -1,30 +1,30 @@
-# ADR-0001 — Git + GitHub privat sebagai sumber kebenaran, Drive sebagai cermin
+# ADR-0001 — Private Git + GitHub as the source of truth, Drive as a mirror
 
-- **Status:** Accepted — 5 Des 2026 (user: "A1. Pakai GitHub"; P157–P158)
+- **Status:** Accepted — 5 Dec 2026 (user: "A1. Use GitHub"; P157–P158)
 - **Roadmap:** FND-A1, FND-1
 
-## Konteks
-- Folder Google Drive dipakai langsung sebagai folder kerja; riwayat hanya arsip `logs_sim_archive/_prev_*`.
-- Beberapa agen (Claude, Codex, Gemini, Cowork) mengedit Drive bersamaan → bentrok dan salinan konflik.
-- Git di dalam folder yang disinkronkan Drive mudah rusak (`index.lock`, objek setengah tersinkron, salinan konflik).
-- Salinan kerja git sementara di `/tmp` memuat secret asli (token bot Telegram) di riwayatnya.
+## Context
+- The Google Drive folder is used directly as the working folder; history is only the `logs_sim_archive/_prev_*` archive.
+- Several agents (Claude, Codex, Gemini, Cowork) edit Drive at the same time → conflicts and conflict copies.
+- Git inside a Drive-synced folder is easily corrupted (`index.lock`, half-synced objects, conflict copies).
+- A temporary git working copy in `/tmp` contains a real secret (the Telegram bot token) in its history.
 
-## Keputusan
-1. Sumber kebenaran = repo git **`~/Developer/SimIDE`** (di luar Drive) dengan remote privat **`github.com/sandiwidigdo/SimIDE`**, branch utama `main`.
-2. Semua edit, commit, dan push terjadi di repo. Folder Drive = **cermin rilis**, diisi hanya lewat
-   `python3 -B tools/sync_drive.py . "<folder Drive>" <tag> <base> --apply` (arsip `_prev_`, cek sha256, menolak bila file Drive diubah pihak lain).
-3. Riwayat GitHub **dimulai baru** (commit awal `619f665`); riwayat lama tidak di-push.
-4. Secret tidak pernah di-commit: `.gitignore` memuat `dashboard_config.json` asli, `projects/logs_sim/`, `projects/exports_pdf/`, `*.bak`; contoh konfigurasi ada di `assets/examples/**/dashboard_config.example.json`.
-5. Satu tugas = satu branch (`<agen>/<id-roadmap>-<ringkas>`), digabung ke `main` hanya bila gerbang QA hijau (ditegakkan CI, FND-2).
+## Decision
+1. Source of truth = the git repo **`~/Developer/SimIDE`** (outside Drive) with the private remote **`github.com/sandiwidigdo/SimIDE`**, main branch `main`.
+2. All edits, commits, and pushes happen in the repo. The Drive folder = **release mirror**, filled only via
+   `python3 -B tools/sync_drive.py . "<folder Drive>" <tag> <base> --apply` (`_prev_` archive, sha256 check, refuses when a Drive file was changed by someone else).
+3. GitHub history **starts fresh** (initial commit `619f665`); the old history is not pushed.
+4. Secrets are never committed: `.gitignore` covers the real `dashboard_config.json`, `projects/logs_sim/`, `projects/exports_pdf/`, `*.bak`; example configuration lives in `assets/examples/**/dashboard_config.example.json`.
+5. One task = one branch (`<agent>/<roadmap-id>-<summary>`), merged into `main` only when the QA gate is green (enforced by CI, FND-2).
 
-## Konsekuensi
-- (+) Riwayat permanen, bisa rollback per commit; bentrok multi-agen diselesaikan lewat branch/merge.
-- (+) Membuka CI (FND-2) dan review sebelum merge.
-- (−) Dua lokasi: agen yang membuka folder Drive harus pindah ke repo (aturan ditulis di `CLAUDE.md`/`AGENTS.md`).
-- (−) Kode tersimpan di layanan luar (privat); push butuh internet. Aplikasi tetap 100 % offline.
-- (−) Token Telegram lama tetap ada di Drive/arsip → wajib dirotasi user di BotFather (§3 roadmap).
+## Consequences
+- (+) Permanent history, rollback per commit; multi-agent conflicts are resolved through branches/merges.
+- (+) Opens up CI (FND-2) and review before merge.
+- (−) Two locations: an agent that opens the Drive folder must switch to the repo (rule written in `CLAUDE.md`/`AGENTS.md`).
+- (−) Code is stored on an external service (private); pushing needs internet. The app remains 100% offline.
+- (−) The old Telegram token still exists in Drive/archives → the user must rotate it in BotFather (§3 of the roadmap).
 
-## Alternatif yang ditolak
-- Git di dalam folder Drive — risiko korupsi `.git`, bentrok tidak selesai.
-- Git lokal + `git bundle` di Drive tanpa remote — tanpa CI remote/PR.
-- Tetap tanpa git — tanpa riwayat permanen dan CI.
+## Rejected alternatives
+- Git inside the Drive folder — risk of `.git` corruption, conflicts never resolved.
+- Local git + `git bundle` in Drive without a remote — no remote CI/PR.
+- Staying without git — no permanent history and no CI.

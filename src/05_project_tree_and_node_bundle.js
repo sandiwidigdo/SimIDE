@@ -1580,7 +1580,7 @@
     if (nameEl) nameEl.textContent = _pmState.active_project_name || "SimIDE Projects (default)";
     if (pathEl) pathEl.textContent = _pmState.project_file || _pmState.active_project_dir || "-";
     if (badgeEl) {
-      // Permintaan 51: a project folder holds only the user's files; the default one is <SimIDE>/projects
+      // Request 51: a project folder holds only the user's files; the default one is <SimIDE>/projects
       badgeEl.textContent = (_pmState.is_default ? "Default" : (_pmState.is_external ? "External Folder" : "Project Folder")) +
         (_pmState.layout === "nested" ? " · old layout" : "");
       badgeEl.className = _pmState.is_external
@@ -1601,7 +1601,7 @@
     }
     var recentHost = document.getElementById("pmRecentList");
     if (recentHost) {
-      // The default project folder is always offered first (Permintaan 51)
+      // The default project folder is always offered first (Request 51)
       var recentList = _pmState.recent_projects.slice();
       if (_pmState.default_project_dir && !recentList.some(function (it) { return it.path === _pmState.default_project_dir; })) {
         recentList.unshift({ path: _pmState.default_project_dir, name: "SimIDE Projects (default)" });
@@ -2427,7 +2427,7 @@
       .join(" ");
   }
 
-  // Help reads parts from the PART LIBRARY only (Permintaan 49): WOKWI_NATIVE_PIN_INFO / WOKWI_DIRECT_NATURAL_SIZES for
+  // Help reads parts from the PART LIBRARY only (Request 49): WOKWI_NATIVE_PIN_INFO / WOKWI_DIRECT_NATURAL_SIZES for
   // Wokwi-family parts, otherwise PART_CATALOG_SPECS (src/02). A part added to the library appears in Help with its
   // real Wiring drawing, IEC symbol and pin table — no Help code change needed.
   function hwPartSource(partKey) {
@@ -2577,7 +2577,7 @@
     }
   }
 
-  // Code example generated from the part's OWN pins (Permintaan 49): power pins are listed as wiring notes, every
+  // Code example generated from the part's OWN pins (Request 49): power pins are listed as wiring notes, every
   // signal pin gets a constant + pinMode by role (inputs read, outputs driven, buses noted) so a new library part has a
   // part-specific example without new Help code.
   function buildFallbackCodeExample(partKey, pins) {
@@ -2821,7 +2821,7 @@
     setTimeout(function () { btn.textContent = orig; }, 1200);
   };
 
-  // Desktop OS-Adaptive Titlebar / Menu Bar Adapter (macOS AppKit live traffic lights + Windows Win32/DWM Segoe Fluent/MDL2 + Snap Layouts, Permintaan 57 & 58)
+  // Desktop OS-Adaptive Titlebar / Menu Bar Adapter (macOS AppKit live traffic lights + Windows Win32/DWM Segoe Fluent/MDL2 + Snap Layouts, Request 57 & 58)
   window.simideSetWindowMaximized = function (isMaximized) {
     try {
       var bMax = document.getElementById("btnWinMax");
@@ -2847,7 +2847,7 @@
 
       if (metrics.platform === "Darwin" && metrics.macos_transparent_titlebar !== false) {
         if (wc) wc.classList.add("hidden");
-        // Permintaan 59: in full screen macOS hides the traffic lights — no spacer then
+        // Request 59: in full screen macOS hides the traffic lights — no spacer then
         if (metrics.fullscreen) {
           if (sp) sp.classList.add("hidden");
           if (sep) sep.classList.add("hidden");
@@ -2925,7 +2925,7 @@
       window.simideApplyOsTitlebarMetrics(metrics);
 
       if (info.platform === "Windows") {
-        window.__simideNativeShell = "windows-pywebview"; // Permintaan 60: Row 1 drag / double-click below
+        window.__simideNativeShell = "windows-pywebview"; // Request 60: Row 1 drag / double-click below
         var bMin = document.getElementById("btnWinMin");
         var bMax = document.getElementById("btnWinMax");
         var bCls = document.getElementById("btnWinClose");
@@ -2958,7 +2958,7 @@
     }
   });
 
-  // Permintaan 59: native macOS shell (SimIDE.app, WKWebView). The window's title bar is transparent and full-size, so
+  // Request 59: native macOS shell (SimIDE.app, WKWebView). The window's title bar is transparent and full-size, so
   // Row 1 IS the title bar: the app pushes live traffic-light metrics here and Row 1 asks the window to drag / zoom.
   function nativeWin(cmd) {
     try { window.webkit.messageHandlers.simideWindow.postMessage({ cmd: cmd }); return true; } catch (e) { return false; }

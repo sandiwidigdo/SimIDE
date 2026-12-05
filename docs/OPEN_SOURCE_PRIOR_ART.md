@@ -1,21 +1,21 @@
-# SimIDE — Open-Source Prior Art (survei proyek sejenis)
+# SimIDE — Open-Source Prior Art (survey of similar projects)
 
-> Aturan: `docs/WORKING_METHOD.md` §2 butir 7. Cek lisensi & fitur langsung di repositori sebelum memakai kode.
-> Status "perlu cek" = belum diverifikasi dari repositori aslinya.
+> Rule: `docs/WORKING_METHOD.md` §2 item 7. Check the license and features directly in the repository before using any code.
+> Status "needs check" = not yet verified against the original repository.
 
-## Tujuan: firmware MCU berjalan universal (twin / emulator) — survei 2 Des 2026 (P134)
+## Goal: universal MCU firmware execution (twin / emulator) — survey 2 Dec 2026 (P134)
 
-| Proyek | Pendekatan | Lisensi (status) | Relevansi untuk SimIDE |
+| Project | Approach | License (status) | Relevance for SimIDE |
 |---|---|---|---|
-| [EpoxyDuino](https://github.com/bxparks/EpoxyDuino) | Arduino API dikompilasi untuk Linux/macOS (sama dengan firmware twin SimIDE) | perlu cek (tidak tampil di hasil pencarian) | Referensi utama untuk shim core & library; README sendiri: banyak library pihak ketiga tidak terkompilasi, beda ukuran `int` 16/32-bit. |
-| [pschatzmann/Arduino-Emulator](https://github.com/pschatzmann/Arduino-Emulator) | Arduino API di Windows/Linux/macOS (C++) | perlu cek | Pembanding untuk dukungan Windows (twin saat ini butuh clang++/g++). |
-| [wokwi/avr8js](https://github.com/wokwi/avr8js) | Emulator CPU AVR (instruksi) di JavaScript, inti simulator wokwi.com | MIT | Kandidat **mode emulasi biner** untuk Uno/Mega: menjalankan `.hex` hasil arduino-cli 100% offline di browser, tanpa shim library, timing akurat. |
-| [Velxio](https://github.com/davidmonterocrespo24/velxio) | Simulator multi-board self-hosted: AVR (avr8js), RP2040 (rp2040js), ESP32 (fork QEMU), WiFi/MQTT lewat NAT | AGPLv3 + lisensi komersial | Bukti bahwa arsitektur "avr8js + rp2040js + QEMU ESP32" berhasil; jangan vendor kodenya (AGPL), pakai sebagai referensi desain. Catatan dokumennya: core arduino-esp32 2.0.17 vs 3.x (konflik versi, perlu cek). |
-| [Espressif QEMU](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32/api-guides/tools/qemu.html) | Emulasi ESP32 (CPU, memori, sebagian periferal), `idf.py qemu` | GPL (QEMU) | Sudah dideteksi bridge (`find_espressif_qemu_binary`); WiFi tidak terkonfirmasi di versi resmi. |
-| [SimulIDE](https://simulide.com/) | Simulator sirkuit real-time + MCU (AVR via simavr, PIC via gpsim) | GPL-3.0 / AGPLv3 (sumber berbeda, perlu cek) | Referensi untuk efek sirkuit live & model elektrik sederhana (solver); proses terpisah saja. |
+| [EpoxyDuino](https://github.com/bxparks/EpoxyDuino) | Arduino API compiled for Linux/macOS (same as the SimIDE twin firmware) | needs check (not shown in search results) | Main reference for core and library shims; its own README: many third-party libraries do not compile, and `int` size differs (16/32-bit). |
+| [pschatzmann/Arduino-Emulator](https://github.com/pschatzmann/Arduino-Emulator) | Arduino API on Windows/Linux/macOS (C++) | needs check | Comparison for Windows support (the twin currently needs clang++/g++). |
+| [wokwi/avr8js](https://github.com/wokwi/avr8js) | AVR CPU (instruction) emulator in JavaScript, core of the wokwi.com simulator | MIT | Candidate for a **binary emulation mode** for Uno/Mega: runs the `.hex` built by arduino-cli 100% offline in the browser, no library shims, accurate timing. |
+| [Velxio](https://github.com/davidmonterocrespo24/velxio) | Self-hosted multi-board simulator: AVR (avr8js), RP2040 (rp2040js), ESP32 (QEMU fork), WiFi/MQTT via NAT | AGPLv3 + commercial license | Proof that the "avr8js + rp2040js + QEMU ESP32" architecture works; do not vendor its code (AGPL), use it as a design reference. Note from its docs: arduino-esp32 core 2.0.17 vs 3.x (version conflict, needs check). |
+| [Espressif QEMU](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32/api-guides/tools/qemu.html) | ESP32 emulation (CPU, memory, some peripherals), `idf.py qemu` | GPL (QEMU) | Already detected by the bridge (`find_espressif_qemu_binary`); WiFi is not confirmed in the official version. |
+| [SimulIDE](https://simulide.com/) | Real-time circuit + MCU simulator (AVR via simavr, PIC via gpsim) | GPL-3.0 / AGPLv3 (different sources, needs check) | Reference for live circuit effects and simple electrical models (solver); separate process only. |
 
-**Kesimpulan sementara:** firmware twin (kompilasi host + shim) = pendekatan EpoxyDuino; cepat dan universal untuk logika, tetapi butuh shim per library.
-Untuk akurasi tingkat biner (AVR) **avr8js (MIT)** paling cocok di-vendor; ESP32 tetap lewat QEMU sebagai proses terpisah.
-Usulan lanjutan dicatat di `SIMIDE_ROADMAP_RESUME.md` (TWIN-ALL, EMU-AVR8JS) — PENDING APPROVAL.
+**Interim conclusion:** twin firmware (host compilation + shims) = the EpoxyDuino approach; fast and universal for logic, but needs a shim per library.
+For binary-level accuracy (AVR), **avr8js (MIT)** is the best fit to vendor; ESP32 stays on QEMU as a separate process.
+Follow-up proposals are recorded in `SIMIDE_ROADMAP_RESUME.md` (TWIN-ALL, EMU-AVR8JS) — PENDING APPROVAL.
 
-**Pembaruan 2 Des 2026 (P136):** avr8js 0.21.1 dipakai (vendor offline `assets/vendor/avr8js/`, lisensi MIT dicek dari paket npm resmi, sha1 tarball cocok dengan registri). Konfigurasi ATmega2560 (vektor, USART1–3, ruang data +0x100) ditulis SimIDE sendiri karena paket hanya membawa tabel ATmega328P.
+**Update 2 Dec 2026 (P136):** avr8js 0.21.1 is used (offline vendor `assets/vendor/avr8js/`, MIT license checked from the official npm package, tarball sha1 matches the registry). The ATmega2560 configuration (vectors, USART1–3, data space +0x100) was written by SimIDE itself because the package only ships the ATmega328P table.

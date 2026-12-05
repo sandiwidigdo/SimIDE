@@ -478,7 +478,7 @@
       }
     };
 
-    // Permintaan 56: a sub-assembly page still carrying the generated title ("Page 1 — Main Circuit") is named after the
+    // Request 56: a sub-assembly page still carrying the generated title ("Page 1 — Main Circuit") is named after the
     // sub-assembly, so its title block / PDF bookmark say what the page shows.
     window.simideNameSubAssemblyPages = function (hostPart) {
       const sub = hostPart && hostPart.sub_schematic;

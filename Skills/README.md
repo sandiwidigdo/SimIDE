@@ -1,36 +1,36 @@
-# SimIDE Skills — pengetahuan bersama semua agen
+# SimIDE Skills — shared knowledge for all agents
 
-Folder ini berisi **skill yang diturunkan dari pengembangan SimIDE**: cara yang sudah terbukti untuk membangun fitur atau
-mengatasi issue. Dipakai bersama oleh **semua agen** (Claude Code, Codex, Cursor, Gemini, Windsurf, …) dan bisa dibawa ke proyek lain.
-Satu skill = satu folder `Skills/<nama-skill>/SKILL.md`.
+This folder holds **skills derived from developing SimIDE**: proven ways to build a feature or
+fix an issue. Shared by **all agents** (Claude Code, Codex, Cursor, Gemini, Windsurf, …) and portable to other projects.
+One skill = one folder `Skills/<nama-skill>/SKILL.md`.
 
-## Cara memakai
-- **Sebelum** mengerjakan fitur atau issue: cari skill yang relevan di indeks di bawah, baca `SKILL.md`-nya, ikuti langkahnya.
-- Claude Code: `python3 tools/build_skills_bundle.py` (dan QA S5.14 `--check`) **otomatis** menyalin skill yang baru/berubah ke
-  skill pribadi `~/.claude/skills` (P151; `--no-install` atau `SIMIDE_NO_PERSONAL_SKILLS=1` untuk melewati); agen lain membaca file di folder ini langsung.
-- **Claude chat / Project / Cowork (P153, opsi A + C):** claude.ai tidak membaca folder ini. Build dan QA S5.14 menyiapkan
-  **antrean unggah** di luar proyek (`<app data>/SimIDE/claude_ai_skills/pending/<nama>.zip`, isi `<nama>/SKILL.md`) untuk tiap skill
-  yang berubah sejak unggahan terakhir; lihat `python3 tools/build_skills_bundle.py --upload-status`.
-  - **A (manual):** unggah zip di claude.ai → Settings → Capabilities → Skills, lalu `--mark-uploaded <nama>…` (atau `all`).
-  - **C (keputusan user P154):** agen **tidak** mengunggah sendiri. Bila antrean tidak kosong, agen mengirim zip di folder
-    `pending/` ke user (beserta daftar nama); user mengunggahnya sendiri lewat Chrome — pilih semua zip sekaligus dan **Replace**
-    untuk tiap skill yang sudah ada (Replace all, jangan membandingkan satu per satu). Setelah user mengonfirmasi, agen menjalankan
-    `--mark-uploaded <nama>…`. Akun claude.ai bersama: sebutkan perubahan ke user di laporan.
-  - Prosedur C belum pernah dijalankan (status di roadmap SKILL-SYNC); setelah run pertama yang terbukti, jadikan skill.
-- Skill khusus proyek (aturan keras, anti-regresi) tetap di `.claude/skills/simide-engineering-guardrails/` — **bukan** bagian folder ini.
+## How to use
+- **Before** working on a feature or issue: look for a relevant skill in the index below, read its `SKILL.md`, and follow its steps.
+- Claude Code: `python3 tools/build_skills_bundle.py` (and QA S5.14 `--check`) **automatically** copies new/changed skills to the
+  personal skills in `~/.claude/skills` (P151; `--no-install` or `SIMIDE_NO_PERSONAL_SKILLS=1` to skip); other agents read the files in this folder directly.
+- **Claude chat / Project / Cowork (P153, option A + C):** claude.ai does not read this folder. The build and QA S5.14 prepare an
+  **upload queue** outside the project (`<app data>/SimIDE/claude_ai_skills/pending/<nama>.zip`, containing `<nama>/SKILL.md`) for each skill
+  changed since the last upload; see `python3 tools/build_skills_bundle.py --upload-status`.
+  - **A (manual):** upload the zip at claude.ai → Settings → Capabilities → Skills, then `--mark-uploaded <nama>…` (or `all`).
+  - **C (user decision P154):** the agent does **not** upload by itself. When the queue is not empty, the agent sends the zips in the
+    `pending/` folder to the user (with the list of names); the user uploads them via Chrome — select all zips at once and **Replace**
+    for each skill that already exists (Replace all, do not compare one by one). After the user confirms, the agent runs
+    `--mark-uploaded <nama>…`. Shared claude.ai account: mention the changes to the user in the report.
+  - Procedure C has never been run (status in the SKILL-SYNC roadmap); after the first proven run, turn it into a skill.
+- Project-specific skills (hard rules, anti-regression) stay in `.claude/skills/simide-engineering-guardrails/` — **not** part of this folder.
 
-## Aturan wajib (P117)
-1. **Setiap fitur baru yang berhasil** (QA hijau) **atau cara baru untuk memperbaiki issue** → **buat skill baru atau perbarui
-   skill yang ada** di folder ini pada sesi yang sama. Perbarui dulu bila topiknya sudah ada (jangan menggandakan).
-2. Skill ditulis **generik & portabel**: pola, langkah, verifikasi, dan jebakan (*gotchas*), dengan contoh dari SimIDE seperlunya.
-   Tanpa data user, nama orang, email, path absolut, token, atau isi proyek.
-3. Format: frontmatter `name` (= nama folder, huruf kecil-tanda hubung) dan `description` (≤ 1024 karakter: apa + kapan dipakai),
-   lalu bagian *When to Use*, *Steps*, *Verification*, *Gotchas*.
-4. Satu topik satu skill: bila sebuah pelajaran milik skill lain, tulis di skill itu dan beri rujukan, jangan disalin.
-5. Setelah menulis: `python3 tools/build_skills_bundle.py` (validasi + indeks di bawah + zip `SimIDE_Skills_Bundle.zip`).
-   QA **S5.14** gagal bila skill tidak valid, indeks atau zip basi.
+## Mandatory rules (P117)
+1. **Every new feature that succeeds** (QA green) **or new way to fix an issue** → **create a new skill or update
+   an existing one** in this folder in the same session. Update first when the topic already exists (do not duplicate).
+2. Skills are written **generic & portable**: patterns, steps, verification, and pitfalls (*gotchas*), with SimIDE examples where needed.
+   No user data, people's names, emails, absolute paths, tokens, or project contents.
+3. Format: frontmatter `name` (= folder name, lowercase-hyphen) and `description` (≤ 1024 characters: what + when to use),
+   then the sections *When to Use*, *Steps*, *Verification*, *Gotchas*.
+4. One topic, one skill: if a lesson belongs to another skill, write it in that skill and add a reference, do not copy it.
+5. After writing: `python3 tools/build_skills_bundle.py` (validation + the index below + the `SimIDE_Skills_Bundle.zip` zip).
+   QA **S5.14** fails if a skill is invalid or the index or zip is stale.
 
-## Indeks
+## Index
 <!-- skills-index:begin (generated by tools/build_skills_bundle.py) -->
 **27 skill.**
 

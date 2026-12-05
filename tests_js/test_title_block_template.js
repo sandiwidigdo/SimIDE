@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SimIDE — Node tests for src/03i (title block template, pure block): default template = the Permintaan 30 title
+// SimIDE — Node tests for src/03i (title block template, pure block): default template = the Request 30 title
 // block, normalisation (same rules as the bridge), values from the src/03g cells, SVG renderer (alignment, attributes,
 // shrink), hit test. No npm packages: `node tests_js/test_title_block_template.js`.
 "use strict";
@@ -57,7 +57,7 @@ const CTX = {
   date: "2026-11-21",
 };
 
-test("default template (Permintaan 73, ISO 7200 / EPLAN): 180 x 32 mm, frame + 14 cells, owner / doc no / location / approved / language as own fields", () => {
+test("default template (Request 73, ISO 7200 / EPLAN): 180 x 32 mm, frame + 14 cells, owner / doc no / location / approved / language as own fields", () => {
   const t = W.simideDefaultTitleBlockTemplate();
   assert.deepStrictEqual(plain([t.w, t.h, t.items.length, t.attributes.length]), [180, 32, 43, 5]);
   const keys = t.items
@@ -223,7 +223,7 @@ test("page frame uses the template size: 8 units per mm, bottom-right inside the
   assert.ok(svg.includes('<g data-simide-layer="title-block"></g>') && !svg.includes("A3 · P.1"));
 });
 
-test("strip template (Permintaan 74): same ISO 7200 fields, A4 landscape 287 x 20 mm, fit to the frame width, ISO 3098 text sizes", () => {
+test("strip template (Request 74): same ISO 7200 fields, A4 landscape 287 x 20 mm, fit to the frame width, ISO 3098 text sizes", () => {
   const t = W.simideStripTitleBlockTemplate();
   const n = W.simideNormalizeTitleBlockTemplate(t);
   assert.deepStrictEqual(plain([n.w, n.h, n.fit, n.items.length]), [287, 20, "width", 43]);

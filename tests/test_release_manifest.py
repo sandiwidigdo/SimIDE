@@ -34,7 +34,7 @@ class ReleaseManifestTest(unittest.TestCase):
             fh.write(text)
 
     def release(self, n, code):
-        self.put("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md", "".join(f"### Permintaan {i}\n" for i in range(1, n + 1)))
+        self.put("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md", "".join(f"### Request {i}\n" for i in range(1, n + 1)))
         self.put("src/a.js", code)
         rm.write(self.root)
 

@@ -1,4 +1,4 @@
-// SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Permintaan 119)
+// SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Request 119)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run a Web Bluetooth dashboard (plain HTML that calls navigator.bluetooth) inside SimIDE against a
 //   virtual ESP32 BLE peripheral built from the node's main firmware — no PC server, no radio, 100% offline.

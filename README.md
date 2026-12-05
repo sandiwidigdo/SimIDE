@@ -1,37 +1,37 @@
 # SimIDE — Microcontroller & IoT Simulation
 
-> **Untuk Semua Agen AI & Kolaborator Baru — Mulai Dari Sini:**
-> Ikuti urutan baca **3-Tier** di **`AGENTS.md`** (atau **`CLAUDE.md`** / **`GEMINI.md`**) agar langsung memahami aturan proyek tanpa boros token.
+> **For All AI Agents & New Collaborators — Start Here:**
+> Follow the **3-Tier** reading order in **`AGENTS.md`** (or **`CLAUDE.md`** / **`GEMINI.md`**) to understand the project rules right away without wasting tokens.
 
-## Titik Mulai Cepat (Tier 1 — Wajib Baca)
-1. **`AGENTS.md`** / **`CLAUDE.md`** — Indeks Master 3-Tier seluruh file `.md`, Resume Protocol, dan Roadmap Resume Protocol.
-2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** — Aturan engineering keras, gerbang QA (`node run_full_simide_qa.js`), protokol Drive anti-duplikat, dan daftar anti-regresi.
-3. **`SIMIDE_WORK_CHECKPOINT.md`** — Status pekerjaan terakhir yang sedang/baru dikerjakan.
-4. **`SIMIDE_ROADMAP_RESUME.md`** — **Satu-satunya referensi resmi** seluruh rencana, konsep, dan ide yang belum diimplementasikan (wajib diperbarui setiap ada perubahan ide/konsep/status; dilarang mengeksekusi item `PENDING APPROVAL` tanpa persetujuan user). Versi baca untuk manusia: `SIMIDE_ROADMAP_RESUME.html`.
-5. **`docs/WORKING_METHOD.md`** — cara kerja wajib semua agen.
+## Quick Start (Tier 1 — Required reading)
+1. **`AGENTS.md`** / **`CLAUDE.md`** — 3-Tier master index of all `.md` files, Resume Protocol, and Roadmap Resume Protocol.
+2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** — Hard engineering rules, QA gate (`node run_full_simide_qa.js`), anti-duplicate Drive protocol, and the anti-regression list.
+3. **`SIMIDE_WORK_CHECKPOINT.md`** — Status of the work most recently in progress or just finished.
+4. **`SIMIDE_ROADMAP_RESUME.md`** — **The single official reference** for all plans, concepts, and ideas not yet implemented (must be updated whenever an idea/concept/status changes; executing `PENDING APPROVAL` items without the user's approval is forbidden). Human-readable version: `SIMIDE_ROADMAP_RESUME.html`.
+5. **`docs/WORKING_METHOD.md`** — mandatory working method for all agents.
 
-## Cari Kode & Referensi (Tier 2 & 3)
-* **Cari kode cepat:** buka `docs/CODE_MAP.md`, lalu `grep -n <simbol> docs/CODE_INDEX.md` (jangan baca penuh `CODE_INDEX.md` ±192 KB).
-* **Aturan gambar & UI (wajib sebelum mengubah skematik / UI):** `docs/IEC_SCHEMATIC_RULES.md`, `docs/UI_STYLE_RULES.md`.
-* **Dokumen domain (baca sesuai topik):** `docs/COMPONENTS_AND_WIRING.md`, `docs/CAD_LAYOUT_AND_SUBASSEMBLY.md`, `docs/ESP32_EMULATION.md`, `docs/QA_AUDIT_REPORT.md`.
-* **Arsip historis (*grep-only*, jangan baca penuh di awal):** `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md`, `docs/ARCHITECTURE.md`, `docs/SIMIDE_TASK_PROGRESS.md`.
+## Finding Code & References (Tier 2 & 3)
+* **Quick code lookup:** open `docs/CODE_MAP.md`, then `grep -n <symbol> docs/CODE_INDEX.md` (do not read `CODE_INDEX.md` in full, ±192 KB).
+* **Drawing & UI rules (required before changing schematics / UI):** `docs/IEC_SCHEMATIC_RULES.md`, `docs/UI_STYLE_RULES.md`.
+* **Domain documents (read per topic):** `docs/COMPONENTS_AND_WIRING.md`, `docs/CAD_LAYOUT_AND_SUBASSEMBLY.md`, `docs/ESP32_EMULATION.md`, `docs/QA_AUDIT_REPORT.md`.
+* **Historical archive (*grep-only*, do not read in full up front):** `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md`, `docs/ARCHITECTURE.md`, `docs/SIMIDE_TASK_PROGRESS.md`.
 
-## Peta folder
+## Folder map
 
-| Path | Isi | Catatan |
+| Path | Contents | Notes |
 | :--- | :--- | :--- |
-| `simide_studio_modular.html` + `src/` | **Sumber UI** (HTML shell + modul JS/CSS `00`…`06`) | Edit di sini. Peta modul → `docs/CODE_MAP.md` |
-| `simide_studio.html` | Bundel satu file **hasil build** (`python3 build_simide_bundle.py`) | Jangan diedit, jangan dibaca (diabaikan `.ignore`) |
-| `simide_bridge.py` | Server lokal `/sim/*` (token, file proyek, dashboard) | |
-| `simide_desktop.py` | Aplikasi desktop (WKWebView macOS / WebView2 Windows), membangun `SimIDE.app` | |
-| `start_simide.command` / `.bat`, `SimIDE.app`, `Start SimIDE.app` | Cara menjalankan SimIDE (semua dipakai user) | |
-| `run_full_simide_qa.js` + `qa/` | Gerbang QA; `qa/` = suite runtime di browser (R…) | `tests/` = uji bridge Python, `tests_js/` = uji unit Node |
-| `tools/` | `build_code_index.js` (→ `docs/CODE_INDEX.md`), `build_roadmap_html.py` (→ `SIMIDE_ROADMAP_RESUME.html`), `build_skills_bundle.py` (skill bersama → indeks + zip), `release_manifest.py` (penjaga rollback, → `release_manifest.json`; `--write` sebelum sinkron, QA S5.13) | |
-| `docs/` | Semua dokumentasi non-onboarding (aturan IEC/UI, arsitektur, log, progress, QA) | |
-| `assets/` | Ikon, contoh (`examples/`), template title block, pustaka vendor JS offline (`vendor/`) | |
-| `vendor_packages/` | Paket Python offline untuk dashboard | Diabaikan pencarian |
-| `custom_parts_library.json` | Pustaka part/macro buatan user | Katalog board/part bawaan ada di `src/02` (`WOKWI_BOARDS`, `WOKWI_NATIVE_PIN_INFO`, `PART_CATALOG_SPECS`) |
-| `Skills/` + `SimIDE_Skills_Bundle.zip` | **Skill bersama semua agen** (P117): cara terbukti membangun fitur / memperbaiki issue; indeks & aturan di `Skills/README.md`; zip = hasil build | Wajib dibuat/diperbarui setelah fitur sukses atau perbaikan baru (`tools/build_skills_bundle.py`) |
-| `projects/` | **Data user** (system, diagram.json, firmware, workspace_tree.json) | Jangan diubah tanpa salinan + hash + arsip |
-| `logs_sim_archive/` | Arsip `_prev_<tag>_*` versi lama (protokol Drive) | Riwayat, bukan sumber kebenaran; diabaikan pencarian |
+| `simide_studio_modular.html` + `src/` | **UI source** (HTML shell + JS/CSS modules `00`…`06`) | Edit here. Module map → `docs/CODE_MAP.md` |
+| `simide_studio.html` | Single-file bundle, **build output** (`python3 build_simide_bundle.py`) | Do not edit, do not read (ignored by `.ignore`) |
+| `simide_bridge.py` | Local `/sim/*` server (token, project files, dashboard) | |
+| `simide_desktop.py` | Desktop app (WKWebView macOS / WebView2 Windows), builds `SimIDE.app` | |
+| `start_simide.command` / `.bat`, `SimIDE.app`, `Start SimIDE.app` | Ways to run SimIDE (all used by the user) | |
+| `run_full_simide_qa.js` + `qa/` | QA gate; `qa/` = runtime suites in the browser (R…) | `tests/` = Python bridge tests, `tests_js/` = Node unit tests |
+| `tools/` | `build_code_index.js` (→ `docs/CODE_INDEX.md`), `build_roadmap_html.py` (→ `SIMIDE_ROADMAP_RESUME.html`), `build_skills_bundle.py` (shared skills → index + zip), `release_manifest.py` (rollback guard, → `release_manifest.json`; `--write` before sync, QA S5.13) | |
+| `docs/` | All non-onboarding documentation (IEC/UI rules, architecture, log, progress, QA) | |
+| `assets/` | Icons, examples (`examples/`), title block templates, offline JS vendor libraries (`vendor/`) | |
+| `vendor_packages/` | Offline Python packages for the dashboard | Ignored by search |
+| `custom_parts_library.json` | User-made part/macro library | Built-in board/part catalogs live in `src/02` (`WOKWI_BOARDS`, `WOKWI_NATIVE_PIN_INFO`, `PART_CATALOG_SPECS`) |
+| `Skills/` + `SimIDE_Skills_Bundle.zip` | **Shared skills for all agents** (P117): proven ways to build features / fix issues; index & rules in `Skills/README.md`; zip = build output | Must be created/updated after a successful feature or new fix (`tools/build_skills_bundle.py`) |
+| `projects/` | **User data** (system, diagram.json, firmware, workspace_tree.json) | Do not change without a copy + hash + archive |
+| `logs_sim_archive/` | `_prev_<tag>_*` archive of old versions (Drive protocol) | History, not a source of truth; ignored by search |
 

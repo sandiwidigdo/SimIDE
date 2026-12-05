@@ -1,32 +1,32 @@
-# ADR-0002 — esbuild + ES module untuk seluruh kode (migrasi sekaligus)
+# ADR-0002 — esbuild + ES modules for the entire codebase (single migration)
 
-- **Status:** Accepted — 5 Des 2026 (user: "A2. Esbuild untuk seluruh kode sekaligus"; P157)
-- **Roadmap:** FND-A2 (menuntaskan juga CLEAN-7)
+- **Status:** Accepted — 5 Dec 2026 (the user: "A2. Esbuild for the whole codebase at once"; P157)
+- **Roadmap:** FND-A2 (also completes CLEAN-7)
 
-## Konteks
-- 36 file `src/*.js` dimuat sebagai `<script>` klasik yang berbagi satu scope global (±690 `window.X` antar-file).
-- Inti murni (8 modul) sudah ES module di `src/modules/*.mjs`, di-link oleh alat buatan sendiri `tools/build_esm_modules.py`
-  (subset ESM, tanpa sourcemap/minify) ke `src/00b_esm_modules.gen.js`.
-- Distribusi wajib tetap **satu file HTML offline** (`simide_studio.html`) yang berjalan di WKWebView `file://` dan WebView2.
-- `?v=` cache-buster ditulis manual.
+## Context
+- 36 `src/*.js` files are loaded as classic `<script>` tags that share one global scope (±690 `window.X` across files).
+- The pure core (8 modules) is already ES modules in `src/modules/*.mjs`, linked by the in-house tool `tools/build_esm_modules.py`
+  (an ESM subset, no sourcemap/minify) into `src/00b_esm_modules.gen.js`.
+- Distribution must remain a **single offline HTML file** (`simide_studio.html`) that runs in WKWebView `file://` and WebView2.
+- The `?v=` cache-buster is written manually.
 
-## Keputusan
-1. Bundler = **esbuild** (biner tunggal, offline; dipasang per OS di devtools di luar repo/Drive, versi dikunci).
-2. **Seluruh** `src/*.js` diubah menjadi ES module dengan `import`/`export` eksplisit dalam **satu migrasi** di branch khusus
-   (`migrate/esbuild`), satu titik masuk; hasil esbuild (format IIFE, satu file) di-inline ke `simide_studio.html` oleh build.
-3. `window.X` hanya untuk API publik yang sengaja dibuka (QA/desktop bridge); daftarnya eksplisit dan diuji.
-4. `tools/build_esm_modules.py`, `src/00b_esm_modules.gen.js`, dan `?v=` manual dihapus setelah cutover; versi aset = hash isi.
-5. Cutover ke `main` hanya setelah: QA penuh hijau, pembanding perilaku lama-vs-baru (uji unit + suite runtime + bundel dibuka
-   dengan proyek contoh), dan uji di SimIDE desktop macOS + Windows.
+## Decision
+1. The bundler = **esbuild** (a single binary, offline; installed per OS in the devtools outside the repo/Drive, version pinned).
+2. **All** `src/*.js` are converted into ES modules with explicit `import`/`export` in **one migration** on a dedicated branch
+   (`migrate/esbuild`), one entry point; the esbuild output (IIFE format, single file) is inlined into `simide_studio.html` by the build.
+3. `window.X` only for intentionally exposed public APIs (QA/desktop bridge); the list is explicit and tested.
+4. `tools/build_esm_modules.py`, `src/00b_esm_modules.gen.js`, and the manual `?v=` are removed after cutover; the asset version = content hash.
+5. Cutover to `main` only after: full QA green, an old-vs-new behavior comparator (unit tests + runtime suites + the bundle opened
+   with the sample project), and tests on SimIDE desktop macOS + Windows.
 
-## Konsekuensi
-- (+) Alat standar industri: sintaks ESM penuh, sourcemap, minify, tree-shaking, build cepat; membuka opsi file `.ts` (ADR-0003).
-- (+) Dependensi antar-file eksplisit → global dan urutan muat tidak lagi rapuh; CLEAN-7 selesai sekaligus.
-- (−) Migrasi besar sekaligus: risiko regresi tinggi; `main` tetap pada kode lama sampai cutover (fitur baru selama migrasi ditahan atau di-rebase).
-- (−) Biner per OS (macOS arm64/x64, Windows x64) harus diunduh sekali dan dikunci versinya.
-- (−) Peta kode, `CODE_INDEX`, gerbang QA S5.x yang membaca urutan `<script>` harus diperbarui bersamaan.
+## Consequences
+- (+) Industry-standard tooling: full ESM syntax, sourcemaps, minify, tree-shaking, fast builds; opens the option of `.ts` files (ADR-0003).
+- (+) Explicit dependencies between files → globals and load order are no longer fragile; CLEAN-7 is completed at the same time.
+- (−) A large one-shot migration: high regression risk; `main` stays on the old code until cutover (new features during the migration are held or rebased).
+- (−) Per-OS binaries (macOS arm64/x64, Windows x64) must be downloaded once and version-pinned.
+- (−) The code map, `CODE_INDEX`, and the QA S5.x gates that read the `<script>` order must be updated together.
 
-## Alternatif yang ditolak
-- Tetap linker buatan sendiri — dirawat sendiri, subset ESM.
-- Hibrida bertahap (disarankan agen) — risiko lebih rendah, tetapi user memilih satu kali migrasi.
-- Vite/webpack — terlalu berat dan bergantung pada node_modules untuk aplikasi offline satu file.
+## Rejected alternatives
+- Keep the in-house linker — maintained by ourselves, an ESM subset.
+- Gradual hybrid (recommended by the agent) — lower risk, but the user chose a single migration.
+- Vite/webpack — too heavy and dependent on node_modules for an offline single-file app.

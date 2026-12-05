@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SimIDE — BLE virtual peripheral (src/04d): payload fields start from the firmware's own initial values
-// (#define, globals, enum members) instead of zeros (Permintaan 130). Run: node tests_js/test_ble_initial_values.js
+// (#define, globals, enum members) instead of zeros (Request 130). Run: node tests_js/test_ble_initial_values.js
 "use strict";
 const fs = require("fs"),
   path = require("path"),

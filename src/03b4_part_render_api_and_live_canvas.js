@@ -667,7 +667,7 @@
         layer.innerHTML = emptyPageHtml;
         simideLiveCanvasAdopt(layer, "empty-page", [], [], emptyPageHtml);
       } else {
-        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Permintaan 52: canvas = print palette on paper
+        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
         const partHtmlList = visibleCanvasParts.map(part => simideRenderPartElementHtml(part, { view: "canvas", interactive: true, cutPins, plotStyle: canvasPlotStyle }));
         layer.innerHTML = partHtmlList.join("");
         simideLiveCanvasAdopt(layer, "parts", visibleCanvasParts, partHtmlList);

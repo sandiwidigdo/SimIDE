@@ -1,4 +1,4 @@
-// SimIDE — offline part drawings (Permintaan 49). Loaded after src/02, before the renderers (src/03b).
+// SimIDE — offline part drawings (Request 49). Loaded after src/02, before the renderers (src/03b).
 // Drawings marked src 'wokwi-elements@1.9.2' are static SVG captures of the open-source @wokwi/elements package:
 //   MIT License, Copyright (c) 2020 Uri Shaked — https://github.com/wokwi/wokwi-elements (see assets/vendor/wokwi-elements/).
 // Drawings marked 'simide-drawn' (Pi Pico, ATtiny85, MAX7219 matrix — not in that package) are SimIDE's own.

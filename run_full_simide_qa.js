@@ -230,7 +230,7 @@ function staticSuites() {
   );
   check(
     "S2.7",
-    "macOS desktop window: the native SimIDE.app (WKWebView) has a transparent full-size title bar, a simideWindow drag/zoom handler and pushes traffic-light metrics; the page's Row 1 handles them (Permintaan 59)",
+    "macOS desktop window: the native SimIDE.app (WKWebView) has a transparent full-size title bar, a simideWindow drag/zoom handler and pushes traffic-light metrics; the page's Row 1 handles them (Request 59)",
     () => {
       const py = read("simide_desktop.py"),
         js = read("src/05_project_tree_and_node_bundle.js");
@@ -252,7 +252,7 @@ function staticSuites() {
   );
   check(
     "S2.9",
-    "Row 1 quick-access buttons use desktop-toolbar sizing: 32x28 px buttons, 18 px icons, 8 px gap, 38 px row that native title-bar metrics never shrink (Permintaan 62)",
+    "Row 1 quick-access buttons use desktop-toolbar sizing: 32x28 px buttons, 18 px icons, 8 px gap, 38 px row that native title-bar metrics never shrink (Request 62)",
     () => {
       const html = read("simide_studio_modular.html"),
         js = read("src/05_project_tree_and_node_bundle.js");
@@ -270,7 +270,7 @@ function staticSuites() {
   );
   check(
     "S2.12",
-    "UI language: every user-visible string is English, EPLAN register (docs/UI_STYLE_RULES.md §5; tools/ui_language_scan.js) (Permintaan 126)",
+    "UI language: every user-visible string is English, EPLAN register (docs/UI_STYLE_RULES.md §5; tools/ui_language_scan.js) (Request 126)",
     () => {
       const hits = require("./tools/ui_language_scan.js").scan();
       return hits.length
@@ -284,7 +284,7 @@ function staticSuites() {
   );
   check(
     "S2.13",
-    "offline CSS: every Tailwind arbitrary class used by the UI (z-[…], text-[…], min-w-[…], hover:bg-[…] …) is defined in src/01_offline_tailwind.css — an undefined class silently does nothing, e.g. a dialog without z-index hides behind the editor (tools/css_class_audit.js; docs/UI_UX_RULES.md; Permintaan 126/127)",
+    "offline CSS: every Tailwind arbitrary class used by the UI (z-[…], text-[…], min-w-[…], hover:bg-[…] …) is defined in src/01_offline_tailwind.css — an undefined class silently does nothing, e.g. a dialog without z-index hides behind the editor (tools/css_class_audit.js; docs/UI_UX_RULES.md; Request 126/127)",
     () => {
       const bad = require("./tools/css_class_audit.js").scan();
       return bad.length
@@ -299,7 +299,7 @@ function staticSuites() {
   );
   check(
     "S2.14",
-    "project open: sidebar shows 'Loading project…' until the active project's tree arrives (no built-in / previous cards), Browse uses the native OS folder dialog (/sim/fs/pick_folder) with the in-app browser only as fallback, no extra reload delay (Permintaan 128)",
+    "project open: sidebar shows 'Loading project…' until the active project's tree arrives (no built-in / previous cards), Browse uses the native OS folder dialog (/sim/fs/pick_folder) with the in-app browser only as fallback, no extra reload delay (Request 128)",
     () => {
       const js5 = read("src/05_project_tree_and_node_bundle.js"),
         js6 = read("src/06_cad_paper_layout_and_custom_parts.js"),
@@ -323,7 +323,7 @@ function staticSuites() {
   );
   check(
     "S2.15",
-    "PROJ-FILE-1: a project opens from its <Name>.sim project file (format simide-project v1, index of the project), native .sim file dialog, recents keep the file, and .sim files opened from Finder / Explorer reach the running window (open_request queue; macOS document type + openURLs, Windows HKCU association) (Permintaan 129)",
+    "PROJ-FILE-1: a project opens from its <Name>.sim project file (format simide-project v1, index of the project), native .sim file dialog, recents keep the file, and .sim files opened from Finder / Explorer reach the running window (open_request queue; macOS document type + openURLs, Windows HKCU association) (Request 129)",
     () => {
       const py = read("simide_bridge.py"),
         dk = read("simide_desktop.py"),
@@ -352,7 +352,7 @@ function staticSuites() {
   );
   check(
     "S2.16",
-    "BLE dashboard: the Server ▶ / ⋮ floating buttons are hidden while it runs (they covered the dashboard header / Connect), and payload fields start from the firmware's initial values instead of zeros (tests_js/test_ble_initial_values.js) (Permintaan 130)",
+    "BLE dashboard: the Server ▶ / ⋮ floating buttons are hidden while it runs (they covered the dashboard header / Connect), and payload fields start from the firmware's initial values instead of zeros (tests_js/test_ble_initial_values.js) (Request 130)",
     () => {
       const js5 = read("src/05_project_tree_and_node_bundle.js"),
         js4d = read("src/04d_ble_virtual.js");
@@ -367,7 +367,7 @@ function staticSuites() {
   );
   check(
     "S2.17",
-    "Start Simulation: compile status is kept in the project (<project>/.simide/compile_status.json, key = sha256(board, file, code)) and reused for unchanged firmware — /sim/compile no longer forces a rebuild; Verify forces one; a progress panel with elapsed / estimated time shows while a real compile runs (Permintaan 131)",
+    "Start Simulation: compile status is kept in the project (<project>/.simide/compile_status.json, key = sha256(board, file, code)) and reused for unchanged firmware — /sim/compile no longer forces a rebuild; Verify forces one; a progress panel with elapsed / estimated time shows while a real compile runs (Request 131)",
     () => {
       const py = read("simide_bridge.py"),
         js5 = read("src/05_project_tree_and_node_bundle.js"),
@@ -390,7 +390,7 @@ function staticSuites() {
   );
   check(
     "S2.25",
-    "Dot speed follows the estimated current (EveryCircuit style): part draw from its own parameters (currentA / current_mA / powerW + volt) or a typical figure per type and state, supply / 0 V conductors carry the sum of everything downstream (KCL, bucks convert by voltage at 90 %), speed is logarithmic in mA, wires without current show no dots, power labels show the current (Permintaan 139)",
+    "Dot speed follows the estimated current (EveryCircuit style): part draw from its own parameters (currentA / current_mA / powerW + volt) or a typical figure per type and state, supply / 0 V conductors carry the sum of everything downstream (KCL, bucks convert by voltage at 90 %), speed is logarithmic in mA, wires without current show no dots, power labels show the current (Request 139)",
     () => {
       const js = read("src/04e_live_circuit_fx.js");
       const miss = [
@@ -408,7 +408,7 @@ function staticSuites() {
   );
   check(
     "S2.24",
-    "Current dots flow steadily one way (EveryCircuit style): overlay wire / dot paths are persistent elements keyed by conductor, and every dot animation is anchored to the document clock (startTime 0) so canvas re-renders never restart it; one dot spacing per animation cycle (Permintaan 138)",
+    "Current dots flow steadily one way (EveryCircuit style): overlay wire / dot paths are persistent elements keyed by conductor, and every dot animation is anchored to the document clock (startTime 0) so canvas re-renders never restart it; one dot spacing per animation cycle (Request 138)",
     () => {
       const js = read("src/04e_live_circuit_fx.js"),
         css = read("src/01_offline_tailwind.css");
@@ -425,7 +425,7 @@ function staticSuites() {
   );
   check(
     "S2.23",
-    "Live FX on real projects: rail-named supply pins (VOUT_5V, V5_MCU …) are supplies, power / 0 V conductors carry current from the upstream source (adapter > buck > terminal > MCU) whenever the circuit runs, relay COM follows the closed contact (NO on / NC off), bus lines between modules are drawn as data, MCU pins the firmware never sets up are marked 'not used by firmware' (Permintaan 137)",
+    "Live FX on real projects: rail-named supply pins (VOUT_5V, V5_MCU …) are supplies, power / 0 V conductors carry current from the upstream source (adapter > buck > terminal > MCU) whenever the circuit runs, relay COM follows the closed contact (NO on / NC off), bus lines between modules are drawn as data, MCU pins the firmware never sets up are marked 'not used by firmware' (Request 137)",
     () => {
       const js = read("src/04e_live_circuit_fx.js");
       const miss = ["const isSupplyPin", "const powerRank", "const BUS_RE", 'wired("NC")', "not used by firmware"].filter(
@@ -436,7 +436,7 @@ function staticSuites() {
   );
   check(
     "S2.22",
-    "EMU-AVR8JS: avr8js (MIT) vendored offline in assets/vendor/avr8js with VENDOR.json; /sim/avr/hex compiles the real .hex; src/04f runs ATmega2560 / ATmega328P binaries in a Web Worker (Mega vectors, USART0-3, TWI RTC, pull-ups, echo sensors); the Settings engine selector picks Firmware twin or AVR emulator, the emulator is the automatic fallback for AVR, and the old synthesized avr8 program never runs next to real firmware (Permintaan 136)",
+    "EMU-AVR8JS: avr8js (MIT) vendored offline in assets/vendor/avr8js with VENDOR.json; /sim/avr/hex compiles the real .hex; src/04f runs ATmega2560 / ATmega328P binaries in a Web Worker (Mega vectors, USART0-3, TWI RTC, pull-ups, echo sensors); the Settings engine selector picks Firmware twin or AVR emulator, the emulator is the automatic fallback for AVR, and the old synthesized avr8 program never runs next to real firmware (Request 136)",
     () => {
       const js = read("src/04f_avr_emulator.js"),
         js4e = read("src/04e_live_circuit_fx.js"),
@@ -476,7 +476,7 @@ function staticSuites() {
   );
   check(
     "S2.21",
-    "TWIN-ALL: one firmware twin per MCU of the node (main + companion), bridge keeps many twins and routes UART bytes between linked ports, links made from ports opened at the same baud, WiFi / WebServer / HTTPClient / mDNS / ESP-IDF shims stay on this computer (LAN names → 127.0.0.1, public hosts refused), real pure-software Arduino libraries compiled from the user's library folder (Permintaan 135)",
+    "TWIN-ALL: one firmware twin per MCU of the node (main + companion), bridge keeps many twins and routes UART bytes between linked ports, links made from ports opened at the same baud, WiFi / WebServer / HTTPClient / mDNS / ESP-IDF shims stay on this computer (LAN names → 127.0.0.1, public hosts refused), real pure-software Arduino libraries compiled from the user's library folder (Request 135)",
     () => {
       const js = read("src/04e_live_circuit_fx.js"),
         py = read("simide_bridge.py");
@@ -505,7 +505,7 @@ function staticSuites() {
   );
   check(
     "S2.20",
-    "Firmware twin is universal across boards: shims for Wire, U8g2/U8x8 (display text → Canvas OLED), RTClib, EEPROM, avr/wdt, avr/pgmspace, board A-pins (Mega / Uno / ESP32 / C3), Serial1-3, pulseIn fed by Canvas ultrasonic sensors; switch-to-0 V contacts read LOW when ON; the Canvas effects fall back to the behavioural pin states when no twin runs (Permintaan 134)",
+    "Firmware twin is universal across boards: shims for Wire, U8g2/U8x8 (display text → Canvas OLED), RTClib, EEPROM, avr/wdt, avr/pgmspace, board A-pins (Mega / Uno / ESP32 / C3), Serial1-3, pulseIn fed by Canvas ultrasonic sensors; switch-to-0 V contacts read LOW when ON; the Canvas effects fall back to the behavioural pin states when no twin runs (Request 134)",
     () => {
       const js = read("src/04e_live_circuit_fx.js"),
         py = read("simide_bridge.py"),
@@ -532,7 +532,7 @@ function staticSuites() {
   );
   check(
     "S2.19",
-    "Live circuit effects: ▶ Start Simulation runs the shared firmware twin (src/04e window.simideTwin, owners canvas / ble), its GPIO outputs drive relay / MOSFET / fan / LED / generated operator panel attrs (restored on stop), and the Canvas overlay #simideLiveFx shows conductor voltage colours, moving current dots and live pin labels in Wiring + Schematic (Permintaan 133)",
+    "Live circuit effects: ▶ Start Simulation runs the shared firmware twin (src/04e window.simideTwin, owners canvas / ble), its GPIO outputs drive relay / MOSFET / fan / LED / generated operator panel attrs (restored on stop), and the Canvas overlay #simideLiveFx shows conductor voltage colours, moving current dots and live pin labels in Wiring + Schematic (Request 133)",
     () => {
       const js = read("src/04e_live_circuit_fx.js"),
         js4 = read("src/04_json_sync_and_firmware_sim.js"),
@@ -563,7 +563,7 @@ function staticSuites() {
   );
   check(
     "S2.18",
-    "BLE dashboard runs the real firmware logic: the node .ino is built for this computer against assets/hostsim shims (firmware twin, /sim/hostfw/*), dashboard writes reach the firmware onWrite callback, firmware notifies reach the dashboard, Canvas inputs feed digitalRead / DS18B20; behavioral auto-ack only as fallback (Permintaan 132)",
+    "BLE dashboard runs the real firmware logic: the node .ino is built for this computer against assets/hostsim shims (firmware twin, /sim/hostfw/*), dashboard writes reach the firmware onWrite callback, firmware notifies reach the dashboard, Canvas inputs feed digitalRead / DS18B20; behavioral auto-ack only as fallback (Request 132)",
     () => {
       const py = read("simide_bridge.py"),
         js = read("src/04d_ble_virtual.js"),
@@ -593,7 +593,7 @@ function staticSuites() {
   );
   check(
     "S2.10",
-    "canvas never takes a native selection: -webkit-user-select on every select-none rule and the whole #schematicViewport (WebKit / macOS app), selectstart / dragstart blocked, Esc clears the selection (Permintaan 66)",
+    "canvas never takes a native selection: -webkit-user-select on every select-none rule and the whole #schematicViewport (WebKit / macOS app), selectstart / dragstart blocked, Esc clears the selection (Request 66)",
     () => {
       const css = read("src/01_offline_tailwind.css"),
         js = read("src/03d_canvas_component_popovers.js");
@@ -609,7 +609,7 @@ function staticSuites() {
   );
   check(
     "S2.8",
-    "launchers install Python automatically (Windows: x64 Python, never win-arm64, winget / python.org; macOS: Homebrew / python.org) and the Windows window keeps its native frame with Row 1 as title bar (drag + double-click) (Permintaan 60)",
+    "launchers install Python automatically (Windows: x64 Python, never win-arm64, winget / python.org; macOS: Homebrew / python.org) and the Windows window keeps its native frame with Row 1 as title bar (drag + double-click) (Request 60)",
     () => {
       const bat = read("start_simide.bat"),
         cmd = read("start_simide.command"),
@@ -637,7 +637,7 @@ function staticSuites() {
         [js, "api.window_start_drag"],
       ];
       const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-      // the window procedure must never run Python (GIL / Invoke deadlock = "Not Responding", Permintaan 60)
+      // the window procedure must never run Python (GIL / Invoke deadlock = "Not Responding", Request 60)
       if (/GWLP_WNDPROC|SetWindowLongPtrW?\b[^\n]*-4/.test(py))
         miss.push("Python WNDPROC subclass (GWLP_WNDPROC) is back — use the C# hook");
       if (bat.indexOf("\r\n") === -1) miss.push("start_simide.bat must use CRLF line endings");
@@ -831,13 +831,13 @@ function staticSuites() {
       const m = all[all.length - 1];
       return m ? toNum(m[1], m[2], m[3]) : NaN;
     };
-    const head = doc.match(/Status Ringkasan Saat Ini \(([^)]*)\)/);
-    if (!head) return "header 'Status Ringkasan Saat Ini (<tanggal>)' not found";
+    const head = doc.match(/Current Status Summary \(([^)]*)\)/);
+    if (!head) return "header 'Current Status Summary (<date>)' not found";
     const batches = [...doc.matchAll(/\[DONE\] Batch (?:\d+ – Batch )?(\d+) \(([^)]*)\)/g)].map((m) => ({
       n: Number(m[1]),
       d: lastDate(m[2]),
     }));
-    if (!batches.length) return "no '[DONE] Batch N (<tanggal>)' lines found";
+    if (!batches.length) return "no '[DONE] Batch N (<date>)' lines found";
     const maxN = Math.max(...batches.map((b) => b.n));
     const maxD = Math.max(...batches.map((b) => b.d).filter((d) => !Number.isNaN(d)));
     const problems = [];
@@ -846,13 +846,13 @@ function staticSuites() {
     if (range && Number(range[1]) !== maxN) problems.push(`intro says Batch 1–${range[1]} but the latest is Batch ${maxN}`);
     return problems.length ? problems.join("; ") : true;
   });
-  // Summaries at the TOP of long documents drift when only the end is appended (Permintaan 34).
+  // Summaries at the TOP of long documents drift when only the end is appended (Request 34).
   const htmlV = (() => {
     const m = read("simide_studio_modular.html").match(/src\/[^"']+\?v=([^"'&]+)/);
     return m ? m[1] : "";
   })();
   const qaStatus = (txt) => {
-    const m = txt.match(/LULUS — (\d+) PASS · (\d+) FAIL · (\d+) WARN · (\d+) SKIP\*\*[^\n]*?cache-buster `([^`]+)`/);
+    const m = txt.match(/PASSED — (\d+) PASS · (\d+) FAIL · (\d+) WARN · (\d+) SKIP\*\*[^\n]*?cache-buster `([^`]+)`/);
     return m ? { pass: +m[1], fail: +m[2], v: m[5] } : null;
   };
   check("S5.7", "QA_AUDIT_REPORT.md top banner = latest QA result in docs/SIMIDE_TASK_PROGRESS.md and the current ?v= cache-buster", () => {
@@ -861,15 +861,15 @@ function staticSuites() {
     const report = read("docs/QA_AUDIT_REPORT.md");
     const banner = qaStatus(report.split("\n").slice(0, 8).join("\n"));
     const progress = qaStatus(read("docs/SIMIDE_TASK_PROGRESS.md"));
-    if (!banner) return "no 'LULUS — N PASS · … cache-buster `v`' banner in the first lines of docs/QA_AUDIT_REPORT.md";
-    if (!progress) return "no 'LULUS — N PASS · … cache-buster `v`' status in docs/SIMIDE_TASK_PROGRESS.md";
+    if (!banner) return "no 'PASSED — N PASS · … cache-buster `v`' banner in the first lines of docs/QA_AUDIT_REPORT.md";
+    if (!progress) return "no 'PASSED — N PASS · … cache-buster `v`' status in docs/SIMIDE_TASK_PROGRESS.md";
     const problems = [];
     if (banner.pass !== progress.pass || banner.v !== progress.v)
       problems.push(`report banner says ${banner.pass} PASS (${banner.v}) but progress says ${progress.pass} PASS (${progress.v})`);
     if (progress.v !== htmlV) problems.push(`progress cache-buster ${progress.v} != HTML ?v=${htmlV}`);
-    const results = [...report.matchAll(/\*\*Hasil\*\*: (\d+) PASS/g)];
+    const results = [...report.matchAll(/\*\*Result\*\*: (\d+) PASS/g)];
     if (results.length && +results[results.length - 1][1] !== banner.pass)
-      problems.push(`last 'Hasil' section says ${results[results.length - 1][1]} PASS, banner says ${banner.pass}`);
+      problems.push(`last 'Result' section says ${results[results.length - 1][1]} PASS, banner says ${banner.pass}`);
     return problems.length ? problems.join("; ") : true;
   });
   // P140: the text around the numbers drifted while the numbers stayed right — date, last request and order are checked too.
@@ -897,6 +897,18 @@ function staticSuites() {
     november: 10,
     des: 11,
     desember: 11,
+    dec: 11,
+    december: 11,
+    may: 4,
+    aug: 7,
+    august: 7,
+    oct: 9,
+    october: 9,
+    january: 0,
+    february: 1,
+    march: 2,
+    june: 5,
+    july: 6,
   };
   const idDate = (t) => {
     const m = /(\d{1,2}) ([A-Za-z]+) (\d{4})/.exec(t || "");
@@ -922,22 +934,20 @@ function staticSuites() {
           problems.push(`progress: Batch ${b.n} follows Batch ${batches[i - 1].n} (must ascend, append new batches at the end)`);
       });
       const lastDate = Math.max(...batches.map((b) => b.d || 0));
-      const roadDate = idDate((/Tanggal Pembaruan Terakhir:\*\* ([^\n]+)/.exec(sec1) || [])[1]);
-      if (!roadDate || roadDate < lastDate)
-        problems.push("roadmap §1 'Tanggal Pembaruan Terakhir' is older than the newest progress batch");
-      const roadPass = /Status QA Gate v2:\*\* \*\*(\d+) PASS/.exec(sec1);
+      const roadDate = idDate((/Last Updated:\*\* ([^\n]+)/.exec(sec1) || [])[1]);
+      if (!roadDate || roadDate < lastDate) problems.push("roadmap §1 'Last Updated' is older than the newest progress batch");
+      const roadPass = /QA Gate v2 Status:\*\* \*\*(\d+) PASS/.exec(sec1);
       if (!roadPass || !banner || +roadPass[1] !== banner.pass)
         problems.push(`roadmap §1 QA says ${roadPass ? roadPass[1] : "?"} PASS, banner says ${banner ? banner.pass : "?"}`);
-      const roadReq = /Baseline Implementasi:\*\* Permintaan (\d+)[^\n]*\?v=([^`]+)`/.exec(sec1);
+      const roadReq = /Implementation Baseline:\*\* Request (\d+)[^\n]*\?v=([^`]+)`/.exec(sec1);
       if (!roadReq || roadReq[2] !== htmlV) problems.push(`roadmap §1 baseline ?v=${roadReq ? roadReq[2] : "?"} != HTML ?v=${htmlV}`);
-      const banReq = /\(terakhir: Permintaan (\d+)\)/.exec(head),
-        banDate = idDate((/Status Audit Terakhir \(([^,)]+)/.exec(head) || [])[1]);
+      const banReq = /\(latest: Request (\d+)\)/.exec(head),
+        banDate = idDate((/Latest Audit Status \(([^,)]+)/.exec(head) || [])[1]);
       if (!banReq || !roadReq || banReq[1] !== roadReq[1])
         problems.push(
-          `QA banner '(terakhir: Permintaan ${banReq ? banReq[1] : "?"})' != roadmap baseline Permintaan ${roadReq ? roadReq[1] : "?"}`,
+          `QA banner '(latest: Request ${banReq ? banReq[1] : "?"})' != roadmap baseline Request ${roadReq ? roadReq[1] : "?"}`,
         );
-      if (!banDate || banDate < lastDate)
-        problems.push("QA banner 'Status Audit Terakhir (date …)' is older than the newest progress batch");
+      if (!banDate || banDate < lastDate) problems.push("QA banner 'Latest Audit Status (date …)' is older than the newest progress batch");
       return problems.length ? problems.join("; ") : true;
     },
   );
@@ -1210,7 +1220,7 @@ function staticSuites() {
         : true;
     },
   );
-  check("S5.8", "context log Bab 1 (map) and Bab 3 (ownership) name every loaded src module, tools/ and the protocol files", () => {
+  check("S5.8", "context log Chapter 1 (map) and Chapter 3 (ownership) name every loaded src module, tools/ and the protocol files", () => {
     if (!exists("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md")) return "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md missing";
     const log = read("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md");
     const sec = (start, end) => {
@@ -1221,14 +1231,14 @@ function staticSuites() {
     };
     const bab1 = sec("## 1. ", "## 2. "),
       bab3 = sec("## 3. ", null);
-    if (!bab1 || !bab3) return "Bab 1 ('## 1. …') or Bab 3 ('## 3. …') not found";
+    if (!bab1 || !bab3) return "Chapter 1 ('## 1. …') or Chapter 3 ('## 3. …') not found";
     const need = mods
       .map((m) => path.basename(m.rel))
       .concat(["tools/build_code_index.js", "CLAUDE.md", "AGENTS.md", "SIMIDE_WORK_CHECKPOINT.md"]);
     const problems = [];
     [
-      ["Bab 1", bab1],
-      ["Bab 3", bab3],
+      ["Chapter 1", bab1],
+      ["Chapter 3", bab3],
     ].forEach(([name, txt]) => {
       const miss = need.filter((n) => !txt.includes(n));
       if (miss.length) problems.push(`${name} misses ${miss.join(", ")}`);
@@ -1277,7 +1287,7 @@ function staticSuites() {
       "AGENTS.md": /RESUME PROTOCOL/,
       "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md": /RESUME PROTOCOL/,
       ".claude/skills/simide-engineering-guardrails/SKILL.md": /RESUME PROTOCOL/,
-      "SIMIDE_WORK_CHECKPOINT.md": /## Sedang dikerjakan[\s\S]*## Riwayat/,
+      "SIMIDE_WORK_CHECKPOINT.md": /## In progress[\s\S]*## History/,
     };
     const bad = Object.keys(need).filter((f) => !exists(f) || !need[f].test(read(f)));
     return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
@@ -1285,7 +1295,7 @@ function staticSuites() {
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");
-    const missingSec = ["ROADMAP RESUME PROTOCOL", "## 1. Baseline Aktif", "## 2. Daftar Rencana", "PENDING APPROVAL"].filter(
+    const missingSec = ["ROADMAP RESUME PROTOCOL", "## 1. Active Baseline", "## 2. List of Plans", "PENDING APPROVAL"].filter(
       (s) => !rm.includes(s),
     );
     if (missingSec.length) return `SIMIDE_ROADMAP_RESUME.md misses: ${missingSec.join(", ")}`;

@@ -1,72 +1,72 @@
-# Dokumentasi Komponen Wokwi, Pengabelan & Simulasi HIL — SimIDE
+# Wokwi Components, Wiring & HIL Simulation Documentation — SimIDE
 
-> **Aturan Pemeliharaan Dokumen:** Perbarui dokumen ini setiap kali menambah komponen baru ke `WOKWI_NATIVE_PIN_INFO`, mengubah logika routing kabel (`renderSchematicWires`), atau menambah evaluasi periferal di `evaluateCanvasHardwarePeripherals`.
-
----
-
-## 1. Mesin Komponen `@wokwi/elements` (100% Offline)
-
-SimIDE merender komponen elektronik menggunakan bundel lokal `@wokwi/elements` (di `src/03_canvas_svg_and_wiring.js`) dilengkapi *fallback* SVG *offline* yang presisi apabila *custom element* belum terdefinisi.
-
-- **Katalog Pin (`WOKWI_NATIVE_PIN_INFO`)**: Berisi **54 definisi komponen** (MCU, display OLED/LCD/TFT/LED Matrix/7-Segment, sensor DHT22/HC-SR04/MPU6050/PIR/Gas/HX711/NTC/Flame/Photoresistor, aktuator Servo/Stepper/Buzzer/Relay, input Keypad/Encoder/Joystick/Switch/Potentiometer, serta IC logika & SD Card).
-- **Dimensi Alami (`WOKWI_DIRECT_NATURAL_SIZES`)**: Berisi **70 entri** ukuran natural (`w × h`) agar skala visual komponen di kanvas cocok 1:1 dengan koordinat `pinInfo`.
-- **Mode Penempatan Pin (Menu Three Dots `⋮`)**:
-  - **Actual Part Pin (`pinPlacementMode = "actual"`)**: Pin menempel langsung pada titik kaki/lubang fisik komponen (`isExactXY: true` via `getWokwiDirectEffectiveLayout`).
-  - **Bounding Box (`pinPlacementMode = "bbox"`)**: Pin ditempatkan di tepi kotak pembatas (*bounding box*) untuk tampilan skematik klasik.
+> **Document Maintenance Rule:** Update this document whenever a new component is added to `WOKWI_NATIVE_PIN_INFO`, the wire routing logic (`renderSchematicWires`) is changed, or peripheral evaluation is added in `evaluateCanvasHardwarePeripherals`.
 
 ---
 
-## 2. Interaksi Kanvas, Z-Index & Prioritas Klik Kabel vs. Part
+## 1. The `@wokwi/elements` Component Engine (100% Offline)
 
-Agar komponen dan kabel tidak saling menghalangi saat diklik atau digeser:
+SimIDE renders electronic components using the local `@wokwi/elements` bundle (in `src/03_canvas_svg_and_wiring.js`), complemented by a precise *offline* SVG *fallback* when a *custom element* is not yet defined.
 
-1. **Susunan Layer (`src/01_offline_tailwind.css` & `simide_studio_modular.html`)**:
+- **Pin Catalog (`WOKWI_NATIVE_PIN_INFO`)**: Contains **54 component definitions** (MCUs, OLED/LCD/TFT/LED Matrix/7-Segment displays, DHT22/HC-SR04/MPU6050/PIR/Gas/HX711/NTC/Flame/Photoresistor sensors, Servo/Stepper/Buzzer/Relay actuators, Keypad/Encoder/Joystick/Switch/Potentiometer inputs, as well as logic ICs & SD Card).
+- **Natural Dimensions (`WOKWI_DIRECT_NATURAL_SIZES`)**: Contains **70 entries** of natural size (`w × h`) so that the visual scale of components on the canvas matches the `pinInfo` coordinates 1:1.
+- **Pin Placement Mode (Three Dots Menu `⋮`)**:
+  - **Actual Part Pin (`pinPlacementMode = "actual"`)**: Pins attach directly to the physical leg/hole point of the component (`isExactXY: true` via `getWokwiDirectEffectiveLayout`).
+  - **Bounding Box (`pinPlacementMode = "bbox"`)**: Pins are placed on the edge of the *bounding box* for a classic schematic look.
+
+---
+
+## 2. Canvas Interaction, Z-Index & Wire vs. Part Click Priority
+
+So that components and wires do not block each other when clicked or dragged:
+
+1. **Layer Stack (`src/01_offline_tailwind.css` & `simide_studio_modular.html`)**:
    - `.schem-part` (`part-visual-body`): `z-index: 10`
-   - `#schematicSvgLayer` (kabel): `z-index: 25`, `pointer-events: none !important`
-   - Terminal Pin (`[data-pin-key]`): `z-index: 30`–`40`
-2. **Hit-Testing Kabel Khusus Garis (`pointer-events: stroke`)**:
-   - `.wire-group` memakai `pointer-events: none !important`.
-   - `.wire-hit` (`stroke-width: 14`) dan `.wire-path` memakai `fill: none !important; pointer-events: stroke !important;` sehingga poligon transparan di dalam belokan kabel (seperti belokan U di sekitar ESP32-C3) **tidak** menangkap klik mouse.
-3. **Delegasi Prioritas Part (`findPartOrPinUnderClientPoint`)**:
-   - Ketika klik atau *mousedown* terjadi tepat di titik ujung kabel yang menyentuh pin/bodi part, `renderSchematicWires` memeriksa koordinat kursor secara berurutan:
-     1. Terminal Pin (`[data-pin-key]`) → memulai/menyelesaikan *routing* kabel.
-     2. Tombol Interaktif di dalam Part (`.schem-part button`) → memicu aksi tombol panel/OLED/Sub-Assembly.
-     3. Kotak Komponen (`.schem-part`) → memulai *drag* komponen atau membuka *popover* inspektor komponen.
-     4. Jika tidak berada di atas part/pin mana pun → membuka *Wire Popover* (Cut/Delete/Warna) atau menggeser segmen kabel.
+   - `#schematicSvgLayer` (wires): `z-index: 25`, `pointer-events: none !important`
+   - Pin Terminal (`[data-pin-key]`): `z-index: 30`–`40`
+2. **Line-Only Wire Hit-Testing (`pointer-events: stroke`)**:
+   - `.wire-group` uses `pointer-events: none !important`.
+   - `.wire-hit` (`stroke-width: 14`) and `.wire-path` use `fill: none !important; pointer-events: stroke !important;` so that transparent polygons inside wire bends (such as the U-bend around the ESP32-C3) do **not** capture mouse clicks.
+3. **Part Priority Delegation (`findPartOrPinUnderClientPoint`)**:
+   - When a click or *mousedown* occurs exactly at a wire end point touching a part pin/body, `renderSchematicWires` checks the cursor coordinates in order:
+     1. Pin Terminal (`[data-pin-key]`) → starts/finishes wire *routing*.
+     2. Interactive Button inside a Part (`.schem-part button`) → triggers the panel/OLED/Sub-Assembly button action.
+     3. Component Box (`.schem-part`) → starts a component *drag* or opens the component inspector *popover*.
+     4. If it is not over any part/pin → opens the *Wire Popover* (Cut/Delete/Colour) or drags the wire segment.
 
 ---
 
-## 3. Mesin Routing Kabel (`Auto-Arrange`, *Jump Bridges* & *T-Junction*)
+## 3. Wire Routing Engine (`Auto-Arrange`, *Jump Bridges* & *T-Junction*)
 
-- **Perhitungan Jalur (`computeAllArrangedWirePolylines`)**: Menghasilkan jalur ortogonal dengan jarak antar kabel (`wireSpacing`, default `12 px`) dan jarak aman dari bodi part (`partClearance`, default `26 px`) yang dapat diatur melalui *Arrange Settings Popover*.
-- **Jump Bridges (`⌒`)**: `buildSvgPathFromPolylineWithJumpBridges` otomatis menggambar lengkungan lompatan beradius `jumpRadius` (`5.5 px`) setiap kali segmen horizontal bersilangan dengan segmen vertikal dari *net* listrik yang berbeda.
-- **T-Junction (`●`)**: Mendeteksi sambungan kabel pada *net* yang sama dan menggambar titik simpul (*junction dot*).
-- **Wire Segment Drag**: Mengklik kabel memunculkan *handle* ungu di tengah tiap segmen horizontal/vertikal untuk digeser manual (`customRoute = true`).
+- **Path Computation (`computeAllArrangedWirePolylines`)**: Produces orthogonal paths with the wire spacing (`wireSpacing`, default `12 px`) and safe distance from the part body (`partClearance`, default `26 px`) that can be set through the *Arrange Settings Popover*.
+- **Jump Bridges (`⌒`)**: `buildSvgPathFromPolylineWithJumpBridges` automatically draws jump arcs with radius `jumpRadius` (`5.5 px`) whenever a horizontal segment crosses a vertical segment of a different electrical *net*.
+- **T-Junction (`●`)**: Detects wire joins on the same *net* and draws a *junction dot*.
+- **Wire Segment Drag**: Clicking a wire shows purple *handles* in the middle of each horizontal/vertical segment for manual dragging (`customRoute = true`).
 
 ---
 
-## 4. Mesin Simulasi Periferal HIL (`src/04_json_sync_and_firmware_sim.js`)
+## 4. HIL Peripheral Simulation Engine (`src/04_json_sync_and_firmware_sim.js`)
 
-Seluruh komponen kanvas terhubung dengan mesin simulasi melalui tiga fungsi inti:
+All canvas components are connected to the simulation engine through three core functions:
 
-1. **`checkPartPowerContinuity(part, schem)`**: Melakukan penelusuran graf *netlist* (`buildSchematicNetGraph`) untuk memverifikasi apakah pin daya (`VCC`/`5V`/`3V3` dan `GND`) komponen terhubung ke rel daya aktif.
-2. **`findConnectedMcuPinsForPart(part, schem)`**: Menemukan pin MCU (`mcu1` atau `esp_bridge`) yang terhubung ke pin sinyal komponen tertentu.
+1. **`checkPartPowerContinuity(part, schem)`**: Traverses the *netlist* graph (`buildSchematicNetGraph`) to verify whether the component's power pins (`VCC`/`5V`/`3V3` and `GND`) are connected to an active power rail.
+2. **`findConnectedMcuPinsForPart(part, schem)`**: Finds the MCU pins (`mcu1` or `esp_bridge`) connected to a given component's signal pins.
 3. **`evaluateCanvasHardwarePeripherals()` & `syncLiveWokwiElementProps()`**:
-   - Memperbarui properti live pada elemen Wokwi (`wokwi-led`, `wokwi-rgb-led`, `wokwi-neopixel`, `wokwi-led-bar-graph`, `wokwi-7segment`, `wokwi-lcd1602`, `wokwi-lcd2004`, `wokwi-servo`, `wokwi-stepper-motor`, `wokwi-buzzer`, dll.) sesuai status GPIO/PWM/I2C/SPI dari firmware atau `avr8js`.
-   - Menangani interaksi klik langsung pada kanvas & *inspector popover* (`openComponentPopover`) untuk sensor dan input (trim level air `HC-SR04`/`AJ-SR04M`, suhu & kelembapan `DHT22`, sudut potensiometer, tombol *pushbutton*, *slide-switch*, *DIP-switch*, *rotary encoder KY-040*, dan *membrane keypad*).
+   - Update the live properties of Wokwi elements (`wokwi-led`, `wokwi-rgb-led`, `wokwi-neopixel`, `wokwi-led-bar-graph`, `wokwi-7segment`, `wokwi-lcd1602`, `wokwi-lcd2004`, `wokwi-servo`, `wokwi-stepper-motor`, `wokwi-buzzer`, etc.) according to the GPIO/PWM/I2C/SPI status from the firmware or `avr8js`.
+   - Handle direct click interaction on the canvas & the *inspector popover* (`openComponentPopover`) for sensors and inputs (water level trim of `HC-SR04`/`AJ-SR04M`, temperature & humidity of `DHT22`, potentiometer angle, *pushbutton*, *slide-switch*, *DIP-switch*, *rotary encoder KY-040*, and *membrane keypad*).
 
 ---
 
-## 5. `SimIdePinManager` & Plugin `PartSimulationRegistry`
+## 5. `SimIdePinManager` & the `PartSimulationRegistry` Plugin
 
-- **`window.pinManager` (`SimIdePinManager`)**: Menyediakan *facade* terpadu untuk seluruh status pin (`digital`, `analogMv`, `adc10`, `adc12`, `pwmDuty`, `pwmRaw`, `mode`, `pullup`, `signalId`, `rmtPixels`) dengan *listener* berbasis *event* (`onPinChange`, `onPwmChange`, `onAnalogChange`, `onRmtFrame`) serta pembaruan port 8-bit AVR (`updatePort`).
-- **`window.PartSimulationRegistry`**: Memisahkan perilaku komponen Wokwi ke dalam *handler* modular (`onPinStateChange`, `onPwmChange`, `onRmtFrame`, `driveInput`, `driveAdc`) untuk `wokwi-led`, `wokwi-servo`, `wokwi-neopixel`, `wokwi-buzzer`, `wokwi-pushbutton`, dan `wokwi-potentiometer`.
+- **`window.pinManager` (`SimIdePinManager`)**: Provides a unified *facade* for all pin states (`digital`, `analogMv`, `adc10`, `adc12`, `pwmDuty`, `pwmRaw`, `mode`, `pullup`, `signalId`, `rmtPixels`) with *event*-based *listeners* (`onPinChange`, `onPwmChange`, `onAnalogChange`, `onRmtFrame`) and AVR 8-bit port updates (`updatePort`).
+- **`window.PartSimulationRegistry`**: Separates Wokwi component behaviour into modular *handlers* (`onPinStateChange`, `onPwmChange`, `onRmtFrame`, `driveInput`, `driveAdc`) for `wokwi-led`, `wokwi-servo`, `wokwi-neopixel`, `wokwi-buzzer`, `wokwi-pushbutton`, and `wokwi-potentiometer`.
 
 ---
 
-## 7. Standar Penambahan Komponen Baru via `PartSimulationRegistry`
+## 7. Standard for Adding New Components via `PartSimulationRegistry`
 
-Sejak migrasi penuh `evaluateCanvasHardwarePeripherals()` ke `window.PartSimulationRegistry`, penambahan komponen baru di SimIDE tidak lagi menggunakan percabangan `if/else` di fungsi utama, melainkan cukup memanggil `PartSimulationRegistry.register(types, handler)`:
+Since the full migration of `evaluateCanvasHardwarePeripherals()` to `window.PartSimulationRegistry`, adding a new component in SimIDE no longer uses `if/else` branching in the main function; it is enough to call `PartSimulationRegistry.register(types, handler)`:
 
 ```javascript
 window.PartSimulationRegistry.register(['wokwi-my-custom-sensor'], {
@@ -88,113 +88,113 @@ window.PartSimulationRegistry.register(['wokwi-my-custom-sensor'], {
 });
 ```
 
-### Kontrak Objek `ctx` pada `evaluateInput` / `evaluateOutput`:
-- `ctx.readNet(partId, pinCandidates)`: Membaca nilai logika digital (`0` atau `1`) dari pin komponen yang terhubung ke jaring (`netValues`).
-- `ctx.readAnalogNet(partId, pinCandidates)`: Membaca nilai analog (`0..1023` atau satuan sensor) dari jaring (`analogNetValues`).
-- `ctx.driveNet(partId, pinCandidates, level)`: Mendorong nilai logika (`0` atau `1`) dari pin output sensor/sakelar ke jaring dan memperbarui register pin MCU yang terhubung.
-- `ctx.driveAnalogNet(partId, pinCandidates, analogVal)`: Mendorong nilai analog ke jaring dan pin ADC MCU (`A0..A15` / GPIO ADC ESP32).
-- `ctx.isPartPowered(part, tag)`: Memvalidasi ketersediaan suplai daya (`VCC`/`5V`/`3V3` dan `GND`) pada komponen.
-- `ctx.recordTelemetry(key, entry)`: Mencatat status real-time komponen ke `window._lastCanvasPeripheralState` untuk inspeksi UI dan pengujian otomatis.
+### Contract of the `ctx` Object in `evaluateInput` / `evaluateOutput`:
+- `ctx.readNet(partId, pinCandidates)`: Reads the digital logic value (`0` or `1`) of the component pin connected to the net (`netValues`).
+- `ctx.readAnalogNet(partId, pinCandidates)`: Reads the analog value (`0..1023` or sensor units) from the net (`analogNetValues`).
+- `ctx.driveNet(partId, pinCandidates, level)`: Drives a logic value (`0` or `1`) from the sensor/switch output pin to the net and updates the connected MCU pin register.
+- `ctx.driveAnalogNet(partId, pinCandidates, analogVal)`: Drives an analog value to the net and the MCU ADC pin (`A0..A15` / ESP32 ADC GPIO).
+- `ctx.isPartPowered(part, tag)`: Validates the availability of power supply (`VCC`/`5V`/`3V3` and `GND`) at the component.
+- `ctx.recordTelemetry(key, entry)`: Records the component's real-time status to `window._lastCanvasPeripheralState` for UI inspection and automated testing.
 
 ---
 
-## 8. Modul Perangkat Keras Aktual Vektor Lossless 1:1 (`Pure-SVG Direct Mode`)
+## 8. Lossless 1:1 Vector Actual Hardware Modules (`Pure-SVG Direct Mode`)
 
-Empat modul antarmuka daya, sinyal, komunikasi, dan aktuasi industri pada SimIDE telah digambar ulang (*vector redraw*) secara presisi 1:1 menggunakan SVG murni (`shape-rendering="geometricPrecision"`) agar tetap tajam (*lossless*) pada tingkat perbesaran (*zoom*) berapa pun dan memetakan titik pin langsung di atas *solder pad* / lubang PCB fisik:
+Four industrial power, signal, communication, and actuation interface modules in SimIDE have been precisely redrawn 1:1 (*vector redraw*) in pure SVG (`shape-rendering="geometricPrecision"`) so they stay sharp (*lossless*) at any *zoom* level and map the pin points directly onto the physical *solder pads* / PCB holes:
 
-| Modul Komponen | Tag Internal (`WOKWI_DIRECT`) | Dimensi Natural (`px`) | Koordinat Pin Aktual (`x, y` pada PCB) & Alias | Detail Komponen Fisik pada Vektor SVG |
+| Component Module | Internal Tag (`WOKWI_DIRECT`) | Natural Dimensions (`px`) | Actual Pin Coordinates (`x, y` on the PCB) & Aliases | Physical Component Details in the SVG Vector |
 | :--- | :--- | :--- | :--- | :--- |
-| **LM2596 DC-DC Adjustable Buck Power Supply Module** (`buck_5v` / `part-dcdc-stepdown`) | `simide-lm2596-buck` | `210 × 102` | `VIN_PLUS` / `IN+` `(11, 11)`, `VIN_GND` / `IN-` `(11, 91)`, `VOUT_5V` / `OUT+` `(199, 11)`, `VOUT_GND` / `OUT-` `(199, 91)` | Kapasitor elko SMD `100 50V RVT` (kiri) & `220 35V RVT` (kanan), IC regulator TO-263-5 `JM34RP / LM2596S -ADJ P+`, dioda Schottky `SS34`, trimpot biru multi-turn `W103` dengan sekrup kuningan, induktor ferit `470`, dan LED indikator `OUT+`. |
-| **4-Channel I2C-Safe Bi-Directional Logic Level Converter** (`level_shifter` / `part-logic-level-shifter`) | `simide-logic-level-shifter-4ch` | `180 × 144` | **Atas (`y=12`)**: `HV_TX`/`HV1` `(18, 12)`, `HV_RX`/`HV2` `(47, 12)`, `HV_5V`/`HV` `(76, 12)`, `GND` `(104, 12)`, `HV3` `(133, 12)`, `HV4` `(162, 12)`<br>**Bawah (`y=132`)**: `LV_DI`/`LV1` `(18, 132)`, `LV_RO`/`LV2` `(47, 132)`, `LV_3V3`/`LV` `(76, 132)`, `GND_LV` `(104, 132)`, `LV3` `(133, 132)`, `LV4` `(162, 132)` | PCB biru-teal dengan jalur tembaga terlihat, 12 *through-hole* berlapis timah, 4× MOSFET SOT-23 `J1` (BSS138), *via* tengah, dan 8× resistor SMD 0805 `103` (10 kΩ) dengan orientasi teks identik modul asli. |
-| **UART TTL to RS485 Two-Way Converter** (`rs485_mod` / `part-rs485-transceiver`) | `simide-ttl-to-rs485` | `236 × 88` | **Kiri TTL (`x=6`)**: `VCC` `(6, 21)`, `DI_IN`/`TXD` `(6, 36)`, `RO_OUT`/`RXD` `(6, 51)`, `GND_TTL` `(6, 66)`<br>**Kanan RS485 (`x=228`)**: `BUS_A`/`A+` `(228, 19)`, `BUS_B`/`B-` `(228, 46)`, `GND`/`接地` `(228, 73)` | 4 *castellated pad* TTL di kiri, IC inverter SOIC-14 `CD4069BM`, dioda kaca MELF `D1`, IC transceiver SOIC-8 `MAX485 ECA +2306`, LED `TXD`/`RXD`, 2× komponen proteksi `010 / S`, 2× dioda TVS, dan 3 terminal *castellated* besar `A+`, `B-`, `接地` di kanan. |
-| **8-Channel 5V Relay Module with Optocoupler** (`relay_pumps` / `simide-relay-module`) | `simide-relay-module` (`1–16 Ch`, default `8 Ch`) | `604 × 236` (8-Ch) | **Atas (`inset=26px` tepat di sekrup)**: `NO1, COM1, NC1` .. `NO8, COM8, NC8`<br>**Bawah (`inset=22px` tepat di pin header)**: `GND`, `TRA`/`In1`, `TRB`/`In2`, `SUB`/`In3`, `SERI`/`In4`, `PARA`/`In5`, `PARB`/`In6`, `FAN`/`In7`, `IN8`/`In8`, `VCC` | PCB cyan-biru dengan teks vertikal `8 relay module`, simbol kontak `NC/COM/NO` di atas 8 blok terminal sekrup biru, 8× relay biru muda `SONGLE SRD-05VDC-SL-C` (teks vertikal `10A 250VAC`, logo `CQC`, `△`, `cRUus`), transistor SOT-23 `J3Y` (`Q1..Q8`), dioda kaca MELF (`D1..D8`), resistor SMD (`R5..R16`, `R1..R12`), LED indikator (`DS1..DS8`), optocoupler 4-pin vertikal `PC 817C F081`, header 10-pin `Gnd In1..In8 Vcc`, dan jumper kuning `Gnd Vcc JD-Vcc`. |
-| **AJ-SR04M Waterproof Ultrasonic Sensor Module** (`us1`, `us2` / `simide-aj-sr04m`) | `simide-aj-sr04m` | `205 × 132` | **Bawah (`J1` 4-Pin Right-Angle Header)**: `VCC`/`5V` `(56, 127)`, `TRIG`/`RX` `(68, 127)`, `ECHO`/`TX` `(80, 127)`, `GND` `(92, 127)` | Redraw vektor 1:1 dari foto fisik *Top View* & *Bottom View*: PCB biru tua 4 lubang baut, *inductor/transformer can* persegi logam di kiri-atas dengan inti ferit bulat hitam beralur miring, 3× transistor SOT-23 (`A09T`, `A7`, `2TY`), 2× kapasitor elektrolit radial (pandangan atas dengan garis *K-vent*), *jumper pad* mode `R19`, IC SOIC-14 `RCWL-9324 / 20240922` di tengah-atas, IC MCU SOIC-16 di tengah-bawah, kristal logam lonjong `HC-49S 8.000MHz` di kanan-bawah, *silkscreen* `J1` & `RX / TX` / `5V Trig Echo GND`, serta konektor putih 2-pin `JST-XH` (`AJ-SR04M` *back-view*) yang terhubung ke *waterproof coaxial probe* beserta indikator level & jarak aktual. |
+| **LM2596 DC-DC Adjustable Buck Power Supply Module** (`buck_5v` / `part-dcdc-stepdown`) | `simide-lm2596-buck` | `210 × 102` | `VIN_PLUS` / `IN+` `(11, 11)`, `VIN_GND` / `IN-` `(11, 91)`, `VOUT_5V` / `OUT+` `(199, 11)`, `VOUT_GND` / `OUT-` `(199, 91)` | SMD electrolytic capacitors `100 50V RVT` (left) & `220 35V RVT` (right), TO-263-5 regulator IC `JM34RP / LM2596S -ADJ P+`, Schottky diode `SS34`, blue multi-turn trimpot `W103` with a brass screw, ferrite inductor `470`, and the `OUT+` indicator LED. |
+| **4-Channel I2C-Safe Bi-Directional Logic Level Converter** (`level_shifter` / `part-logic-level-shifter`) | `simide-logic-level-shifter-4ch` | `180 × 144` | **Top (`y=12`)**: `HV_TX`/`HV1` `(18, 12)`, `HV_RX`/`HV2` `(47, 12)`, `HV_5V`/`HV` `(76, 12)`, `GND` `(104, 12)`, `HV3` `(133, 12)`, `HV4` `(162, 12)`<br>**Bottom (`y=132`)**: `LV_DI`/`LV1` `(18, 132)`, `LV_RO`/`LV2` `(47, 132)`, `LV_3V3`/`LV` `(76, 132)`, `GND_LV` `(104, 132)`, `LV3` `(133, 132)`, `LV4` `(162, 132)` | Blue-teal PCB with visible copper traces, 12 tin-plated *through-holes*, 4× SOT-23 MOSFET `J1` (BSS138), a centre *via*, and 8× 0805 SMD resistors `103` (10 kΩ) with text orientation identical to the original module. |
+| **UART TTL to RS485 Two-Way Converter** (`rs485_mod` / `part-rs485-transceiver`) | `simide-ttl-to-rs485` | `236 × 88` | **TTL left (`x=6`)**: `VCC` `(6, 21)`, `DI_IN`/`TXD` `(6, 36)`, `RO_OUT`/`RXD` `(6, 51)`, `GND_TTL` `(6, 66)`<br>**RS485 right (`x=228`)**: `BUS_A`/`A+` `(228, 19)`, `BUS_B`/`B-` `(228, 46)`, `GND`/`接地` `(228, 73)` | 4 TTL *castellated pads* on the left, SOIC-14 inverter IC `CD4069BM`, MELF glass diode `D1`, SOIC-8 transceiver IC `MAX485 ECA +2306`, `TXD`/`RXD` LEDs, 2× protection components `010 / S`, 2× TVS diodes, and 3 large *castellated* terminals `A+`, `B-`, `接地` on the right. |
+| **8-Channel 5V Relay Module with Optocoupler** (`relay_pumps` / `simide-relay-module`) | `simide-relay-module` (`1–16 Ch`, default `8 Ch`) | `604 × 236` (8-Ch) | **Top (`inset=26px` exactly at the screws)**: `NO1, COM1, NC1` .. `NO8, COM8, NC8`<br>**Bottom (`inset=22px` exactly at the header pins)**: `GND`, `TRA`/`In1`, `TRB`/`In2`, `SUB`/`In3`, `SERI`/`In4`, `PARA`/`In5`, `PARB`/`In6`, `FAN`/`In7`, `IN8`/`In8`, `VCC` | Cyan-blue PCB with vertical text `8 relay module`, `NC/COM/NO` contact symbols above 8 blue screw terminal blocks, 8× light-blue relays `SONGLE SRD-05VDC-SL-C` (vertical text `10A 250VAC`, `CQC` logo, `△`, `cRUus`), SOT-23 transistors `J3Y` (`Q1..Q8`), MELF glass diodes (`D1..D8`), SMD resistors (`R5..R16`, `R1..R12`), indicator LEDs (`DS1..DS8`), vertical 4-pin optocouplers `PC 817C F081`, 10-pin header `Gnd In1..In8 Vcc`, and a yellow jumper `Gnd Vcc JD-Vcc`. |
+| **AJ-SR04M Waterproof Ultrasonic Sensor Module** (`us1`, `us2` / `simide-aj-sr04m`) | `simide-aj-sr04m` | `205 × 132` | **Bottom (`J1` 4-Pin Right-Angle Header)**: `VCC`/`5V` `(56, 127)`, `TRIG`/`RX` `(68, 127)`, `ECHO`/`TX` `(80, 127)`, `GND` `(92, 127)` | 1:1 vector redraw from physical *Top View* & *Bottom View* photos: dark blue PCB with 4 screw holes, a square metal *inductor/transformer can* at the top left with a round black ferrite core with slanted grooves, 3× SOT-23 transistors (`A09T`, `A7`, `2TY`), 2× radial electrolytic capacitors (top view with *K-vent* lines), mode *jumper pad* `R19`, SOIC-14 IC `RCWL-9324 / 20240922` at the top centre, SOIC-16 MCU IC at the bottom centre, an oval metal crystal `HC-49S 8.000MHz` at the bottom right, `J1` & `RX / TX` / `5V Trig Echo GND` *silkscreen*, and a white 2-pin `JST-XH` connector (`AJ-SR04M` *back-view*) connected to the *waterproof coaxial probe* along with the actual level & distance indicator. |
 
-## 10. Standar Pin Skematik IEC 60617, Pemisahan Geometri Antar-Mode, dan Kode Tujuan (`-Designator:Pin`)
+## 10. IEC 60617 Schematic Pin Standard, Geometry Separation Between Modes, and Destination Code (`-Designator:Pin`)
 
-1. **Posisi Pin Standar Skematik IEC 60617 / EPLAN (`getIecSchematicEffectiveLayout`)**:
-   - Pada **Mode Schematic (`⚡ Schematic (IEC)`)**, seluruh komponen menggunakan tata letak pin tepi simbol standar IEC 60617 / EPLAN (`x = 0`, `x = w`, `y = 0`, atau `y = h`, dengan margin atas `>= 38px` di bawah *header* penanda komponen EPLAN) serta label nama pin internal yang dirender di atas latar simbol.
-   - Aliran sinyal disusun dari kiri ke kanan (*Input/Sensor* di sisi kiri, *Controller* `-U1` di tengah, *Actuator/Relay/Bus* di sisi kanan).
-2. **Isolasi Penuh Posisi Komponen & Alur Belokan Kabel Antar-Mode**:
-   - Posisi komponen disimpan terpisah antara Mode Wiring (`part.left`, `part.top`) dan Mode Schematic (`part.schemLeft`, `part.schemTop`) melalui helper `getPartModeLeft`, `getPartModeTop`, dan `setPartModeCoords`.
-   - Titik belokan kabel (*waypoints* & rute kustom) disimpan terpisah antara Mode Wiring (`conn[3]` & `conn[4].customRoute`) dan Mode Schematic (`conn[4].schemWaypoints` & `conn[4].schemCustomRoute`) melalui helper `getConnModeWaypoints`, `setConnModeWaypoints`, dan `hasConnModeCustomRoute`. Menggeser segmen/belokan kabel di satu mode tidak akan mengubah tampilan alur belokan kabel di mode lainnya.
-3. **Standar Sambungan Kode Tujuan (`Target Pin Code Port Flags` — `-Designator:Pin`)**:
-   - Setiap pin yang tersambung di Mode Schematic dilengkapi bendera *Net Port* bertuliskan **Kode Tujuan (`-Designator:Pin`)** dari komponen pasangan sambungannya (contoh: `-G2:VIN_PLUS`, `-X1:V5_IN`, `-B1:TRIG`, `-K1:TRA`, `-Q1:KM_TRA`, `-U3:HV_TX`, `-U4:DI_IN`).
-   - Pengguna dapat beralih antara tampilan **`🏷️ Kode Tujuan + Kabel`** (`both`) dan **`🏷️ Kode Tujuan: Port Saja`** (`ports`, menyembunyikan garis kabel panjang sehingga sambungan antar-komponen murni diwakili oleh kode tujuan standar skematik industri) melalui tombol `#btnToggleSchemPortMode` pada toolbar atas.
+1. **IEC 60617 / EPLAN Standard Schematic Pin Positions (`getIecSchematicEffectiveLayout`)**:
+   - In **Schematic Mode (`⚡ Schematic (IEC)`)**, all components use the standard IEC 60617 / EPLAN symbol-edge pin layout (`x = 0`, `x = w`, `y = 0`, or `y = h`, with a top margin of `>= 38px` below the EPLAN component marker *header*) and internal pin name labels rendered over the symbol background.
+   - Signal flow is arranged left to right (*Input/Sensor* on the left, *Controller* `-U1` in the centre, *Actuator/Relay/Bus* on the right).
+2. **Full Isolation of Component Positions & Wire Bend Paths Between Modes**:
+   - Component positions are stored separately between Wiring Mode (`part.left`, `part.top`) and Schematic Mode (`part.schemLeft`, `part.schemTop`) through the helpers `getPartModeLeft`, `getPartModeTop`, and `setPartModeCoords`.
+   - Wire bend points (*waypoints* & custom routes) are stored separately between Wiring Mode (`conn[3]` & `conn[4].customRoute`) and Schematic Mode (`conn[4].schemWaypoints` & `conn[4].schemCustomRoute`) through the helpers `getConnModeWaypoints`, `setConnModeWaypoints`, and `hasConnModeCustomRoute`. Moving a wire segment/bend in one mode does not change how the wire bend path looks in the other mode.
+3. **Destination Code Connection Standard (`Target Pin Code Port Flags` — `-Designator:Pin`)**:
+   - Every pin connected in Schematic Mode is given a *Net Port* flag showing the **Destination Code (`-Designator:Pin`)** of the component it connects to (examples: `-G2:VIN_PLUS`, `-X1:V5_IN`, `-B1:TRIG`, `-K1:TRA`, `-Q1:KM_TRA`, `-U3:HV_TX`, `-U4:DI_IN`).
+   - The user can switch between the **`🏷️ Kode Tujuan + Kabel`** (`both`) view and the **`🏷️ Kode Tujuan: Port Saja`** view (`ports`, hiding long wire lines so that connections between components are represented purely by the industrial-schematic standard destination code) through the `#btnToggleSchemPortMode` button on the top toolbar.
 
 
-## 9. Standar ECAD Mode Schematic: Simbol Garis Tanpa Background Hitam & Togel Interruption Point Per-Kabel
-- **Simbol IEC 60617 / EPLAN Murni Garis (`fill="none"`)**: Seluruh simbol komponen pada mode Schematic dirender tanpa background hitam (`fill="none"`) dengan ketebalan garis dan warna teks adaptif terhadap gaya plot (`white`, `monochrome`, maupun `blueprint`) serta orientasi tegak (`rot = 0`) yang bebas tumpang-tindih.
-- **Togel Representasi Konduktor Per-Kabel di `#wirePopover` (`conn[4].schemDisplay`)**:
-  - **`Direct Wire + Cross-Ref` (`"both"`)**: Menampilkan garis konduktor ortogonal utuh beserta label referensi silang (`-DT:Pin`).
-  - **`Interruption Point (Port Only)` (`"ports"`)**: Standar **EPLAN Electric P8 (`Interruption Point`)** / **AutoCAD Electrical (`Source/Destination Signal Arrow`)** yang menyembunyikan segmen garis kabel terpilih dan hanya menampilkan panah kode tujuan (`-DT:Pin`) di kedua pin komponen. Bendera `-DT:Pin` dapat diklik kapan saja untuk membuka kembali `#wirePopover` pada kabel tersebut.
+## 9. ECAD Schematic Mode Standard: Line-Only Symbols Without a Black Background & Per-Wire Interruption Point Toggle
+- **Pure Line IEC 60617 / EPLAN Symbols (`fill="none"`)**: All component symbols in Schematic mode are rendered without a black background (`fill="none"`), with line thickness and text colour adaptive to the plot style (`white`, `monochrome`, and `blueprint`) and an upright orientation (`rot = 0`) free of overlap.
+- **Per-Wire Conductor Representation Toggle in `#wirePopover` (`conn[4].schemDisplay`)**:
+  - **`Direct Wire + Cross-Ref` (`"both"`)**: Shows the complete orthogonal conductor line along with the cross-reference label (`-DT:Pin`).
+  - **`Interruption Point (Port Only)` (`"ports"`)**: The **EPLAN Electric P8 (`Interruption Point`)** / **AutoCAD Electrical (`Source/Destination Signal Arrow`)** standard that hides the selected wire line segment and shows only the destination code arrow (`-DT:Pin`) at both component pins. The `-DT:Pin` flag can be clicked at any time to reopen the `#wirePopover` for that wire.
 
-- **Kepatuhan Penuh IEC 61082-1 (Tanpa Duplikasi Label pada *Direct Wire*)**:
-  - Sesuai aturan **IEC 61082-1**, apabila garis kabel antar-komponen sudah tergambar utuh (*Direct Wire / Continuous Line*), panah kode tujuan (`-DT:Pin`) dan kotak label sinyal (`UART_TX`, `BTN_GND`) **otomatis disembunyikan** agar tidak menumpuk di atas jalur bus kabel.
-  - Panah kode tujuan (`-DT:Pin`) **hanya ditampilkan** pada konduktor yang disetel ke mode **`Interruption Point (Port Only)`** (ketika garis kabel diputus/disembunyikan).
+- **Full IEC 61082-1 Compliance (No Label Duplication on *Direct Wire*)**:
+  - Per the **IEC 61082-1** rule, if the wire line between components is already fully drawn (*Direct Wire / Continuous Line*), the destination code arrow (`-DT:Pin`) and the signal label box (`UART_TX`, `BTN_GND`) are **automatically hidden** so they do not pile up on top of the wire bus path.
+  - The destination code arrow (`-DT:Pin`) is **shown only** on conductors set to **`Interruption Point (Port Only)`** mode (when the wire line is broken/hidden).
 
-## 16. Perbaikan Auto-Arrange & 5-Segment Orthogonal Dogleg Routing di Mode Schematic
-- **5-Segment Dogleg (`H-V-H-V-H`)**: Sambungan antar pin `left/right <-> left/right` yang terhalang bodi simbol di kolom tengah kini otomatis menggunakan jalur 5-segmen melalui koridor horizontal bebas (`hy`), mencegah kegagalan Z-route 3-segmen.
-- **Post-Route Segment De-Stacking & Part-Clearance Pass**: Memastikan **0 segmen vertikal/horizontal beda-net yang menumpuk** (seperti `5V` dan `GND`) serta **0 segmen memotong bodi komponen** (`partCuts = 0`).
-- **Orientasi Pin Terminal Strip (`-X1` / `tb_pwr_dist`)**: Pin distribusi daya ke arah kiri/tengah (`V5_IN`, `GND_IN`, `V5_US1`, `GND_US1`, `V5_US2`, `GND_US2`, `V5_MCU`, `GND_MCU`, `V5_AUX`, `GND_AUX`) ditempatkan di sisi kiri simbol `-X1`, sedangkan pin menuju beban kanan (`V5_RLY`, `GND_RLY`) berada di sisi kanan.
+## 16. Auto-Arrange Fixes & 5-Segment Orthogonal Dogleg Routing in Schematic Mode
+- **5-Segment Dogleg (`H-V-H-V-H`)**: Connections between `left/right <-> left/right` pins blocked by a symbol body in the middle column now automatically use a 5-segment path through a free horizontal corridor (`hy`), preventing the failure of the 3-segment Z-route.
+- **Post-Route Segment De-Stacking & Part-Clearance Pass**: Ensures **0 stacked vertical/horizontal segments of different nets** (such as `5V` and `GND`) and **0 segments cutting through component bodies** (`partCuts = 0`).
+- **Terminal Strip Pin Orientation (`-X1` / `tb_pwr_dist`)**: Power distribution pins towards the left/centre (`V5_IN`, `GND_IN`, `V5_US1`, `GND_US1`, `V5_US2`, `GND_US2`, `V5_MCU`, `GND_MCU`, `V5_AUX`, `GND_AUX`) are placed on the left side of the `-X1` symbol, while pins towards the right load (`V5_RLY`, `GND_RLY`) are on the right side.
 
 ## 17. Multi-Page Electrical Schematic (IEC 61082-1 Cross-Page Reference `-DT:Pin / P.x`)
-- **Move to Page pada Component Popover**: Saat memilih part di Mode Schematic, tersedia menu **Move to Page** (`#popMoveToPageSection`) untuk memindahkan komponen ke halaman skematik yang sudah ada atau membuat halaman baru (**+ New Page**).
-- **Cross-Page Interruption Point (`-DT:Pin / P.x`)**: Koneksi antar komponen yang berada di halaman skematik berbeda otomatis dirender sebagai panah referensi lintas halaman (`-B1:TRIG / P.2` di Halaman 1 dan `-U1:22 / P.1` di Halaman 2) sesuai standar IEC 61082-1 / EPLAN, sementara tampilan **Wiring View (Physical)** tetap menampilkan 100% komponen dan kabel secara utuh.
-- **Fast-Switch Dropdown & Sub-Tab Schematic**: Tombol `Schematic (IEC)` di samping `Wiring View` kini berupa dropdown pemilihan cepat halaman skematik (`#schemFastPageSelect`), dan di dalam Sidebar tab **Project** tersedia sub-tab **Schematic** untuk mengelola daftar halaman.
+- **Move to Page in the Component Popover**: When a part is selected in Schematic Mode, a **Move to Page** menu (`#popMoveToPageSection`) is available to move the component to an existing schematic page or create a new page (**+ New Page**).
+- **Cross-Page Interruption Point (`-DT:Pin / P.x`)**: Connections between components on different schematic pages are automatically rendered as cross-page reference arrows (`-B1:TRIG / P.2` on Page 1 and `-U1:22 / P.1` on Page 2) per the IEC 61082-1 / EPLAN standard, while the **Wiring View (Physical)** still shows 100% of components and wires in full.
+- **Fast-Switch Dropdown & Schematic Sub-Tab**: The `Schematic (IEC)` button next to `Wiring View` is now a quick-select dropdown of schematic pages (`#schemFastPageSelect`), and the **Project** tab in the Sidebar has a **Schematic** sub-tab for managing the page list.
 
 
-## 14. Pemetaan & Penyelarasan Pin Hardware (`esp_bridge`, `rs485_mod`, `level_shifter`, `buck_5v`, `mcu1`)
+## 14. Hardware Pin Mapping & Alignment (`esp_bridge`, `rs485_mod`, `level_shifter`, `buck_5v`, `mcu1`)
 - **ESP32-C3 SuperMini (`esp_bridge`)**:
-  - Pin fisik pada sisi kiri: `5, 6, 7, 8, 9, 10, 20, 21` (`offset: 16..122`, `x: 8.3`).
-  - Pin fisik pada sisi kanan: `5V, GND, 3V3, 4, 3, 2, 1, 0` (`offset: 16..122`, `x: 99.7`).
-  - Koneksi RS485 Bus A+ (`w_rs485_a`) terhubung langsung ke **`esp_bridge:4`** (`GPIO4 / UART1 RX / RX4`, Right Hole 4, `offset: 61`, `y: 61.3`) dan RS485 Bus B- (`w_rs485_b`) terhubung langsung ke **`esp_bridge:3`** (`GPIO3 / UART1 TX / TX3`, Right Hole 5, `offset: 77`, `y: 76.5`).
-  - Fungsi `resolveCanonicalPinForPart(part, rawPinName, pinsList)` dan `upgradeSchematicWithPowerAndRs485Chain` secara otomatis memetakan alias (`RX4 -> 4`, `TX3 -> 3`, `IO4 -> 4`, `IO3 -> 3`, `IN -> 1`, `OUT -> 2`, `VIN_5V -> VIN`, dll.) ke pin fisik yang ada sehingga tidak pernah membuat pin sintetis/fallback yang menumpuk di sisi bawah komponen.
-- **Penyelarasan Pin `level_shifter`, `rs485_mod`, & `buck_5v`**:
-  - `level_shifter` (`180x144`): Sisi atas `HV_TX (18), HV_RX (47), HV_5V (76), GND (104)` dan sisi bawah `LV_DI (18), LV_RO (47), LV_3V3 (76)` sejajar 1:1 dengan lubang solder `HV1, HV2, HV, GND` dan `LV1, LV2, LV`.
-  - `rs485_mod` (`236x88`): Sisi kiri `VCC (21), DI_IN (36), RO_OUT (51)` sejajar dengan pad `VCC, TXD, RXD`, dan sisi kanan `BUS_A (19), BUS_B (46), GND (73)` sejajar dengan terminal sekrup `A+, B-, GND`.
-  - `buck_5v` (`210x102`): Sisi kiri `VIN_PLUS (14), VIN_GND (91)` dan sisi kanan `VOUT_5V (14), VOUT_GND (91)` sejajar 1:1 dengan pad `IN+, IN-, OUT+, OUT-`.
+  - Physical pins on the left side: `5, 6, 7, 8, 9, 10, 20, 21` (`offset: 16..122`, `x: 8.3`).
+  - Physical pins on the right side: `5V, GND, 3V3, 4, 3, 2, 1, 0` (`offset: 16..122`, `x: 99.7`).
+  - The RS485 Bus A+ connection (`w_rs485_a`) is connected directly to **`esp_bridge:4`** (`GPIO4 / UART1 RX / RX4`, Right Hole 4, `offset: 61`, `y: 61.3`) and RS485 Bus B- (`w_rs485_b`) is connected directly to **`esp_bridge:3`** (`GPIO3 / UART1 TX / TX3`, Right Hole 5, `offset: 77`, `y: 76.5`).
+  - The functions `resolveCanonicalPinForPart(part, rawPinName, pinsList)` and `upgradeSchematicWithPowerAndRs485Chain` automatically map aliases (`RX4 -> 4`, `TX3 -> 3`, `IO4 -> 4`, `IO3 -> 3`, `IN -> 1`, `OUT -> 2`, `VIN_5V -> VIN`, etc.) to existing physical pins so they never create synthetic/fallback pins piled up at the bottom of the component.
+- **Pin Alignment of `level_shifter`, `rs485_mod`, & `buck_5v`**:
+  - `level_shifter` (`180x144`): The top side `HV_TX (18), HV_RX (47), HV_5V (76), GND (104)` and the bottom side `LV_DI (18), LV_RO (47), LV_3V3 (76)` align 1:1 with the solder holes `HV1, HV2, HV, GND` and `LV1, LV2, LV`.
+  - `rs485_mod` (`236x88`): The left side `VCC (21), DI_IN (36), RO_OUT (51)` aligns with the pads `VCC, TXD, RXD`, and the right side `BUS_A (19), BUS_B (46), GND (73)` aligns with the screw terminals `A+, B-, GND`.
+  - `buck_5v` (`210x102`): The left side `VIN_PLUS (14), VIN_GND (91)` and the right side `VOUT_5V (14), VOUT_GND (91)` align 1:1 with the pads `IN+, IN-, OUT+, OUT-`.
 
 
-## Pembaruan Modul Step-Down 12V → 3.3V (`buck_3v3`), Driver MOSFET `HW-532 / LR7843` (`mosfet_fan`), & Kipas `ESP32-C3` (`fan_esp32`)
+## Update: 12V → 3.3V Step-Down Module (`buck_3v3`), `HW-532 / LR7843` MOSFET Driver (`mosfet_fan`), & `ESP32-C3` Fan (`fan_esp32`)
 
-- **Step-Down Buck #2 (`buck_3v3`, `12V -> 3.3V DC`, `-G3`)**: Mengambil input `+12V` (`VIN_PLUS`) dan `0V` (`VIN_GND`) dari `pwr_adapter`, lalu menyuplai tegangan teregulasi `+3.3V` (`VOUT_3V3`) dan `GND` (`VOUT_GND`) langsung ke `esp_bridge:3V3` dan `esp_bridge:GND` (menggantikan suplai `5V` dari sumber Mega).
-- **Pengaturan Voltage Output Interaktif pada Step-Down (`buck_5v`, `buck_3v3`, `part-dcdc-stepdown`)**: Klik/pilih modul step-down pada kanvas untuk menampilkan panel pengaturan **Regulated Output (`VOUT+`)** dengan tombol preset cepat (`3.3V (C3)`, `5.0V (Mega)`, `9.0V`, `12.0V`), input angka langsung (`1.25V – 35.0V`), dan slider yang memperbarui badge voltase pada SVG modul secara *real-time*.
-- **Modul Opto-Isolated MOSFET `HW-532 / LR7843` (`mosfet_fan`, `-Q2`, PCB Hitam Pekat `#050507`) & Kipas `12VDC` (`fan_esp32`, `-M4`)**:
-  - Dikontrol oleh `esp_bridge:6` (`GPIO6` / `FAN_RELAY_PIN 6` / `FAN_ACTIVE_HIGH`) menuju terminal hijau 2-pin kanan (`PWM` & `GND_IN`).
-  - Terminal biru 3-pin kiri (`V_PLUS`, `LOAD`, `GND_OUT`): `V_PLUS` menerima `+12V` dan meneruskannya ke kabel merah kipas (`fan_esp32:V_PLUS`), `LOAD` mengalirkan drain *low-side switched* ke kabel biru kipas (`fan_esp32:LOAD_NEG`), dan `GND_OUT` terhubung ke `0V Power GND`.
+- **Step-Down Buck #2 (`buck_3v3`, `12V -> 3.3V DC`, `-G3`)**: Takes `+12V` (`VIN_PLUS`) and `0V` (`VIN_GND`) input from `pwr_adapter`, then supplies regulated `+3.3V` (`VOUT_3V3`) and `GND` (`VOUT_GND`) directly to `esp_bridge:3V3` and `esp_bridge:GND` (replacing the `5V` supply from the Mega source).
+- **Interactive Output Voltage Setting on Step-Down (`buck_5v`, `buck_3v3`, `part-dcdc-stepdown`)**: Click/select a step-down module on the canvas to show the **Regulated Output (`VOUT+`)** settings panel with quick preset buttons (`3.3V (C3)`, `5.0V (Mega)`, `9.0V`, `12.0V`), direct numeric input (`1.25V – 35.0V`), and a slider that updates the voltage badge on the module SVG in *real time*.
+- **`HW-532 / LR7843` Opto-Isolated MOSFET Module (`mosfet_fan`, `-Q2`, solid black PCB `#050507`) & `12VDC` Fan (`fan_esp32`, `-M4`)**:
+  - Controlled by `esp_bridge:6` (`GPIO6` / `FAN_RELAY_PIN 6` / `FAN_ACTIVE_HIGH`) to the right-hand green 2-pin terminal (`PWM` & `GND_IN`).
+  - Left-hand blue 3-pin terminal (`V_PLUS`, `LOAD`, `GND_OUT`): `V_PLUS` receives `+12V` and passes it on to the fan's red wire (`fan_esp32:V_PLUS`), `LOAD` carries the *low-side switched* drain to the fan's blue wire (`fan_esp32:LOAD_NEG`), and `GND_OUT` connects to `0V Power GND`.
 
 ---
 
-## Pembaruan 20 November 2026 — Gaya Konduktor Tunggal, Check Run Firmware & Escape Teks
-- **`window.SIMIDE_WIRE_STYLE`** (di `src/03`) adalah satu-satunya sumber lebar konduktor, pola putus-putus konduktor terbuka, radius titik sambung dan pin; CSS membacanya via variabel `--simide-*`, Paper dan PDF memakai nilai yang sama.
-- **Registri Check run**: fungsi di `window.SIMIDE_ERC_RULES` menerima `ctx {schematic, netGraph, activeNode, simNode, isRoot}` dan mengembalikan pesan `{severity, code, text, deviceTag?, pin?}`; hasil masuk badge ERC dan daftar "Check run messages". Aturan bawaan `src/04`: **ERC-FW-001** (connection point terhubung tapi tidak dideklarasikan firmware), **ERC-FW-002** (dideklarasikan tapi tidak terhubung, info), **ERC-FW-003** (pin invalid/flash untuk board, error).
-- **Model perilaku berbasis firmware**: pin yang tidak dipakai firmware aktif tidak pernah dibaca/digerakkan simulator (`SIMIDE_MODEL_SIGNAL_BINDINGS`).
-- **Komponen baru** tetap: kirim pratinjau tampak atas dulu, pin hanya dari `WOKWI_NATIVE_PIN_INFO`, label/ID dari file selalu lewat `simideEscapeHtml/Attr`.
-- **Label connection point di popover** (sejak 20 Nov 2026, Permintaan 22): deskripsi flow/float/pressure switch dan kanal `relay_pumps`/`relay_failover` mengambil nomor pin dari firmware aktif (`simideFirmwareDisplayProfile`). Bila firmware tidak memakai sinyal tersebut, tertulis "not used by the loaded firmware" atau barisnya disembunyikan; angka lama hanya dipakai bila MCU belum punya firmware.
+## Update 20 Nov 2026 — Single Conductor Style, Firmware Check Run & Text Escaping
+- **`window.SIMIDE_WIRE_STYLE`** (in `src/03`) is the single source of conductor width, the dash pattern of open conductors, and the junction and pin radii; CSS reads it via `--simide-*` variables, and Paper and PDF use the same values.
+- **Check run registry**: functions in `window.SIMIDE_ERC_RULES` receive `ctx {schematic, netGraph, activeNode, simNode, isRoot}` and return messages `{severity, code, text, deviceTag?, pin?}`; results go into the ERC badge and the "Check run messages" list. Built-in rules in `src/04`: **ERC-FW-001** (connection point wired but not declared by the firmware), **ERC-FW-002** (declared but not wired, info), **ERC-FW-003** (invalid/flash pin for the board, error).
+- **Firmware-based behavior model**: pins not used by the active firmware are never read/driven by the simulator (`SIMIDE_MODEL_SIGNAL_BINDINGS`).
+- **New components** remain: submit the top-view preview first, pins only from `WOKWI_NATIVE_PIN_INFO`, and labels/IDs from files always go through `simideEscapeHtml/Attr`.
+- **Connection point labels in the popover** (since 20 Nov 2026, Request 22): descriptions of the flow/float/pressure switch and the `relay_pumps`/`relay_failover` channels take their pin numbers from the active firmware (`simideFirmwareDisplayProfile`). If the firmware does not use that signal, it shows "not used by the loaded firmware" or the row is hidden; the old numbers are only used when the MCU has no firmware yet.
 
-## Pembaruan 20 November 2026 (Permintaan 24) — Check Run Desain, Device Tag & Ekspor BOM/Netlist
+## Update 20 Nov 2026 (Request 24) — Design Check Run, Device Tags & BOM/Netlist Export
 
-- **Check run desain** (`src/03f`, terdaftar di `window.SIMIDE_ERC_RULES`, berjalan di atas topologi desain statis):
-  - ERC-CON-001/002: device yang dikabel tetapi tidak punya titik 0 V / suplai yang terhubung (switch, LED, resistor, terminal strip dianggap pasif; board MCU dilewati untuk suplai karena bisa bertenaga USB).
-  - ERC-CON-003 (info): device tanpa konduktor. ERC-CON-004: ujung konduktor ke device yang tidak ada di halaman.
-  - ERC-PWR-001: tegangan sumber (`attrs.vout` regulator / `attrs.dcOut` adaptor) di luar batas pin (`SIMIDE_SUPPLY_PIN_LIMITS`: 3V3 ESP32 3,0–3,6 V; 5V Arduino 4,5–5,5 V; VIN Arduino 6–20 V, rekomendasi 7–12 V). Contoh: slider VOUT `buck_3v3` di atas 3,6 V yang menyuplai 3V3 ESP32-C3 → **error**.
-  - ERC-PWR-002: dua sumber dengan tegangan berbeda pada satu net.
-  - ERC-DRC-001: konduktor pada GPIO flash SPI modul (ESP32-C3 GPIO12–17, ESP32 GPIO6–11, S2/S3 GPIO26–32, C6 GPIO24–30).
-  - ERC-TAG-001: Device tag ganda di satu halaman → tombol **Renumber duplicate device tags** (tab Verify).
-- **Device tag manual**: `part.attrs.deviceTag` menang atas tag otomatis dan ikut tampil di canvas, Paper Layout, PDF, BOM, dan netlist.
-- **Ekspor** (tab Verify → Export): BOM (CSV), KiCad (.net) dan SPICE (.cir, struktural). Rincian format di `docs/ARCHITECTURE.md` §12.
+- **Design Check run** (`src/03f`, registered in `window.SIMIDE_ERC_RULES`, runs on top of the static design topology):
+  - ERC-CON-001/002: a device that is wired but has no connected 0 V point / supply (switches, LEDs, resistors, terminal strips are treated as passive; MCU boards are skipped for supply because they may be USB-powered).
+  - ERC-CON-003 (info): device without a conductor. ERC-CON-004: conductor end pointing to a device that is not on the page.
+  - ERC-PWR-001: source voltage (`attrs.vout` of a regulator / `attrs.dcOut` of an adapter) outside the pin limits (`SIMIDE_SUPPLY_PIN_LIMITS`: ESP32 3V3 3.0–3.6 V; Arduino 5V 4.5–5.5 V; Arduino VIN 6–20 V, recommended 7–12 V). Example: the `buck_3v3` VOUT slider above 3.6 V feeding the ESP32-C3 3V3 → **error**.
+  - ERC-PWR-002: two sources with different voltages on one net.
+  - ERC-DRC-001: conductor on a module's SPI flash GPIO (ESP32-C3 GPIO12–17, ESP32 GPIO6–11, S2/S3 GPIO26–32, C6 GPIO24–30).
+  - ERC-TAG-001: duplicate device tag on one page → **Renumber duplicate device tags** button (Verify tab).
+- **Manual device tag**: `part.attrs.deviceTag` wins over the automatic tag and is shown on the canvas, Paper Layout, PDF, BOM, and netlist.
+- **Export** (Verify tab → Export): BOM (CSV), KiCad (.net) and SPICE (.cir, structural). Format details in `docs/ARCHITECTURE.md` §12.
 
-## Pembaruan 20 November 2026 (Permintaan 25) — Device Tag Otomatis Unik & Edit di Popover
+## Update 20 Nov 2026 (Request 25) — Unique Automatic Device Tags & Editing in the Popover
 
-- **Tidak ada lagi tag ganda otomatis**: setiap halaman dinomori ulang otomatis (manual → otomatis bernomor unik → nomor bebas per huruf IEC 81346-2). Contoh proyek universal: `uno` -U1, `led1` -P1, `led2` -P2, `r1` -R1, `btn1` -S1, `led_red` -P3, `led_green` -P4, `dht` -B1, `servo_arm` -M1.
-- Halaman root proyek contoh tidak berubah; halaman sub-assembly contoh kini unik (-K1…K3, -Q1…Q3, -M1…M3, -S1…S5, -R1…R5, -P1…P6).
-- **Popover part → Device tag**: kosong = otomatis, isi + Enter = manual, Esc = batal, Auto = kembali otomatis. Tag manual yang mengambil nomor milik perangkat lain membuat perangkat itu pindah ke nomor bebas berikutnya (ditampilkan di hint). Tag sama dengan tag manual lain → ERC-TAG-001.
-- Tag tampil identik di canvas, Paper Layout, PDF, BOM dan netlist (satu fungsi `getIecDesignatorForPart`).
+- **No more automatic duplicate tags**: every page is renumbered automatically (manual → automatic with unique numbers → free number per IEC 81346-2 letter). Example universal project: `uno` -U1, `led1` -P1, `led2` -P2, `r1` -R1, `btn1` -S1, `led_red` -P3, `led_green` -P4, `dht` -B1, `servo_arm` -M1.
+- The root page of the example project is unchanged; the example sub-assembly pages are now unique (-K1…K3, -Q1…Q3, -M1…M3, -S1…S5, -R1…R5, -P1…P6).
+- **Part popover → Device tag**: empty = automatic, fill + Enter = manual, Esc = cancel, Auto = back to automatic. A manual tag that takes a number belonging to another device moves that device to the next free number (shown in the hint). A tag equal to another manual tag → ERC-TAG-001.
+- Tags appear identically on the canvas, Paper Layout, PDF, BOM and netlist (a single function `getIecDesignatorForPart`).
 
-## Pembaruan 22 November 2026 (Permintaan 37) — Gambar offline elemen Wokwi
-Pushbutton (juga 6 mm), LED, buzzer, resistor dan relay KS2E-M DC5 kini punya gambar SVG offline di src/03b (`window.simideOfflineWokwiSvgs`), ukuran asli Wokwi dan kaki di koordinat `WOKWI_NATIVE_PIN_INFO`. Sebelumnya part ini kosong di mode Wiring karena elemen `<wokwi-*>` tidak tersedia offline. Komponen baru yang memakai elemen Wokwi wajib membawa gambar offline (QA S2.5).
+## Update 22 Nov 2026 (Request 37) — Offline images for Wokwi elements
+Pushbutton (also 6 mm), LED, buzzer, resistor and the KS2E-M DC5 relay now have offline SVG images in src/03b (`window.simideOfflineWokwiSvgs`), at the original Wokwi size with pins at the `WOKWI_NATIVE_PIN_INFO` coordinates. Previously these parts were blank in Wiring mode because the `<wokwi-*>` elements are not available offline. New components that use Wokwi elements must ship an offline image (QA S2.5).
 
-## Pembaruan 25 November 2026 (Permintaan 49) — Gambar Wiring offline untuk seluruh library
-- 38 part (LCD1602/2004, ILI9341, DHT22, servo, stepper, potensiometer, keypad, NeoPixel, 7-segment, MPU6050, HX711, sensor suara/api/gas/IR/PIR, Uno, Nano, Nano RP2040, Franzininho, dll.) memakai gambar statis dari `@wokwi/elements` 1.9.2 (MIT) di `src/02b`; tabel pin = `pinInfo` asli elemen (nama dan posisi). Pi Pico, ATtiny85 dan MAX7219 (tidak ada di paket itu) digambar SimIDE di atas tabel pin yang sudah ada. Relay KS2E tetap gambar P37.
-- Gambar statis: kondisi live (sudut servo, teks LCD, LED menyala) belum dianimasikan pada part-part ini.
+## Update 25 Nov 2026 (Request 49) — Offline Wiring images for the whole library
+- 38 parts (LCD1602/2004, ILI9341, DHT22, servo, stepper, potentiometer, keypad, NeoPixel, 7-segment, MPU6050, HX711, sound/flame/gas/IR/PIR sensors, Uno, Nano, Nano RP2040, Franzininho, etc.) use static images from `@wokwi/elements` 1.9.2 (MIT) in `src/02b`; the pin table = the element's original `pinInfo` (names and positions). Pi Pico, ATtiny85 and MAX7219 (not in that package) are drawn by SimIDE on top of the existing pin table.
+- Static images: live state (servo angle, LCD text, lit LED) is not yet animated on these parts.

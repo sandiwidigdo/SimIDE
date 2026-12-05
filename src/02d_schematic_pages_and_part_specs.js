@@ -340,7 +340,7 @@
     }
     window.deleteSchematicPage = deleteSchematicPage;
 
-    // Permintaan 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
+    // Request 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
     function simideCeilToSymbolGrid(v) {
       const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
       return Math.ceil(Math.round(v) / g) * g;
@@ -350,7 +350,7 @@
       if (!schem || !Array.isArray(schem.parts)) return;
       ensureSchematicPagesInitialized(schem);
       const parts = schem.parts;
-      // P87: never move a locked device (part lock 🔒 or an end of a locked conductor, Permintaan 53) — move the other one
+      // P87: never move a locked device (part lock 🔒 or an end of a locked conductor, Request 53) — move the other one
       const locked = p => typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic");
       for (let pass = 0; pass < 16; pass++) {
         let moved = false;
@@ -434,7 +434,7 @@
     }
     window.ensureSchematicModePositionsInitialized = ensureSchematicModePositionsInitialized;
 
-    // IEC symbol standard (Permintaan 49): plane units at 8 units per mm on a 1:1 page frame. ISO 3098 text height h is
+    // IEC symbol standard (Request 49): plane units at 8 units per mm on a 1:1 page frame. ISO 3098 text height h is
     // the CAPITAL height (~0.72 of the font em), so em = h / 0.72: 2.5 mm -> 28 units, 3.5 mm -> 39, 1.8 mm minimum -> 20.
     window.SIMIDE_IEC_SYMBOL = Object.freeze({ grid: 32, lead: 16, header: 56, charW: 16.8, centerGap: 160, minBodyW: 224, centerMinW: 160, centerMinH: 96,
       textPin: 28, textTag: 39, textName: 28, textMin: 20, capRatio: 0.72 }); // 4 mm grid · 2 mm lead · h 2.5 / 3.5 mm · floor 1.8 mm
@@ -464,7 +464,7 @@
       }
 
       // Helper to build exact boundary pin list from side groups
-      // IEC 61082 / ISO 3098 symbol geometry (Permintaan 49): pins on a 4 mm grid (32 plane units at 8 units/mm),
+      // IEC 61082 / ISO 3098 symbol geometry (Request 49): pins on a 4 mm grid (32 plane units at 8 units/mm),
       // pin designations 2.5 mm (20 units), device tag 3.5 mm in a header row; the box grows with pin count and label
       // length so nothing overlaps. w / h from the caller are minimums only. Constants: window.SIMIDE_IEC_SYMBOL.
       function buildBoundarySpec(w, h, sideGroups) {

@@ -10,7 +10,7 @@ const root = /** @type {any} */ (globalThis);
 export const DEFAULT_PAGE_FRAME = Object.freeze({ format: "A3", width: 3360, height: 2376, cols: 10, rows: 6, originX: -120, originY: -120, zone: 40, show: true });
 const num = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 
-// Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Permintaan 35) > an explicit schem.pageFrame
+// Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Request 35) > an explicit schem.pageFrame
 // width/height > the project default sheet (root.__simideProjectSheetFormat) > A3. pageId defaults to the active page.
 // The page's sheet (or the project default sheet when the frame has no explicit size) sets the frame size;
 // the page's frameAdjust is kept for later. Mutates f.
@@ -42,7 +42,7 @@ export function pageFrameOf(schem, pageId) {
     zone: num(f.zone, 40, 10, 200),
     show: f.show !== false
   };
-  // Per-page frame position + proportional size (Permintaan 38): the frame is moved / scaled over the drawing,
+  // Per-page frame position + proportional size (Request 38): the frame is moved / scaled over the drawing,
   // the paper stays the same, so a smaller frame prints the content bigger. Zones and the title block scale with it.
   const adj = normalizeFrameAdjust(f.__adjust);
   const out = Object.assign(base, {
@@ -151,7 +151,7 @@ export function pageFrameSvg(frame, o) {
   return parts.join("");
 }
 
-// ------------------------------------------------------------------ title block (ONE source, Permintaan 30)
+// ------------------------------------------------------------------ title block (ONE source, Request 30)
 // The same cells and the same SVG are used by the page frame on the canvas, the Paper Layout title block on
 // screen and every PDF (the PDF writer vectorises this SVG), so screen and paper cannot drift apart.
 const TB_KEYS = ["project", "drawn_by", "revision"];
