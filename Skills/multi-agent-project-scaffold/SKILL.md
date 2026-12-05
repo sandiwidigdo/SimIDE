@@ -122,3 +122,7 @@ After scaffolding a new project with this blueprint:
   (one import commit) and gitignore the real config, keeping a `*.example.json`.
 - Record binding decisions as ADRs (`docs/adr/NNNN-*.md`: Status · Context · Decision · Consequences · Rejected
   alternatives) plus one "Definition of Done" checklist per foundation phase, linked from the agent entry files.
+
+## Mirror folders when some agents run in the cloud (verified, SimIDE P165)
+- A cloud agent can push and merge but cannot reach a folder that only exists on the user's machine (e.g. a Google Drive mirror). A doc rule alone does not make it sync; the failure is that it is skipped silently.
+- Add a `## <Mirror> sync PENDING` section to the work checkpoint with machine-readable lines (`- `<base>..<head>` <date> <task>`); agents without access append a line, the resume protocol makes the next local session sync and clear it, and a QA check validates the section format.

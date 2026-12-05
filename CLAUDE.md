@@ -67,6 +67,7 @@ summarised context, app closed, or commands such as "lanjutkan" / "continue" / "
    - Re-run the tests specific to that task (Node / bridge / related runtime suite tests).
    - If the task includes a Drive sync: verify that the `logs_sim_archive/_prev_*` archive and the target file really exist and have identical content (sha256).
    - If the task includes write-back: verify that the log / docs / skill entries have really been written.
+   - **Drive sync PENDING:** if the `## Drive sync PENDING` section of the checkpoint lists anything and this session can reach the local Drive folder, sync it first and clear the line. **Drive sync PENDING (P165):** a session that cannot reach the local Google Drive folder (cloud session, another machine) never skips the mirror silently: after merging to `main` it adds a line to the `## Drive sync PENDING` section of `SIMIDE_WORK_CHECKPOINT.md` — `` - `<base commit>..<merged commit>` <date> <task id> `` — and says so in its report. The next session running on the Mac finishes it first (resume step 2): `git pull`, `python3 -B tools/sync_drive.py . "<Drive folder>" <tag> <base commit> --apply`, then deletes the line (back to `(none)`).
 3. **If the last task is unfinished or broken: finish or fix it first**, then verify. Only then mark it `DONE`.
 4. **Only then continue to the next task**, and update the checkpoint *before* starting (status `IN PROGRESS`).
 5. Report to the user in one sentence what you found during the re-check (e.g. "Task 3 turned out to be only half done: X was not written, I have completed it").

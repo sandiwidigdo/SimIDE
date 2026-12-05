@@ -1385,6 +1385,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solution:** `VERSION` (semver, starts at 0.1.0), `CHANGELOG.md` (Keep a Changelog), annotated tag `v0.1.0`. The `?v=` cache-buster is now `<semver>-<first 8 hex of sha256 over src/>`, written by `python3 tools/version.py --stamp` and checked by QA S5.29 (`--release patch|minor|major` bumps VERSION and the changelog). The `--write-banners` version regex accepts `.` and `-`. License (FND-11): options presented, waiting for the user's decision.
 **Files:** `VERSION`, `CHANGELOG.md`, `tools/version.py`, `tests/test_version.py`, `run_full_simide_qa.js` (S5.29), `simide_studio_modular.html`, guardrails rule 1, `docs/WORKING_METHOD.md`, `docs/GIT_WORKFLOW.md`.
 
+### Request 165 — rule: Drive sync PENDING (5 Dec 2026)
+**User:** asked why the cloud session did not sync Drive, then: add the rule — a session without Drive access writes "Drive sync PENDING" in the checkpoint and the next Mac session finishes it.
+**Cause:** the cloud session (PR #3, P163) runs on a remote VM; the Drive folder exists only on the Mac, so `tools/sync_drive.py` cannot run there, and nothing recorded that the mirror was skipped.
+**Solution:** checkpoint section `## Drive sync PENDING` (lines `- `<base>..<head>` <date> <task>`), resume step in `CLAUDE.md` §2 / `AGENTS.md`, guardrails §4, `docs/GIT_WORKFLOW.md`; QA S5.30 checks the section format. Skill lessons: `offline-modular-webapp-bundler` (content-hash ?v=), `multi-agent-project-scaffold` (mirror PENDING).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
