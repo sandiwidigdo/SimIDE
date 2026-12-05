@@ -1394,6 +1394,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **User:** "Make it like Wokwi: some parts open source and some licensed. Copy its license model too." Choices: open source = host firmware shims + pure core modules; licensed part = all paid (no free tier); copyright holder Sandi Widigdo.
 **Solution:** open-core model. `LICENSE` (proprietary, paid license only, MIT exceptions listed), `LICENSES/MIT.txt` + `LICENSE` in `assets/hostsim/` and `src/modules/`, `NOTICE` (avr8js, @wokwi/elements, chart.js; 8 Python packages), `docs/LICENSING.md` (model, rules, open items), QA S5.31. Difference from Wokwi recorded: Wokwi has free personal/open-source tiers, SimIDE has none. Not legal advice; EULA text pending.
 
+### Request 167 — protecting the license if the repo were public (5 Dec 2026)
+**User:** asked how to protect the license with a public repository, then: "later; for now keep it private and focus on foundation and features".
+**Finding:** the GitHub repository had been PUBLIC since its creation (2026-12-05 06:46 UTC, GitHub PublicEvent) although P158 recorded it as private. Switched to PRIVATE in P167. Exposure check: 0 forks, 0 stars, traffic 0 views / 0 clones; full git history scanned — no bot tokens, keys or `dashboard_config.json`.
+**Solution:** advice recorded in `docs/LICENSING.md`; LIC-OSS `DEFERRED`; repository private.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

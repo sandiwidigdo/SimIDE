@@ -13,6 +13,7 @@
 (none) — format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
+- **5 Dec 2026 — P167:** LIC-OSS deferred; repo was PUBLIC since creation, switched to PRIVATE (0 forks/views/clones, history has no secrets); next: foundation + features (each FND item needs approval).
 - **5 Dec 2026 — P166 FND-11 DONE:** `LICENSE` (proprietary, paid only, © Sandi Widigdo), MIT for `assets/hostsim/` + `src/modules/`, `NOTICE`, `docs/LICENSING.md`, QA S5.31. EULA text still needs a lawyer.
 - **5 Dec 2026 — P165 DONE:** "Drive sync PENDING" rule (`CLAUDE.md` §2, `AGENTS.md`, guardrails §4, `docs/GIT_WORKFLOW.md`) + checkpoint section + QA S5.30.
 - **5 Dec 2026 — P164 FND-12 DONE:** `VERSION` 0.1.0 + `CHANGELOG.md` + tag `v0.1.0`; `?v=` from the content hash (`tools/version.py`, S5.29). FND-11 license waits for the user's choice.
