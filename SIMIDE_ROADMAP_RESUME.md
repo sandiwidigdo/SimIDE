@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 5 Dec 2026
-* **Implementation Baseline:** Request 163 / Batch 159 (`?v=20261205v_fnd3`)
-* **QA Gate v2 Status:** **198 PASS · 0 FAIL · 1 WARN · 1 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
+* **Implementation Baseline:** Request 164 / Batch 159 (`?v=0.1.0-faf4fa41`)
+* **QA Gate v2 Status:** **201 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -213,7 +213,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-9** | Dead code detection (unused exports/files) and duplicate code, with a ratchet. | P3 | 3 | ½ session | `PENDING APPROVAL` |  |
 | **FND-10** | Security: secret scanning, dependency audit (npm devtools, vendor JS, `vendor_packages`), SAST, localhost bridge threat model. | P1 | 4 | 1 session | `PENDING APPROVAL` | Related to §3: the real Telegram bot token in `dashboard_config.json` (not yet rotated). |
 | **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `PENDING APPROVAL` | No `LICENSE` yet (checked P156); the avr8js vendor license is already recorded. |
-| **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `PENDING APPROVAL` | Currently only a manual `?v=` + Drive sync tags. |
+| **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `DONE` (P164) | `VERSION` (0.1.0), `CHANGELOG.md` (Keep a Changelog), tag `v0.1.0`; `?v=` = `<semver>-<sha256(src/)[:8]>` written by `tools/version.py --stamp`, checked by QA S5.29; `--release patch|minor|major` bumps version + changelog. |
 | **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `PENDING APPROVAL` | A Parallels Windows VM is available (see VER-2). |
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `PENDING APPROVAL` | Not yet audited in depth. |
 | **FND-15** | A single source of agent rules: `AGENTS.md` is the source, `CLAUDE.md`/`GEMINI.md` only reference it; current rules separated from history (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 session | `PENDING APPROVAL` | Reduces onboarding burden and duplication. |
@@ -243,6 +243,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **5 Dec 2026 (Rev 129)** — Request 164: FND-12 `DONE` (semver `VERSION`, `CHANGELOG.md`, release tags, `?v=` from the content hash). FND-11 license: options given to the user, decision pending.
 * **5 Dec 2026 (Rev 128)** — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 `DONE`; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).
 * **5 Dec 2026 (Rev 114)** — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → `PARTIAL`.
 * **5 Dec 2026 (Rev 115)** — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays `PARTIAL` (remainder: old `src/` files); the personal skill is synced automatically too.

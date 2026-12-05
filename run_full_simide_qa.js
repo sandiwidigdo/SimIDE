@@ -193,6 +193,16 @@ function staticSuites() {
     if (versions.size !== 1 || versions.has("")) return `cache-busters differ or missing: ${[...versions].join(" | ")}`;
     return true;
   });
+  check(
+    "S5.29",
+    "app version (FND-12): VERSION is semver, CHANGELOG.md has an [Unreleased] section and the ?v= cache-buster equals <semver>-<hash of src/> (python3 tools/version.py --stamp; never typed by hand)",
+    () => {
+      if (!exists("VERSION") || !exists("CHANGELOG.md")) return "VERSION or CHANGELOG.md missing";
+      if (!read("CHANGELOG.md").includes("## [Unreleased]")) return "CHANGELOG.md has no '## [Unreleased]' section";
+      const r = spawnSync("python3", [path.join(ROOT, "tools", "version.py"), "--check"], { cwd: ROOT, encoding: "utf8" });
+      return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
+    },
+  );
   check("S1.5", "src/00_simide_core_utils.js is loaded before every other module", () =>
     jsMods.length && jsMods[0].rel === "src/00_simide_core_utils.js" ? true : `first module is ${jsMods[0] && jsMods[0].rel}`,
   );
@@ -1585,7 +1595,7 @@ function writeTrackerBanners(rt, started) {
   const n = { pass: count("PASS"), warn: count("WARN"), skip: count("SKIP") };
   const status = `${n.pass} PASS · 0 FAIL · ${n.warn} WARN · ${n.skip} SKIP`;
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }).replace("Sept", "Sep");
-  const v = (/\?v=([A-Za-z0-9_]+)/.exec(fs.readFileSync(path.join(ROOT, "simide_studio_modular.html"), "utf8")) || [])[1];
+  const v = (/\?v=([A-Za-z0-9_.\-]+)/.exec(fs.readFileSync(path.join(ROOT, "simide_studio_modular.html"), "utf8")) || [])[1];
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   const tick = lastRuntimeMetrics.tickMedianMs;
   const roadP = path.join(ROOT, "SIMIDE_ROADMAP_RESUME.md");
