@@ -9,6 +9,7 @@
 (none — P163 DONE; next: remaining FND items, each needs the user's approval)
 
 ## History (summary)
+- **5 Dec 2026 — P164 FND-12 DONE:** `VERSION` 0.1.0 + `CHANGELOG.md` + tag `v0.1.0`; `?v=` from the content hash (`tools/version.py`, S5.29). FND-11 license waits for the user's choice.
 - **5 Dec 2026 — P163 FOUNDATION Phase 2a DONE:** FND-3 (headless runtime QA locally + CI job `runtime-qa`), FND-8 (`--perf` ratio check + S5.28 bundle budget; R11.1 WARN in the main gate), FND-17 (`--write-banners`); real bug fixed: false save conflict for two saves in flight (R22.5). Resume re-check: the stale "P147 IN PROGRESS" block was verified as done (P147–P162 in History, lint/typecheck/format green) and cleared. Branch `claude/fnd-phase2a`.
 - **5 Dec 2026 — P162 DOC-EN DONE:** all Markdown translated to English; QA keywords and checks switched to English. Branch `claude/doc-en-1`.
 - **5 Dec 2026 — P161 Phase 1 DONE:** FND-5 (tool versions pinned), FND-4 (format S5.26 + pre-commit), FND-2 (GitHub Actions CI), FND-1 (`main` protected, branch/PR rules); secret scan S5.27. PR #1 CI green. Next DOC-EN (`APPROVED`).

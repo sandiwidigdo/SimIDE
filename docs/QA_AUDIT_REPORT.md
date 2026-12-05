@@ -1,6 +1,6 @@
 # Full QA Audit Report — SimIDE (Microcontroller & IoT Simulation)
 
-> **Latest Audit Status (5 Dec 2026, QA Gate v2):** **PASSED — 198 PASS · 0 FAIL · 1 WARN · 1 SKIP** (5 Dec 2026, latest run 190.2 s; median tick 26.6 ms, cache-buster `20261205v_fnd3`) — details per request are in the "QA Gate v2 Updates" section at the end of the file (latest: Request 163). Written by `node run_full_simide_qa.js --write-banners` (FND-17); must match `docs/SIMIDE_TASK_PROGRESS.md` (QA S5.7).
+> **Latest Audit Status (5 Dec 2026, QA Gate v2):** **PASSED — 201 PASS · 0 FAIL · 0 WARN · 0 SKIP** (5 Dec 2026, latest run 141.0 s; median tick 12 ms, cache-buster `0.1.0-faf4fa41`) — details per request are in the "QA Gate v2 Updates" section at the end of the file (latest: Request 164). Written by `node run_full_simide_qa.js --write-banners` (FND-17); must match `docs/SIMIDE_TASK_PROGRESS.md` (QA S5.7).
 >
 > **History note:** the old status "PASSED 100% (313 / 313)" below comes from an old version of the `run_full_simide_qa.js` runner that was never stored on Drive; that figure could not be reproduced in the 19 Nov 2026 audit and is kept only as a historical note.
 
@@ -581,3 +581,6 @@
 
 ### Request 163 — QA run (written by --write-banners)
 - **Result**: 198 PASS · 0 FAIL · 1 WARN · 1 SKIP (5 Dec 2026, 190.2 s, `20261205v_fnd3`).
+
+### Request 164 — QA run (written by --write-banners)
+- **Result**: 201 PASS · 0 FAIL · 0 WARN · 0 SKIP (5 Dec 2026, 141.0 s, `0.1.0-faf4fa41`).

@@ -3053,7 +3053,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,842 lines
+### `run_full_simide_qa.js` — 1,852 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -3067,22 +3067,22 @@ run_full_simide_qa.js:91                         const   SRC05_PARTS
 run_full_simide_qa.js:104                        fn      htmlModules
 run_full_simide_qa.js:112                        fn      stripJsComments
 run_full_simide_qa.js:137                        fn      staticSuites
-run_full_simide_qa.js:885                        const   ID_MONTHS
-run_full_simide_qa.js:985                        const   SIZE_BUDGET
-run_full_simide_qa.js:986                        const   SIZE_CAPS
-run_full_simide_qa.js:1408                       fn      unitSuites
-run_full_simide_qa.js:1452                       fn      freePort
-run_full_simide_qa.js:1465                       fn      copyProject
-run_full_simide_qa.js:1495                       fn      findChromium
-run_full_simide_qa.js:1524                       fn      playwrightChromiums
-run_full_simide_qa.js:1544                       fn      headlessFlags
-run_full_simide_qa.js:1560                       fn      httpJson
-run_full_simide_qa.js:1576                       const   BANNER_CHECKS
-run_full_simide_qa.js:1577                       fn      writeTrackerBanners
-run_full_simide_qa.js:1646                       const   PERF_BASELINE
-run_full_simide_qa.js:1647                       fn      median
-run_full_simide_qa.js:1651                       fn      perfCheck
-run_full_simide_qa.js:1693                       fn      runtimeSuites
+run_full_simide_qa.js:895                        const   ID_MONTHS
+run_full_simide_qa.js:995                        const   SIZE_BUDGET
+run_full_simide_qa.js:996                        const   SIZE_CAPS
+run_full_simide_qa.js:1418                       fn      unitSuites
+run_full_simide_qa.js:1462                       fn      freePort
+run_full_simide_qa.js:1475                       fn      copyProject
+run_full_simide_qa.js:1505                       fn      findChromium
+run_full_simide_qa.js:1534                       fn      playwrightChromiums
+run_full_simide_qa.js:1554                       fn      headlessFlags
+run_full_simide_qa.js:1570                       fn      httpJson
+run_full_simide_qa.js:1586                       const   BANNER_CHECKS
+run_full_simide_qa.js:1587                       fn      writeTrackerBanners
+run_full_simide_qa.js:1656                       const   PERF_BASELINE
+run_full_simide_qa.js:1657                       fn      median
+run_full_simide_qa.js:1661                       fn      perfCheck
+run_full_simide_qa.js:1703                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines
@@ -3565,4 +3565,14 @@ tests/test_toolchain_setup.py:59                 def·    test_setup_refuses_uns
 tests/test_toolchain_setup.py:63                 def·    test_release_asset_names
 tests/test_toolchain_setup.py:73                 def·    test_worker_stops_on_low_disk
 tests/test_toolchain_setup.py:91                 def·    test_worker_installs_core_with_index_url
+```
+
+### `tests/test_version.py` — 41 lines
+
+```text
+tests/test_version.py:10                         class   VersionTests
+tests/test_version.py:11                         def·    test_bump
+tests/test_version.py:16                         def·    test_stamp_rewrites_every_tag_and_keeps_others
+tests/test_version.py:22                         def·    test_hash_follows_content_only
+tests/test_version.py:34                         def·    test_release_changelog
 ```

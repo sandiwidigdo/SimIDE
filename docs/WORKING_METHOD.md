@@ -73,7 +73,7 @@ Every request, design, and proposal is tested against these four questions. If a
 2. **Drift check:** compare the working copy with Drive (other agents may edit). If different → merge, do not overwrite.
 3. **Analysis:** test the request against §1; check the `Skills/README.md` index for proven approaches; related code (`docs/CODE_MAP.md`, grep symbols), sample data. Reproduce the problem in the browser if it concerns appearance.
 4. **Design small & precise:** one geometry function shared by the drawing **and** the router obstacle / check (e.g. `simideIpLabelLayout`, `simideConductorAnnotRects`).
-5. **Modular implementation:** edit `src/*` / `simide_studio_modular.html`, bump `?v=` on all tags, `python3 build_simide_bundle.py`, `node tools/build_code_index.js`.
+5. **Modular implementation:** edit `src/*` / `simide_studio_modular.html`, `python3 tools/version.py --stamp` (`?v=` from the content hash), `python3 build_simide_bundle.py`, `node tools/build_code_index.js`.
 6. **Visual verification:** run the bridge on a copy (`--control-port`), check in the built-in browser with screenshot/zoom.
 7. **Tests:** unit (`tests_js/`, `tests/`), new/updated runtime suite (§2.4); QA per §2.5.
 8. **Write-back:** log, progress + QA banner (S5.7), ARCHITECTURE §, **CODE_MAP (§2 data shapes, §4 feature/symbol table, §5 Check run codes)**, CAD/IEC/UI docs, anti-regression skill, **shared skills `Skills/` (successful feature / new fix method — `Skills/README.md`, `tools/build_skills_bundle.py`)**, CLAUDE/AGENTS/GEMINI P range, roadmap (Rev) + `python3 tools/build_roadmap_html.py`, checkpoint.

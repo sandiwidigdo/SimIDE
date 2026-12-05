@@ -40,7 +40,7 @@ description: Load BEFORE planning or changing anything in the SimIDE project (Mi
 | `SIMIDE_ROADMAP_RESUME.md` | Living roadmap resume of all unimplemented plans, ideas, priorities and approval gates (must be updated whenever ideas/concepts change). |
 
 ## 2. Non-negotiable rules
-1. **Modular first.** Change `simide_studio_modular.html` / `src/*`. Then bump the `?v=` cache-buster on EVERY `src/` tag (all tags share one value), then `python3 build_simide_bundle.py`. Never delete `simide_studio.html`; it is a release artifact verified by `python3 build_simide_bundle.py --check`.
+1. **Modular first.** Change `simide_studio_modular.html` / `src/*`. Then `python3 tools/version.py --stamp` (FND-12: `?v=` = `<VERSION>-<hash of src/>`, never typed by hand; QA S5.29), then `python3 build_simide_bundle.py`. Never delete `simide_studio.html`; it is a release artifact verified by `python3 build_simide_bundle.py --check`.
 2. **Never remove core helpers** in `src/05`: `normalizeRelPath`, `getFileIconByPath`, `appendServerConsole`, `syncServerWorkspaceToBridge` (Request 17 regression). When replacing a code block, diff the function list before/after.
 3. **No raw `</script>` inside JS strings** — write `<\/script>` (bundle safety).
 4. **main_py changes ONLY when the user clicks `🎯 Set Main`** (`window.serverSetMainPy` → `POST /sim/server/set_main_py`). No auto-pick on startup, import, upload, delete, rename or start. Empty state shows `(belum dipilih — 🎯 Set Main)` and Start is blocked. The bridge persists it in `server_workspace/.simide/server_state.json`. Keep the Universal Link & Match engine and the `Entry Route` dropdown (`#serverRouteInput`).

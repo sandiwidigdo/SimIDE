@@ -1380,6 +1380,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solution:** FND-3 — Playwright Chromium discovery + Linux flags, `CI` without a browser = R0 FAIL, scoped-run prelude (opens the Canvas tab), one-line stacks, CI job `runtime-qa` (full gate, JSON report artifact); `simidePostDiagramSave` serializes saves per node (R22.5 gained a two-parallel-saves check, proven to fail without the fix). FND-8 — R11.1 is WARN over 16 ms and records `tickRatio`/`startupRatio` against a fixed JS calibration; `--perf` (3 rounds, median) vs `tools/perf_baseline.json` (tolerance 1.3, negative control fails); S5.28 bundle budget 4,000,000 bytes (the roadmap's 3.7 MB was already exceeded: 3.83 MB). FND-17 — `--write-banners --request=N` writes the QA report banner + Result entry, the progress status line and roadmap §1, then re-runs S5.7/S5.15/S5.10.
 **Files:** `run_full_simide_qa.js`, `qa/simide_runtime_suites.js`, `src/04_json_sync_and_firmware_sim.js`, `.github/workflows/ci.yml`, `tools/perf_baseline.json` (new), docs, skills, `?v=20261205v_fnd3`.
 
+### Request 164 — FND-12 versioning, license advice (5 Dec 2026)
+**User:** "FND12, suggest a license".
+**Solution:** `VERSION` (semver, starts at 0.1.0), `CHANGELOG.md` (Keep a Changelog), annotated tag `v0.1.0`. The `?v=` cache-buster is now `<semver>-<first 8 hex of sha256 over src/>`, written by `python3 tools/version.py --stamp` and checked by QA S5.29 (`--release patch|minor|major` bumps VERSION and the changelog). The `--write-banners` version regex accepts `.` and `-`. License (FND-11): options presented, waiting for the user's decision.
+**Files:** `VERSION`, `CHANGELOG.md`, `tools/version.py`, `tests/test_version.py`, `run_full_simide_qa.js` (S5.29), `simide_studio_modular.html`, guardrails rule 1, `docs/WORKING_METHOD.md`, `docs/GIT_WORKFLOW.md`.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

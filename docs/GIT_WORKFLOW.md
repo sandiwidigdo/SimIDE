@@ -11,5 +11,4 @@
 - **Hooks:** `python3 tools/setup_devtools.py` installs pinned tools and sets `core.hooksPath = tools/git-hooks`
   (pre-commit: secret scan, format check, lint). `--no-verify` only in an emergency, and CI still checks.
 - **Secrets:** never commit real tokens; real config files are gitignored, commit `*.example.json` instead.
-- **Release tags:** `vMAJOR.MINOR.PATCH` once FND-12 defines app versioning; until then the Drive sync tag
-  (`YYYYMMDDx`) is noted in the PR.
+- **Releases (FND-12):** app version in `VERSION` (semver, `0.y.z` while the data format is not final). Record changes under `## [Unreleased]` in `CHANGELOG.md`; to release run `python3 tools/version.py --release patch|minor|major`, merge via PR, then tag `main`: `git tag -a vX.Y.Z -m "SimIDE X.Y.Z" && git push origin vX.Y.Z`. Drive sync tags stay as mirror labels.
