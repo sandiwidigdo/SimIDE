@@ -1368,6 +1368,11 @@ Folder utama proyek: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solusi:** lihat ARCHITECTURE "Pembaruan 4 Desember 2026". Catatan: pencocokan renderer tetap predikat (id lama/`type`/substring) agar perilaku sama, bukan peta `type` murni. Bridge: 2 fungsi menulis global milik bagian lain (`switch_active_project`, unduh arduino-cli) kini menulis `b20.X`/`b05.X`. Bug lama `base_d` tak terdefinisi di b70 dibiarkan (dilaporkan ke user).
 **File:** `src/03b5_part_renderers_boards_io.js`, `src/03b6_part_renderers_power_panels.js` (baru), `bridge_parts/__init__.py`, `bridge_parts/b00_core.py`, `bridge_parts/b80_runner.py` (baru), src/03b3, src/05/05b/05c, semua `bridge_parts/b*.py`, `simide_bridge.py`, tes Python (patch pemilik), `run_full_simide_qa.js` (S5.18–S5.20), docs, `?v=20261204e_mod567`. QA 188/188.
 
+### Permintaan 161 — GitHub berbahasa Inggris + Fase 1 FOUNDATION (5 Des 2026)
+**User:** "Tolong rubah content di GitHub menjadi bahasa inggris, dengan gaya bahasa developer software. Kemudian lanjutkan untuk mulai fase 1" (cakupan "Everything", urutan "Phase 1 first").
+**Solusi:** DOC-EN dicatat `APPROVED`. Fase 1: alat dikunci (`tools/devtools`, `.nvmrc`, `.python-version`, `pyproject.toml`), formatter + `.editorconfig` + pre-commit (`tools/format.js` S5.26, `tools/git-hooks/pre-commit`), `tools/secret_scan.py` (S5.27), CI `.github/workflows/ci.yml`, `main` dilindungi (wajib `static-qa`). CI Linux menemukan dua hal: makro bawaan `unix` bentrok dengan anggota `DateTime` di `assets/hostsim/RTClib.h` (diganti `unix_s`), dan cakupan Python berbeda per OS (ratchet Python hanya di platform baseline, kunci `@py_platform`).
+**File:** lihat PR #1 (`claude/fnd-phase1`).
+
 ## 3. Pembagian Wilayah Kerja Multi-Agent & Protokol Update Wajib
 
 * **Agent 1 (Canvas, Komponen Hardware SVG, & CAD Paper Space)**:

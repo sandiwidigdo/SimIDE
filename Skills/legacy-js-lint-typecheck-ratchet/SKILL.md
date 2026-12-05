@@ -102,6 +102,8 @@ an undefined variable in a success message, and calls to a function that existed
   covered when its first non-blank character ran. Branches = the block ranges after each function's first range; merge
   runs by OR over the range key.
 - Python: `coverage run --branch --source=… -m unittest discover` + `coverage json`, from a venv outside the synced folder.
+- Python coverage differs per OS (`sys.platform` branches): record the baseline platform in the baseline file (e.g. `"@py_platform": "darwin"`) and ratchet Python only there; other platforms (Linux CI) measure but do not compare. JS (V8) coverage is OS-independent and is ratcheted everywhere. Verified when a macOS baseline failed on GitHub Actions by ~1.7 %.
+- First CI run on Linux also catches compiler-predefined macros: GNU-mode compilers define `unix`/`linux` as `1`, so a C++ member named `unix` breaks only on Linux — rename it.
 - Ratchet file per module (line %, branch %), tolerance 0.1 point, new core modules need ≥ 80 % branch coverage.
 - Gotcha: V8 omits blocks inside functions that never ran, so branch % is "of reached functions"; line % still drops.
 - Unused variables: delete the binding but keep side effects (`const x = a.b = f()` → `a.b = f()`), then make the rule

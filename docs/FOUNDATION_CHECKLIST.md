@@ -10,10 +10,10 @@ Setelah semua tercentang, item CLEAN sisa (5b/6b/9b) dikerjakan di atas fondasi 
 
 ## Fase 1 — Version control & otomatisasi dasar
 - [x] Repo privat GitHub + salinan kerja `~/Developer/SimIDE`; Drive hanya cermin lewat `tools/sync_drive.py` (FND-1).
-- [ ] Aturan branch per tugas + tag rilis tertulis dan dipakai; `main` dilindungi (merge hanya bila CI hijau) (FND-1).
-- [ ] CI: QA statis + `tests_js` + `tests/` berjalan otomatis di setiap push/PR; gagal = merge diblok (FND-2).
-- [ ] Formatter JS + Python, `.editorconfig`, pre-commit hook (format + lint + cek secret) (FND-4).
-- [ ] Versi alat dikunci di repo: lockfile devtools, `.nvmrc`/`engines`, `pyproject.toml`, versi Python & esbuild (FND-5).
+- [x] Aturan branch per tugas + tag rilis tertulis dan dipakai; `main` dilindungi (merge hanya bila CI hijau) (FND-1).
+- [x] CI: QA statis + `tests_js` + `tests/` berjalan otomatis di setiap push/PR; gagal = merge diblok (FND-2).
+- [x] Formatter JS + Python, `.editorconfig`, pre-commit hook (format + lint + cek secret) (FND-4).
+- [x] Versi alat dikunci di repo: lockfile devtools, `.nvmrc`/`engines`, `pyproject.toml`, versi Python & esbuild (FND-5).
 
 ## Fase 2 — Uji yang bisa dipercaya
 - [ ] Suite runtime berjalan headless tanpa navigasi manual agen, di lokal dan CI (FND-3).
