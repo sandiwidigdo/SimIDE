@@ -213,7 +213,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-9** | Dead code detection (unused exports/files) and duplicate code, with a ratchet. | P3 | 3 | ½ session | `PENDING APPROVAL` |  |
 | **FND-10** | Security: secret scanning, dependency audit (npm devtools, vendor JS, `vendor_packages`), SAST, localhost bridge threat model. | P1 | 4 | 1 session | `PENDING APPROVAL` | Related to §3: the real Telegram bot token in `dashboard_config.json` (not yet rotated). |
 | **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `DONE` (P166) | Open-core like Wokwi (`docs/LICENSING.md`): `assets/hostsim/` + `src/modules/` MIT, everything else proprietary with paid license only (owner: Sandi Widigdo, no free tier); `LICENSE`, `LICENSES/MIT.txt`, `NOTICE` (3 JS vendor + 8 Python packages); QA S5.31. Open: EULA text by a lawyer. |
-| **LIC-OSS** | Publish the MIT parts (`assets/hostsim`, `src/modules`) as separate public GitHub repos/packages, like `wokwi/avr8js`; sync from the private repo. | P3 | 3 | ½ session | `PENDING APPROVAL` | Proposed P166. Needs the owner's go-ahead; check no secrets/internal names first. |
+| **LIC-OSS** | Publish the MIT parts (`assets/hostsim`, `src/modules`) as separate public GitHub repos/packages, like `wokwi/avr8js`; sync from the private repo. | P3 | 3 | ½ session | `DEFERRED` (P167) | User (P167): "later; for now keep it private and focus on foundation and features". Repo stays private; protection advice (DJKI copyright record + trademark, lawyer-drafted EULA, ship built app only) noted in `docs/LICENSING.md`. |
 | **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `DONE` (P164) | `VERSION` (0.1.0), `CHANGELOG.md` (Keep a Changelog), tag `v0.1.0`; `?v=` = `<semver>-<sha256(src/)[:8]>` written by `tools/version.py --stamp`, checked by QA S5.29; `--release patch|minor|major` bumps version + changelog. |
 | **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `PENDING APPROVAL` | A Parallels Windows VM is available (see VER-2). |
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `PENDING APPROVAL` | Not yet audited in depth. |
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **5 Dec 2026 (Rev 132)** — Request 167: LIC-OSS `DEFERRED`; repository stays private, focus on foundation and features.
 * **5 Dec 2026 (Rev 131)** — Request 166: FND-11 `DONE` — open-core licensing like Wokwi (MIT: hostsim shims + pure core modules; rest proprietary, paid only). New LIC-OSS `PENDING APPROVAL`.
 * **5 Dec 2026 (Rev 130)** — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.
 * **5 Dec 2026 (Rev 129)** — Request 164: FND-12 `DONE` (semver `VERSION`, `CHANGELOG.md`, release tags, `?v=` from the content hash). FND-11 license: options given to the user, decision pending.

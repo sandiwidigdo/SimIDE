@@ -19,4 +19,5 @@ every use needs a paid license.**
 
 ## Open items
 - **Commercial license agreement (EULA) text**: not written yet; have it drafted or reviewed by a lawyer before any distribution. Until then `LICENSE` grants no rights at all. This document is not legal advice.
-- **Publishing the MIT parts** as separate public repositories/packages (like `wokwi/avr8js`): roadmap item LIC-OSS, `PENDING APPROVAL`.
+- **Publishing the MIT parts** as separate public repositories/packages (like `wokwi/avr8js`): roadmap item LIC-OSS, `DEFERRED` (P167: the repository stays private for now).
+- **If the repository ever becomes public:** copyright still applies but cannot be enforced technically (GitHub lets anyone view and fork public repos). Keep the product repo private, publish only the MIT parts, ship the built app with an EULA; record the copyright and register the "SimIDE" trademark at DJKI; use a CLA for outside contributors; for visible product code prefer a standard source-available license (BSL 1.1, PolyForm Noncommercial) over custom text.
