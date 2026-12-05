@@ -767,7 +767,17 @@
     };
 
     // POST one diagram save with base_rev; resolves { status: ok|conflict|suspicious|newer_schema|invalid|offline }.
-    window.simidePostDiagramSave = async function(targetNode, rootSchem, mainJsonStr, force) {
+    // FND-3 (R22.5): saves of one node run one after another. Two saves in flight at once (auto-save after an
+    // undo + a manual save) both sent the same base_rev, so the second one was refused as a false conflict.
+    const simideDiagramSaveChains = {};
+    window.simidePostDiagramSave = function(targetNode, rootSchem, mainJsonStr, force) {
+      const key = String(targetNode && targetNode.id);
+      const prev = simideDiagramSaveChains[key] || Promise.resolve();
+      const run = prev.catch(() => null).then(() => simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force));
+      simideDiagramSaveChains[key] = run;
+      return run;
+    };
+    async function simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force) {
       // base_rev lives in simState.diagramRevs (not in the schematic: undo snapshots would roll it back)
       simState.diagramRevs = simState.diagramRevs || {};
       let baseRev = simState.diagramRevs[targetNode.id];
@@ -801,7 +811,7 @@
       if (typeof window.simideMarkDiagramDirty === "function") window.simideMarkDiagramDirty(true, targetNode.id);
       if (typeof window.simideShowSaveProblem === "function") window.simideShowSaveProblem(targetNode, rootSchem, mainJsonStr, data, resp.status);
       return Object.assign({ status }, data);
-    };
+    }
     // Dialog for a refused save: conflict -> Reload / Overwrite / Save as copy; suspicious -> Save anyway / Cancel.
     window.simideShowSaveProblem = function(targetNode, rootSchem, mainJsonStr, data, httpStatus) {
       document.getElementById("simideSaveProblem")?.remove();

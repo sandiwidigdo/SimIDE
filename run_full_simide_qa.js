@@ -13,7 +13,14 @@
  *   node run_full_simide_qa.js --only=R30.6,R26   SCOPED run: static checks + only the runtime suites whose id starts
  *                                              with one of the prefixes (CSS/visual-only changes, docs/WORKING_METHOD.md §1.6).
  *                                              Never the final gate before a Drive sync — run the full QA then.
+ *   node run_full_simide_qa.js --perf          performance check only (FND-8): R11.1 in 3 rounds, tick/startup cost
+ *                                              relative to a fixed JS workload vs tools/perf_baseline.json
+ *                                              (--perf-rounds=N, --update writes the baseline). The main gate only WARNs on timing.
+ *   node run_full_simide_qa.js --write-banners --request=163   full run that also writes the QA status lines in
+ *                                              docs/QA_AUDIT_REPORT.md, docs/SIMIDE_TASK_PROGRESS.md and roadmap §1 (FND-17)
  *   options: --timeout=240  --keep-temp  --json=qa_report.json
+ *   browser: Chrome/Edge/Chromium on PATH, a Playwright Chromium (/opt/pw-browsers, ~/.cache/ms-playwright) or
+ *            SIMIDE_QA_BROWSER. With CI set and no browser, R0 fails instead of waiting (FND-3).
  *
  * Exit codes: 0 = everything PASS (WARN allowed) · 1 = at least one FAIL · 2 = runtime suites not run.
  *
@@ -50,7 +57,9 @@ function record(id, name, status, details) {
     `  ${col}${status.padEnd(4)}${C.x} ${id} ${name}${details ? C.d + " — " + String(details).split("\n")[0].slice(0, 220) + C.x : ""}`,
   );
 }
+let STATIC_FILTER = null; // FND-17: re-run only these static checks after the tracker banners were written
 function check(id, name, fn) {
+  if (STATIC_FILTER && !STATIC_FILTER.has(id)) return;
   try {
     const out = fn();
     if (out === true || out === undefined) record(id, name, "PASS");
@@ -1126,6 +1135,17 @@ function staticSuites() {
     },
   );
   check(
+    "S5.28",
+    "bundle size budget (FND-8): simide_studio.html stays at or under bundleMaxBytes in tools/perf_baseline.json (raising it is a deliberate, reviewed change)",
+    () => {
+      if (!fs.existsSync(PERF_BASELINE)) return "tools/perf_baseline.json missing";
+      const max = Number(JSON.parse(fs.readFileSync(PERF_BASELINE, "utf8")).bundleMaxBytes);
+      const size = fs.statSync(path.join(ROOT, "simide_studio.html")).size;
+      const pct = ((size / max) * 100).toFixed(1);
+      return size <= max ? { status: "PASS", details: `${size} of ${max} bytes (${pct}%)` } : `${size} bytes > budget ${max}`;
+    },
+  );
+  check(
     "S5.22",
     "type check (P147 CLEAN-2): TypeScript checks src/*.js as plain JS (checkJs) with the core shapes in types/simide_types.d.ts; no unknown names, and errors per file never rise above tools/typecheck_baseline.json (tools/typecheck.js)",
     () => {
@@ -1491,11 +1511,50 @@ function findChromium() {
             "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
             "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
           ]
-        : ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"].map((b) => {
-            const r = spawnSync("which", [b], { encoding: "utf8" });
-            return r.status === 0 ? r.stdout.trim() : "";
-          });
+        : ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]
+            .map((b) => {
+              const r = spawnSync("which", [b], { encoding: "utf8" });
+              return r.status === 0 ? r.stdout.trim() : "";
+            })
+            .concat(playwrightChromiums());
   return cands.find((c) => c && fs.existsSync(c)) || null;
+}
+
+// FND-3: Linux machines without Chrome (containers, cloud agents) often carry a Playwright Chromium.
+function playwrightChromiums() {
+  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, "/opt/pw-browsers", path.join(os.homedir(), ".cache/ms-playwright")];
+  const found = [];
+  for (const root of roots.filter(Boolean)) {
+    let dirs = [];
+    try {
+      dirs = fs
+        .readdirSync(root)
+        .filter((d) => /^chromium-\d+$/.test(d))
+        .sort()
+        .reverse();
+    } catch (e) {
+      continue;
+    }
+    for (const d of dirs) for (const sub of ["chrome-linux64/chrome", "chrome-linux/chrome"]) found.push(path.join(root, d, sub));
+  }
+  return found;
+}
+
+// Flags for the headless browser: Linux containers run as root (no sandbox possible) and have a tiny /dev/shm.
+function headlessFlags(profile) {
+  const flags = [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    `--user-data-dir=${profile}`,
+    "--window-size=1680,1050",
+  ];
+  if (process.platform === "linux") {
+    flags.push("--disable-dev-shm-usage");
+    if (typeof process.getuid === "function" && process.getuid() === 0) flags.push("--no-sandbox");
+  }
+  return flags;
 }
 
 async function httpJson(url, token, opts) {
@@ -1505,6 +1564,129 @@ async function httpJson(url, token, opts) {
     return { status: res.status, body: JSON.parse(text) };
   } catch (e) {
     return { status: res.status, body: text };
+  }
+}
+
+let lastRuntimeMetrics = {};
+
+// ---------------------------------------------------------------------------------------------
+// FND-17 (`--write-banners [--request=N]`): after a full run whose only failures are the tracker-banner checks,
+// write the QA status lines (QA report banner + Result entry, progress status, roadmap §1) from THIS run and
+// re-check them. Banners are never typed by hand; a scoped or failing run never writes them.
+const BANNER_CHECKS = ["S5.7", "S5.15", "S5.10"];
+function writeTrackerBanners(rt, started) {
+  const others = results.filter((r) => r.status === "FAIL" && !BANNER_CHECKS.includes(r.id));
+  if (rt !== "ran" || ARGS.only || others.length) {
+    console.log(`  ${C.y}--write-banners: not written (needs a full run whose only failures are ${BANNER_CHECKS.join("/")})${C.x}`);
+    return;
+  }
+  const kept = results.filter((r) => !BANNER_CHECKS.includes(r.id));
+  const count = (st) => kept.filter((r) => r.status === st).length + (st === "PASS" ? BANNER_CHECKS.length : 0);
+  const n = { pass: count("PASS"), warn: count("WARN"), skip: count("SKIP") };
+  const status = `${n.pass} PASS · 0 FAIL · ${n.warn} WARN · ${n.skip} SKIP`;
+  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }).replace("Sept", "Sep");
+  const v = (/\?v=([A-Za-z0-9_]+)/.exec(fs.readFileSync(path.join(ROOT, "simide_studio_modular.html"), "utf8")) || [])[1];
+  const secs = ((Date.now() - started) / 1000).toFixed(1);
+  const tick = lastRuntimeMetrics.tickMedianMs;
+  const roadP = path.join(ROOT, "SIMIDE_ROADMAP_RESUME.md");
+  let road = fs.readFileSync(roadP, "utf8");
+  const base = /\* \*\*Implementation Baseline:\*\* Request (\d+) \/ Batch (\d+)/.exec(road) || [];
+  const request = String(ARGS.request && ARGS.request !== true ? ARGS.request : base[1]);
+  const prog = fs.readFileSync(path.join(ROOT, "docs/SIMIDE_TASK_PROGRESS.md"), "utf8");
+  const batch = Math.max(...[...prog.matchAll(/^\* \*\*\[DONE\] Batch (\d+)/gm)].map((m) => +m[1]), +base[2] || 0);
+  const detail = `(${date}, latest run ${secs} s; median tick ${tick} ms, cache-buster \`${v}\`)`;
+  const swap = (file, re, line) => {
+    const p = path.join(ROOT, file);
+    const txt = fs.readFileSync(p, "utf8");
+    if (!re.test(txt)) throw new Error(`${file}: status line not found (${re})`);
+    fs.writeFileSync(p, txt.replace(re, line));
+  };
+  swap(
+    "docs/QA_AUDIT_REPORT.md",
+    /^> \*\*Latest Audit Status.*$/m,
+    `> **Latest Audit Status (${date}, QA Gate v2):** **PASSED — ${status}** ${detail} — details per request are in the "QA Gate v2 Updates" section at the end of the file (latest: Request ${request}). Written by \`node run_full_simide_qa.js --write-banners\` (FND-17); must match \`docs/SIMIDE_TASK_PROGRESS.md\` (QA S5.7).`,
+  );
+  const repP = path.join(ROOT, "docs/QA_AUDIT_REPORT.md");
+  let rep = fs.readFileSync(repP, "utf8");
+  const head = `### Request ${request} — QA run (written by --write-banners)`;
+  const entry = `${head}\n- **Result**: ${status} (${date}, ${secs} s, \`${v}\`).\n`;
+  const at = rep.indexOf(head);
+  if (at < 0) rep = rep.replace(/\s*$/, "\n\n" + entry);
+  else rep = rep.slice(0, at) + entry + rep.slice(rep.indexOf("\n", rep.indexOf("- **Result**", at)) + 1);
+  fs.writeFileSync(repP, rep);
+  swap(
+    "docs/SIMIDE_TASK_PROGRESS.md",
+    /^\* \*\*Runtime QA Status\*\*:.*$/m,
+    `* **Runtime QA Status**: **PASSED — ${status}** ${detail} (\`node run_full_simide_qa.js --write-banners\`, FND-17).`,
+  );
+  road = road
+    .replace(/^\* \*\*Last Updated:\*\* .*$/m, `* **Last Updated:** ${date}`)
+    .replace(
+      /^\* \*\*Implementation Baseline:\*\* .*$/m,
+      `* **Implementation Baseline:** Request ${request} / Batch ${batch} (\`?v=${v}\`)`,
+    )
+    .replace(
+      /^\* \*\*QA Gate v2 Status:\*\* .*$/m,
+      `* **QA Gate v2 Status:** **${status} — ALL GREEN** (\`node run_full_simide_qa.js --write-banners\` exit 0, verified ${date})`,
+    );
+  fs.writeFileSync(roadP, road);
+  const html = spawnSync(PY, ["-B", path.join(ROOT, "tools/build_roadmap_html.py")], { cwd: ROOT, encoding: "utf8" });
+  if (html.status !== 0) console.log(`  ${C.r}build_roadmap_html.py failed: ${html.stderr}${C.x}`);
+  console.log(`  ${C.g}tracker banners written: ${status} (Request ${request}, ?v=${v}) — re-checking ${BANNER_CHECKS.join(", ")}${C.x}`);
+  results.splice(0, results.length, ...kept);
+  STATIC_FILTER = new Set(BANNER_CHECKS);
+  staticSuites();
+  STATIC_FILTER = null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// FND-8 performance check (`--perf`): separate from the main gate. Timing is judged relative to a fixed JS
+// workload measured in the same browser (tickRatio, startupRatio), as the median of several rounds, against
+// tools/perf_baseline.json. `--perf --update` records the current values (after a deliberate change).
+const PERF_BASELINE = path.join(ROOT, "tools", "perf_baseline.json");
+function median(values) {
+  const s = values.slice().sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+}
+async function perfCheck() {
+  console.log("\n[P] Performance check (FND-8)");
+  const rounds = Math.max(1, Number(ARGS["perf-rounds"] || 3));
+  ARGS.only = "R11.1";
+  const samples = [];
+  for (let i = 0; i < rounds; i++) {
+    lastRuntimeMetrics = {};
+    if ((await runtimeSuites()) !== "ran" || !lastRuntimeMetrics.tickRatio) {
+      record("P1", "performance round " + (i + 1), "FAIL", "no R11.1 metrics");
+      return;
+    }
+    samples.push(lastRuntimeMetrics);
+  }
+  const now = {
+    tickRatio: median(samples.map((m) => m.tickRatio)),
+    startupRatio: median(samples.map((m) => m.startupRatio || 0)),
+    tickMedianMs: median(samples.map((m) => m.tickMedianMs)),
+    startupMs: median(samples.map((m) => m.startupMs || 0)),
+  };
+  console.log(`  ${C.d}median of ${rounds} rounds: ${JSON.stringify(now)}${C.x}`);
+  const base = fs.existsSync(PERF_BASELINE) ? JSON.parse(fs.readFileSync(PERF_BASELINE, "utf8")) : null;
+  if (ARGS.update || !base || !(base.tickRatio > 0) || !(base.startupRatio > 0)) {
+    const next = Object.assign({ tolerance: 1.3 }, base || {}, {
+      tickRatio: now.tickRatio,
+      startupRatio: now.startupRatio,
+      recorded: new Date().toISOString().slice(0, 10),
+    });
+    fs.writeFileSync(PERF_BASELINE, JSON.stringify(next, null, 2) + "\n");
+    record("P1", "performance baseline written", "PASS", JSON.stringify(next));
+    return;
+  }
+  const tol = Number(base.tolerance) || 1.3;
+  for (const [id, key] of [
+    ["P1", "tickRatio"],
+    ["P2", "startupRatio"],
+  ]) {
+    const limit = base[key] * tol;
+    const ok = !(now[key] > limit);
+    record(id, `${key} ≤ baseline ${base[key]} × ${tol}`, ok ? "PASS" : "FAIL", `now ${now[key]} (limit ${limit.toFixed(2)})`);
   }
 }
 
@@ -1580,20 +1762,12 @@ async function runtimeSuites() {
       console.log(`  ${C.y}Open this URL in a browser to run the runtime suites:${C.x}\n  ${url}`);
     } else if (chromium) {
       profile = fs.mkdtempSync(path.join(os.tmpdir(), "simide_qa_profile_"));
-      browser = spawn(
-        chromium,
-        [
-          "--headless=new",
-          "--disable-gpu",
-          "--no-first-run",
-          "--no-default-browser-check",
-          `--user-data-dir=${profile}`,
-          "--window-size=1680,1050",
-          url,
-        ],
-        { stdio: "ignore" },
-      );
+      browser = spawn(chromium, headlessFlags(profile).concat([url]), { stdio: "ignore" });
       console.log(`  ${C.d}headless browser: ${path.basename(chromium)}${C.x}`);
+    } else if (process.env.CI) {
+      // FND-3: never wait for a person in CI — no headless browser is a clear failure, not a timeout
+      record("R0", "headless browser found", "FAIL", "no Chrome/Edge/Chromium found (set SIMIDE_QA_BROWSER or --browser=/path)");
+      return "failed";
     } else {
       const opener =
         process.platform === "darwin"
@@ -1629,6 +1803,7 @@ async function runtimeSuites() {
     }
     for (const s of report.suites || []) record(s.id, s.name, s.status, s.details);
     if (report.metrics) console.log(`  ${C.d}metrics: ${JSON.stringify(report.metrics)}${C.x}`);
+    lastRuntimeMetrics = report.metrics || {};
     return "ran";
   } catch (e) {
     record("R0", "runtime suites", "FAIL", String((e && e.stack) || e));
@@ -1642,9 +1817,16 @@ async function runtimeSuites() {
 (async () => {
   const started = Date.now();
   console.log(`SimIDE Full QA — ${new Date().toISOString()} — ${ROOT}`);
+  if (ARGS.perf) {
+    await perfCheck();
+    const failed = results.some((r) => r.status === "FAIL");
+    console.log(`\nPERF RESULT: ${failed ? C.r + "FAILED" : C.g + "GREEN"}${C.x} — ${((Date.now() - started) / 1000).toFixed(1)}s`);
+    process.exit(failed ? 1 : 0);
+  }
   staticSuites();
   unitSuites();
   const rt = await runtimeSuites();
+  if (ARGS["write-banners"]) writeTrackerBanners(rt, started);
   const fail = results.filter((r) => r.status === "FAIL").length;
   const pass = results.filter((r) => r.status === "PASS").length;
   const warn = results.filter((r) => r.status === "WARN").length;

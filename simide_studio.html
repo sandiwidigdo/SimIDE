@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=20261205q_coretypes;sha256=007fda49e4d5ca1cda9abdcbd39f1a0c87a14e7a820b8919adf294ec0f26c14f;built=2026-12-05T07:32:35Z">
+  <meta name="simide-bundle" content="v=20261205v_fnd3;sha256=a64bc65208438ce133b4bc55a4cdc4fa92c113f4713c1ab5e000058d81e8d70a;built=2026-12-05T08:20:43Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -37871,7 +37871,17 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
     // POST one diagram save with base_rev; resolves { status: ok|conflict|suspicious|newer_schema|invalid|offline }.
-    window.simidePostDiagramSave = async function(targetNode, rootSchem, mainJsonStr, force) {
+    // FND-3 (R22.5): saves of one node run one after another. Two saves in flight at once (auto-save after an
+    // undo + a manual save) both sent the same base_rev, so the second one was refused as a false conflict.
+    const simideDiagramSaveChains = {};
+    window.simidePostDiagramSave = function(targetNode, rootSchem, mainJsonStr, force) {
+      const key = String(targetNode && targetNode.id);
+      const prev = simideDiagramSaveChains[key] || Promise.resolve();
+      const run = prev.catch(() => null).then(() => simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force));
+      simideDiagramSaveChains[key] = run;
+      return run;
+    };
+    async function simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force) {
       // base_rev lives in simState.diagramRevs (not in the schematic: undo snapshots would roll it back)
       simState.diagramRevs = simState.diagramRevs || {};
       let baseRev = simState.diagramRevs[targetNode.id];
@@ -37905,7 +37915,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       if (typeof window.simideMarkDiagramDirty === "function") window.simideMarkDiagramDirty(true, targetNode.id);
       if (typeof window.simideShowSaveProblem === "function") window.simideShowSaveProblem(targetNode, rootSchem, mainJsonStr, data, resp.status);
       return Object.assign({ status }, data);
-    };
+    }
     // Dialog for a refused save: conflict -> Reload / Overwrite / Save as copy; suspicious -> Save anyway / Cancel.
     window.simideShowSaveProblem = function(targetNode, rootSchem, mainJsonStr, data, httpStatus) {
       document.getElementById("simideSaveProblem")?.remove();
@@ -43558,7 +43568,7 @@ monitor_speed = 115200`;
 })();
 
   </script>
-  <script src="assets/vendor/avr8js/avr8js.js?v=20261205q_coretypes"></script>
+  <script src="assets/vendor/avr8js/avr8js.js?v=20261205v_fnd3"></script>
   <script data-simide-src="src/04e_live_circuit_fx.js">
 // SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
