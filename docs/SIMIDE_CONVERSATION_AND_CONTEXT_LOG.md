@@ -1390,6 +1390,10 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Cause:** the cloud session (PR #3, P163) runs on a remote VM; the Drive folder exists only on the Mac, so `tools/sync_drive.py` cannot run there, and nothing recorded that the mirror was skipped.
 **Solution:** checkpoint section `## Drive sync PENDING` (lines `- `<base>..<head>` <date> <task>`), resume step in `CLAUDE.md` §2 / `AGENTS.md`, guardrails §4, `docs/GIT_WORKFLOW.md`; QA S5.30 checks the section format. Skill lessons: `offline-modular-webapp-bundler` (content-hash ?v=), `multi-agent-project-scaffold` (mirror PENDING).
 
+### Request 166 — FND-11 licensing like Wokwi (5 Dec 2026)
+**User:** "Make it like Wokwi: some parts open source and some licensed. Copy its license model too." Choices: open source = host firmware shims + pure core modules; licensed part = all paid (no free tier); copyright holder Sandi Widigdo.
+**Solution:** open-core model. `LICENSE` (proprietary, paid license only, MIT exceptions listed), `LICENSES/MIT.txt` + `LICENSE` in `assets/hostsim/` and `src/modules/`, `NOTICE` (avr8js, @wokwi/elements, chart.js; 8 Python packages), `docs/LICENSING.md` (model, rules, open items), QA S5.31. Difference from Wokwi recorded: Wokwi has free personal/open-source tiers, SimIDE has none. Not legal advice; EULA text pending.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

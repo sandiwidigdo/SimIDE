@@ -27,7 +27,7 @@ Once everything is checked, the remaining CLEAN items (5b/6b/9b) are done on top
 - [ ] Strict ratchet active for all code; `src/modules` has 0 strict errors (ADR-0003).
 - [ ] Dead code + duplicate detection with a ratchet (FND-9).
 - [ ] Secret scanning + dependency audit + SAST in CI; bridge threat model written; old token already rotated (FND-10).
-- [ ] `LICENSE` + third-party NOTICE/SBOM (FND-11).
+- [x] `LICENSE` + third-party NOTICE/SBOM (FND-11).
 - [x] Semver version + `CHANGELOG` + release tag; asset version = content hash (FND-12).
 - [ ] QA also runs on Windows (FND-13).
 - [ ] Local structured logs + bridge/desktop crash handling (FND-14).

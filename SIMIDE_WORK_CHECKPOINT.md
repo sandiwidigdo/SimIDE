@@ -13,6 +13,7 @@
 (none) — format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
+- **5 Dec 2026 — P166 FND-11 DONE:** `LICENSE` (proprietary, paid only, © Sandi Widigdo), MIT for `assets/hostsim/` + `src/modules/`, `NOTICE`, `docs/LICENSING.md`, QA S5.31. EULA text still needs a lawyer.
 - **5 Dec 2026 — P165 DONE:** "Drive sync PENDING" rule (`CLAUDE.md` §2, `AGENTS.md`, guardrails §4, `docs/GIT_WORKFLOW.md`) + checkpoint section + QA S5.30.
 - **5 Dec 2026 — P164 FND-12 DONE:** `VERSION` 0.1.0 + `CHANGELOG.md` + tag `v0.1.0`; `?v=` from the content hash (`tools/version.py`, S5.29). FND-11 license waits for the user's choice.
 - **5 Dec 2026 — P163 FOUNDATION Phase 2a DONE:** FND-3 (headless runtime QA locally + CI job `runtime-qa`), FND-8 (`--perf` ratio check + S5.28 bundle budget; R11.1 WARN in the main gate), FND-17 (`--write-banners`); real bug fixed: false save conflict for two saves in flight (R22.5). Resume re-check: the stale "P147 IN PROGRESS" block was verified as done (P147–P162 in History, lint/typecheck/format green) and cleared. Branch `claude/fnd-phase2a`.

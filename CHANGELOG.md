@@ -6,6 +6,9 @@ History before 0.1.0 (Requests 1–163) lives in `docs/SIMIDE_CONVERSATION_AND_C
 
 ## [Unreleased]
 
+### Added
+- Open-core licensing like Wokwi: `LICENSE` (proprietary, paid), MIT for `assets/hostsim/` and `src/modules/`, `NOTICE`, `docs/LICENSING.md` (FND-11).
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

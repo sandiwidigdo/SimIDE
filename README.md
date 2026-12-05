@@ -35,3 +35,6 @@
 | `projects/` | **User data** (system, diagram.json, firmware, workspace_tree.json) | Do not change without a copy + hash + archive |
 | `logs_sim_archive/` | `_prev_<tag>_*` archive of old versions (Drive protocol) | History, not a source of truth; ignored by search |
 
+## License
+
+Proprietary — a paid license is required (see `LICENSE`). Open source under MIT: `assets/hostsim/` and `src/modules/`. Third-party notices: `NOTICE`. Model: `docs/LICENSING.md`.

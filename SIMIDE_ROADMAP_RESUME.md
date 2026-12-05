@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 5 Dec 2026
-* **Implementation Baseline:** Request 165 / Batch 159 (`?v=0.1.0-faf4fa41`)
-* **QA Gate v2 Status:** **202 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
+* **Implementation Baseline:** Request 166 / Batch 159 (`?v=0.1.0-97052df6`)
+* **QA Gate v2 Status:** **203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -212,7 +212,8 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-8** | Stable performance tests: R11.1 relative to a baseline/repeated, separated from the main gate; bundle size budget (3.7 MB) and startup time. | P1 | 4 | ½–1 session | `DONE` (P163) | Done: `node run_full_simide_qa.js --perf` (3 rounds, tick/startup ratio vs a JS calibration, `tools/perf_baseline.json` × 1.3, negative control fails); R11.1 is WARN in the main gate; S5.28 bundle budget 4,000,000 bytes (3.7 MB was already exceeded: 3.83 MB — raising it is a reviewed change). |
 | **FND-9** | Dead code detection (unused exports/files) and duplicate code, with a ratchet. | P3 | 3 | ½ session | `PENDING APPROVAL` |  |
 | **FND-10** | Security: secret scanning, dependency audit (npm devtools, vendor JS, `vendor_packages`), SAST, localhost bridge threat model. | P1 | 4 | 1 session | `PENDING APPROVAL` | Related to §3: the real Telegram bot token in `dashboard_config.json` (not yet rotated). |
-| **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `PENDING APPROVAL` | No `LICENSE` yet (checked P156); the avr8js vendor license is already recorded. |
+| **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `DONE` (P166) | Open-core like Wokwi (`docs/LICENSING.md`): `assets/hostsim/` + `src/modules/` MIT, everything else proprietary with paid license only (owner: Sandi Widigdo, no free tier); `LICENSE`, `LICENSES/MIT.txt`, `NOTICE` (3 JS vendor + 8 Python packages); QA S5.31. Open: EULA text by a lawyer. |
+| **LIC-OSS** | Publish the MIT parts (`assets/hostsim`, `src/modules`) as separate public GitHub repos/packages, like `wokwi/avr8js`; sync from the private repo. | P3 | 3 | ½ session | `PENDING APPROVAL` | Proposed P166. Needs the owner's go-ahead; check no secrets/internal names first. |
 | **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `DONE` (P164) | `VERSION` (0.1.0), `CHANGELOG.md` (Keep a Changelog), tag `v0.1.0`; `?v=` = `<semver>-<sha256(src/)[:8]>` written by `tools/version.py --stamp`, checked by QA S5.29; `--release patch|minor|major` bumps version + changelog. |
 | **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `PENDING APPROVAL` | A Parallels Windows VM is available (see VER-2). |
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `PENDING APPROVAL` | Not yet audited in depth. |
@@ -243,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **5 Dec 2026 (Rev 131)** — Request 166: FND-11 `DONE` — open-core licensing like Wokwi (MIT: hostsim shims + pure core modules; rest proprietary, paid only). New LIC-OSS `PENDING APPROVAL`.
 * **5 Dec 2026 (Rev 130)** — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.
 * **5 Dec 2026 (Rev 129)** — Request 164: FND-12 `DONE` (semver `VERSION`, `CHANGELOG.md`, release tags, `?v=` from the content hash). FND-11 license: options given to the user, decision pending.
 * **5 Dec 2026 (Rev 128)** — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 `DONE`; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).
