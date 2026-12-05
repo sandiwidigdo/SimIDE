@@ -190,21 +190,33 @@ function main() {
     console.log("coverage: tests failed while measuring: " + failed.join(", "));
     process.exit(1);
   }
-  const base = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8")) : {};
+  const raw = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, "utf8")) : {};
+  // Python coverage depends on the OS (sys.platform branches), so it is ratcheted only on the platform that
+  // recorded the baseline ("@py_platform"); elsewhere (e.g. Linux CI) it is measured but not compared.
+  const pyPlatform = raw["@py_platform"] || "darwin";
+  const base = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("@")));
+  const pyHere = py && pyPlatform === process.platform;
   if (argv.includes("--update")) {
-    const merged = py ? rows : Object.assign({}, Object.fromEntries(Object.entries(base).filter(([k]) => k.startsWith("py:"))), js.rows);
+    const merged = pyHere
+      ? Object.assign({ "@py_platform": process.platform }, rows)
+      : Object.assign(
+          { "@py_platform": pyPlatform },
+          Object.fromEntries(Object.entries(base).filter(([k]) => k.startsWith("py:"))),
+          js.rows,
+        );
     fs.writeFileSync(BASELINE, JSON.stringify(merged, Object.keys(merged).sort().concat(["lines", "branches"]), 1) + "\n");
     console.log(`coverage baseline written: ${Object.keys(merged).length} modules/files`);
     return;
   }
-  const scoped = py ? base : Object.fromEntries(Object.entries(base).filter(([k]) => k.startsWith("js:")));
-  const { errs, better } = compare(rows, scoped);
+  const scoped = pyHere ? base : Object.fromEntries(Object.entries(base).filter(([k]) => k.startsWith("js:")));
+  const { errs, better } = compare(pyHere ? rows : js.rows, scoped);
   if (errs.length) {
     console.log("coverage DROPPED:\n  " + errs.join("\n  "));
     process.exit(1);
   }
   const jsRows = Object.values(js.rows);
-  const summary = `coverage OK: ${jsRows.length} core modules, ${Object.keys(pyRes.rows).length} Python files at or above tools/coverage_baseline.json`;
+  const pyNote = py && !pyHere ? ` (Python measured, not ratcheted on ${process.platform}; baseline is ${pyPlatform})` : "";
+  const summary = `coverage OK: ${jsRows.length} core modules, ${Object.keys(pyRes.rows).length} Python files at or above tools/coverage_baseline.json${pyNote}`;
   console.log(summary + (better.length ? ` — improved, raise the baseline: node tools/coverage.js --update (${better.length})` : ""));
   if (!py) {
     console.log("coverage.py missing (python3 tools/setup_devtools.py): Python coverage not checked");
