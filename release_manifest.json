@@ -7,9 +7,9 @@
   "CLAUDE.md": "18da745cefe54385c012f89bb34f35e89cd55ab95175146eee61a9fd6f982705",
   "GEMINI.md": "cf5b618a4ab16cccfe2295d48daf47a19d0f5cf32fe5427e21defcefbae93121",
   "README.md": "11764b85916e24c6f5a5288afb4911b7577dfce69c2854d089edc4a2f674d9af",
-  "SIMIDE_ROADMAP_RESUME.html": "6eb456181688575926a5a34d6d27f9b7445dad20aef20d8702cdb01f919de8de",
-  "SIMIDE_ROADMAP_RESUME.md": "44e92a49e3bffe7bcdeeac639a3fc2ce21f070a322523680a02c0c5d591089b9",
-  "SIMIDE_WORK_CHECKPOINT.md": "68f27ede5df41b7173ae3acc69cea2ecdaef86000761000597476138562bec90",
+  "SIMIDE_ROADMAP_RESUME.html": "79e652da952e3a5851e8602c45633ba9c6e1c4db464c09e602089ed964eebf0c",
+  "SIMIDE_ROADMAP_RESUME.md": "93b0a762c7381b1d426f1e0c6553304092eea941d9b24b105bd490a6e98012ba",
+  "SIMIDE_WORK_CHECKPOINT.md": "12609c0dfd7edbba84e1b8038943b45fec707c602bad2ada0e43e3074a2e0b7c",
   "Skills/README.md": "00b7ea751e3efa4da420d4d70bbfdede5ac4633dc16b53850ea8b8fbb207fc7b",
   "Skills/autocad-canvas-multiselect-pan/SKILL.md": "d7102a37d6f7f9c537c61486f2e1e6fcda1409e2a457ed29246e019be1709df5",
   "Skills/clean-code/SKILL.md": "f9c0aea73f06e706628fb283c014fca821fe2aaf578a2d15ce3ea1283c209ae4",
@@ -186,6 +186,7 @@
   "tools/refactor/to_esm.js": "049151a6117ce547f1111980a57072aea8705900443d5fd138aad050d2f4fea7",
   "tools/release_manifest.py": "89259da24322b22b38b19528cb170698c1056eb6bda9eebe116f061c717e4222",
   "tools/setup_devtools.py": "2eec7bae4d0920a241c603f635b96bbce9db4f61a8114b7e1ecc9f0a28bc86d2",
+  "tools/sync_drive.py": "43f5e80fd9330ab15f1716d05e9588bca1bc5d9bf5acdbf91aea82d5dbf59795",
   "tools/typecheck.js": "e597a16f87d4f6c5539afe1a16f8fbdd3a6dd852afd7a3ddea285c323bc9b626",
   "tools/typecheck_baseline.json": "105e60eb0bb21dc69b30666f19b012d4f04ea375578c33dab2fe0ad8e80d5959",
   "tools/ui_language_scan.js": "4b99fe22511b3906ca1ea7c12bd0f3654473680fb5dca2c57e57bd37703f0e0f",
@@ -195,5 +196,5 @@
  },
  "key": "SimIDE",
  "request": 157,
- "written": "2026-12-05T13:46:46"
+ "written": "2026-12-05T13:53:19"
 }

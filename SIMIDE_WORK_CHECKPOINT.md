@@ -11,6 +11,7 @@
 - [x] CLEAN-1 kode: `tools/lint.js` + baseline 46 (hanya no-unused-vars), S5.21; bug nyata diperbaiki (toast→showToast 4x, pinNames, syncCodeEditorDropdownFromTree mati), ruff bersih; docs+QA penutup menyusul bersama CLEAN-2  - [x] CLEAN-2 `tools/typecheck.js` + `types/` + S5.22 (baseline 812)  - [x] CLEAN-3 tahap 1: src/03d2, src/03c2, src/02f, src/06b; identik (popover, router, PDF hash, skematik contoh); lint max-lines-per-function 300 (baseline 19); QA 191/191; tag 20261205e
 
 ## Riwayat (ringkas)
+- **5 Des 2026 — P159:** FND-A4 disetujui (migrasi wajib selama pra-final); semua keputusan A1–A4 final. Berikutnya FND-0 (ADR) lalu FND-1..17 — perlu persetujuan mulai.
 - **5 Des 2026 — P158 DONE:** repo GitHub privat `sandiwidigdo/SimIDE` (commit awal 619f665, riwayat baru tanpa secret), salinan kerja `~/Developer/SimIDE`; QA statis lulus di repo; Drive = cermin (tag 20261205u).
 - **5 Des 2026 — P157:** keputusan A1–A3 dicatat (roadmap Rev 121), A4 usulan menunggu; setup GitHub BLOCKED menunggu akun/owner, nama repo, lokasi lokal dan izin pasang `gh`. Token Telegram asli ada di `projects/server_workspace/dashboard_config.json` — jangan pernah di-push; user disarankan merotasi. Sync tag 20261205t.
 - **5 Des 2026 — P156 DONE:** audit fondasi → roadmap §2-N FOUNDATION (FND-0, A1..A4, 1..17) + F9, `PENDING APPROVAL`; menunggu keputusan user A1–A4. Hanya dokumen; sync tag 20261205s.
