@@ -1,20 +1,20 @@
 # GEMINI.md — SimIDE
 
-Instruksi onboarding 3-Tier, Resume Protocol, dan Roadmap Resume Protocol untuk seluruh agen AI (termasuk Gemini) berada di **`AGENTS.md`** dan **`CLAUDE.md`** di folder ini.
+The 3-Tier onboarding instructions, Resume Protocol, and Roadmap Resume Protocol for all AI agents (including Gemini) live in **`AGENTS.md`** and **`CLAUDE.md`** in this folder.
 
-**Mulai dari Tier 1 (~35 KB):**
-1. `AGENTS.md` (Indeks Master 3-Tier seluruh file `.md`)
+**Start from Tier 1 (~35 KB):**
+1. `AGENTS.md` (3-Tier Master Index of all `.md` files)
 2. `.claude/skills/simide-engineering-guardrails/SKILL.md`
 3. `SIMIDE_WORK_CHECKPOINT.md`
-4. `SIMIDE_ROADMAP_RESUME.md` (satu-satunya referensi rencana & ide belum diimplementasikan — wajib diperbarui setiap ada perubahan ide/konsep/status, lalu jalankan `python3 tools/build_roadmap_html.py` agar `SIMIDE_ROADMAP_RESUME.html` ikut berubah)
-5. `docs/WORKING_METHOD.md` (4 prinsip inti SimIDE dari user + cara berpikir & metodologi kerja wajib semua agen)
+4. `SIMIDE_ROADMAP_RESUME.md` (the only reference for plans and ideas not yet implemented — must be updated whenever an idea/concept/status changes, then run `python3 tools/build_roadmap_html.py` so `SIMIDE_ROADMAP_RESUME.html` changes too)
+5. `docs/WORKING_METHOD.md` (the 4 core SimIDE principles from the user + the mandatory way of thinking and working methodology for all agents)
 
-- **Wajib sebelum membuka file kode penuh atau mengusulkan fitur baru:** cek `docs/CODE_MAP.md` §4 terlebih dahulu lalu `grep -n <simbol> docs/CODE_INDEX.md` untuk baris eksaknya.
-- `docs/IEC_SCHEMATIC_RULES.md` — aturan teknik skematik IEC yang sudah diterapkan (wajib dibaca sebelum mengubah skematik / merapikan proyek). `docs/UI_STYLE_RULES.md` — aturan gaya UI (menubar, dialog, popover; wajib sebelum mengubah UI).
+- **Required before opening a full code file or proposing a new feature:** check `docs/CODE_MAP.md` §4 first, then `grep -n <symbol> docs/CODE_INDEX.md` for the exact line.
+- `docs/IEC_SCHEMATIC_RULES.md` — the IEC schematic engineering rules already applied (must be read before changing a schematic / tidying a project). `docs/UI_STYLE_RULES.md` — UI style rules (menubar, dialogs, popovers; required before changing the UI).
 
-> **Tata letak file markdown (P99):** root hanya file onboarding (CLAUDE/AGENTS/GEMINI, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md`; semua markdown lain di `docs/`. File markdown baru dibuat di `docs/`.
+> **Markdown file layout (P99):** the root holds only onboarding files (CLAUDE/AGENTS/GEMINI, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md`; all other markdown lives in `docs/`. New markdown files are created in `docs/`.
 
-> **Peta folder:** lihat `CLAUDE.md` §1 "Peta Folder" (sumber = `simide_studio_modular.html` + `src/`; `simide_studio.html` = hasil build; `projects/` = data user; `logs_sim_archive/` = arsip). Path yang diabaikan pencarian: `.ignore` (= `.cursorignore` = `.geminiignore`).
+> **Folder map:** see `CLAUDE.md` §1 "Folder map" (source = `simide_studio_modular.html` + `src/`; `simide_studio.html` = build output; `projects/` = user data; `logs_sim_archive/` = archive). Paths ignored by search: `.ignore` (= `.cursorignore` = `.geminiignore`).
 
-## Protokol Skill Bersama (wajib)
-**PROTOKOL SKILL BERSAMA (P117, wajib):** setiap fitur baru yang berhasil (QA hijau) atau cara baru memperbaiki issue → buat atau perbarui skill di **`Skills/<nama>/SKILL.md`** pada sesi yang sama, lalu `python3 tools/build_skills_bundle.py` (QA S5.14). Sebelum mengerjakan fitur/issue, cek indeks `Skills/README.md` dan ikuti skill yang relevan. Aturan lengkap: `Skills/README.md`.
+## Shared Skills Protocol (mandatory)
+**SHARED SKILLS PROTOCOL (P117, mandatory):** every new feature that succeeds (QA green) or new way of fixing an issue → create or update a skill in **`Skills/<name>/SKILL.md`** in the same session, then run `python3 tools/build_skills_bundle.py` (QA S5.14). Before working on a feature/issue, check the index `Skills/README.md` and follow the relevant skills. Full rules: `Skills/README.md`.

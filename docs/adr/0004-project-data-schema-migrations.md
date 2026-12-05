@@ -1,30 +1,30 @@
-# ADR-0004 — Data proyek: migrasi wajib selama pra-final, format 1.0 nanti
+# ADR-0004 — Project data: migrations mandatory during pre-final, format 1.0 later
 
-- **Status:** Accepted — 5 Des 2026 (user: "Setuju A4"; P159)
-- **Roadmap:** FND-A4; aturan guardrails no. 16
+- **Status:** Accepted — 5 Dec 2026 (the user: "Agreed A4"; P159)
+- **Roadmap:** FND-A4; guardrails rule no. 16
 
-## Konteks
-- SimIDE belum final; fitur baru sering mengubah bentuk data proyek (`diagram.json`, `workspace_tree.json`, dll.).
-- Sudah ada: `schema_version: 2`, migrasi v1→v2 di inti JS (`migrateDiagram` di `src/modules/sheets_viewports.mjs`,
-  `SCHEMA = 2`, file lebih baru dibuka read-only) dan bridge menolak menyimpan bila file di disk lebih baru (`DiagramSaveRejected` 409, `bridge_parts/b05_project_files.py`).
-- Rencana Paket B (B1) butuh `schema_version` v3.
+## Context
+- SimIDE is not final yet; new features often change the shape of project data (`diagram.json`, `workspace_tree.json`, etc.).
+- Already in place: `schema_version: 2`, a v1→v2 migration in the JS core (`migrateDiagram` in `src/modules/sheets_viewports.mjs`,
+  `SCHEMA = 2`, newer files open read-only) and the bridge refuses to save when the file on disk is newer (`DiagramSaveRejected` 409, `bridge_parts/b05_project_files.py`).
+- The Package B plan (B1) needs `schema_version` v3.
 
-## Keputusan
-1. Selama pra-final, **setiap perubahan bentuk data proyek wajib, dalam perubahan yang sama:**
-   naikkan `schema_version`; tambah satu migrasi vN→vN+1; tambah fixture file versi lama yang dibuka + di-upgrade oleh uji;
-   cadangkan file sebelum migrasi; tolak (jangan timpa) file yang lebih baru dari aplikasi.
-2. **Pemilik migrasi = inti JS** (`src/modules`, mulai dari `migrateDiagram`); bridge Python hanya menjaga (menolak versi lebih baru,
-   menulis cadangan atomik) dan tidak punya logika migrasi kedua. Bila migrasi dipindah ke modul sendiri, ADR baru.
-3. Migrasi berurutan dan tidak dihapus selama pra-final; pembaca "toleran tanpa versi" tidak dipakai untuk perubahan bentuk.
-4. **Saat fitur dinilai cukup:** tulis JSON Schema "format 1.0", gabungkan migrasi pra-1.0 menjadi satu konverter, lalu
-   berlakukan aturan kompatibilitas ala semver (penambahan opsional = minor, perubahan/penghapusan = major + migrasi) — ADR baru.
+## Decision
+1. During pre-final, **every change to the shape of project data must, in the same change:**
+   bump `schema_version`; add one vN→vN+1 migration; add a fixture file of the old version that a test opens and upgrades;
+   back up the file before migrating; refuse (never overwrite) files newer than the application.
+2. **The migration owner = the JS core** (`src/modules`, starting from `migrateDiagram`); the Python bridge only guards (refuses newer versions,
+   writes atomic backups) and has no second migration logic. If migrations move to their own module, a new ADR is required.
+3. Migrations are sequential and are not removed during pre-final; "version-tolerant" readers are not used for shape changes.
+4. **When the features are judged sufficient:** write a "format 1.0" JSON Schema, merge the pre-1.0 migrations into a single converter, then
+   enforce semver-style compatibility rules (optional additions = minor, changes/removals = major + migration) — a new ADR.
 
-## Konsekuensi
-- (+) File proyek lama user selalu terbuka dan ter-upgrade; tidak ada perubahan bentuk diam-diam.
-- (+) Fixture per versi menjadi uji regresi permanen.
-- (−) Setiap fitur data sedikit lebih mahal (migrasi + fixture + uji).
-- (−) Rantai migrasi memanjang sampai digabung saat format 1.0.
+## Consequences
+- (+) The user's old project files always open and get upgraded; no silent shape changes.
+- (+) Per-version fixtures become permanent regression tests.
+- (−) Every data feature is slightly more expensive (migration + fixture + test).
+- (−) The migration chain grows longer until merged at format 1.0.
 
-## Alternatif yang ditolak
-- Pembaca toleran tanpa versi — data melenceng diam-diam, tidak cocok untuk v3.
-- JSON Schema sekarang juga — terlalu dini selama format masih berubah; ditunda ke format 1.0.
+## Rejected alternatives
+- Version-less tolerant readers — data drifts silently, unsuitable for v3.
+- A JSON Schema right now — too early while the format is still changing; deferred to format 1.0.

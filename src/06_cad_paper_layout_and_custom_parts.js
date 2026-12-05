@@ -216,7 +216,7 @@
             active_layout_id: actNode.active_layout_id,
             layouts: actNode.layouts
           }, null, 2);
-          // Paper Layout replaced by pages (Permintaan 35): layouts are never attached to the schematic / diagram.json again
+          // Paper Layout replaced by pages (Request 35): layouts are never attached to the schematic / diagram.json again
         }
       }
 
@@ -226,7 +226,7 @@
       }
 
       function getPaperDimensionsPx(layout) {
-        // custom sheet (Permintaan 35): mm given by the page, ~3.33 px per mm like the ISO entries
+        // custom sheet (Request 35): mm given by the page, ~3.33 px per mm like the ISO entries
         const cm = layout && layout.customMm;
         const spec = (cm && cm.w > 0 && cm.h > 0)
           ? { name: `Custom ${Math.round(cm.w)}x${Math.round(cm.h)} mm`, widthMm: Math.max(cm.w, cm.h), heightMm: Math.min(cm.w, cm.h), pxW: Math.round(Math.max(cm.w, cm.h) * 10 / 3), pxH: Math.round(Math.min(cm.w, cm.h) * 10 / 3) }
@@ -281,7 +281,7 @@
 
       // Switch between Interactive Model Space (Schematic Canvas) and AutoCAD Paper Space Layout inside #canvasStageCard
       window.switchCanvasSpaceMode = function(mode = "model", layoutId = null) {
-        // Paper Layout was replaced by pages = sheets (Permintaan 35): paper space can no longer be entered.
+        // Paper Layout was replaced by pages = sheets (Request 35): paper space can no longer be entered.
         if (mode === "paper") {
           showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
           mode = "model";
@@ -525,8 +525,8 @@
         const view = String(opts.view || "paper");
         const WS = window.SIMIDE_WIRE_STYLE || {};
         // opts.fitFrame (schematic view): the page frame fills the box exactly — a fixed frame -> paper scale with no
-        // margin ("Halaman = Lembar", Permintaan 30). Otherwise the content bounding box is fitted with a margin.
-        // opts.fitRect (plane rect: viewport content of a page, Permintaan 35) fits that area exactly, like fitFrame.
+        // margin ("Halaman = Lembar", Request 30). Otherwise the content bounding box is fitted with a margin.
+        // opts.fitRect (plane rect: viewport content of a page, Request 35) fits that area exactly, like fitFrame.
         const fitFrameRect = (opts.fitRect && opts.fitRect.w > 0 && opts.fitRect.h > 0) ? opts.fitRect
           : ((opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode())
             ? window.simidePageFrameRect(window.simidePageFrameOf(schem), CANVAS_PAD_X, CANVAS_PAD_Y) : null);
@@ -585,7 +585,7 @@
             : computeOrthogonalWirePath(pt1, pt2, idx);
           const isCut = !!meta.cut;
           let strokeColor = isCut ? WS.cutColor : (color || WS.defaultColor);
-          if (isSchemMode && typeof window.simideConductorStroke === "function") strokeColor = window.simideConductorStroke(color, plotStyle === "blueprint" ? null : plotStyle, isCut); // Permintaan 52: same as the canvas
+          if (isSchemMode && typeof window.simideConductorStroke === "function") strokeColor = window.simideConductorStroke(color, plotStyle === "blueprint" ? null : plotStyle, isCut); // Request 52: same as the canvas
           else if (plotStyle === "monochrome") strokeColor = isCut ? "#dc2626" : "#0f172a";
           else strokeColor = isCut ? strokeColor : plotColor(strokeColor);
           let midX = Math.round((pt1.x + pt2.x) / 2);
@@ -998,7 +998,7 @@
       }
 
       function renderBottomFloatingLayoutTabs() {
-        if (document.getElementById("layoutBottomFloatingBar")?.getAttribute("data-removed") === "paper-layout") return; // bar removed (Permintaan 35)
+        if (document.getElementById("layoutBottomFloatingBar")?.getAttribute("data-removed") === "paper-layout") return; // bar removed (Request 35)
       window.renderBottomFloatingLayoutTabs = renderBottomFloatingLayoutTabs;
         const listEl = document.getElementById("layoutBottomTabsList");
         const btnModel = document.getElementById("btnBottomSwitchModel");
@@ -2683,7 +2683,7 @@
           }
         }
 
-        // Viewports of a page sheet (Permintaan 35): frame -> sheet transform of the page, then each viewport's own model
+        // Viewports of a page sheet (Request 35): frame -> sheet transform of the page, then each viewport's own model
         // (Wiring or Schematic) plotted into its rectangle with the same part renderer.
         function plotPageViewports(schem, pageId, m, dimS) {
           const pg = (schem.schemPages || []).find(p => p && p.id === pageId);
@@ -2821,7 +2821,7 @@
           const m = sheetMarginPx(dim);
           const sheetSchem = lay.__sheet.schematic || getRootMainSchematic();
           const pageBg = (typeof window.simidePageBackgroundRgb === "function") ? window.simidePageBackgroundRgb(window.simidePageBackgroundOf(sheetSchem, lay.__sheet.pageId)) : null;
-          if (pageBg) { // Permintaan 48: the page background fills the whole page frame
+          if (pageBg) { // Request 48: the page background fills the whole page frame
             const frmB = window.simidePageFrameOf(sheetSchem, lay.__sheet.pageId);
             const frB = window.simidePageFrameRect(frmB, CANVAS_PAD_X, CANVAS_PAD_Y);
             const bw = dim.w - 2 * m, bh = dim.h - 2 * m, kb = Math.min(bw / frB.w, bh / frB.h);
@@ -3054,7 +3054,7 @@
       // "PDF: all pages": every schematic page of the root schematic is plotted through the active layout (viewports
       // that follow the active page show that page; viewports locked to a page keep it) into ONE PDF with one
       // bookmark per page. options.save === false returns { bytes, pages } without saving (QA).
-      // ---- "Halaman = Lembar" (Permintaan 30): a schematic page prints by itself. Its frame fills the paper at a fixed
+      // ---- "Halaman = Lembar" (Request 30): a schematic page prints by itself. Its frame fills the paper at a fixed
       // scale (frame -> paper, no margin) and its title block is the sheet's title block; no Paper Layout is needed.
       // 5 mm white margin around the frame so printers do not clip it (same for PDF and Print).
       const SHEET_MARGIN_MM = 5;
@@ -3090,7 +3090,7 @@
       const displayInfo = (root, pg, n) => (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(root, pg, n) : { num: pg.num, total: n };
 
       // [{ content, ptW, ptH, title, pageId }] (PDF content streams) of pages of the active node; all when pageIds is empty.
-      // opts.schematic: plot the pages of that schematic (a sub-assembly of the active node, Permintaan 56) instead of the root
+      // opts.schematic: plot the pages of that schematic (a sub-assembly of the active node, Request 56) instead of the root
       window.simidePlotPageSheets = function(pageIds, opts = {}) {
         return withSchematicView((root, pages) => pickPages(pages, pageIds).map(pg => {
           const r = buildTrueVectorPdfBytesFromLayoutDom(pageSheetLayout(root, pg.id, opts.plotStyle), { contentOnly: true });
@@ -3123,7 +3123,7 @@
       window.simidePrintPages = function(pageIds, options = {}) {
         window.simideClearPrintSheets();
         const built = withSchematicView((root, pages) => pickPages(pages, pageIds).map(pg => {
-          // each page prints on its own paper size (named @page per size, Permintaan 35)
+          // each page prints on its own paper size (named @page per size, Request 35)
           const lay = pageSheetLayout(root, pg.id, options.plotStyle);
           const dim = getPaperDimensionsPx(lay);
           const cssScale = (dim.widthMm / 25.4 * 96) / dim.w; // sheet px -> CSS px at the paper's real size

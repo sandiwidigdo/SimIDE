@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=20261205q_coretypes;sha256=35472d71b82eb80d415a8c793386d45f75613c0f234cf586cc2f504aedef61ca;built=2026-12-05T04:43:39Z">
+  <meta name="simide-bundle" content="v=20261205q_coretypes;sha256=007fda49e4d5ca1cda9abdcbd39f1a0c87a14e7a820b8919adf294ec0f26c14f;built=2026-12-05T07:32:35Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -8879,7 +8879,7 @@ diagram = "diagram.json"</pre>
     const DEFAULT_PAGE_FRAME = Object.freeze({ format: "A3", width: 3360, height: 2376, cols: 10, rows: 6, originX: -120, originY: -120, zone: 40, show: true });
     const num = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 
-    // Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Permintaan 35) > an explicit schem.pageFrame
+    // Frame of a page. Size: the page's own sheet (schemPages[i].sheet, Request 35) > an explicit schem.pageFrame
     // width/height > the project default sheet (root.__simideProjectSheetFormat) > A3. pageId defaults to the active page.
     // The page's sheet (or the project default sheet when the frame has no explicit size) sets the frame size;
     // the page's frameAdjust is kept for later. Mutates f.
@@ -8911,7 +8911,7 @@ diagram = "diagram.json"</pre>
         zone: num(f.zone, 40, 10, 200),
         show: f.show !== false
       };
-      // Per-page frame position + proportional size (Permintaan 38): the frame is moved / scaled over the drawing,
+      // Per-page frame position + proportional size (Request 38): the frame is moved / scaled over the drawing,
       // the paper stays the same, so a smaller frame prints the content bigger. Zones and the title block scale with it.
       const adj = normalizeFrameAdjust(f.__adjust);
       const out = Object.assign(base, {
@@ -9020,7 +9020,7 @@ diagram = "diagram.json"</pre>
       return parts.join("");
     }
 
-    // ------------------------------------------------------------------ title block (ONE source, Permintaan 30)
+    // ------------------------------------------------------------------ title block (ONE source, Request 30)
     // The same cells and the same SVG are used by the page frame on the canvas, the Paper Layout title block on
     // screen and every PDF (the PDF writer vectorises this SVG), so screen and paper cannot drift apart.
     const TB_KEYS = ["project", "drawn_by", "revision"];
@@ -9448,7 +9448,7 @@ diagram = "diagram.json"</pre>
     }
     function subEntry(p, sub) {
       return { id: String(p.id), title: String(p.label || p.id).slice(0, 80), file: String(p.sub_file || ""), devices: sub.parts.length, connections: (sub.connections || []).length,
-        pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Permintaan 56: numbered like other pages; P76: titles for the ToC
+        pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Request 56: numbered like other pages; P76: titles for the ToC
     }
     const hasPartId = (p) => p && p.id !== undefined && p.id !== null;
     const designatorOf = (p, schem, o) => o.designator ? safeCall(() => o.designator(p, schem), "") : "";
@@ -9498,7 +9498,7 @@ diagram = "diagram.json"</pre>
     }
     // Node ids listed at the top level, groups expanded into their children (tree order).
     const topLevelNodeIds = (c) => c.root.flatMap(e => { const g = c.groups.find(x => x.id === e); return g ? g.children : [e]; });
-    // Permintaan 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
+    // Request 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
     // shown above every system and numbered first (IEC 61355 / EPLAN: project documents before the systems).
     function projectDocPages(c, byId, numberer) {
       const projectPages = [];
@@ -9821,7 +9821,7 @@ diagram = "diagram.json"</pre>
         notes.push(`layout "${clean(lay.name, 60)}" -> page ${pg.id} (${pg.viewports.length} viewport(s))`);
       });
       if (!(layouts.length || d.active_layout_id || d.layouts_file)) return;
-      d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Permintaan 35); kept for two releases, not used." };
+      d.legacy_layouts = { layouts: layouts, active_layout_id: d.active_layout_id || null, note: "Converted to pages by schema v2 (Request 35); kept for two releases, not used." };
       delete d.layouts; delete d.active_layout_id; delete d.layouts_file;
       if (d.node_manifest && typeof d.node_manifest === "object") delete d.node_manifest.layouts_file;
     }
@@ -9843,7 +9843,7 @@ diagram = "diagram.json"</pre>
       return { diagram: d, changed: true, readOnly: false, from, notes };
     }
 
-    // Annotative text (Permintaan 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
+    // Annotative text (Request 38): when a page frame is scaled by k the drawing prints 1/k times bigger, so every
     // text of the DRAWING is drawn k times its size to print at the same size on every page. SVG strings only.
     function scaleSvgText(str, k) {
       const f = Number(k);
@@ -9854,7 +9854,7 @@ diagram = "diagram.json"</pre>
         .replace(/font-size:\s*([0-9.]+)px/g, (m, v) => `font-size:${sc(v)}px`);
     }
 
-    // Page background (Permintaan 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
+    // Page background (Request 48): "" = none (canvas look) or a "#rrggbb" colour that fills the whole page frame.
     const PAGE_BG_PRESETS = [
       { id: "white", label: "White", color: "#ffffff" }, { id: "cream", label: "Cream paper", color: "#fdf6e3" },
       { id: "grey", label: "Light grey", color: "#f1f5f9" }, { id: "blueprint", label: "Blueprint blue", color: "#0b2a4a" }
@@ -9911,7 +9911,7 @@ diagram = "diagram.json"</pre>
       { key: "project", label: "Project" }, { key: "drawing", label: "Page / drawing title" }, { key: "description", label: "Page description" },
       { key: "node", label: "System (=)" }, { key: "drawn_by", label: "Drawn by" }, { key: "revision", label: "Revision" },
       { key: "date", label: "Date" }, { key: "format", label: "Paper format" }, { key: "page", label: "Page x / N (or sheet)" },
-      { key: "doc_type", label: "Document type (automatic)" } // Permintaan 73: Circuit diagram / Table of contents
+      { key: "doc_type", label: "Document type (automatic)" } // Request 73: Circuit diagram / Table of contents
     ];
     const BUILTIN_KEYS = BUILTIN.map(a => a.key);
     const KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
@@ -9922,7 +9922,7 @@ diagram = "diagram.json"</pre>
     const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    // Permintaan 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
+    // Request 73: default title block per ISO 7200 (referenced by IEC 61082-1) in the EPLAN arrangement, 180 x 32 mm.
     // Row 1: owner | project | project / document number.  Row 2: page title | document type | = system | + location.
     // Row 3: created | approved | date | revision | language | format | page x / N.
     // Project-level values the user fills in (title block editor): owner, doc_no, location, approved, lang.
@@ -9949,7 +9949,7 @@ diagram = "diagram.json"</pre>
       ] };
     }
 
-    // Permintaan 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
+    // Request 74: the same ISO 7200 / EPLAN fields as a full-width strip for A4 landscape (user: "format a4 landscape
     // saja"): 287 x 20 mm = the drawing width of an A4 landscape sheet (297 mm - 2 x 5 mm frame zone), two rows of 10 mm.
     // Text per ISO 3098 / IEC 61082-1: labels 1.8 mm (minimum), values 2.5 mm, page title and document number 3.5 mm.
     // fit "width": scaled uniformly to the frame's bottom row on any other paper.
@@ -10041,7 +10041,7 @@ diagram = "diagram.json"</pre>
     function textLayout(it, value, s, x0, y0) {
       const X = x0 + it.x * s, Y = y0 + it.y * s, W = it.w * s, H = it.h * s;
       const pad = Math.min(1.2 * s, W * 0.1, H * 0.15);
-      const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Permintaan 49)
+      const minEm = TB_MIN_TEXT_EM_MM * s; // ISO 3098: printed capitals never below 1.8 mm (Request 49)
       const base = Math.max(it.size * s, minEm);
       const avail = Math.max(1, W - 2 * pad);
       const fs = Math.floor(Math.max(minEm, base * 0.62, Math.min(base, avail / (Math.max(1, value.length) * 0.6))) * 100) / 100;
@@ -12492,7 +12492,7 @@ diagram = "diagram.json"</pre>
       }
     };
 
-    // Permintaan 56: a sub-assembly page still carrying the generated title ("Page 1 — Main Circuit") is named after the
+    // Request 56: a sub-assembly page still carrying the generated title ("Page 1 — Main Circuit") is named after the
     // sub-assembly, so its title block / PDF bookmark say what the page shows.
     window.simideNameSubAssemblyPages = function (hostPart) {
       const sub = hostPart && hostPart.sub_schematic;
@@ -15114,7 +15114,7 @@ diagram = "diagram.json"</pre>
     }
     window.deleteSchematicPage = deleteSchematicPage;
 
-    // Permintaan 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
+    // Request 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
     function simideCeilToSymbolGrid(v) {
       const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
       return Math.ceil(Math.round(v) / g) * g;
@@ -15124,7 +15124,7 @@ diagram = "diagram.json"</pre>
       if (!schem || !Array.isArray(schem.parts)) return;
       ensureSchematicPagesInitialized(schem);
       const parts = schem.parts;
-      // P87: never move a locked device (part lock 🔒 or an end of a locked conductor, Permintaan 53) — move the other one
+      // P87: never move a locked device (part lock 🔒 or an end of a locked conductor, Request 53) — move the other one
       const locked = p => typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic");
       for (let pass = 0; pass < 16; pass++) {
         let moved = false;
@@ -15208,7 +15208,7 @@ diagram = "diagram.json"</pre>
     }
     window.ensureSchematicModePositionsInitialized = ensureSchematicModePositionsInitialized;
 
-    // IEC symbol standard (Permintaan 49): plane units at 8 units per mm on a 1:1 page frame. ISO 3098 text height h is
+    // IEC symbol standard (Request 49): plane units at 8 units per mm on a 1:1 page frame. ISO 3098 text height h is
     // the CAPITAL height (~0.72 of the font em), so em = h / 0.72: 2.5 mm -> 28 units, 3.5 mm -> 39, 1.8 mm minimum -> 20.
     window.SIMIDE_IEC_SYMBOL = Object.freeze({ grid: 32, lead: 16, header: 56, charW: 16.8, centerGap: 160, minBodyW: 224, centerMinW: 160, centerMinH: 96,
       textPin: 28, textTag: 39, textName: 28, textMin: 20, capRatio: 0.72 }); // 4 mm grid · 2 mm lead · h 2.5 / 3.5 mm · floor 1.8 mm
@@ -15238,7 +15238,7 @@ diagram = "diagram.json"</pre>
       }
 
       // Helper to build exact boundary pin list from side groups
-      // IEC 61082 / ISO 3098 symbol geometry (Permintaan 49): pins on a 4 mm grid (32 plane units at 8 units/mm),
+      // IEC 61082 / ISO 3098 symbol geometry (Request 49): pins on a 4 mm grid (32 plane units at 8 units/mm),
       // pin designations 2.5 mm (20 units), device tag 3.5 mm in a header row; the box grows with pin count and label
       // length so nothing overlaps. w / h from the caller are minimums only. Constants: window.SIMIDE_IEC_SYMBOL.
       function buildBoundarySpec(w, h, sideGroups) {
@@ -17632,7 +17632,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
   </script>
   <script data-simide-src="src/02b_wokwi_offline_svgs.js">
-// SimIDE — offline part drawings (Permintaan 49). Loaded after src/02, before the renderers (src/03b).
+// SimIDE — offline part drawings (Request 49). Loaded after src/02, before the renderers (src/03b).
 // Drawings marked src 'wokwi-elements@1.9.2' are static SVG captures of the open-source @wokwi/elements package:
 //   MIT License, Copyright (c) 2020 Uri Shaked — https://github.com/wokwi/wokwi-elements (see assets/vendor/wokwi-elements/).
 // Drawings marked 'simide-drawn' (Pi Pico, ATtiny85, MAX7219 matrix — not in that package) are SimIDE's own.
@@ -19762,7 +19762,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     window.getUnrotatedPartDimensions = getUnrotatedPartDimensions;
 
     function renderWokwiElementScaled(wokwiTag, attrsStr = "", targetW = 180, targetH = 100, options = {}) {
-      const lib = window.SIMIDE_WOKWI_OFFLINE_SVG && window.SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Permintaan 49
+      const lib = window.SIMIDE_WOKWI_OFFLINE_SVG && window.SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Request 49
       const base = WOKWI_ELEMENT_NATURAL_SIZES[wokwiTag] || { w: 120, h: 80, portrait: false };
       const spec = lib ? { w: lib.w, h: lib.h, portrait: !!base.portrait } : base;
       const fitMode = options.fitMode || "contain";
@@ -19809,7 +19809,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     // Render a pure 1:1 `<wokwi-*>` Web Component at (0,0) with zero scaling/stretching and zero card chrome
     // (Velxio / Wokwi Native `element.pinInfo` architecture: https://github.com/davidmonterocrespo24/velxio)
     function renderWokwiElementPure1To1(wokwiTag, attrsStr = "", w0 = 172.8, h0 = 108.0, fallbackSvg = "", extraHtml = "") {
-      // Permintaan 49: every <wokwi-*> without its own drawing uses the offline library (src/02b) — never an empty element
+      // Request 49: every <wokwi-*> without its own drawing uses the offline library (src/02b) — never an empty element
       if (!(fallbackSvg && String(fallbackSvg).trim()) && typeof window.simideOfflinePartSvg === "function") fallbackSvg = window.simideOfflinePartSvg(wokwiTag);
       if (fallbackSvg && String(fallbackSvg).trim()) {
         return `
@@ -20356,7 +20356,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       );
     }
 
-    // ---- Offline drawings for Wokwi elements that are NOT loaded (SimIDE is 100% offline; Permintaan 37).
+    // ---- Offline drawings for Wokwi elements that are NOT loaded (SimIDE is 100% offline; Request 37).
     // Natural sizes = WOKWI_DIRECT_NATURAL_SIZES and every lead ends exactly on its WOKWI_NATIVE_PIN_INFO pin, so wires
     // keep landing on the pins. Before these existed the pushbutton / LED / buzzer / resistor rendered nothing in the
     // Wiring view (only their pins), and the relay module card had an empty relay.
@@ -20603,7 +20603,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
     window.simideIecPinDisplayName = simideIecPinDisplayName;
 
-    // Annotative text scale of the shown page (Permintaan 38: texts grow by the frame scale after drawing). The symbol
+    // Annotative text scale of the shown page (Request 38: texts grow by the frame scale after drawing). The symbol
     // header lays out the device tag, the family text and the page reference with it so they never overlap (P68).
     function simideSymbolTextScale() {
       try {
@@ -20616,7 +20616,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     window.simideSymbolTextScale = simideSymbolTextScale;
 
     function renderIecSchematicSymbolSvg(part, activeNode, maxTank, plotStyleOverride = null) {
-      activeNode = activeNode || {}; // Help / previews / PDF have no live node state (Permintaan 49)
+      activeNode = activeNode || {}; // Help / previews / PDF have no live node state (Request 49)
       const isMega2 = (simState.activePreset === "mega2");
       const eff = getEffectivePartLayout(part);
       const w0 = eff.w0 || eff.w || 210;
@@ -20642,7 +20642,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       const errCol    = isMono ? "#0f172a" : (isLightSurface ? "#dc2626" : "#f43f5e");
       const warnCol   = isMono ? "#0f172a" : (isLightSurface ? "#b45309" : "#f59e0b");
 
-      // Compute inner symbol box bounds leaving margin for pin leads (IEC geometry, Permintaan 49)
+      // Compute inner symbol box bounds leaving margin for pin leads (IEC geometry, Request 49)
       const IEC = window.SIMIDE_IEC_SYMBOL || { lead: 16, header: 56, textPin: 28, textTag: 39, textName: 28, textMin: 20, charW: 16.8 };
       const bx = IEC.lead;
       const by = IEC.lead;
@@ -20925,7 +20925,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           ${isStructureBox ? `<rect data-iec-structure-box="1" x="${bx - 6}" y="${by - 6}" width="${bw + 12}" height="${bh + 12}" fill="none" stroke="${boxStroke}" stroke-width="0.9" stroke-dasharray="14 4 2 4"/>` : ""}
           <!-- Outer IEC 60617 / EPLAN Function Block Frame (Pure Line Style — No Black Background) -->
           <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="2.5" fill="none" stroke="${boxStroke}" stroke-width="${isSelected ? '2.0' : '1.4'}"/>
-          <!-- Header: device tag 3.5 mm + function text 2.5 mm (IEC 61082 / ISO 3098, Permintaan 49) -->
+          <!-- Header: device tag 3.5 mm + function text 2.5 mm (IEC 61082 / ISO 3098, Request 49) -->
           <title>${simideH(part.id)}</title>
           <line x1="${bx}" y1="${by + IEC.header}" x2="${bx + bw}" y2="${by + IEC.header}" stroke="${boxStroke}" stroke-width="0.9"/>
           <text x="${bx + 8}" y="${by + IEC.header / 2 + IEC.textTag * 0.35}" fill="${desigCol}" font-family="monospace" font-weight="bold" font-size="${IEC.textTag}">${simideH(desig.code)}</text>
@@ -23332,7 +23332,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         layer.innerHTML = emptyPageHtml;
         simideLiveCanvasAdopt(layer, "empty-page", [], [], emptyPageHtml);
       } else {
-        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Permintaan 52: canvas = print palette on paper
+        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
         const partHtmlList = visibleCanvasParts.map(part => simideRenderPartElementHtml(part, { view: "canvas", interactive: true, cutPins, plotStyle: canvasPlotStyle }));
         layer.innerHTML = partHtmlList.join("");
         simideLiveCanvasAdopt(layer, "parts", visibleCanvasParts, partHtmlList);
@@ -23587,7 +23587,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           autoShiftParts: true,
           showJumpBridges: true,
           jumpRadius: 5.5,
-          annotSpace: true // Permintaan 69: Auto-Arrange reserves room for conductor annotations
+          annotSpace: true // Request 69: Auto-Arrange reserves room for conductor annotations
         }, saved || {});
         // Clamp loaded values to valid slider bounds (Audit Finding #8e)
         merged.wireSpacing = Math.max(6, Math.min(32, parseInt(merged.wireSpacing, 10) || 12));
@@ -23603,13 +23603,13 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
 
     // ------------------------------------------------------------------------------------------------
-    // CONDUCTOR STYLE (Permintaan 52) — one drawing property for canvas, PDF and print, stored in diagram.json
+    // CONDUCTOR STYLE (Request 52) — one drawing property for canvas, PDF and print, stored in diagram.json
     // (root "conductorStyle"). Preset "iec" = IEC 60617 / IEC 61082: crossings without connection drawn plainly (no
     // hop), connections only as T-junctions with a dot (no 4-way junction), all conductors in one line colour.
     // "custom" lets the user switch hops, 4-way junctions, junction dots and the colour mode ("iec" | "user").
     // ------------------------------------------------------------------------------------------------
     window.SIMIDE_CONDUCTOR_STYLE_IEC = Object.freeze({ preset: "iec", hops: false, fourWay: false, dots: true, color: "iec" });
-    // Interruption points (Permintaan 64): IEC 61082-1 asks for the identification of the continuation (target
+    // Interruption points (Request 64): IEC 61082-1 asks for the identification of the continuation (target
     // device:terminal + /page.column) at the end of the interrupted conductor; it does not prescribe a frame, so the
     // shape is free in both presets: "flag" (framed pentagon, default), "arrow" (arrow head + text, no frame) or
     // "text" (text only). ipLead = extra conductor length before the label, in 4 mm grid steps (0..8).
@@ -23668,7 +23668,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       return (light && c === WS.defaultColor) ? "#0284c7" : c;
     };
 
-    // Conductor Style dialog (canvas ⋮ menu → "Conductor Style…"), Permintaan 52.
+    // Conductor Style dialog (canvas ⋮ menu → "Conductor Style…"), Request 52.
     window.simideOpenConductorStyleDialog = function () {
       document.getElementById("simideConductorStyleDialog")?.remove();
       const E = (v) => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v));
@@ -23781,7 +23781,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         if (partial.jumpRadius !== undefined) cfg.jumpRadius = Math.max(3, Math.min(10, parseFloat(partial.jumpRadius) || 5.5));
         if (partial.autoShiftParts !== undefined) cfg.autoShiftParts = !!partial.autoShiftParts;
         if (partial.showJumpBridges !== undefined) {
-          // Permintaan 52: hops belong to the Conductor Style (switching them makes the style "custom")
+          // Request 52: hops belong to the Conductor Style (switching them makes the style "custom")
           cfg.showJumpBridges = !!partial.showJumpBridges;
           const cur = window.simideConductorStyle();
           if (cur.hops !== cfg.showJumpBridges) { window.simideSetConductorStyle(Object.assign({}, cur, { preset: "custom", hops: cfg.showJumpBridges })); }
@@ -23878,7 +23878,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
 
     // ------------------------------------------------------------------------------------------------
-    // CONDUCTOR ROUTE LOCK (Permintaan 53): a locked conductor keeps its drawn route (stored as a custom route) through
+    // CONDUCTOR ROUTE LOCK (Request 53): a locked conductor keeps its drawn route (stored as a custom route) through
     // Auto-Arrange; the devices at both ends stay where they are, and every router pass treats it as a fixed obstacle.
     // Stored per view in the conductor meta: conn[4].schemLocked (schematic) / conn[4].locked (wiring).
     // ------------------------------------------------------------------------------------------------
@@ -23928,7 +23928,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
     window.isSchematicPartLocked = function(part, forceMode = null) {
       if (!part) return false;
-      if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true; // Permintaan 53: ends of locked conductors
+      if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true; // Request 53: ends of locked conductors
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem) {
         return Boolean(
@@ -24414,7 +24414,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         partBoxes.push(b);
         boxById[p.id] = b;
       });
-      // Permintaan 54: interruption-point labels are obstacles (2-unit pad), so no conductor runs under a label
+      // Request 54: interruption-point labels are obstacles (2-unit pad), so no conductor runs under a label
       if (isSchemRouteMode && typeof window.simideInterruptionFlagRects === "function") {
         try { window.simideInterruptionFlagRects(targetSchem).forEach(r => partBoxes.push(r)); } catch (e) { /* no flags */ }
       }
@@ -25471,7 +25471,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
       // Post-Route Segment De-Stacking & Part-Body Clearance Guarantee Pass:
       // Ensures 0 vertical/horizontal segments of different nets stack on top of each other and 0 segments cut through part boxes!
-      const deStackMinSep = Math.max(6, wireSpacing); // Permintaan 52: full Wire-to-Wire Spacing, never less
+      const deStackMinSep = Math.max(6, wireSpacing); // Request 52: full Wire-to-Wire Spacing, never less
       for (let pass = 0; pass < 6; pass++) {
         let changedAny = false;
         const curV = [];
@@ -25612,11 +25612,11 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         if (!changedAny) break;
       }
 
-      // Permintaan 53: conductors with a custom (e.g. locked) route are fixed — the passes below route around them
+      // Request 53: conductors with a custom (e.g. locked) route are fixed — the passes below route around them
       const fixedIdx = new Set();
       targetSchem.connections.forEach((c, i) => { if (!cfg.ignoreCustomRoutes && hasConnModeCustomRoute(c)) fixedIdx.add(i); });
       const fixedSnapshot = new Map(Array.from(fixedIdx).map(i => [i, polylines[i]]));
-      // Permintaan 52: facing pin rows are routed as channels (one track per conductor, pin columns kept)
+      // Request 52: facing pin rows are routed as channels (one track per conductor, pin columns kept)
       let channelNeeds = [];
       if (isSchemRouteMode && typeof window.simideChannelRoutePass === "function") {
         const ch = window.simideChannelRoutePass(polylines, netKeyByIdx, targetSchem.connections, boxById, { wireSpacing, partClearance, fixed: fixedIdx });
@@ -25626,7 +25626,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           if (fi && fi.needs) channelNeeds = channelNeeds.concat(fi.needs);
         }
       }
-      // Permintaan 52: straighten short jogs so conductors run straight into their pins (fewer bends, pin pitch kept)
+      // Request 52: straighten short jogs so conductors run straight into their pins (fewer bends, pin pitch kept)
       if (isSchemRouteMode && typeof window.simideStraightenRouteJogs === "function") {
         const endBoxes = targetSchem.connections.map(c => [boxById[String(c && c[0] || "").split(":")[0]] || null, boxById[String(c && c[1] || "").split(":")[0]] || null]);
         window.simideStraightenRouteJogs(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
@@ -25656,14 +25656,14 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         }
       });
 
-      // Permintaan 69: conductor annotations (cross-section / type / colour, inline terminals — src/03k) take room like
+      // Request 69: conductor annotations (cross-section / type / colour, inline terminals — src/03k) take room like
       // labels when "Reserve space for conductor annotations" is on (⋮ menu → Auto Arrange; default on)
       let annotFlags = [];
       try {
         const annCfg = Object.assign({}, getArrangeConfig(), cfgOverride || {});
         if (annCfg.annotSpace !== false && typeof window.simideConductorAnnotRects === "function") annotFlags = window.simideConductorAnnotRects(targetSchem, polylines);
       } catch (e) { annotFlags = []; }
-      // Permintaan 54: a label that runs into another device → Auto-Arrange makes room (label length + clearance)
+      // Request 54: a label that runs into another device → Auto-Arrange makes room (label length + clearance)
       partBoxes.filter(b => b.flag).concat(annotFlags).forEach(f => {
         deviceBoxes.forEach(bx => {
           if (bx.id === f.partId) return;
@@ -25691,7 +25691,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — route refinement helpers (pure; canvas plane coordinates).
+    // Request 52 — route refinement helpers (pure; canvas plane coordinates).
     // simideRouteSegments: every orthogonal segment {h, c (y for H / x for V), a, b (range), idx, k, net}.
     window.simideRouteSegments = function (polylines, netKeyByIdx) {
       const out = [];
@@ -25794,7 +25794,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — channel router for facing pin rows (bottom pins of an upper device ↔ top pins of a lower device,
+    // Request 52 — channel router for facing pin rows (bottom pins of an upper device ↔ top pins of a lower device,
     // or right pins ↔ left pins). Classic constrained left-edge: every conductor gets one track across the channel,
     // vertical legs stay in their pin columns (pin pitch), tracks are Wire-to-Wire Spacing apart and keep the
     // Wire-to-Part Clearance from both devices; a column shared by an upper and a lower pin orders the two tracks so the
@@ -25911,7 +25911,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — conductors that arrive at one pin row from outside (lane → track → pin leg): re-stack their tracks
+    // Request 52 — conductors that arrive at one pin row from outside (lane → track → pin leg): re-stack their tracks
     // Wire-to-Wire Spacing apart, starting Wire-to-Part Clearance from the device, shortest connection nearest the device
     // (pin legs are never crossed by the tracks of the same row). Only moves a track when the new lane / pin leg is clear.
     window.simideFanInTrackPass = function (polylines, netKeyByIdx, conns, boxById, boxes, cfg, skip) {
@@ -26010,10 +26010,10 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — generic spacing repair: two parallel conductors of different nets closer than the Wire-to-Wire
+    // Request 52 — generic spacing repair: two parallel conductors of different nets closer than the Wire-to-Wire
     // Spacing (or drawn on top of each other) → shift one inner segment (a lane or a track, never the pin itself) by
     // multiples of the spacing until it is clear of every other conductor and keeps the Wire-to-Part Clearance.
-    // Permintaan 55: the pin point of an interruption-point label (a conductor from that pin may pass along its own label)
+    // Request 55: the pin point of an interruption-point label (a conductor from that pin may pass along its own label)
     window.simideIsLabelPinPoint = function (p, f) {
       if (!p || !f || !f.flag) return false;
       const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
@@ -26049,7 +26049,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         }
         return true;
       };
-      // Permintaan 54: a conductor segment under an interruption-point label counts as a violation too (not its own pin's)
+      // Request 54: a conductor segment under an interruption-point label counts as a violation too (not its own pin's)
       const flags = (boxes || []).filter(b => b.flag);
       const onFlagPin = (p, f) => { const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
         return [[f.x1, cy], [f.x2, cy], [cx, f.y1], [cx, f.y2]].some(q => Math.abs(q[0] - p[0]) < 1.5 && Math.abs(q[1] - p[1]) < 1.5); };
@@ -26156,12 +26156,12 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — gap congestion: for two neighbouring devices (nothing between them) count the distinct nets whose
+    // Request 52 — gap congestion: for two neighbouring devices (nothing between them) count the distinct nets whose
     // conductors run lengthwise through the gap; the gap must hold them all: 2 × clearance + (nets − 1) × spacing.
     window.simideGapCongestionNeeds = function (polylines, netKeyByIdx, boxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const segs = window.simideRouteSegments(polylines, netKeyByIdx), needs = [];
-      // Permintaan 55: a label can be the left / upper side of a gap (the device to move is always a real device)
+      // Request 55: a label can be the left / upper side of a gap (the device to move is always a real device)
       const sides = boxes.concat((cfg && cfg.flags) || []);
       const pairs = (horiz) => {
         sides.forEach(A => boxes.forEach(B => {
@@ -26180,7 +26180,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
             if (t.c <= gapLo + 0.5 || t.c >= gapHi - 0.5) return;
             if (Math.min(t.b, bandHi) - Math.max(t.a, bandLo) > sp) nets.add(t.net + "@" + Math.round(t.c)); // one lane each
           });
-          // labels (interruption points) standing in the gap take their length on top of the lanes (Permintaan 54)
+          // labels (interruption points) standing in the gap take their length on top of the lanes (Request 54)
           let flagLen = 0;
           if (A.flag) { /* the label itself is the side of this gap */ } else
           (cfg && cfg.flags || []).forEach(f => {
@@ -26198,7 +26198,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 52 — 4-way junctions (IEC 60617: a connection of four conductors is drawn as two T-junctions offset by
+    // Request 52 — 4-way junctions (IEC 60617: a connection of four conductors is drawn as two T-junctions offset by
     // one step). Finds points where one net leaves in all four directions and moves one branch along the trunk.
     window.simideFourWayJunctions = function (polylines, netKeyByIdx) {
       const byPt = new Map();
@@ -26308,9 +26308,9 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       };
     })();
 
-    // Permintaan 51: schematic Auto-Arrange widens every clean column/row gap on the active page until it can hold
+    // Request 51: schematic Auto-Arrange widens every clean column/row gap on the active page until it can hold
     // the wires that must cross it (2 × partClearance + wires × wireSpacing, rounded up to the 4 mm symbol grid).
-    // IEC symbols grew in Permintaan 49/50; fixed default gaps then left corridors too narrow and the router fell
+    // IEC symbols grew in Request 49/50; fixed default gaps then left corridors too narrow and the router fell
     // back to straight lines through parts. Generic: works on any page, never moves locked parts.
     window.simideWidenSchematicCorridors = function(schem, cfg) {
       const S = schem || currentSchematic;
@@ -26391,7 +26391,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           });
         }
         // Reset schematic positions to clean EPLAN signal flow grid if autoShiftParts is enabled
-        // Permintaan 54: only the devices of the ACTIVE page are re-placed (before, arranging one page reset every page)
+        // Request 54: only the devices of the ACTIVE page are re-placed (before, arranging one page reset every page)
         const arrPageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
         const onArrPage = (p) => !arrPageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, targetSchem) === arrPageId;
         if (cfg.autoShiftParts) {
@@ -26409,7 +26409,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         if (typeof window.resolveSchematicModePartOverlaps === "function") {
           window.resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
         }
-        // Permintaan 52 (IEC 61082 / EPLAN): symbols sit on the 4 mm grid, so every connection point is on the grid and
+        // Request 52 (IEC 61082 / EPLAN): symbols sit on the 4 mm grid, so every connection point is on the grid and
         // pins of different devices are either in line or at least one grid step apart (no 1–6 unit near-collinear legs).
         if (cfg.autoShiftParts) {
           const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
@@ -26422,7 +26422,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         if (cfg.autoShiftParts) window.simideWidenSchematicCorridors(targetSchem, cfg);
         let routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
         const satisfyNeeds = () => {
-        // Permintaan 52: give every pin-row channel the depth its tracks need (insert space below / right of it), then route again
+        // Request 52: give every pin-row channel the depth its tracks need (insert space below / right of it), then route again
           if (cfg.autoShiftParts) {
           const grid = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
           const pageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
@@ -26457,7 +26457,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         };
         satisfyNeeds();
         const fitFrame = () => {
-          // Permintaan 51: a wider arrangement must stay inside the page frame and off the title block — fit the frame
+          // Request 51: a wider arrangement must stay inside the page frame and off the title block — fit the frame
           // (print scale) when a device ended up outside it.
           if (cfg.autoShiftParts && !options.skipFrameFit && typeof window.simidePageFitIssues === "function" && typeof window.simideFitFrameToContent === "function") {
             try {
@@ -26467,7 +26467,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           }
           return false;
         };
-        // Permintaan 54: interruption-point labels are annotative (they grow when the frame is fitted to a smaller print
+        // Request 54: interruption-point labels are annotative (they grow when the frame is fitted to a smaller print
         // scale) — after a fit, make room again and route again until the layout is stable.
         for (let pass = 0; pass < 3; pass++) {
           if (!fitFrame()) break;
@@ -26477,7 +26477,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         }
         const polylines = routeRes.polylines;
         targetSchem.connections.forEach((conn, idx) => {
-          if (window.isConductorLocked(conn)) return; // Permintaan 53: keep the locked route as drawn
+          if (window.isConductorLocked(conn)) return; // Request 53: keep the locked route as drawn
           const pts = polylines[idx] || [];
           setConnModeWaypoints(conn, pts.map(([x, y]) => [Math.round(x - CANVAS_PAD_X), Math.round(y - CANVAS_PAD_Y)]), false, "schematic");
         });
@@ -26895,7 +26895,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         svgHtml += window.simideRenderIecAnnotationsSvg(currentSchematic, canvasPlot || "blueprint"); // P68: conductor data, inline terminals, contact mirrors (src/03k)
       }
 
-      // Render ERC Focus Highlight pulsing target rings & pin badges (Permintaan 42)
+      // Render ERC Focus Highlight pulsing target rings & pin badges (Request 42)
       if (ercHl && ercHl.mode === "erc" && Array.isArray(ercHl.pins) && ercHl.pins.length > 0) {
         ercHl.pins.forEach(ep => {
           const pObj = partsMap[ep.partId];
@@ -28072,7 +28072,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       }
 
       if (typeof window.syncWirePopoverSchemModeUi === "function") window.syncWirePopoverSchemModeUi(conn);
-      if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn); // Permintaan 53
+      if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn); // Request 53
       document.getElementById("popWireTitle").textContent = meta.label || "Netlist Conductor";
       const existingJumpEl = document.getElementById("popWireCrossPageJumpBar");
       if (existingJumpEl) existingJumpEl.remove();
@@ -29114,7 +29114,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     };
 
 
-    // Permintaan 66: no native text / element selection on the canvas (WebKit "select all" effect while dragging a
+    // Request 66: no native text / element selection on the canvas (WebKit "select all" effect while dragging a
     // device). Selection starting inside the canvas is blocked, any stray selection is cleared when a drag starts,
     // native image / SVG drag is suppressed, and Esc clears a selection. Form fields keep normal selection.
     (function () {
@@ -29130,7 +29130,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       document.addEventListener("keydown", e => { if (e.key === "Escape") clearSel(); }, true);
     })();
 
-// Permintaan 107: multi-selection like AutoCAD — Ctrl / Cmd / Shift + click adds or removes a device, a selection
+// Request 107: multi-selection like AutoCAD — Ctrl / Cmd / Shift + click adds or removes a device, a selection
 // rectangle on empty canvas selects devices (drag left→right = window: fully inside; right→left = crossing: touched).
 // The selection acts like a single device: drag, rotate, duplicate, delete, lock, move to page. Closing the popover keeps
 // the selection; Esc or a click on empty canvas ends it. State: simState.selectedPartIds (+ primary simState.selectedPartId).
@@ -31575,7 +31575,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
     window.buildSchematicTargetCodeMap = buildSchematicTargetCodeMap;
 
-    // Permintaan 65: an interruption-point label can be dragged anywhere (IEC 61082-1: the interruption point is the
+    // Request 65: an interruption-point label can be dragged anywhere (IEC 61082-1: the interruption point is the
     // END of the conductor; the conductor between the pin and the label may be routed freely, as in EPLAN). The label
     // position is stored on the device, relative to its pin: part.attrs["ip:<pin>"] = "dx,dy" (plane units), so it
     // moves with the device, persists in diagram.json and sub-assembly files, and works on every page.
@@ -31594,10 +31594,10 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       return pts.filter((q, i) => i === 0 || Math.abs(q.x - pts[i - 1].x) > 0.01 || Math.abs(q.y - pts[i - 1].y) > 0.01);
     }
     window.simideIpLeaderPoints = simideIpLeaderPoints;
-    // Permintaan 67: label rotation. IEC 61082-1 / ISO 3098: text is read from the bottom or from the right of the
+    // Request 67: label rotation. IEC 61082-1 / ISO 3098: text is read from the bottom or from the right of the
     // sheet, so a label is either horizontal or vertical (read bottom -> top); "Rotate" toggles between the two.
     // part.attrs["ipr:<pin>"] = "90" turns the label 90° from its normal orientation.
-    // Permintaan 78: a pin that has an interruption point AND a drawn conductor on the same page — the label must not sit on
+    // Request 78: a pin that has an interruption point AND a drawn conductor on the same page — the label must not sit on
     // the conductor (IEC 61082-1: text is not crossed by lines). It becomes a branch: T-junction (dot) one step from the pin,
     // up one grid step, then the label beside the conductor (as EPLAN).
     function simideIpPinHasDirectConductor(part, pinName) {
@@ -31645,7 +31645,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
     window.simideIpLabelLayout = simideIpLabelLayout;
 
-    // Permintaan 54: plane rectangles of every interruption-point flag (leader + label) on the active page — the router
+    // Request 54: plane rectangles of every interruption-point flag (leader + label) on the active page — the router
     // treats them as obstacles so conductors never run underneath a label (same geometry as the renderer below).
     window.simideInterruptionFlagRects = function (schemObj = null) {
       const schem = schemObj || currentSchematic;
@@ -31676,7 +31676,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           out.push(Object.assign(r, { id: `flag:${part.id}:${pin.name}`, flag: true, partId: part.id, pin: pin.name }));
         });
       });
-      // Permintaan 68: contact mirrors under relays / contactors are obstacles too (src/03k), after the labels
+      // Request 68: contact mirrors under relays / contactors are obstacles too (src/03k), after the labels
       try { if (typeof window.simideContactMirrorRects === "function") window.simideContactMirrorRects(schem).forEach(r => out.push(r)); } catch (e) { /* no mirrors */ }
       return out;
     };
@@ -31717,7 +31717,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           const bgFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#f8fafc" : (anyCut ? "#450a0a" : (isProbed ? "#083344" : "#09152b"));
           const txtFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#0f172a" : (anyCut ? "#fecdd3" : (isProbed ? "#67e8f9" : "#fde68a"));
 
-          const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Permintaan 49)
+          const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Request 49)
           // the text is scaled by the page frame scale later (annotative text); the flag box follows the same scale
           const kF = (() => { try { const f = window.simidePageFrameOf && window.simidePageFrameOf(schemObj || currentSchematic); return (f && f.scale > 0) ? f.scale : 1; } catch (e) { return 1; } })();
           const tagW = Math.max(44 * kF, (primaryCode.length * fsF * 0.62 + fsF * 1.6) * kF);
@@ -31728,7 +31728,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           let tx = 0, ty = (fsF * 0.35 * kF).toFixed(1);
           let leaderX2 = pt.x, leaderY2 = pt.y;
 
-          // label geometry (Permintaan 54/65/67): anchor A at the end of the conductor, direction of the label
+          // label geometry (Request 54/65/67): anchor A at the end of the conductor, direction of the label
           const lay = simideIpLabelLayout(part, pin, pt, leadL), A = lay.A;
           const leaderPts = lay.pts;
           const branchDot = lay.branch ? `<circle data-ip-branch="1" cx="${lay.branch.x.toFixed(1)}" cy="${lay.branch.y.toFixed(1)}" r="2.6" fill="${(plotStyle === "monochrome" || plotStyle === "white") ? "#0f172a" : (targets[0].color || "#38bdf8")}" stroke="none"/>` : "";
@@ -31756,7 +31756,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           const sideEff = lay.dir;
           // arrow head of the unframed "arrow" style: at the conductor end, pointing away from the device (outward)
           const ah = tagH * 0.32, al = tagH * 0.55;
-          // Permintaan 67: the arrow shows where the CONDUCTOR continues, so it stays in line with the last conductor
+          // Request 67: the arrow shows where the CONDUCTOR continues, so it stays in line with the last conductor
           // segment (IEC 61082-1, as EPLAN) — it does not turn with a rotated label. Drawn in page coordinates at A.
           const prevPt = (leaderPts && leaderPts.length > 1) ? leaderPts[leaderPts.length - 2] : pt;
           let ux = A.x - prevPt.x, uy = A.y - prevPt.y; const un = Math.hypot(ux, uy) || 1; ux /= un; uy /= un;
@@ -31790,7 +31790,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
     window.renderSchematicTargetPortFlagsSvg = renderSchematicTargetPortFlagsSvg;
 
-    // Permintaan 65: drag an interruption-point label like a device (threshold 4 px, snapped to the 4 mm grid
+    // Request 65: drag an interruption-point label like a device (threshold 4 px, snapped to the 4 mm grid
     // vertically and 1 mm horizontally). Dropping it back next to its pin (< 12 units) restores the default place.
     (function () {
       if (typeof document === "undefined") return;
@@ -31838,7 +31838,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
       }, true);
       document.addEventListener("click", e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
-      // Permintaan 67: remember which label opened the wire popover; its Rotate button acts on that label only
+      // Request 67: remember which label opened the wire popover; its Rotate button acts on that label only
       document.addEventListener("click", e => {
         const g = e.target && e.target.closest ? e.target.closest(".iec-target-port-flag[data-ip-part]") : null;
         const inPop = e.target && e.target.closest && e.target.closest("#wirePopover");
@@ -32370,7 +32370,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     window.toggleRatsnestOverlay = toggleRatsnestOverlay;
 
     // ========================================================================
-    // ERC FOCUS HIGHLIGHT (Permintaan 42): severity-coded part/pin/wire highlight + dim unrelated items
+    // ERC FOCUS HIGHLIGHT (Request 42): severity-coded part/pin/wire highlight + dim unrelated items
     // ========================================================================
     function simideErcPinMatches(part, connPin, targetPin) {
       const a = String(connPin || "").trim().toUpperCase();
@@ -32391,7 +32391,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
 
     // ========================================================================
-    // CONNECTION HIGHLIGHT (Permintaan 43): toggleable selection focus for wires & parts
+    // CONNECTION HIGHLIGHT (Request 43): toggleable selection focus for wires & parts
     // ========================================================================
     function simideIsConnectionHighlightEnabled() {
       if (simState.connectionHighlightEnabled === undefined) {
@@ -32923,7 +32923,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 //   (reorder, duplicate, description, Check run counts per page), page override for Paper viewports and a
 //   multi-page PDF assembler with bookmarks ("plot all pages", used by src/06).
 // Pages are a concept of the Schematic (IEC) view only; the Wiring view stays the physical / panel layout that
-//   shows every device (decision of Permintaan 28).
+//   shows every device (decision of Request 28).
 // Layout: @@SIMIDE_PAGES_BEGIN / _END is pure (frame geometry, columns, cross-reference text, page reordering,
 //   page duplication plan, PDF assembly) and is loaded by tests_js/test_schematic_pages.js; browser glue follows.
 // Main globals: simidePageFrameOf, simidePageFrameRect, simidePageColumnAt, simidePageRowAt, simideFormatXref,
@@ -33029,7 +33029,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         return window.simideTitleBlockCells({
           project: window.simideGetProjectTitleBlock(),
           drawing: (pg && pg.title) || "", description: (pg && pg.desc) || "",
-          // Permintaan 72/73: a project-level page (Whole-project ToC) belongs to the project itself — the PROJECT field already
+          // Request 72/73: a project-level page (Whole-project ToC) belongs to the project itself — the PROJECT field already
           // names it, so the SYSTEM (=) field stays empty (EPLAN: no higher-level function on project documents)
           node: (pg && pg.kind === "toc" && pg.tocScope === "project") ? "" : window.simideTitleBlockNodeName(s), format: frame.format,
           pageNum: info ? info.num : (pg && pg.num) || 1, pageTotal: info ? info.total : null, date: isoDate()
@@ -33047,7 +33047,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         // project-wide numbers when the Schematic Tree uses "project" numbering (src/03h)
         const info = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
         const withTb = !(opts && opts.titleBlock === false);
-        // Permintaan 48: frame + title block colours follow the page — a page background (light -> paper colours, dark ->
+        // Request 48: frame + title block colours follow the page — a page background (light -> paper colours, dark ->
         // blueprint colours; title block filled with it) or, on the canvas, Paper look (paper colours, near-white fill).
         const pageBg = (typeof window.simidePageBackgroundOf === "function") ? window.simidePageBackgroundOf(s, pg.id) : "";
         if (pageBg && plotStyle !== "monochrome") plotStyle = window.simidePageBackgroundIsDark(pageBg) ? "blueprint" : "white";
@@ -33315,7 +33315,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 //   T1 read-only tree (expand / collapse, open page / sub-assembly / node, Check run badges, search);
 //   T2 groups, drag & drop ordering, project-wide page numbers; T3 project-wide page numbers in cross-references /
 //   title block, and PDF / BOM exports per page set (node, group, project) with hierarchical bookmarks.
-// Decisions (Permintaan 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
+// Decisions (Request 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
 //   numbers default to project-wide ("project") and can be switched to per node. Conductors never span nodes, so
 //   "cross-system cross-references" means project-wide page numbers (node-to-node UART / RS485 links are not modelled).
 // Layout: @@SIMIDE_SCHEM_TREE_BEGIN / _END is pure (config, operations, index of one schematic, model + numbering,
@@ -33447,7 +33447,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         return numCache.model;
       }
       // Number to print for a page of schem: project-wide for the active node's root schematic in "project" mode.
-      // Permintaan 56: key of a page in the numbering model — root page or a page of the open sub-assembly
+      // Request 56: key of a page in the numbering model — root page or a page of the open sub-assembly
       function pageKey(schem, pageId) {
         if (schem === liveRoot()) return `${activeId()}|${pageId}`;
         const root = liveRoot();
@@ -33519,7 +33519,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           ${n.open ? (n.hasDiagram ? `<div data-stree-row="wiring" data-stree-node="${A(n.id)}" class="flex items-center gap-1 px-1 py-0.5 rounded cursor-pointer text-[10px] mono hover:bg-slate-800 text-slate-300" style="padding-left:34px" title="Physical wiring layout of this node (shown on pages through viewports)"><span class="px-1 rounded bg-cyan-500/20 text-cyan-200 text-[9px] shrink-0">WIRING</span><span class="truncate flex-1 min-w-0">Wiring (physical layout)</span></div>` : "") + n.pages.filter(pg => !pg.back).map(pg => pageRow(pg, activePage, isActiveNode, n.pageCount !== undefined ? n.pageCount : n.pages.length)).join("") + subRows + n.pages.filter(pg => pg.back).map(pg => pageRow(pg, activePage, isActiveNode, n.pageCount !== undefined ? n.pageCount : n.pages.length)).join("") : ""}
         </div>`;
       }
-      // Permintaan 72: project-level documents (Whole-project table of contents) above every system
+      // Request 72: project-level documents (Whole-project table of contents) above every system
       function projectDocsRow(r, activeNode, activePage) {
         return `<div data-stree-row="project-docs">
           <div class="flex items-center gap-1 px-1 py-0.5 rounded text-[10px] mono bg-slate-800/60 text-slate-200">
@@ -33582,7 +33582,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         else window.simideRenderSchematicTree();
       }
       function setCfg(next) { saveCfg(next); numCache.sig = ""; rerender(); }
-      // Permintaan 77: page numbering set from outside the tree (ToC mode pairs with it): "project" | "node" (per system)
+      // Request 77: page numbering set from outside the tree (ToC mode pairs with it): "project" | "node" (per system)
       window.simideSetPageNumbering = function (mode) { const cfg = cfgNow(); const want = mode === "project" ? "project" : "node"; if (cfg.page_numbering !== want) setCfg(window.simideTreeSetNumbering(cfg, want)); return want; };
       window.simidePageNumberingMode = function () { return cfgNow().page_numbering; };
 
@@ -33604,13 +33604,13 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         try {
           for (const id of withPages) {
             if (id !== activeId() || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(id, false);
-            // page sheets by default (no layout needed, Permintaan 30); options.via === "layout" plots through each node's layout
+            // page sheets by default (no layout needed, Request 30); options.via === "layout" plots through each node's layout
             const viaLayout = o.via === "layout";
             const lay = (viaLayout && window.getActiveCadLayout) ? window.getActiveCadLayout() : null;
             if (viaLayout && !lay) { notes.push(`${id}: no Paper Layout`); continue; }
             const path = window.simideTreePathOfNode(model, id);
             window.simidePlotActiveNodePages(lay, { via: o.via, plotStyle: o.plotStyle }).forEach(p => entries.push(Object.assign(p, { path })));
-            // Permintaan 56: sub-assembly pages follow their node's pages (same numbering as the tree)
+            // Request 56: sub-assembly pages follow their node's pages (same numbering as the tree)
             if (!viaLayout && typeof window.simidePlotPageSheets === "function") {
               (liveRoot().parts || []).filter(p => p && p.sub_schematic && Array.isArray(p.sub_schematic.parts)).forEach(host => {
                 if (typeof window.simideNameSubAssemblyPages === "function") window.simideNameSubAssemblyPages(host);
@@ -33626,7 +33626,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
         }
         if (!entries.length) { toast("Nothing to plot" + (notes.length ? " (" + notes.join("; ") + ")" : "") + ".", "warning"); return null; }
-        // Permintaan 68 (BENCH-2): table of contents in front of the pages (options.toc === false: none)
+        // Request 68 (BENCH-2): table of contents in front of the pages (options.toc === false: none)
         const hasTocPage = (((liveRoot() || {}).schemPages) || []).some(p => p && p.kind === "toc");
         const toc = (o.toc !== false && !hasTocPage && entries.length > 1 && typeof window.simideTocPdfPages === "function")
           ? window.simideTocPdfPages(entries, { title: "Table of contents", subtitle: String((window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock().project) || "") }) : [];
@@ -33965,7 +33965,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
   </script>
   <script data-simide-src="src/03i_title_block_editor.js">
-// SimIDE Studio v3.0 — Module 03i: Title block template + editor (Permintaan 31)
+// SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 // ---------------------------------------------------------------------------------------------
 // Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
 //   filled per sheet: project, page title, node, page x / N, date, ... and the user's own attributes) placed in a box
@@ -34567,7 +34567,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
   </script>
   <script data-simide-src="src/03j_sheets_and_viewports.js">
-// SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Permintaan 35, Paket A)
+// SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
 //   a frame sized from that paper, the project title block, and VIEWPORTS that show the Wiring (physical) model or a
@@ -34605,7 +34605,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
       const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
-      // Permintaan 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
+      // Request 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
       // like the other pages: frame, Paper look, page background, viewports, fit).
       const rootSchem = () => {
         if (simState.activeSubAssemblyId && currentSchematic && Array.isArray(currentSchematic.schemPages) && currentSchematic.schemPages.length) return currentSchematic;
@@ -34761,7 +34761,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
           ${o.interactive && o.selected ? `<div data-vp-resize="1" style="position:absolute;right:0;bottom:0;width:28px;height:28px;background:#f59e0b;cursor:nwse-resize"></div>` : ""}
         </div>`;
       }
-      // ---- page background (Permintaan 48): fills the page frame on the canvas, in the PDF and in print
+      // ---- page background (Request 48): fills the page frame on the canvas, in the PDF and in print
       window.simidePageBackgroundOf = function (schem, pageId) {
         const pg = pageObj(schem || rootSchem(), pageId);
         return pg ? window.simideNormalizePageBackground(pg.background) : "";
@@ -34930,7 +34930,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       }
       window.simideCanvasTextScale = canvasTextScale;
 
-      // ---- page frame: move + proportional resize on the canvas, Fit to content, Reset (Permintaan 38)
+      // ---- page frame: move + proportional resize on the canvas, Fit to content, Reset (Request 38)
       function frameHandleLayer() {
         let el = document.getElementById("schematicFrameHandleLayer");
         const plane = document.getElementById("schematicPlane");
@@ -34969,7 +34969,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         return clean;
       };
       window.simideResetFrame = pageId => window.simideSetFrameAdjust(pageId, null);
-      // Page fit check (Permintaan 49): with IEC symbol sizes a page can overflow. Devices whose symbol leaves the drawing
+      // Page fit check (Request 49): with IEC symbol sizes a page can overflow. Devices whose symbol leaves the drawing
       // area (frame inside the zone strips) or covers the title block, and pairs of overlapping symbols.
       window.simidePageFitIssues = function (pageId) {
         const s = rootSchem(); const pid = pageId || activePageId(s);
@@ -34994,7 +34994,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         const parts = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
           ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(partPlaneBox));
         if (!parts.length) { toast("No devices on this page to fit.", "warning"); return null; }
-        // Permintaan 70: interruption-point labels and contact mirrors belong to the drawing too
+        // Request 70: interruption-point labels and contact mirrors belong to the drawing too
         try {
           if (typeof window.simideInterruptionFlagRects === "function") withViewMode("schematic", () => window.simideWithSchemPage ? window.simideWithSchemPage(s, pid, () => window.simideInterruptionFlagRects(s)) : window.simideInterruptionFlagRects(s))
             .forEach(r => { if (r && Number.isFinite(r.x1)) parts.push({ x: r.x1, y: r.y1, w: r.x2 - r.x1, h: r.y2 - r.y1 }); });
@@ -35050,7 +35050,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       function vpById(id) { const s = rootSchem(); const pg = pageObj(s, activePageId(s)); return pg && Array.isArray(pg.viewports) ? pg.viewports.find(v => v && v.id === id) : null; }
       window.simideSelectViewport = function (id) { st.sel = id || null; window.simideRenderPageViewports(true); };
       window.simideSelectedViewport = () => st.sel;
-      // Properties of an existing viewport: the ⚙ in its title bar or a right-click on it (Permintaan 48)
+      // Properties of an existing viewport: the ⚙ in its title bar or a right-click on it (Request 48)
       window.simideOpenViewportProperties = function (id) { if (!vpById(id)) return null; st.sel = id; window.simideRenderPageViewports(true); return window.simideOpenViewportDialog(id); };
       document.addEventListener("pointerdown", ev => {
         const g = isPagesView() && ev.target && ev.target.closest && ev.target.closest("#schematicViewportLayer [data-vp-props]");
@@ -35305,7 +35305,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureViewsButton); else ensureViewsButton();
       setTimeout(ensureViewsButton, 1500);
 
-      // ---- manual Save (Permintaan 36): button + Ctrl/Cmd+S + "unsaved" marker. Auto-save keeps working as before;
+      // ---- manual Save (Request 36): button + Ctrl/Cmd+S + "unsaved" marker. Auto-save keeps working as before;
       // the marker shows edits that have not reached diagram.json yet (bridge offline, refused save, read-only node).
       simState.diagramDirty = simState.diagramDirty || {};
       const activeNodeId = () => (simState.projectTree || {}).active_node_id;
@@ -35457,7 +35457,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 
   </script>
   <script data-simide-src="src/03k_iec_annotations.js">
-// SimIDE — src/03k_iec_annotations.js (Permintaan 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
+// SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
 //            text along the longest segment (vertical text on vertical segments, read from the right), plus the project
@@ -35523,7 +35523,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     return best;
   }
 
-  // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Permintaan 69):
+  // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Request 69):
   // [{ x1, y1, x2, y2, connIdx, partId, kind: "cdata" | "terminal", flag: true }]. polylines = router result.
   window.simideConductorAnnotRects = function (schem, polylines) {
     const s = schem || currentSchematic;
@@ -35772,7 +35772,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// Wire popover form (BENCH-5 / BENCH-7) and Check run rule ERC-TRM-001 (Permintaan 68)
+// Wire popover form (BENCH-5 / BENCH-7) and Check run rule ERC-TRM-001 (Request 68)
 (function () {
   "use strict";
   if (typeof document === "undefined") return;
@@ -35811,7 +35811,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideTerminalRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideTerminalRule);
 })();
 
-// BENCH-2 as a real page (Permintaan 68, user: "halaman table of content ini juga muncul di pages seperti model eplan"):
+// BENCH-2 as a real page (Request 68, user: "halaman table of content ini juga muncul di pages seperti model eplan"):
 // a schematic page with kind "toc" is a generated report page — its table is drawn from the page list each time
 // (canvas = Paper = PDF through simideRenderIecAnnotationsSvg), like EPLAN's "Table of contents" report page.
 (function () {
@@ -35819,9 +35819,9 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   if (typeof window === "undefined") return;
   const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
   // [{ num, title, where, pageId, sub }] of the shown node: root pages, then each sub-assembly's pages
-  // Permintaan 69: the whole project (every system of the Schematic Tree, its pages and its sub-assembly pages, in the
+  // Request 69: the whole project (every system of the Schematic Tree, its pages and its sub-assembly pages, in the
   // project page numbering); falls back to the shown system when the tree is not available.
-  // Permintaan 71: scope of a table of contents (IEC 61082-1 / IEC 61355: a document set belongs to an object):
+  // Request 71: scope of a table of contents (IEC 61082-1 / IEC 61355: a document set belongs to an object):
   //   "system"  — the system (=) the ToC page sits in, its pages and the sub-assemblies below it (default);
   //   "project" — every system of the project.
   // opts: { scope, nodeId } (default: scope of the shown ToC page, the active system)
@@ -35920,7 +35920,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     return v;
   };
-  // Permintaan 76: one choice for the whole project (projectTree.toc_mode):
+  // Request 76: one choice for the whole project (projectTree.toc_mode):
   //   "system"  — every system gets its own ToC page as its first page (its pages + sub-assemblies);
   //   "project" — one ToC at the project level (PROJECT documents), kept in the first system; the others are removed.
   // Systems without a schematic are skipped. Each changed system is saved; the shown system is restored at the end.
@@ -35930,7 +35930,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     const want = mode === "project" ? "project" : "system";
     const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
     tree.toc_mode = want;
-    // Permintaan 77 (IEC 61355 / IEC 61082-1: sheets are numbered within a document): ToC per system = one document set per
+    // Request 77 (IEC 61355 / IEC 61082-1: sheets are numbered within a document): ToC per system = one document set per
     // system -> page numbers restart at 1 in every system; Whole project = one document -> numbered 1..N through the project.
     if (typeof window.simideSetPageNumbering === "function") window.simideSetPageNumbering(want === "project" ? "project" : "node");
     if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
@@ -36039,7 +36039,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// BENCH-12 (Permintaan 96): report pages like EPLAN — "Parts list" and "Terminal diagram" are schematic pages with
+// BENCH-12 (Request 96): report pages like EPLAN — "Parts list" and "Terminal diagram" are schematic pages with
 // kind "partslist" / "terminals"; their tables are generated from the system's devices every time the page is drawn
 // (canvas = Paper = PDF through simideRenderIecAnnotationsSvg), exactly like the table-of-contents page (P68).
 // Data is never invented: manufacturer / part number come only from part.attrs (manufacturer, partNumber/orderNumber).
@@ -36271,7 +36271,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// BENCH-6 (Permintaan 97): cables -W (IEC 81346-2 class W, as EPLAN cable definition).
+// BENCH-6 (Request 97): cables -W (IEC 81346-2 class W, as EPLAN cable definition).
 //   schematic.cables = [{ tag: "-W1", type: "LiYCY 4x0,75", cores: 4, shield: true, length: "12 m" }] — entered by the
 //   user only (never invented); a conductor joins a cable with conn[4].cable = "-W1" and conn[4].core = "1" / "BN".
 //   Drawn on schematic pages as a dashed cable definition line crossing every conductor of the cable on that page
@@ -36516,7 +36516,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   }
 })();
 
-// Permintaan 98: abbreviations (IEC 61082-1 practice: abbreviations that are not generally known are explained in the
+// Request 98: abbreviations (IEC 61082-1 practice: abbreviations that are not generally known are explained in the
 // documentation). Two sources, both entered by the user only:
 //   - per device: part.attrs.abbr + part.attrs.abbrMeaning (component popover, field "Abbreviation");
 //   - project list: projectTree.abbreviations = [{ abbr, meaning }] (⚙ Settings › Project › Abbreviations, saved in
@@ -36649,11 +36649,11 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// BENCH-9 (Permintaan 101): distributed PLC / MCU I/O points (EPLAN "PLC connection point" with address) —
+// BENCH-9 (Request 101): distributed PLC / MCU I/O points (EPLAN "PLC connection point" with address) —
 //   the I/O kind of an MCU pin comes from the loaded firmware (simideExtractFirmwarePinUsage): DI / DO / AI / AO(PWM) /
 //   bus name; interruption-point labels that lead to an MCU pin show it ("-U1:22 DI /3.4", src/03e), and the report page
 //   "PLC I/O overview" (kind "iolist") lists every used / wired MCU pin with its firmware symbol and field devices.
-// BENCH-10 (Permintaan 101): mechanical linkage (IEC 60617 02-12-01, dashed line) between two devices of one page
+// BENCH-10 (Request 101): mechanical linkage (IEC 60617 02-12-01, dashed line) between two devices of one page
 //   (part.attrs.mechLink = other part id) and a function text above a device (part.attrs.funcText) — both entered by
 //   the user in the component popover; both are Auto-Arrange obstacles (added to simideContactMirrorRects).
 (function () {
@@ -36805,7 +36805,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// Permintaan 101 (user: "generate data yang diperlukan untuk bench 9 dan bench 10 secara otomatis dari file firmware"):
+// Request 101 (user: "generate data yang diperlukan untuk bench 9 dan bench 10 secara otomatis dari file firmware"):
 //   BENCH-9 needs no stored data (I/O kind + symbol are read from the firmware on every draw). For BENCH-10 the
 //   generator proposes, from the active firmware: (a) a function text for every device wired to an MCU pin — the
 //   comment on the pin's #define / const line when there is one, else the symbol written out ("PUMP_TRA" -> "Pump TRA");
@@ -36917,7 +36917,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   };
 })();
 
-// Permintaan 102: report pages always sit where an IEC 61355 / EPLAN document set expects them —
+// Request 102: report pages always sit where an IEC 61355 / EPLAN document set expects them —
 //   front matter: Table of contents, List of abbreviations;  then the circuit diagrams (user order kept);
 //   back matter: PLC I/O overview, Terminal diagram, Cable list, Parts list (continuation pages stay together).
 // Applied after a report page is added / synced, after a new page is created and after a manual reorder.
@@ -36955,7 +36955,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   wrap("simideAddReportPage", () => window.simideOrderReportPages(currentSchematic));
 })();
 
-// BENCH-1 (Permintaan 103): cover sheet (kind "cover", first page of the document set, locked like the other report pages).
+// BENCH-1 (Request 103): cover sheet (kind "cover", first page of the document set, locked like the other report pages).
 //   Shows project data from the title block, rated electrical data from projectTree.cover (⚙ Settings › Project ›
 //   Cover page or double-click on the cover — entered by the user only, empty fields show "—"), and the IEC 60757
 //   conductor colour codes used in the system with their IEC 60445 meaning where the standard fixes one.
@@ -37381,7 +37381,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     // ========================================================================
     // 9. 2-WAY DIAGRAM.JSON SYNC
     // ========================================================================
-    // Conductor meta written to diagram.json. Permintaan 53: manual routes (custom route + waypoints per view), the
+    // Conductor meta written to diagram.json. Request 53: manual routes (custom route + waypoints per view), the
     // route lock and the schematic display mode are kept — before, every manual route was lost on reload.
     function simideSerializeConnMeta(m) {
       const meta = m || {};
@@ -37412,13 +37412,13 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
         out.schemPages = JSON.parse(JSON.stringify(schem.schemPages));
         out.activeSchemPageId = schem.activeSchemPageId || schem.schemPages[0].id;
       }
-      // schema v2 (Permintaan 35): frame settings (was lost on reload before), named views, converted layouts, rev and
+      // schema v2 (Request 35): frame settings (was lost on reload before), named views, converted layouts, rev and
       // every root key this build does not know (an older/newer file never loses data by passing through here).
       if (includeEmbeddedSub) out.schema_version = window.SIMIDE_DIAGRAM_SCHEMA || 2;
       if (schem.pageFrame && typeof schem.pageFrame === "object") out.pageFrame = JSON.parse(JSON.stringify(schem.pageFrame));
       if (Array.isArray(schem.namedViews)) out.namedViews = JSON.parse(JSON.stringify(schem.namedViews));
       if (Array.isArray(schem.cables) && schem.cables.length) out.cables = JSON.parse(JSON.stringify(schem.cables)); // BENCH-6 (P97)
-      if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle)); // Permintaan 52
+      if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle)); // Request 52
       if (schem.legacy_layouts && typeof schem.legacy_layouts === "object") out.legacy_layouts = JSON.parse(JSON.stringify(schem.legacy_layouts));
       if (Number.isFinite(Number(schem.rev)) && schem.rev !== undefined) out.rev = Number(schem.rev);
       if (schem.__extraRoot && typeof schem.__extraRoot === "object") Object.keys(schem.__extraRoot).forEach(k => { if (!(k in out)) out[k] = JSON.parse(JSON.stringify(schem.__extraRoot[k])); });
@@ -37988,7 +37988,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
 
       // Persist diagram.json + all child sub_*.json files to simide_bridge.py (projects/<node_folder>/).
-      // Safe persistence (Permintaan 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
+      // Safe persistence (Request 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
       // file changed meanwhile (other tab / machine / Drive sync), when parts would drop by half, or for a newer schema.
       if (simState.readOnlyNodes && simState.readOnlyNodes[targetNode.id]) {
         showToast(`'${targetNode.name}' is open read-only (saved by a newer SimIDE). Nothing was written.`, "warning");
@@ -43015,7 +43015,7 @@ monitor_speed = 115200`;
 
   </script>
   <script data-simide-src="src/04d_ble_virtual.js">
-// SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Permintaan 119)
+// SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Request 119)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run a Web Bluetooth dashboard (plain HTML that calls navigator.bluetooth) inside SimIDE against a
 //   virtual ESP32 BLE peripheral built from the node's main firmware — no PC server, no radio, 100% offline.
@@ -43560,7 +43560,7 @@ monitor_speed = 115200`;
   </script>
   <script src="assets/vendor/avr8js/avr8js.js?v=20261205q_coretypes"></script>
   <script data-simide-src="src/04e_live_circuit_fx.js">
-// SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Permintaan 133)
+// SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
 // Purpose:
 //   1. window.simideTwin — ONE client for the host "firmware twin" (bridge /sim/hostfw/*, P132). Owners ("canvas" =
@@ -44472,7 +44472,7 @@ monitor_speed = 115200`;
 
   </script>
   <script data-simide-src="src/04f_avr_emulator.js">
-// SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Permintaan 136)
+// SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Request 136)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run the REAL compiled firmware (.hex from arduino-cli, /sim/avr/hex) of an ATmega2560 (Mega) or ATmega328P
 //   (Uno / Nano) instruction by instruction with avr8js (MIT, assets/vendor/avr8js), inside a Web Worker so the Canvas
@@ -46313,7 +46313,7 @@ monitor_speed = 115200`;
     if (nameEl) nameEl.textContent = _pmState.active_project_name || "SimIDE Projects (default)";
     if (pathEl) pathEl.textContent = _pmState.project_file || _pmState.active_project_dir || "-";
     if (badgeEl) {
-      // Permintaan 51: a project folder holds only the user's files; the default one is <SimIDE>/projects
+      // Request 51: a project folder holds only the user's files; the default one is <SimIDE>/projects
       badgeEl.textContent = (_pmState.is_default ? "Default" : (_pmState.is_external ? "External Folder" : "Project Folder")) +
         (_pmState.layout === "nested" ? " · old layout" : "");
       badgeEl.className = _pmState.is_external
@@ -46334,7 +46334,7 @@ monitor_speed = 115200`;
     }
     var recentHost = document.getElementById("pmRecentList");
     if (recentHost) {
-      // The default project folder is always offered first (Permintaan 51)
+      // The default project folder is always offered first (Request 51)
       var recentList = _pmState.recent_projects.slice();
       if (_pmState.default_project_dir && !recentList.some(function (it) { return it.path === _pmState.default_project_dir; })) {
         recentList.unshift({ path: _pmState.default_project_dir, name: "SimIDE Projects (default)" });
@@ -47160,7 +47160,7 @@ monitor_speed = 115200`;
       .join(" ");
   }
 
-  // Help reads parts from the PART LIBRARY only (Permintaan 49): WOKWI_NATIVE_PIN_INFO / WOKWI_DIRECT_NATURAL_SIZES for
+  // Help reads parts from the PART LIBRARY only (Request 49): WOKWI_NATIVE_PIN_INFO / WOKWI_DIRECT_NATURAL_SIZES for
   // Wokwi-family parts, otherwise PART_CATALOG_SPECS (src/02). A part added to the library appears in Help with its
   // real Wiring drawing, IEC symbol and pin table — no Help code change needed.
   function hwPartSource(partKey) {
@@ -47310,7 +47310,7 @@ monitor_speed = 115200`;
     }
   }
 
-  // Code example generated from the part's OWN pins (Permintaan 49): power pins are listed as wiring notes, every
+  // Code example generated from the part's OWN pins (Request 49): power pins are listed as wiring notes, every
   // signal pin gets a constant + pinMode by role (inputs read, outputs driven, buses noted) so a new library part has a
   // part-specific example without new Help code.
   function buildFallbackCodeExample(partKey, pins) {
@@ -47554,7 +47554,7 @@ monitor_speed = 115200`;
     setTimeout(function () { btn.textContent = orig; }, 1200);
   };
 
-  // Desktop OS-Adaptive Titlebar / Menu Bar Adapter (macOS AppKit live traffic lights + Windows Win32/DWM Segoe Fluent/MDL2 + Snap Layouts, Permintaan 57 & 58)
+  // Desktop OS-Adaptive Titlebar / Menu Bar Adapter (macOS AppKit live traffic lights + Windows Win32/DWM Segoe Fluent/MDL2 + Snap Layouts, Request 57 & 58)
   window.simideSetWindowMaximized = function (isMaximized) {
     try {
       var bMax = document.getElementById("btnWinMax");
@@ -47580,7 +47580,7 @@ monitor_speed = 115200`;
 
       if (metrics.platform === "Darwin" && metrics.macos_transparent_titlebar !== false) {
         if (wc) wc.classList.add("hidden");
-        // Permintaan 59: in full screen macOS hides the traffic lights — no spacer then
+        // Request 59: in full screen macOS hides the traffic lights — no spacer then
         if (metrics.fullscreen) {
           if (sp) sp.classList.add("hidden");
           if (sep) sep.classList.add("hidden");
@@ -47658,7 +47658,7 @@ monitor_speed = 115200`;
       window.simideApplyOsTitlebarMetrics(metrics);
 
       if (info.platform === "Windows") {
-        window.__simideNativeShell = "windows-pywebview"; // Permintaan 60: Row 1 drag / double-click below
+        window.__simideNativeShell = "windows-pywebview"; // Request 60: Row 1 drag / double-click below
         var bMin = document.getElementById("btnWinMin");
         var bMax = document.getElementById("btnWinMax");
         var bCls = document.getElementById("btnWinClose");
@@ -47691,7 +47691,7 @@ monitor_speed = 115200`;
     }
   });
 
-  // Permintaan 59: native macOS shell (SimIDE.app, WKWebView). The window's title bar is transparent and full-size, so
+  // Request 59: native macOS shell (SimIDE.app, WKWebView). The window's title bar is transparent and full-size, so
   // Row 1 IS the title bar: the app pushes live traffic-light metrics here and Row 1 asks the window to drag / zoom.
   function nativeWin(cmd) {
     try { window.webkit.messageHandlers.simideWindow.postMessage({ cmd: cmd }); return true; } catch (e) { return false; }
@@ -48816,7 +48816,7 @@ monitor_speed = 115200`;
                   }
                 });
               }
-              // diagram.json schema v2 (Permintaan 35): pages are sheets; Paper Layouts are converted into pages once.
+              // diagram.json schema v2 (Request 35): pages are sheets; Paper Layouts are converted into pages once.
               // Layouts kept only in the browser (never saved into diagram.json) are converted too.
               if (typeof window.simideMigrateDiagram === "function") {
                 if (!(Number(parsed.schema_version) >= 2) && !Array.isArray(parsed.layouts) && Array.isArray(node.layouts) && node.layouts.length) {
@@ -52416,7 +52416,7 @@ monitor_speed = 115200`;
             active_layout_id: actNode.active_layout_id,
             layouts: actNode.layouts
           }, null, 2);
-          // Paper Layout replaced by pages (Permintaan 35): layouts are never attached to the schematic / diagram.json again
+          // Paper Layout replaced by pages (Request 35): layouts are never attached to the schematic / diagram.json again
         }
       }
 
@@ -52426,7 +52426,7 @@ monitor_speed = 115200`;
       }
 
       function getPaperDimensionsPx(layout) {
-        // custom sheet (Permintaan 35): mm given by the page, ~3.33 px per mm like the ISO entries
+        // custom sheet (Request 35): mm given by the page, ~3.33 px per mm like the ISO entries
         const cm = layout && layout.customMm;
         const spec = (cm && cm.w > 0 && cm.h > 0)
           ? { name: `Custom ${Math.round(cm.w)}x${Math.round(cm.h)} mm`, widthMm: Math.max(cm.w, cm.h), heightMm: Math.min(cm.w, cm.h), pxW: Math.round(Math.max(cm.w, cm.h) * 10 / 3), pxH: Math.round(Math.min(cm.w, cm.h) * 10 / 3) }
@@ -52481,7 +52481,7 @@ monitor_speed = 115200`;
 
       // Switch between Interactive Model Space (Schematic Canvas) and AutoCAD Paper Space Layout inside #canvasStageCard
       window.switchCanvasSpaceMode = function(mode = "model", layoutId = null) {
-        // Paper Layout was replaced by pages = sheets (Permintaan 35): paper space can no longer be entered.
+        // Paper Layout was replaced by pages = sheets (Request 35): paper space can no longer be entered.
         if (mode === "paper") {
           showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
           mode = "model";
@@ -52725,8 +52725,8 @@ monitor_speed = 115200`;
         const view = String(opts.view || "paper");
         const WS = window.SIMIDE_WIRE_STYLE || {};
         // opts.fitFrame (schematic view): the page frame fills the box exactly — a fixed frame -> paper scale with no
-        // margin ("Halaman = Lembar", Permintaan 30). Otherwise the content bounding box is fitted with a margin.
-        // opts.fitRect (plane rect: viewport content of a page, Permintaan 35) fits that area exactly, like fitFrame.
+        // margin ("Halaman = Lembar", Request 30). Otherwise the content bounding box is fitted with a margin.
+        // opts.fitRect (plane rect: viewport content of a page, Request 35) fits that area exactly, like fitFrame.
         const fitFrameRect = (opts.fitRect && opts.fitRect.w > 0 && opts.fitRect.h > 0) ? opts.fitRect
           : ((opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode())
             ? window.simidePageFrameRect(window.simidePageFrameOf(schem), CANVAS_PAD_X, CANVAS_PAD_Y) : null);
@@ -52785,7 +52785,7 @@ monitor_speed = 115200`;
             : computeOrthogonalWirePath(pt1, pt2, idx);
           const isCut = !!meta.cut;
           let strokeColor = isCut ? WS.cutColor : (color || WS.defaultColor);
-          if (isSchemMode && typeof window.simideConductorStroke === "function") strokeColor = window.simideConductorStroke(color, plotStyle === "blueprint" ? null : plotStyle, isCut); // Permintaan 52: same as the canvas
+          if (isSchemMode && typeof window.simideConductorStroke === "function") strokeColor = window.simideConductorStroke(color, plotStyle === "blueprint" ? null : plotStyle, isCut); // Request 52: same as the canvas
           else if (plotStyle === "monochrome") strokeColor = isCut ? "#dc2626" : "#0f172a";
           else strokeColor = isCut ? strokeColor : plotColor(strokeColor);
           let midX = Math.round((pt1.x + pt2.x) / 2);
@@ -53198,7 +53198,7 @@ monitor_speed = 115200`;
       }
 
       function renderBottomFloatingLayoutTabs() {
-        if (document.getElementById("layoutBottomFloatingBar")?.getAttribute("data-removed") === "paper-layout") return; // bar removed (Permintaan 35)
+        if (document.getElementById("layoutBottomFloatingBar")?.getAttribute("data-removed") === "paper-layout") return; // bar removed (Request 35)
       window.renderBottomFloatingLayoutTabs = renderBottomFloatingLayoutTabs;
         const listEl = document.getElementById("layoutBottomTabsList");
         const btnModel = document.getElementById("btnBottomSwitchModel");
@@ -54883,7 +54883,7 @@ monitor_speed = 115200`;
           }
         }
 
-        // Viewports of a page sheet (Permintaan 35): frame -> sheet transform of the page, then each viewport's own model
+        // Viewports of a page sheet (Request 35): frame -> sheet transform of the page, then each viewport's own model
         // (Wiring or Schematic) plotted into its rectangle with the same part renderer.
         function plotPageViewports(schem, pageId, m, dimS) {
           const pg = (schem.schemPages || []).find(p => p && p.id === pageId);
@@ -55021,7 +55021,7 @@ monitor_speed = 115200`;
           const m = sheetMarginPx(dim);
           const sheetSchem = lay.__sheet.schematic || getRootMainSchematic();
           const pageBg = (typeof window.simidePageBackgroundRgb === "function") ? window.simidePageBackgroundRgb(window.simidePageBackgroundOf(sheetSchem, lay.__sheet.pageId)) : null;
-          if (pageBg) { // Permintaan 48: the page background fills the whole page frame
+          if (pageBg) { // Request 48: the page background fills the whole page frame
             const frmB = window.simidePageFrameOf(sheetSchem, lay.__sheet.pageId);
             const frB = window.simidePageFrameRect(frmB, CANVAS_PAD_X, CANVAS_PAD_Y);
             const bw = dim.w - 2 * m, bh = dim.h - 2 * m, kb = Math.min(bw / frB.w, bh / frB.h);
@@ -55254,7 +55254,7 @@ monitor_speed = 115200`;
       // "PDF: all pages": every schematic page of the root schematic is plotted through the active layout (viewports
       // that follow the active page show that page; viewports locked to a page keep it) into ONE PDF with one
       // bookmark per page. options.save === false returns { bytes, pages } without saving (QA).
-      // ---- "Halaman = Lembar" (Permintaan 30): a schematic page prints by itself. Its frame fills the paper at a fixed
+      // ---- "Halaman = Lembar" (Request 30): a schematic page prints by itself. Its frame fills the paper at a fixed
       // scale (frame -> paper, no margin) and its title block is the sheet's title block; no Paper Layout is needed.
       // 5 mm white margin around the frame so printers do not clip it (same for PDF and Print).
       const SHEET_MARGIN_MM = 5;
@@ -55290,7 +55290,7 @@ monitor_speed = 115200`;
       const displayInfo = (root, pg, n) => (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(root, pg, n) : { num: pg.num, total: n };
 
       // [{ content, ptW, ptH, title, pageId }] (PDF content streams) of pages of the active node; all when pageIds is empty.
-      // opts.schematic: plot the pages of that schematic (a sub-assembly of the active node, Permintaan 56) instead of the root
+      // opts.schematic: plot the pages of that schematic (a sub-assembly of the active node, Request 56) instead of the root
       window.simidePlotPageSheets = function(pageIds, opts = {}) {
         return withSchematicView((root, pages) => pickPages(pages, pageIds).map(pg => {
           const r = buildTrueVectorPdfBytesFromLayoutDom(pageSheetLayout(root, pg.id, opts.plotStyle), { contentOnly: true });
@@ -55323,7 +55323,7 @@ monitor_speed = 115200`;
       window.simidePrintPages = function(pageIds, options = {}) {
         window.simideClearPrintSheets();
         const built = withSchematicView((root, pages) => pickPages(pages, pageIds).map(pg => {
-          // each page prints on its own paper size (named @page per size, Permintaan 35)
+          // each page prints on its own paper size (named @page per size, Request 35)
           const lay = pageSheetLayout(root, pg.id, options.plotStyle);
           const dim = getPaperDimensionsPx(lay);
           const cssScale = (dim.widthMm / 25.4 * 96) / dim.w; // sheet px -> CSS px at the paper's real size

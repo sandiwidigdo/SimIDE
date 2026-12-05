@@ -794,7 +794,7 @@
     window.getUnrotatedPartDimensions = getUnrotatedPartDimensions;
 
     function renderWokwiElementScaled(wokwiTag, attrsStr = "", targetW = 180, targetH = 100, options = {}) {
-      const lib = window.SIMIDE_WOKWI_OFFLINE_SVG && window.SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Permintaan 49
+      const lib = window.SIMIDE_WOKWI_OFFLINE_SVG && window.SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Request 49
       const base = WOKWI_ELEMENT_NATURAL_SIZES[wokwiTag] || { w: 120, h: 80, portrait: false };
       const spec = lib ? { w: lib.w, h: lib.h, portrait: !!base.portrait } : base;
       const fitMode = options.fitMode || "contain";
@@ -841,7 +841,7 @@
     // Render a pure 1:1 `<wokwi-*>` Web Component at (0,0) with zero scaling/stretching and zero card chrome
     // (Velxio / Wokwi Native `element.pinInfo` architecture: https://github.com/davidmonterocrespo24/velxio)
     function renderWokwiElementPure1To1(wokwiTag, attrsStr = "", w0 = 172.8, h0 = 108.0, fallbackSvg = "", extraHtml = "") {
-      // Permintaan 49: every <wokwi-*> without its own drawing uses the offline library (src/02b) — never an empty element
+      // Request 49: every <wokwi-*> without its own drawing uses the offline library (src/02b) — never an empty element
       if (!(fallbackSvg && String(fallbackSvg).trim()) && typeof window.simideOfflinePartSvg === "function") fallbackSvg = window.simideOfflinePartSvg(wokwiTag);
       if (fallbackSvg && String(fallbackSvg).trim()) {
         return `

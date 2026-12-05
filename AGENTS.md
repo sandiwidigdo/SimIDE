@@ -1,47 +1,47 @@
-# AGENTS.md — SimIDE (Titik Masuk Universal untuk Semua Agen AI: Claude, Codex, Cursor, Gemini, Windsurf)
+# AGENTS.md — SimIDE (Universal Entry Point for All AI Agents: Claude, Codex, Cursor, Gemini, Windsurf)
 
-> Instruksi lengkap ada di **`CLAUDE.md`** (folder yang sama). Ikuti urutan baca **3-Tier** di bawah agar onboarding cepat, akurat, dan tidak boros token.
+> Full instructions are in **`CLAUDE.md`** (same folder). Follow the **3-Tier** reading order below so onboarding is fast, accurate, and token-efficient.
 
-> **Repo git (P158, FND-1):** sumber kerja = `~/Developer/SimIDE` (git, remote privat `github.com/sandiwidigdo/SimIDE`). Edit dan commit di sana; folder Google Drive hanya **cermin rilis** (sinkron dengan arsip `_prev_`). Jangan pernah commit `projects/server_workspace/dashboard_config.json` asli (token bot) — lihat `.gitignore`. Keputusan arsitektur yang mengikat: **`docs/adr/`** (ADR-0001..0004: git/GitHub, esbuild, strict, migrasi data) dan checklist fondasi **`docs/FOUNDATION_CHECKLIST.md`** — baca sebelum mengubah struktur, build, tipe, atau format data.
+> **Git repo (P158, FND-1):** working source = `~/Developer/SimIDE` (git, private remote `github.com/sandiwidigdo/SimIDE`). Edit and commit there; the Google Drive folder is only a **release mirror** (synced with the `_prev_` archive). Never commit the real `projects/server_workspace/dashboard_config.json` (bot token) — see `.gitignore`. Binding architecture decisions: **`docs/adr/`** (ADR-0001..0004: git/GitHub, esbuild, strict, data migration) and the foundation checklist **`docs/FOUNDATION_CHECKLIST.md`** — read them before changing structure, build, types, or data formats.
 
-## 1. Indeks Master File Instruksi (3-Tier Onboarding)
+## 1. Master Index of Instruction Files (3-Tier Onboarding)
 
-### Tier 1 — Wajib Baca Saat Onboarding (±35 KB total)
-1. **`AGENTS.md`** / **`CLAUDE.md`** — indeks dokumen, Resume Protocol, Roadmap Resume Protocol.
-2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** — aturan teknis keras, QA gate, protokol Drive, daftar anti-regresi P1–P139.
-3. **`SIMIDE_WORK_CHECKPOINT.md`** — status task aktif & bukti langkah terakhir.
-4. **`SIMIDE_ROADMAP_RESUME.md`** — **satu-satunya sumber resmi** seluruh rencana, konsep, & ide belum diimplementasikan (+ status `PENDING APPROVAL`).
-5. **`docs/WORKING_METHOD.md`** — cara berpikir & metodologi kerja wajib semua agen (4 prinsip inti SimIDE dari user, prinsip kerja, alur kerja, pelajaran dari issue, anti-pola).
+### Tier 1 — Required reading during onboarding (±35 KB total)
+1. **`AGENTS.md`** / **`CLAUDE.md`** — document index, Resume Protocol, Roadmap Resume Protocol.
+2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** — hard technical rules, QA gate, Drive protocol, anti-regression list P1–P139.
+3. **`SIMIDE_WORK_CHECKPOINT.md`** — active task status & evidence of the last step.
+4. **`SIMIDE_ROADMAP_RESUME.md`** — **the single official source** for all plans, concepts, & unimplemented ideas (+ `PENDING APPROVAL` status).
+5. **`docs/WORKING_METHOD.md`** — mandatory way of thinking & working methodology for all agents (the 4 core SimIDE principles from the user, working principles, workflow, lessons from issues, anti-patterns).
 
-### Tier 2 — Baca Sesuai Topik Tugas (*On-Demand*)
-* **WAJIB sebelum buka file kode penuh atau mengusulkan fitur baru:** cek `docs/CODE_MAP.md` §4 → lalu cari `file:baris` lewat `grep -n <simbol> docs/CODE_INDEX.md` (jangan baca file 6.000 baris utuh atau mengusulkan fitur yang sudah ada).
-* Hardware / komponen / wiring → `docs/COMPONENTS_AND_WIRING.md`
-* Halaman EPLAN / bingkai / title block / viewport / PDF → `docs/CAD_LAYOUT_AND_SUBASSEMBLY.md`
-* Firmware `.ino` / emulasi / trace / skenario → `docs/ESP32_EMULATION.md`
-* QA / regresi / banner audit → `docs/QA_AUDIT_REPORT.md`
-* Spesifikasi detail Paket A/B/C → sudah terwakili di `SIMIDE_ROADMAP_RESUME.md` (§E, §G); arsip asli: `logs_sim_archive/_prev_20261128h_Request__Request-Sheet Terpadu, Persistensi Aman, Net Persisten, Konsolidasi Arsitektur.md`
+### Tier 2 — Read according to the task topic (*On-Demand*)
+* **REQUIRED before opening a full code file or proposing a new feature:** check `docs/CODE_MAP.md` §4 → then look up `file:line` via `grep -n <symbol> docs/CODE_INDEX.md` (do not read a 6,000-line file in full or propose a feature that already exists).
+* Hardware / components / wiring → `docs/COMPONENTS_AND_WIRING.md`
+* EPLAN pages / frame / title block / viewport / PDF → `docs/CAD_LAYOUT_AND_SUBASSEMBLY.md`
+* `.ino` firmware / emulation / trace / scenarios → `docs/ESP32_EMULATION.md`
+* QA / regressions / audit banner → `docs/QA_AUDIT_REPORT.md`
+* Detailed specifications of Packages A/B/C → already represented in `SIMIDE_ROADMAP_RESUME.md` (§E, §G); original archive: `logs_sim_archive/_prev_20261128h_Request__Request-Sheet Terpadu, Persistensi Aman, Net Persisten, Konsolidasi Arsitektur.md`
 
-### Tier 3 — Cari via `grep` Saja (*JANGAN Baca Utuh di Awal*)
-* `docs/CODE_INDEX.md` (~168 KB) — indeks `file:baris` (`grep -n <simbol> docs/CODE_INDEX.md`).
-* `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md` (~90 KB) — kronologi historis lengkap Permintaan 1–50 (cukup baca Bab 1/Bab 3/3 permintaan terakhir atau `grep`).
-* `docs/ARCHITECTURE.md` (~79 KB) — baca bab `§` yang relevan saja.
-* `docs/SIMIDE_TASK_PROGRESS.md` (~12 KB) — cek header status & batch terakhir saja.
+### Tier 3 — Search via `grep` only (*DO NOT read in full at the start*)
+* `docs/CODE_INDEX.md` (~168 KB) — `file:line` index (`grep -n <symbol> docs/CODE_INDEX.md`).
+* `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md` (~90 KB) — full historical chronology of Requests 1–50 (just read Chapter 1/Chapter 3/the last 3 requests, or `grep`).
+* `docs/ARCHITECTURE.md` (~79 KB) — read only the relevant `§` chapters.
+* `docs/SIMIDE_TASK_PROGRESS.md` (~12 KB) — check only the status header & the last batch.
 
-## 1A. PROTOKOL SKILL BERSAMA (wajib)
-**PROTOKOL SKILL BERSAMA (P117, wajib):** setiap fitur baru yang berhasil (QA hijau) atau cara baru memperbaiki issue → buat atau perbarui skill di **`Skills/<nama>/SKILL.md`** pada sesi yang sama, lalu `python3 tools/build_skills_bundle.py` (QA S5.14). Sebelum mengerjakan fitur/issue, cek indeks `Skills/README.md` dan ikuti skill yang relevan. Aturan lengkap: `Skills/README.md`.
+## 1A. SHARED SKILLS PROTOCOL (mandatory)
+**SHARED SKILLS PROTOCOL (P117, mandatory):** every new feature that succeeds (QA green) or new way of fixing an issue → create or update a skill in **`Skills/<name>/SKILL.md`** in the same session, then run `python3 tools/build_skills_bundle.py` (QA S5.14). Before working on a feature/issue, check the `Skills/README.md` index and follow the relevant skills. Full rules: `Skills/README.md`.
 
-## 2. RESUME PROTOCOL (wajib — detail di `CLAUDE.md` §2)
-Setiap kali melanjutkan pekerjaan yang terputus (batas pemakaian, sesi terputus, konteks diringkas, perintah "lanjutkan"):
-1. Baca `SIMIDE_WORK_CHECKPOINT.md`.
-2. Periksa ulang keadaan nyata task terakhir (file, uji, bundel/indeks, sinkron Drive, write-back) — catatan atau ringkasan bukan bukti.
-3. Selesaikan / perbaiki task itu dulu bila belum tuntas, lalu tandai `DONE`.
-4. Baru mulai task berikutnya, dan perbarui checkpoint sebelum mulai.
+## 2. RESUME PROTOCOL (mandatory — details in `CLAUDE.md` §2)
+Whenever resuming interrupted work (usage limit, dropped session, summarized context, the command "continue"):
+1. Read `SIMIDE_WORK_CHECKPOINT.md`.
+2. Re-verify the real state of the last task (files, tests, bundle/index, Drive sync, write-back) — notes or summaries are not evidence.
+3. Finish / fix that task first if it is not complete, then mark it `DONE`.
+4. Only then start the next task, and update the checkpoint before starting.
 
-## 3. ROADMAP RESUME PROTOCOL (wajib — detail di `CLAUDE.md` §3)
-`SIMIDE_ROADMAP_RESUME.md` adalah **satu-satunya referensi roadmap & ide** bagi semua agen. Setiap kali ada ide baru, perubahan konsep, pergeseran prioritas, pembatalan, atau penyelesaian item rencana, agen **WAJIB memperbarui `SIMIDE_ROADMAP_RESUME.md`** lalu menjalankan `python3 tools/build_roadmap_html.py` (membangkitkan `SIMIDE_ROADMAP_RESUME.html`, tampilan baca untuk user/developer; QA S5.10 gagal bila tidak sinkron) pada sesi yang sama dan menyinkronkannya ke Google Drive (arsip `_prev_` dulu). Jangan mengeksekusi item `PENDING APPROVAL` tanpa persetujuan eksplisit user.
+## 3. ROADMAP RESUME PROTOCOL (mandatory — details in `CLAUDE.md` §3)
+`SIMIDE_ROADMAP_RESUME.md` is the **single roadmap & ideas reference** for all agents. Whenever there is a new idea, concept change, priority shift, cancellation, or completion of a plan item, the agent **MUST update `SIMIDE_ROADMAP_RESUME.md`** and then run `python3 tools/build_roadmap_html.py` (generates `SIMIDE_ROADMAP_RESUME.html`, a read view for the user/developer; QA S5.10 fails if it is out of sync) in the same session and sync it to Google Drive (`_prev_` archive first). Do not execute `PENDING APPROVAL` items without explicit approval from the user.
 
-- `docs/IEC_SCHEMATIC_RULES.md` — aturan teknik skematik IEC yang sudah diterapkan (wajib dibaca sebelum mengubah skematik / merapikan proyek). `docs/UI_UX_RULES.md` — aturan UI/UX lengkap acuan EPLAN/ELCAD (wajib sebelum membuat/mengubah UI); `docs/UI_STYLE_RULES.md` — nilai komponen (menubar, dialog, popover).
+- `docs/IEC_SCHEMATIC_RULES.md` — IEC schematic engineering rules already applied (must be read before changing schematics / tidying up projects). `docs/UI_UX_RULES.md` — complete UI/UX rules referencing EPLAN/ELCAD (required before creating/changing UI); `docs/UI_STYLE_RULES.md` — component values (menubar, dialog, popover).
 
-> **Tata letak file markdown (P99):** root hanya file onboarding (CLAUDE/AGENTS/GEMINI, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md`; semua markdown lain di `docs/`. File markdown baru dibuat di `docs/`.
+> **Markdown file layout (P99):** the root contains only onboarding files (CLAUDE/AGENTS/GEMINI, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md`; all other markdown lives in `docs/`. New markdown files are created in `docs/`.
 
-> **Peta folder:** lihat `CLAUDE.md` §1 "Peta Folder" (sumber = `simide_studio_modular.html` + `src/`; `simide_studio.html` = hasil build; `projects/` = data user; `logs_sim_archive/` = arsip). Path yang diabaikan pencarian: `.ignore` (= `.cursorignore` = `.geminiignore`).
+> **Folder map:** see `CLAUDE.md` §1 "Folder map" (source = `simide_studio_modular.html` + `src/`; `simide_studio.html` = build output; `projects/` = user data; `logs_sim_archive/` = archive). Paths ignored by search: `.ignore` (= `.cursorignore` = `.geminiignore`).

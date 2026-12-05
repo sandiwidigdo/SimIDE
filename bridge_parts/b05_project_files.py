@@ -20,7 +20,7 @@ from bridge_parts import b00_core as b00
 
 
 # ----------------------------------------------------------------------------
-#  PROJECT FOLDER (Permintaan 51, EPLAN-style)
+#  PROJECT FOLDER (Request 51, EPLAN-style)
 #  A project folder holds ONLY the user's files and may live anywhere. Default: <SimIDE>/projects.
 #  Flat layout (new):   <P>/workspace_tree.json, <P>/cluster_profile.json, <P>/<node>/...,
 #                       <P>/server_workspace/, <P>/exports_pdf/, <P>/logs_sim/, <P>/simide.project.json
@@ -122,7 +122,7 @@ def list_recent_projects() -> list:
                 continue
             ap = _normalize_project_root(str(it["path"]))
             key = os.path.normcase(ap)
-            # Folders that no longer exist (deleted / temporary) are dropped (Permintaan 51)
+            # Folders that no longer exist (deleted / temporary) are dropped (Request 51)
             if key in seen or not os.path.isdir(ap):
                 continue
             seen.add(key)
@@ -576,7 +576,7 @@ def init_external_project(parent_dir: str, folder_name: str, project_name: str =
 
 
 def is_simide_project_folder(path_str: str) -> bool:
-    """True for a folder that holds a SimIDE project, flat or nested (Permintaan 48/51); the install folder counts
+    """True for a folder that holds a SimIDE project, flat or nested (Request 48/51); the install folder counts
     as its default project folder."""
     ap = _normalize_project_root(path_str or "")
     if os.path.normcase(ap) == os.path.normcase(default_project_dir()):
@@ -812,12 +812,12 @@ def _sanitize_title_block_template(obj):
         clean["color"] = item.get("color") if item.get("color") in ("normal", "muted", "accent") else "normal"
         items.append(clean)
     out = {"version": 1, "w": width, "h": height, "items": items, "attributes": attributes}
-    if obj.get("fit") == "width":  # Permintaan 74: full-width strip title block
+    if obj.get("fit") == "width":  # Request 74: full-width strip title block
         out["fit"] = "width"
     return out
 
 
-# ---- Global title block library (Permintaan 32): <SimIDE>/assets/title_blocks/<file>.json, shared by every project.
+# ---- Global title block library (Request 32): <SimIDE>/assets/title_blocks/<file>.json, shared by every project.
 _TB_LIB_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,59}\.json$")
 _TB_LIB_MAX_BYTES = 512 * 1024
 
@@ -869,7 +869,7 @@ def _title_block_lib_list():
 
 
 def _sanitize_sheet_format(obj):
-    """Project default paper of pages (Permintaan 35): size A4..A0 or custom (100-5000 mm), orientation. None if not a dict."""
+    """Project default paper of pages (Request 35): size A4..A0 or custom (100-5000 mm), orientation. None if not a dict."""
     if not isinstance(obj, dict):
         return None
     size = str(obj.get("size") or "A3").upper()
@@ -885,7 +885,7 @@ COVER_KEYS = ("supply", "frequency", "control_voltage", "rated_current", "sccr",
 
 
 def _sanitize_cover(obj):
-    """Cover sheet rated data (Permintaan 103, BENCH-1): only known keys, text <= 60 chars (notes <= 200). None if not a dict."""
+    """Cover sheet rated data (Request 103, BENCH-1): only known keys, text <= 60 chars (notes <= 200). None if not a dict."""
     if not isinstance(obj, dict):
         return None
     out = {}
@@ -897,7 +897,7 @@ def _sanitize_cover(obj):
 
 
 def _sanitize_abbreviations(obj):
-    """Project list of abbreviations (Permintaan 98): [{abbr, meaning}], abbr 1-12 chars [A-Za-z0-9_./+-],
+    """Project list of abbreviations (Request 98): [{abbr, meaning}], abbr 1-12 chars [A-Za-z0-9_./+-],
     meaning <= 120 chars, max 500 entries, duplicates (case-insensitive) dropped. None if not a list."""
     if not isinstance(obj, list):
         return None
@@ -1026,7 +1026,7 @@ def _atomic_write_json(path: str, obj, keep_bak: bool = True):
     _atomic_write_bytes(path, json.dumps(obj, indent=2, ensure_ascii=False).encode("utf-8"))
 
 
-# ---- Safe persistence of project data (Permintaan 35, Paket A1) --------------------------------------------
+# ---- Safe persistence of project data (Request 35, Paket A1) --------------------------------------------
 SIMIDE_DIAGRAM_SCHEMA = 2            # newest diagram.json schema this bridge understands (v2 = pages as sheets)
 DIAGRAM_MAX_BYTES = 32 * 1024 * 1024
 _BAK_KEEP = 3                         # <file>.bak, .bak2, .bak3
@@ -1127,7 +1127,7 @@ def _cleanup_stale_temp_files(base_dir: str, max_age_s: int = 3600):
     """Startup: remove '.<name>.<random>.tmp' files left by an interrupted atomic write (older than an hour)."""
     removed = 0
     now = time.time()
-    # SimIDE's own folders + the whole active project folder (Permintaan 51)
+    # SimIDE's own folders + the whole active project folder (Request 51)
     roots = [(os.path.join(base_dir, "assets"), True), (base_dir, False), (os.path.join(base_dir, "projects"), True)]
     if os.path.normcase(os.path.abspath(base_dir)) == os.path.normcase(b00.SIMIDE_BASE_DIR) and is_external_project_dir():
         roots.append((get_active_project_dir(), True))

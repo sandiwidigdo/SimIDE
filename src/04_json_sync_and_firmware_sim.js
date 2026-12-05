@@ -277,7 +277,7 @@
     // ========================================================================
     // 9. 2-WAY DIAGRAM.JSON SYNC
     // ========================================================================
-    // Conductor meta written to diagram.json. Permintaan 53: manual routes (custom route + waypoints per view), the
+    // Conductor meta written to diagram.json. Request 53: manual routes (custom route + waypoints per view), the
     // route lock and the schematic display mode are kept — before, every manual route was lost on reload.
     function simideSerializeConnMeta(m) {
       const meta = m || {};
@@ -308,13 +308,13 @@
         out.schemPages = JSON.parse(JSON.stringify(schem.schemPages));
         out.activeSchemPageId = schem.activeSchemPageId || schem.schemPages[0].id;
       }
-      // schema v2 (Permintaan 35): frame settings (was lost on reload before), named views, converted layouts, rev and
+      // schema v2 (Request 35): frame settings (was lost on reload before), named views, converted layouts, rev and
       // every root key this build does not know (an older/newer file never loses data by passing through here).
       if (includeEmbeddedSub) out.schema_version = window.SIMIDE_DIAGRAM_SCHEMA || 2;
       if (schem.pageFrame && typeof schem.pageFrame === "object") out.pageFrame = JSON.parse(JSON.stringify(schem.pageFrame));
       if (Array.isArray(schem.namedViews)) out.namedViews = JSON.parse(JSON.stringify(schem.namedViews));
       if (Array.isArray(schem.cables) && schem.cables.length) out.cables = JSON.parse(JSON.stringify(schem.cables)); // BENCH-6 (P97)
-      if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle)); // Permintaan 52
+      if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle)); // Request 52
       if (schem.legacy_layouts && typeof schem.legacy_layouts === "object") out.legacy_layouts = JSON.parse(JSON.stringify(schem.legacy_layouts));
       if (Number.isFinite(Number(schem.rev)) && schem.rev !== undefined) out.rev = Number(schem.rev);
       if (schem.__extraRoot && typeof schem.__extraRoot === "object") Object.keys(schem.__extraRoot).forEach(k => { if (!(k in out)) out[k] = JSON.parse(JSON.stringify(schem.__extraRoot[k])); });
@@ -884,7 +884,7 @@
       if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
 
       // Persist diagram.json + all child sub_*.json files to simide_bridge.py (projects/<node_folder>/).
-      // Safe persistence (Permintaan 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
+      // Safe persistence (Request 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
       // file changed meanwhile (other tab / machine / Drive sync), when parts would drop by half, or for a newer schema.
       if (simState.readOnlyNodes && simState.readOnlyNodes[targetNode.id]) {
         showToast(`'${targetNode.name}' is open read-only (saved by a newer SimIDE). Nothing was written.`, "warning");

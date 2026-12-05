@@ -296,7 +296,7 @@ def _safe_node_dir(pdir: str, folder) -> str:
     folder = str(folder or "")
     first = folder.replace("\\", "/").strip("/").split("/", 1)[0]
     if first in b05.SIMIDE_RESERVED_NODE_NAMES:
-        # Node folders sit next to server_workspace/exports_pdf/logs_sim in a flat project (Permintaan 51)
+        # Node folders sit next to server_workspace/exports_pdf/logs_sim in a flat project (Request 51)
         folder = first + "_node"
     p = b05.safe_join(pdir, folder) if not b05._has_hidden_segment(folder) else None
     if p is None:

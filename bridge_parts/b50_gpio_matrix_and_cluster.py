@@ -454,11 +454,11 @@ class VirtualSmartFactoryCluster:
             response["title_block_template"] = tree["title_block_template"]
         if isinstance(tree.get("sheet_format"), dict):
             response["sheet_format"] = tree["sheet_format"]
-        if tree.get("toc_mode") in ("system", "project"):  # Permintaan 76 (returned since P98: was saved but not sent back)
+        if tree.get("toc_mode") in ("system", "project"):  # Request 76 (returned since P98: was saved but not sent back)
             response["toc_mode"] = tree["toc_mode"]
-        if isinstance(tree.get("abbreviations"), list):  # Permintaan 98
+        if isinstance(tree.get("abbreviations"), list):  # Request 98
             response["abbreviations"] = tree["abbreviations"]
-        if isinstance(tree.get("cover"), dict):  # Permintaan 103
+        if isinstance(tree.get("cover"), dict):  # Request 103
             response["cover"] = tree["cover"]
         return response
 

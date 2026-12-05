@@ -466,7 +466,7 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
                 allowed = (
                     top_seg in ("projects", "server_workspace", "exports_pdf") and "/" in norm_rel
                 ) or ("/" not in norm_rel and norm_rel.lower().endswith(".json"))
-                # Project folders follow the ACTIVE project (flat or nested, Permintaan 48/51); top-level *.json
+                # Project folders follow the ACTIVE project (flat or nested, Request 48/51); top-level *.json
                 # libraries (custom parts, part library) stay with the SimIDE installation.
                 full_p = None
                 if rel_path and allowed and not b05._has_hidden_segment(rel_path):
@@ -593,19 +593,19 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
                                 self._send_json(400, {"status": "error", "message": "title_block_template must be an object with items"})
                                 return
                             tree["title_block_template"] = clean_tpl
-                        if "cover" in data:  # Permintaan 103 (BENCH-1): cover sheet rated data
+                        if "cover" in data:  # Request 103 (BENCH-1): cover sheet rated data
                             clean_cv = b05._sanitize_cover(data["cover"])
                             if clean_cv is None:
                                 self._send_json(400, {"status": "error", "message": "cover must be an object"})
                                 return
                             tree["cover"] = clean_cv
-                        if "abbreviations" in data:  # Permintaan 98: project list of abbreviations
+                        if "abbreviations" in data:  # Request 98: project list of abbreviations
                             clean_ab = b05._sanitize_abbreviations(data["abbreviations"])
                             if clean_ab is None:
                                 self._send_json(400, {"status": "error", "message": "abbreviations must be a list"})
                                 return
                             tree["abbreviations"] = clean_ab
-                        if "toc_mode" in data:  # Permintaan 76: project-wide table-of-contents mode
+                        if "toc_mode" in data:  # Request 76: project-wide table-of-contents mode
                             tree["toc_mode"] = "project" if data["toc_mode"] == "project" else "system"
                         if "sidebar_open" in data:
                             tree["sidebar_open"] = bool(data["sidebar_open"])
@@ -1513,11 +1513,11 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
                     p = str(p or "").strip()
                     if not p:
                         return None
-                    if not os.path.isabs(p):  # logical project path first (flat/nested, Permintaan 51)
+                    if not os.path.isabs(p):  # logical project path first (flat/nested, Request 51)
                         cand = b05.resolve_project_rel(p)
                         if cand and os.path.isfile(cand):
                             return cand
-                    for root in (b05.get_active_project_dir(), b00.SIMIDE_BASE_DIR):  # active project first (Permintaan 48)
+                    for root in (b05.get_active_project_dir(), b00.SIMIDE_BASE_DIR):  # active project first (Request 48)
                         cand = os.path.realpath(p) if os.path.isabs(p) else b05.safe_join(root, p)
                         if cand and b05._path_is_within(cand, root) and os.path.isfile(cand):
                             return cand

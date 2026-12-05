@@ -27,7 +27,7 @@
           autoShiftParts: true,
           showJumpBridges: true,
           jumpRadius: 5.5,
-          annotSpace: true // Permintaan 69: Auto-Arrange reserves room for conductor annotations
+          annotSpace: true // Request 69: Auto-Arrange reserves room for conductor annotations
         }, saved || {});
         // Clamp loaded values to valid slider bounds (Audit Finding #8e)
         merged.wireSpacing = Math.max(6, Math.min(32, parseInt(merged.wireSpacing, 10) || 12));
@@ -43,13 +43,13 @@
 
 
     // ------------------------------------------------------------------------------------------------
-    // CONDUCTOR STYLE (Permintaan 52) — one drawing property for canvas, PDF and print, stored in diagram.json
+    // CONDUCTOR STYLE (Request 52) — one drawing property for canvas, PDF and print, stored in diagram.json
     // (root "conductorStyle"). Preset "iec" = IEC 60617 / IEC 61082: crossings without connection drawn plainly (no
     // hop), connections only as T-junctions with a dot (no 4-way junction), all conductors in one line colour.
     // "custom" lets the user switch hops, 4-way junctions, junction dots and the colour mode ("iec" | "user").
     // ------------------------------------------------------------------------------------------------
     window.SIMIDE_CONDUCTOR_STYLE_IEC = Object.freeze({ preset: "iec", hops: false, fourWay: false, dots: true, color: "iec" });
-    // Interruption points (Permintaan 64): IEC 61082-1 asks for the identification of the continuation (target
+    // Interruption points (Request 64): IEC 61082-1 asks for the identification of the continuation (target
     // device:terminal + /page.column) at the end of the interrupted conductor; it does not prescribe a frame, so the
     // shape is free in both presets: "flag" (framed pentagon, default), "arrow" (arrow head + text, no frame) or
     // "text" (text only). ipLead = extra conductor length before the label, in 4 mm grid steps (0..8).
@@ -108,7 +108,7 @@
       return (light && c === WS.defaultColor) ? "#0284c7" : c;
     };
 
-    // Conductor Style dialog (canvas ⋮ menu → "Conductor Style…"), Permintaan 52.
+    // Conductor Style dialog (canvas ⋮ menu → "Conductor Style…"), Request 52.
     window.simideOpenConductorStyleDialog = function () {
       document.getElementById("simideConductorStyleDialog")?.remove();
       const E = (v) => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v));
@@ -221,7 +221,7 @@
         if (partial.jumpRadius !== undefined) cfg.jumpRadius = Math.max(3, Math.min(10, parseFloat(partial.jumpRadius) || 5.5));
         if (partial.autoShiftParts !== undefined) cfg.autoShiftParts = !!partial.autoShiftParts;
         if (partial.showJumpBridges !== undefined) {
-          // Permintaan 52: hops belong to the Conductor Style (switching them makes the style "custom")
+          // Request 52: hops belong to the Conductor Style (switching them makes the style "custom")
           cfg.showJumpBridges = !!partial.showJumpBridges;
           const cur = window.simideConductorStyle();
           if (cur.hops !== cfg.showJumpBridges) { window.simideSetConductorStyle(Object.assign({}, cur, { preset: "custom", hops: cfg.showJumpBridges })); }
@@ -318,7 +318,7 @@
 
 
     // ------------------------------------------------------------------------------------------------
-    // CONDUCTOR ROUTE LOCK (Permintaan 53): a locked conductor keeps its drawn route (stored as a custom route) through
+    // CONDUCTOR ROUTE LOCK (Request 53): a locked conductor keeps its drawn route (stored as a custom route) through
     // Auto-Arrange; the devices at both ends stay where they are, and every router pass treats it as a fixed obstacle.
     // Stored per view in the conductor meta: conn[4].schemLocked (schematic) / conn[4].locked (wiring).
     // ------------------------------------------------------------------------------------------------
@@ -368,7 +368,7 @@
 
     window.isSchematicPartLocked = function(part, forceMode = null) {
       if (!part) return false;
-      if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true; // Permintaan 53: ends of locked conductors
+      if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true; // Request 53: ends of locked conductors
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem) {
         return Boolean(
@@ -854,7 +854,7 @@
         partBoxes.push(b);
         boxById[p.id] = b;
       });
-      // Permintaan 54: interruption-point labels are obstacles (2-unit pad), so no conductor runs under a label
+      // Request 54: interruption-point labels are obstacles (2-unit pad), so no conductor runs under a label
       if (isSchemRouteMode && typeof window.simideInterruptionFlagRects === "function") {
         try { window.simideInterruptionFlagRects(targetSchem).forEach(r => partBoxes.push(r)); } catch (e) { /* no flags */ }
       }
@@ -1911,7 +1911,7 @@
 
       // Post-Route Segment De-Stacking & Part-Body Clearance Guarantee Pass:
       // Ensures 0 vertical/horizontal segments of different nets stack on top of each other and 0 segments cut through part boxes!
-      const deStackMinSep = Math.max(6, wireSpacing); // Permintaan 52: full Wire-to-Wire Spacing, never less
+      const deStackMinSep = Math.max(6, wireSpacing); // Request 52: full Wire-to-Wire Spacing, never less
       for (let pass = 0; pass < 6; pass++) {
         let changedAny = false;
         const curV = [];
@@ -2052,11 +2052,11 @@
         if (!changedAny) break;
       }
 
-      // Permintaan 53: conductors with a custom (e.g. locked) route are fixed — the passes below route around them
+      // Request 53: conductors with a custom (e.g. locked) route are fixed — the passes below route around them
       const fixedIdx = new Set();
       targetSchem.connections.forEach((c, i) => { if (!cfg.ignoreCustomRoutes && hasConnModeCustomRoute(c)) fixedIdx.add(i); });
       const fixedSnapshot = new Map(Array.from(fixedIdx).map(i => [i, polylines[i]]));
-      // Permintaan 52: facing pin rows are routed as channels (one track per conductor, pin columns kept)
+      // Request 52: facing pin rows are routed as channels (one track per conductor, pin columns kept)
       let channelNeeds = [];
       if (isSchemRouteMode && typeof window.simideChannelRoutePass === "function") {
         const ch = window.simideChannelRoutePass(polylines, netKeyByIdx, targetSchem.connections, boxById, { wireSpacing, partClearance, fixed: fixedIdx });
@@ -2066,7 +2066,7 @@
           if (fi && fi.needs) channelNeeds = channelNeeds.concat(fi.needs);
         }
       }
-      // Permintaan 52: straighten short jogs so conductors run straight into their pins (fewer bends, pin pitch kept)
+      // Request 52: straighten short jogs so conductors run straight into their pins (fewer bends, pin pitch kept)
       if (isSchemRouteMode && typeof window.simideStraightenRouteJogs === "function") {
         const endBoxes = targetSchem.connections.map(c => [boxById[String(c && c[0] || "").split(":")[0]] || null, boxById[String(c && c[1] || "").split(":")[0]] || null]);
         window.simideStraightenRouteJogs(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
@@ -2096,14 +2096,14 @@
         }
       });
 
-      // Permintaan 69: conductor annotations (cross-section / type / colour, inline terminals — src/03k) take room like
+      // Request 69: conductor annotations (cross-section / type / colour, inline terminals — src/03k) take room like
       // labels when "Reserve space for conductor annotations" is on (⋮ menu → Auto Arrange; default on)
       let annotFlags = [];
       try {
         const annCfg = Object.assign({}, getArrangeConfig(), cfgOverride || {});
         if (annCfg.annotSpace !== false && typeof window.simideConductorAnnotRects === "function") annotFlags = window.simideConductorAnnotRects(targetSchem, polylines);
       } catch (e) { annotFlags = []; }
-      // Permintaan 54: a label that runs into another device → Auto-Arrange makes room (label length + clearance)
+      // Request 54: a label that runs into another device → Auto-Arrange makes room (label length + clearance)
       partBoxes.filter(b => b.flag).concat(annotFlags).forEach(f => {
         deviceBoxes.forEach(bx => {
           if (bx.id === f.partId) return;
@@ -2131,7 +2131,7 @@
     };
 
 
-    // Permintaan 52 — route refinement helpers (pure; canvas plane coordinates).
+    // Request 52 — route refinement helpers (pure; canvas plane coordinates).
     // simideRouteSegments: every orthogonal segment {h, c (y for H / x for V), a, b (range), idx, k, net}.
     window.simideRouteSegments = function (polylines, netKeyByIdx) {
       const out = [];
@@ -2234,7 +2234,7 @@
     };
 
 
-    // Permintaan 52 — channel router for facing pin rows (bottom pins of an upper device ↔ top pins of a lower device,
+    // Request 52 — channel router for facing pin rows (bottom pins of an upper device ↔ top pins of a lower device,
     // or right pins ↔ left pins). Classic constrained left-edge: every conductor gets one track across the channel,
     // vertical legs stay in their pin columns (pin pitch), tracks are Wire-to-Wire Spacing apart and keep the
     // Wire-to-Part Clearance from both devices; a column shared by an upper and a lower pin orders the two tracks so the
@@ -2351,7 +2351,7 @@
     };
 
 
-    // Permintaan 52 — conductors that arrive at one pin row from outside (lane → track → pin leg): re-stack their tracks
+    // Request 52 — conductors that arrive at one pin row from outside (lane → track → pin leg): re-stack their tracks
     // Wire-to-Wire Spacing apart, starting Wire-to-Part Clearance from the device, shortest connection nearest the device
     // (pin legs are never crossed by the tracks of the same row). Only moves a track when the new lane / pin leg is clear.
     window.simideFanInTrackPass = function (polylines, netKeyByIdx, conns, boxById, boxes, cfg, skip) {
@@ -2450,10 +2450,10 @@
     };
 
 
-    // Permintaan 52 — generic spacing repair: two parallel conductors of different nets closer than the Wire-to-Wire
+    // Request 52 — generic spacing repair: two parallel conductors of different nets closer than the Wire-to-Wire
     // Spacing (or drawn on top of each other) → shift one inner segment (a lane or a track, never the pin itself) by
     // multiples of the spacing until it is clear of every other conductor and keeps the Wire-to-Part Clearance.
-    // Permintaan 55: the pin point of an interruption-point label (a conductor from that pin may pass along its own label)
+    // Request 55: the pin point of an interruption-point label (a conductor from that pin may pass along its own label)
     window.simideIsLabelPinPoint = function (p, f) {
       if (!p || !f || !f.flag) return false;
       const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
@@ -2489,7 +2489,7 @@
         }
         return true;
       };
-      // Permintaan 54: a conductor segment under an interruption-point label counts as a violation too (not its own pin's)
+      // Request 54: a conductor segment under an interruption-point label counts as a violation too (not its own pin's)
       const flags = (boxes || []).filter(b => b.flag);
       const onFlagPin = (p, f) => { const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
         return [[f.x1, cy], [f.x2, cy], [cx, f.y1], [cx, f.y2]].some(q => Math.abs(q[0] - p[0]) < 1.5 && Math.abs(q[1] - p[1]) < 1.5); };
@@ -2596,12 +2596,12 @@
     };
 
 
-    // Permintaan 52 — gap congestion: for two neighbouring devices (nothing between them) count the distinct nets whose
+    // Request 52 — gap congestion: for two neighbouring devices (nothing between them) count the distinct nets whose
     // conductors run lengthwise through the gap; the gap must hold them all: 2 × clearance + (nets − 1) × spacing.
     window.simideGapCongestionNeeds = function (polylines, netKeyByIdx, boxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const segs = window.simideRouteSegments(polylines, netKeyByIdx), needs = [];
-      // Permintaan 55: a label can be the left / upper side of a gap (the device to move is always a real device)
+      // Request 55: a label can be the left / upper side of a gap (the device to move is always a real device)
       const sides = boxes.concat((cfg && cfg.flags) || []);
       const pairs = (horiz) => {
         sides.forEach(A => boxes.forEach(B => {
@@ -2620,7 +2620,7 @@
             if (t.c <= gapLo + 0.5 || t.c >= gapHi - 0.5) return;
             if (Math.min(t.b, bandHi) - Math.max(t.a, bandLo) > sp) nets.add(t.net + "@" + Math.round(t.c)); // one lane each
           });
-          // labels (interruption points) standing in the gap take their length on top of the lanes (Permintaan 54)
+          // labels (interruption points) standing in the gap take their length on top of the lanes (Request 54)
           let flagLen = 0;
           if (A.flag) { /* the label itself is the side of this gap */ } else
           (cfg && cfg.flags || []).forEach(f => {
@@ -2638,7 +2638,7 @@
     };
 
 
-    // Permintaan 52 — 4-way junctions (IEC 60617: a connection of four conductors is drawn as two T-junctions offset by
+    // Request 52 — 4-way junctions (IEC 60617: a connection of four conductors is drawn as two T-junctions offset by
     // one step). Finds points where one net leaves in all four directions and moves one branch along the trunk.
     window.simideFourWayJunctions = function (polylines, netKeyByIdx) {
       const byPt = new Map();
@@ -2748,9 +2748,9 @@
       };
     })();
 
-    // Permintaan 51: schematic Auto-Arrange widens every clean column/row gap on the active page until it can hold
+    // Request 51: schematic Auto-Arrange widens every clean column/row gap on the active page until it can hold
     // the wires that must cross it (2 × partClearance + wires × wireSpacing, rounded up to the 4 mm symbol grid).
-    // IEC symbols grew in Permintaan 49/50; fixed default gaps then left corridors too narrow and the router fell
+    // IEC symbols grew in Request 49/50; fixed default gaps then left corridors too narrow and the router fell
     // back to straight lines through parts. Generic: works on any page, never moves locked parts.
     window.simideWidenSchematicCorridors = function(schem, cfg) {
       const S = schem || currentSchematic;
@@ -2831,7 +2831,7 @@
           });
         }
         // Reset schematic positions to clean EPLAN signal flow grid if autoShiftParts is enabled
-        // Permintaan 54: only the devices of the ACTIVE page are re-placed (before, arranging one page reset every page)
+        // Request 54: only the devices of the ACTIVE page are re-placed (before, arranging one page reset every page)
         const arrPageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
         const onArrPage = (p) => !arrPageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, targetSchem) === arrPageId;
         if (cfg.autoShiftParts) {
@@ -2849,7 +2849,7 @@
         if (typeof window.resolveSchematicModePartOverlaps === "function") {
           window.resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
         }
-        // Permintaan 52 (IEC 61082 / EPLAN): symbols sit on the 4 mm grid, so every connection point is on the grid and
+        // Request 52 (IEC 61082 / EPLAN): symbols sit on the 4 mm grid, so every connection point is on the grid and
         // pins of different devices are either in line or at least one grid step apart (no 1–6 unit near-collinear legs).
         if (cfg.autoShiftParts) {
           const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
@@ -2862,7 +2862,7 @@
         if (cfg.autoShiftParts) window.simideWidenSchematicCorridors(targetSchem, cfg);
         let routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
         const satisfyNeeds = () => {
-        // Permintaan 52: give every pin-row channel the depth its tracks need (insert space below / right of it), then route again
+        // Request 52: give every pin-row channel the depth its tracks need (insert space below / right of it), then route again
           if (cfg.autoShiftParts) {
           const grid = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
           const pageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
@@ -2897,7 +2897,7 @@
         };
         satisfyNeeds();
         const fitFrame = () => {
-          // Permintaan 51: a wider arrangement must stay inside the page frame and off the title block — fit the frame
+          // Request 51: a wider arrangement must stay inside the page frame and off the title block — fit the frame
           // (print scale) when a device ended up outside it.
           if (cfg.autoShiftParts && !options.skipFrameFit && typeof window.simidePageFitIssues === "function" && typeof window.simideFitFrameToContent === "function") {
             try {
@@ -2907,7 +2907,7 @@
           }
           return false;
         };
-        // Permintaan 54: interruption-point labels are annotative (they grow when the frame is fitted to a smaller print
+        // Request 54: interruption-point labels are annotative (they grow when the frame is fitted to a smaller print
         // scale) — after a fit, make room again and route again until the layout is stable.
         for (let pass = 0; pass < 3; pass++) {
           if (!fitFrame()) break;
@@ -2917,7 +2917,7 @@
         }
         const polylines = routeRes.polylines;
         targetSchem.connections.forEach((conn, idx) => {
-          if (window.isConductorLocked(conn)) return; // Permintaan 53: keep the locked route as drawn
+          if (window.isConductorLocked(conn)) return; // Request 53: keep the locked route as drawn
           const pts = polylines[idx] || [];
           setConnModeWaypoints(conn, pts.map(([x, y]) => [Math.round(x - CANVAS_PAD_X), Math.round(y - CANVAS_PAD_Y)]), false, "schematic");
         });
@@ -3335,7 +3335,7 @@
         svgHtml += window.simideRenderIecAnnotationsSvg(currentSchematic, canvasPlot || "blueprint"); // P68: conductor data, inline terminals, contact mirrors (src/03k)
       }
 
-      // Render ERC Focus Highlight pulsing target rings & pin badges (Permintaan 42)
+      // Render ERC Focus Highlight pulsing target rings & pin badges (Request 42)
       if (ercHl && ercHl.mode === "erc" && Array.isArray(ercHl.pins) && ercHl.pins.length > 0) {
         ercHl.pins.forEach(ep => {
           const pObj = partsMap[ep.partId];

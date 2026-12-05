@@ -1,4 +1,4 @@
-// SimIDE — src/03k_iec_annotations.js (Permintaan 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
+// SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
 //            text along the longest segment (vertical text on vertical segments, read from the right), plus the project
@@ -64,7 +64,7 @@
     return best;
   }
 
-  // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Permintaan 69):
+  // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Request 69):
   // [{ x1, y1, x2, y2, connIdx, partId, kind: "cdata" | "terminal", flag: true }]. polylines = router result.
   window.simideConductorAnnotRects = function (schem, polylines) {
     const s = schem || currentSchematic;
@@ -313,7 +313,7 @@
   };
 })();
 
-// Wire popover form (BENCH-5 / BENCH-7) and Check run rule ERC-TRM-001 (Permintaan 68)
+// Wire popover form (BENCH-5 / BENCH-7) and Check run rule ERC-TRM-001 (Request 68)
 (function () {
   "use strict";
   if (typeof document === "undefined") return;
@@ -352,7 +352,7 @@
   if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideTerminalRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideTerminalRule);
 })();
 
-// BENCH-2 as a real page (Permintaan 68, user: "halaman table of content ini juga muncul di pages seperti model eplan"):
+// BENCH-2 as a real page (Request 68, user: "halaman table of content ini juga muncul di pages seperti model eplan"):
 // a schematic page with kind "toc" is a generated report page — its table is drawn from the page list each time
 // (canvas = Paper = PDF through simideRenderIecAnnotationsSvg), like EPLAN's "Table of contents" report page.
 (function () {
@@ -360,9 +360,9 @@
   if (typeof window === "undefined") return;
   const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
   // [{ num, title, where, pageId, sub }] of the shown node: root pages, then each sub-assembly's pages
-  // Permintaan 69: the whole project (every system of the Schematic Tree, its pages and its sub-assembly pages, in the
+  // Request 69: the whole project (every system of the Schematic Tree, its pages and its sub-assembly pages, in the
   // project page numbering); falls back to the shown system when the tree is not available.
-  // Permintaan 71: scope of a table of contents (IEC 61082-1 / IEC 61355: a document set belongs to an object):
+  // Request 71: scope of a table of contents (IEC 61082-1 / IEC 61355: a document set belongs to an object):
   //   "system"  — the system (=) the ToC page sits in, its pages and the sub-assemblies below it (default);
   //   "project" — every system of the project.
   // opts: { scope, nodeId } (default: scope of the shown ToC page, the active system)
@@ -461,7 +461,7 @@
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     return v;
   };
-  // Permintaan 76: one choice for the whole project (projectTree.toc_mode):
+  // Request 76: one choice for the whole project (projectTree.toc_mode):
   //   "system"  — every system gets its own ToC page as its first page (its pages + sub-assemblies);
   //   "project" — one ToC at the project level (PROJECT documents), kept in the first system; the others are removed.
   // Systems without a schematic are skipped. Each changed system is saved; the shown system is restored at the end.
@@ -471,7 +471,7 @@
     const want = mode === "project" ? "project" : "system";
     const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
     tree.toc_mode = want;
-    // Permintaan 77 (IEC 61355 / IEC 61082-1: sheets are numbered within a document): ToC per system = one document set per
+    // Request 77 (IEC 61355 / IEC 61082-1: sheets are numbered within a document): ToC per system = one document set per
     // system -> page numbers restart at 1 in every system; Whole project = one document -> numbered 1..N through the project.
     if (typeof window.simideSetPageNumbering === "function") window.simideSetPageNumbering(want === "project" ? "project" : "node");
     if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
@@ -580,7 +580,7 @@
   };
 })();
 
-// BENCH-12 (Permintaan 96): report pages like EPLAN — "Parts list" and "Terminal diagram" are schematic pages with
+// BENCH-12 (Request 96): report pages like EPLAN — "Parts list" and "Terminal diagram" are schematic pages with
 // kind "partslist" / "terminals"; their tables are generated from the system's devices every time the page is drawn
 // (canvas = Paper = PDF through simideRenderIecAnnotationsSvg), exactly like the table-of-contents page (P68).
 // Data is never invented: manufacturer / part number come only from part.attrs (manufacturer, partNumber/orderNumber).
@@ -812,7 +812,7 @@
   };
 })();
 
-// BENCH-6 (Permintaan 97): cables -W (IEC 81346-2 class W, as EPLAN cable definition).
+// BENCH-6 (Request 97): cables -W (IEC 81346-2 class W, as EPLAN cable definition).
 //   schematic.cables = [{ tag: "-W1", type: "LiYCY 4x0,75", cores: 4, shield: true, length: "12 m" }] — entered by the
 //   user only (never invented); a conductor joins a cable with conn[4].cable = "-W1" and conn[4].core = "1" / "BN".
 //   Drawn on schematic pages as a dashed cable definition line crossing every conductor of the cable on that page
@@ -1057,7 +1057,7 @@
   }
 })();
 
-// Permintaan 98: abbreviations (IEC 61082-1 practice: abbreviations that are not generally known are explained in the
+// Request 98: abbreviations (IEC 61082-1 practice: abbreviations that are not generally known are explained in the
 // documentation). Two sources, both entered by the user only:
 //   - per device: part.attrs.abbr + part.attrs.abbrMeaning (component popover, field "Abbreviation");
 //   - project list: projectTree.abbreviations = [{ abbr, meaning }] (⚙ Settings › Project › Abbreviations, saved in
@@ -1190,11 +1190,11 @@
   };
 })();
 
-// BENCH-9 (Permintaan 101): distributed PLC / MCU I/O points (EPLAN "PLC connection point" with address) —
+// BENCH-9 (Request 101): distributed PLC / MCU I/O points (EPLAN "PLC connection point" with address) —
 //   the I/O kind of an MCU pin comes from the loaded firmware (simideExtractFirmwarePinUsage): DI / DO / AI / AO(PWM) /
 //   bus name; interruption-point labels that lead to an MCU pin show it ("-U1:22 DI /3.4", src/03e), and the report page
 //   "PLC I/O overview" (kind "iolist") lists every used / wired MCU pin with its firmware symbol and field devices.
-// BENCH-10 (Permintaan 101): mechanical linkage (IEC 60617 02-12-01, dashed line) between two devices of one page
+// BENCH-10 (Request 101): mechanical linkage (IEC 60617 02-12-01, dashed line) between two devices of one page
 //   (part.attrs.mechLink = other part id) and a function text above a device (part.attrs.funcText) — both entered by
 //   the user in the component popover; both are Auto-Arrange obstacles (added to simideContactMirrorRects).
 (function () {
@@ -1346,7 +1346,7 @@
   };
 })();
 
-// Permintaan 101 (user: "generate data yang diperlukan untuk bench 9 dan bench 10 secara otomatis dari file firmware"):
+// Request 101 (user: "generate data yang diperlukan untuk bench 9 dan bench 10 secara otomatis dari file firmware"):
 //   BENCH-9 needs no stored data (I/O kind + symbol are read from the firmware on every draw). For BENCH-10 the
 //   generator proposes, from the active firmware: (a) a function text for every device wired to an MCU pin — the
 //   comment on the pin's #define / const line when there is one, else the symbol written out ("PUMP_TRA" -> "Pump TRA");
@@ -1458,7 +1458,7 @@
   };
 })();
 
-// Permintaan 102: report pages always sit where an IEC 61355 / EPLAN document set expects them —
+// Request 102: report pages always sit where an IEC 61355 / EPLAN document set expects them —
 //   front matter: Table of contents, List of abbreviations;  then the circuit diagrams (user order kept);
 //   back matter: PLC I/O overview, Terminal diagram, Cable list, Parts list (continuation pages stay together).
 // Applied after a report page is added / synced, after a new page is created and after a manual reorder.
@@ -1496,7 +1496,7 @@
   wrap("simideAddReportPage", () => window.simideOrderReportPages(currentSchematic));
 })();
 
-// BENCH-1 (Permintaan 103): cover sheet (kind "cover", first page of the document set, locked like the other report pages).
+// BENCH-1 (Request 103): cover sheet (kind "cover", first page of the document set, locked like the other report pages).
 //   Shows project data from the title block, rated electrical data from projectTree.cover (⚙ Settings › Project ›
 //   Cover page or double-click on the cover — entered by the user only, empty fields show "—"), and the IEC 60757
 //   conductor colour codes used in the system with their IEC 60445 meaning where the standard fixes one.

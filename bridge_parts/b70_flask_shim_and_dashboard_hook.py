@@ -473,7 +473,7 @@ def load_and_start_dashboard(
 
     # 1. Isolasi folder log simulasi ke dalam subfolder Add-on (`logs_sim/`) agar folder utama PumpDashboard tetap bersih
     if isolate_logs:
-        # Dashboard logs belong to the active project (Permintaan 51)
+        # Dashboard logs belong to the active project (Request 51)
         sim_log_dir = b05.project_data_dir("logs_sim")
         sim_arch_dir = os.path.join(sim_log_dir, "archive")
         os.makedirs(sim_log_dir, exist_ok=True)

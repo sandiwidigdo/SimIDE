@@ -103,14 +103,14 @@ def hashes(root):
 
 
 def latest_request(root):
-    """Highest 'Permintaan N' in the context log (the project's own version counter)."""
+    """Highest 'Request N' in the context log (the project's own version counter)."""
     p = os.path.join(root, "docs", "SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md")
     try:
         with open(p, encoding="utf-8") as fh:
             txt = fh.read()
     except OSError:
         return 0
-    nums = [int(n) for n in re.findall(r"^### Permintaan (\d+)", txt, re.M)]
+    nums = [int(n) for n in re.findall(r"^### Request (\d+)", txt, re.M)]
     return max(nums) if nums else 0
 
 
@@ -160,7 +160,7 @@ def check(root=ROOT):
     if lreq > preq:
         msgs.append(f"project manifest is P{preq}, this computer last released P{lreq}: the folder went back to an older version")
     if cur < preq:
-        msgs.append(f"context log ends at Permintaan {cur}, manifest says P{preq}: log went back")
+        msgs.append(f"context log ends at Request {cur}, manifest says P{preq}: log went back")
     latest, hist = loc.get("files") or {}, loc.get("history") or {}
     back = []
     for f, h in hashes(root).items():

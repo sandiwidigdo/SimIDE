@@ -139,7 +139,7 @@ HOSTNAME_TO_PORT = _build_hostname_to_port(NODE_PORT_MAP)
 
 BRIDGE_VERSION = "2.5.0-flask-autofallback"
 ThreadingHTTPServer.allow_reuse_address = True
-# Permintaan 55: the studio page loads ~25 scripts at once; the default listen backlog (5) made macOS reset
+# Request 55: the studio page loads ~25 scripts at once; the default listen backlog (5) made macOS reset
 # connections and left the app half-loaded. Keep a deep backlog for every SimIDE server.
 ThreadingHTTPServer.request_queue_size = 128
 

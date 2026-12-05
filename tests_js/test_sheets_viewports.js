@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SimIDE — Node tests for src/03j (pages as sheets, Permintaan 35): sheet formats, frames per page (src/03g), viewport
+// SimIDE — Node tests for src/03j (pages as sheets, Request 35): sheet formats, frames per page (src/03g), viewport
 // and named-view normalisation, viewport content, and the v1 -> v2 diagram migration that converts Paper Layouts into
 // pages. No npm packages: `node tests_js/test_sheets_viewports.js`.
 "use strict";
@@ -259,7 +259,7 @@ test("migration is idempotent, keeps v2 files as they are, and a newer schema is
   assert.deepStrictEqual(plain(clash.schemPages.map((p) => p.id)), ["lay_1", "lay_1_"], "page ids stay unique");
 });
 
-test("frame adjust (Permintaan 38): move + proportional scale, paper ratio kept, title block constant on paper", () => {
+test("frame adjust (Request 38): move + proportional scale, paper ratio kept, title block constant on paper", () => {
   const sheet = { size: "A3", orientation: "landscape", w_mm: 420, h_mm: 297 };
   const mk = (adj) => ({ schemPages: [{ id: "p1", name: "P1", sheet, frameAdjust: adj }], activeSchemPageId: "p1" });
   const f1 = W.simidePageFrameOf(mk(null), "p1");
@@ -294,7 +294,7 @@ test("viewport rect follows the frame scale; annotative SVG text = size x frame 
   assert.strictEqual(W.simideScaleSvgText(svg, 1), svg, "scale 1 leaves markup untouched");
 });
 
-test("page background (Permintaan 48): presets, hex, short hex, junk -> none; PDF rgb; dark test; viewport background white|page", () => {
+test("page background (Request 48): presets, hex, short hex, junk -> none; PDF rgb; dark test; viewport background white|page", () => {
   assert.deepStrictEqual(
     plain(["white", "cream", "blueprint", "#ABCDEF", "#abc", "red", "url(x)", null, "#12345"].map(W.simideNormalizePageBackground)),
     ["#ffffff", "#fdf6e3", "#0b2a4a", "#abcdef", "#aabbcc", "", "", "", ""],

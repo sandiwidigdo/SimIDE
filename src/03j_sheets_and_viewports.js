@@ -1,4 +1,4 @@
-// SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Permintaan 35, Paket A)
+// SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
 //   a frame sized from that paper, the project title block, and VIEWPORTS that show the Wiring (physical) model or a
@@ -36,7 +36,7 @@
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
       const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
-      // Permintaan 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
+      // Request 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
       // like the other pages: frame, Paper look, page background, viewports, fit).
       const rootSchem = () => {
         if (simState.activeSubAssemblyId && currentSchematic && Array.isArray(currentSchematic.schemPages) && currentSchematic.schemPages.length) return currentSchematic;
@@ -192,7 +192,7 @@
           ${o.interactive && o.selected ? `<div data-vp-resize="1" style="position:absolute;right:0;bottom:0;width:28px;height:28px;background:#f59e0b;cursor:nwse-resize"></div>` : ""}
         </div>`;
       }
-      // ---- page background (Permintaan 48): fills the page frame on the canvas, in the PDF and in print
+      // ---- page background (Request 48): fills the page frame on the canvas, in the PDF and in print
       window.simidePageBackgroundOf = function (schem, pageId) {
         const pg = pageObj(schem || rootSchem(), pageId);
         return pg ? window.simideNormalizePageBackground(pg.background) : "";
@@ -361,7 +361,7 @@
       }
       window.simideCanvasTextScale = canvasTextScale;
 
-      // ---- page frame: move + proportional resize on the canvas, Fit to content, Reset (Permintaan 38)
+      // ---- page frame: move + proportional resize on the canvas, Fit to content, Reset (Request 38)
       function frameHandleLayer() {
         let el = document.getElementById("schematicFrameHandleLayer");
         const plane = document.getElementById("schematicPlane");
@@ -400,7 +400,7 @@
         return clean;
       };
       window.simideResetFrame = pageId => window.simideSetFrameAdjust(pageId, null);
-      // Page fit check (Permintaan 49): with IEC symbol sizes a page can overflow. Devices whose symbol leaves the drawing
+      // Page fit check (Request 49): with IEC symbol sizes a page can overflow. Devices whose symbol leaves the drawing
       // area (frame inside the zone strips) or covers the title block, and pairs of overlapping symbols.
       window.simidePageFitIssues = function (pageId) {
         const s = rootSchem(); const pid = pageId || activePageId(s);
@@ -425,7 +425,7 @@
         const parts = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
           ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(partPlaneBox));
         if (!parts.length) { toast("No devices on this page to fit.", "warning"); return null; }
-        // Permintaan 70: interruption-point labels and contact mirrors belong to the drawing too
+        // Request 70: interruption-point labels and contact mirrors belong to the drawing too
         try {
           if (typeof window.simideInterruptionFlagRects === "function") withViewMode("schematic", () => window.simideWithSchemPage ? window.simideWithSchemPage(s, pid, () => window.simideInterruptionFlagRects(s)) : window.simideInterruptionFlagRects(s))
             .forEach(r => { if (r && Number.isFinite(r.x1)) parts.push({ x: r.x1, y: r.y1, w: r.x2 - r.x1, h: r.y2 - r.y1 }); });
@@ -481,7 +481,7 @@
       function vpById(id) { const s = rootSchem(); const pg = pageObj(s, activePageId(s)); return pg && Array.isArray(pg.viewports) ? pg.viewports.find(v => v && v.id === id) : null; }
       window.simideSelectViewport = function (id) { st.sel = id || null; window.simideRenderPageViewports(true); };
       window.simideSelectedViewport = () => st.sel;
-      // Properties of an existing viewport: the ⚙ in its title bar or a right-click on it (Permintaan 48)
+      // Properties of an existing viewport: the ⚙ in its title bar or a right-click on it (Request 48)
       window.simideOpenViewportProperties = function (id) { if (!vpById(id)) return null; st.sel = id; window.simideRenderPageViewports(true); return window.simideOpenViewportDialog(id); };
       document.addEventListener("pointerdown", ev => {
         const g = isPagesView() && ev.target && ev.target.closest && ev.target.closest("#schematicViewportLayer [data-vp-props]");
@@ -736,7 +736,7 @@
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureViewsButton); else ensureViewsButton();
       setTimeout(ensureViewsButton, 1500);
 
-      // ---- manual Save (Permintaan 36): button + Ctrl/Cmd+S + "unsaved" marker. Auto-save keeps working as before;
+      // ---- manual Save (Request 36): button + Ctrl/Cmd+S + "unsaved" marker. Auto-save keeps working as before;
       // the marker shows edits that have not reached diagram.json yet (bridge offline, refused save, read-only node).
       simState.diagramDirty = simState.diagramDirty || {};
       const activeNodeId = () => (simState.projectTree || {}).active_node_id;

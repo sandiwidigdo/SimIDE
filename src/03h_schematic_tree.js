@@ -6,7 +6,7 @@
 //   T1 read-only tree (expand / collapse, open page / sub-assembly / node, Check run badges, search);
 //   T2 groups, drag & drop ordering, project-wide page numbers; T3 project-wide page numbers in cross-references /
 //   title block, and PDF / BOM exports per page set (node, group, project) with hierarchical bookmarks.
-// Decisions (Permintaan 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
+// Decisions (Request 28/29): pages belong to the Schematic (IEC) view; Wiring stays the physical layout; page
 //   numbers default to project-wide ("project") and can be switched to per node. Conductors never span nodes, so
 //   "cross-system cross-references" means project-wide page numbers (node-to-node UART / RS485 links are not modelled).
 // Layout: @@SIMIDE_SCHEM_TREE_BEGIN / _END is pure (config, operations, index of one schematic, model + numbering,
@@ -138,7 +138,7 @@
         return numCache.model;
       }
       // Number to print for a page of schem: project-wide for the active node's root schematic in "project" mode.
-      // Permintaan 56: key of a page in the numbering model — root page or a page of the open sub-assembly
+      // Request 56: key of a page in the numbering model — root page or a page of the open sub-assembly
       function pageKey(schem, pageId) {
         if (schem === liveRoot()) return `${activeId()}|${pageId}`;
         const root = liveRoot();
@@ -210,7 +210,7 @@
           ${n.open ? (n.hasDiagram ? `<div data-stree-row="wiring" data-stree-node="${A(n.id)}" class="flex items-center gap-1 px-1 py-0.5 rounded cursor-pointer text-[10px] mono hover:bg-slate-800 text-slate-300" style="padding-left:34px" title="Physical wiring layout of this node (shown on pages through viewports)"><span class="px-1 rounded bg-cyan-500/20 text-cyan-200 text-[9px] shrink-0">WIRING</span><span class="truncate flex-1 min-w-0">Wiring (physical layout)</span></div>` : "") + n.pages.filter(pg => !pg.back).map(pg => pageRow(pg, activePage, isActiveNode, n.pageCount !== undefined ? n.pageCount : n.pages.length)).join("") + subRows + n.pages.filter(pg => pg.back).map(pg => pageRow(pg, activePage, isActiveNode, n.pageCount !== undefined ? n.pageCount : n.pages.length)).join("") : ""}
         </div>`;
       }
-      // Permintaan 72: project-level documents (Whole-project table of contents) above every system
+      // Request 72: project-level documents (Whole-project table of contents) above every system
       function projectDocsRow(r, activeNode, activePage) {
         return `<div data-stree-row="project-docs">
           <div class="flex items-center gap-1 px-1 py-0.5 rounded text-[10px] mono bg-slate-800/60 text-slate-200">
@@ -273,7 +273,7 @@
         else window.simideRenderSchematicTree();
       }
       function setCfg(next) { saveCfg(next); numCache.sig = ""; rerender(); }
-      // Permintaan 77: page numbering set from outside the tree (ToC mode pairs with it): "project" | "node" (per system)
+      // Request 77: page numbering set from outside the tree (ToC mode pairs with it): "project" | "node" (per system)
       window.simideSetPageNumbering = function (mode) { const cfg = cfgNow(); const want = mode === "project" ? "project" : "node"; if (cfg.page_numbering !== want) setCfg(window.simideTreeSetNumbering(cfg, want)); return want; };
       window.simidePageNumberingMode = function () { return cfgNow().page_numbering; };
 
@@ -295,13 +295,13 @@
         try {
           for (const id of withPages) {
             if (id !== activeId() || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(id, false);
-            // page sheets by default (no layout needed, Permintaan 30); options.via === "layout" plots through each node's layout
+            // page sheets by default (no layout needed, Request 30); options.via === "layout" plots through each node's layout
             const viaLayout = o.via === "layout";
             const lay = (viaLayout && window.getActiveCadLayout) ? window.getActiveCadLayout() : null;
             if (viaLayout && !lay) { notes.push(`${id}: no Paper Layout`); continue; }
             const path = window.simideTreePathOfNode(model, id);
             window.simidePlotActiveNodePages(lay, { via: o.via, plotStyle: o.plotStyle }).forEach(p => entries.push(Object.assign(p, { path })));
-            // Permintaan 56: sub-assembly pages follow their node's pages (same numbering as the tree)
+            // Request 56: sub-assembly pages follow their node's pages (same numbering as the tree)
             if (!viaLayout && typeof window.simidePlotPageSheets === "function") {
               (liveRoot().parts || []).filter(p => p && p.sub_schematic && Array.isArray(p.sub_schematic.parts)).forEach(host => {
                 if (typeof window.simideNameSubAssemblyPages === "function") window.simideNameSubAssemblyPages(host);
@@ -317,7 +317,7 @@
           if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
         }
         if (!entries.length) { toast("Nothing to plot" + (notes.length ? " (" + notes.join("; ") + ")" : "") + ".", "warning"); return null; }
-        // Permintaan 68 (BENCH-2): table of contents in front of the pages (options.toc === false: none)
+        // Request 68 (BENCH-2): table of contents in front of the pages (options.toc === false: none)
         const hasTocPage = (((liveRoot() || {}).schemPages) || []).some(p => p && p.kind === "toc");
         const toc = (o.toc !== false && !hasTocPage && entries.length > 1 && typeof window.simideTocPdfPages === "function")
           ? window.simideTocPdfPages(entries, { title: "Table of contents", subtitle: String((window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock().project) || "") }) : [];

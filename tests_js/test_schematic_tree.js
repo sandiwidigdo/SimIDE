@@ -192,7 +192,7 @@ function sampleIndex() {
 test("model: project-wide page numbers follow the tree order (groups first), per-node numbering restarts", () => {
   let cfg = W.simideNormalizeTreeConfig(undefined, IDS);
   let m = W.simideBuildTreeModel(sampleIndex(), cfg);
-  // Permintaan 56: a sub-assembly page is numbered right after its node's pages
+  // Request 56: a sub-assembly page is numbered right after its node's pages
   assert.strictEqual(m.totalPages, 4);
   assert.deepStrictEqual(
     plain([
@@ -325,7 +325,7 @@ test("PDF: nested bookmarks (group > node > page) are a valid outline tree", () 
   assert.ok(byTitle && items.every((i) => /\/Dest \[(7|9|11|13) 0 R \/Fit\]/.test(i.body)));
 });
 
-test("model: a Whole-project table of contents is a project-level page above every system, numbered first (Permintaan 72)", () => {
+test("model: a Whole-project table of contents is a project-level page above every system, numbered first (Request 72)", () => {
   const schemB = {
     parts: [{ id: "lt5", type: "x" }],
     connections: [],

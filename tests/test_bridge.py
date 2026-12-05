@@ -77,7 +77,7 @@ def setUpModule():
     os.makedirs(os.path.join(base, "qa"))
     with open(os.path.join(base, "qa", "simide_runtime_suites.js"), "w") as fh:
         fh.write("/* qa suites */")
-    # Default project folder = <SimIDE>/projects (flat layout, Permintaan 51)
+    # Default project folder = <SimIDE>/projects (flat layout, Request 51)
     os.makedirs(os.path.join(base, "projects", "server_workspace"))
     with open(os.path.join(outer, "secret.txt"), "w") as fh:
         fh.write(SECRET_MARKER)
@@ -91,7 +91,7 @@ def setUpModule():
     env.pop("SIMIDE_BRIDGE_TOKEN", None)
     env.pop("SIMIDE_AUTOSTART_DASH", None)
     env.pop("SIMIDE_PROJECT_DIR", None)
-    # Never touch the user's real ~/.simide (recent projects) from the tests (Permintaan 51)
+    # Never touch the user's real ~/.simide (recent projects) from the tests (Request 51)
     env["SIMIDE_USER_CONFIG_DIR"] = os.path.join(outer, "user_config")
     proc = subprocess.Popen(
         [
@@ -1131,7 +1131,7 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
             self.assertTrue(created["is_external"])
             self.assertTrue(os.path.isfile(os.path.join(ext_dir, "simide.project.json")))
             self.assertTrue(os.path.isfile(os.path.join(ext_dir, "cluster_profile.json")))
-            # Flat layout (Permintaan 51): nodes + tree directly in the project folder
+            # Flat layout (Request 51): nodes + tree directly in the project folder
             self.assertTrue(os.path.isfile(os.path.join(ext_dir, "workspace_tree.json")))
             self.assertTrue(os.path.isfile(os.path.join(ext_dir, "node_main", "platformio.ini")))
             self.assertTrue(os.path.isfile(os.path.join(ext_dir, "node_main", "simide.toml")))
@@ -1162,7 +1162,7 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
             shutil.rmtree(ext_parent, ignore_errors=True)
 
     def test_external_project_saves_stay_in_project_and_open_needs_a_project_folder(self):
-        """Permintaan 48: save_disk_file / scenarios follow the ACTIVE project; Open never alters a plain folder."""
+        """Request 48: save_disk_file / scenarios follow the ACTIVE project; Open never alters a plain folder."""
         status, _, ws0_b = request("GET", "/sim/project/workspace")
         orig_dir = json.loads(ws0_b)["active_project_dir"]
         ext_parent = tempfile.mkdtemp(prefix="simide_ext_parent_")
@@ -1196,7 +1196,7 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
             shutil.rmtree(plain, ignore_errors=True)
 
     def test_project_folder_holds_user_files_only(self):
-        """Permintaan 51: default project = <SimIDE>/projects (flat); server_workspace/exports_pdf/logs_sim live in the
+        """Request 51: default project = <SimIDE>/projects (flat); server_workspace/exports_pdf/logs_sim live in the
         project; the install folder is never a project; old nested projects still open; recent list drops gone folders."""
         status, _, ws0_b = request("GET", "/sim/project/workspace")
         ws0 = json.loads(ws0_b)
@@ -1254,7 +1254,7 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
 
 class TestServerBacklog(unittest.TestCase):
     def test_listen_backlog_is_deep_enough_for_parallel_script_loads(self):
-        """Permintaan 55: ~25 parallel script requests must never be reset (default backlog 5 did)."""
+        """Request 55: ~25 parallel script requests must never be reset (default backlog 5 did)."""
         src = BRIDGE_SOURCE_TEXT()
         self.assertIn("ThreadingHTTPServer.request_queue_size = 128", src)
         import concurrent.futures
@@ -1270,7 +1270,7 @@ class TestServerBacklog(unittest.TestCase):
 
 class TitleBlockStripTest(unittest.TestCase):
     def test_fit_width_kept(self):
-        """Permintaan 74: the sanitizer keeps fit=width (full-width strip title block) and drops other values."""
+        """Request 74: the sanitizer keeps fit=width (full-width strip title block) and drops other values."""
         tpl = {"w": 400, "h": 20, "items": [{"id": "frame", "type": "rect", "x": 0, "y": 0, "w": 400, "h": 20}], "fit": "width"}
         bridge = _load_bridge_module()
         self.assertEqual(bridge._sanitize_title_block_template(tpl).get("fit"), "width")
@@ -1280,7 +1280,7 @@ class TitleBlockStripTest(unittest.TestCase):
 
 class TocModeTest(unittest.TestCase):
     def test_save_state_toc_mode_source(self):
-        """Permintaan 76: the bridge stores the project-wide table-of-contents mode (system | project)."""
+        """Request 76: the bridge stores the project-wide table-of-contents mode (system | project)."""
         src = BRIDGE_SOURCE_TEXT()
         self.assertIn('tree["toc_mode"] = "project" if data["toc_mode"] == "project" else "system"', src)
 

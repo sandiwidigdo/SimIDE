@@ -154,7 +154,7 @@ function subSchematicOf(p, o) {
 }
 function subEntry(p, sub) {
   return { id: String(p.id), title: String(p.label || p.id).slice(0, 80), file: String(p.sub_file || ""), devices: sub.parts.length, connections: (sub.connections || []).length,
-    pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Permintaan 56: numbered like other pages; P76: titles for the ToC
+    pages: pageList(sub).map(pg => ({ id: pg.id, title: pg.title })) }; // Request 56: numbered like other pages; P76: titles for the ToC
 }
 const hasPartId = (p) => p && p.id !== undefined && p.id !== null;
 const designatorOf = (p, schem, o) => o.designator ? safeCall(() => o.designator(p, schem), "") : "";
@@ -204,7 +204,7 @@ function createPageNumberer(mode) {
 }
 // Node ids listed at the top level, groups expanded into their children (tree order).
 const topLevelNodeIds = (c) => c.root.flatMap(e => { const g = c.groups.find(x => x.id === e); return g ? g.children : [e]; });
-// Permintaan 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
+// Request 72: project-level pages (a Whole-project table of contents) belong to the top-level object —
 // shown above every system and numbered first (IEC 61355 / EPLAN: project documents before the systems).
 function projectDocPages(c, byId, numberer) {
   const projectPages = [];

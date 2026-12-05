@@ -612,7 +612,7 @@
     }
     window.buildSchematicTargetCodeMap = buildSchematicTargetCodeMap;
 
-    // Permintaan 65: an interruption-point label can be dragged anywhere (IEC 61082-1: the interruption point is the
+    // Request 65: an interruption-point label can be dragged anywhere (IEC 61082-1: the interruption point is the
     // END of the conductor; the conductor between the pin and the label may be routed freely, as in EPLAN). The label
     // position is stored on the device, relative to its pin: part.attrs["ip:<pin>"] = "dx,dy" (plane units), so it
     // moves with the device, persists in diagram.json and sub-assembly files, and works on every page.
@@ -631,10 +631,10 @@
       return pts.filter((q, i) => i === 0 || Math.abs(q.x - pts[i - 1].x) > 0.01 || Math.abs(q.y - pts[i - 1].y) > 0.01);
     }
     window.simideIpLeaderPoints = simideIpLeaderPoints;
-    // Permintaan 67: label rotation. IEC 61082-1 / ISO 3098: text is read from the bottom or from the right of the
+    // Request 67: label rotation. IEC 61082-1 / ISO 3098: text is read from the bottom or from the right of the
     // sheet, so a label is either horizontal or vertical (read bottom -> top); "Rotate" toggles between the two.
     // part.attrs["ipr:<pin>"] = "90" turns the label 90° from its normal orientation.
-    // Permintaan 78: a pin that has an interruption point AND a drawn conductor on the same page — the label must not sit on
+    // Request 78: a pin that has an interruption point AND a drawn conductor on the same page — the label must not sit on
     // the conductor (IEC 61082-1: text is not crossed by lines). It becomes a branch: T-junction (dot) one step from the pin,
     // up one grid step, then the label beside the conductor (as EPLAN).
     function simideIpPinHasDirectConductor(part, pinName) {
@@ -682,7 +682,7 @@
     }
     window.simideIpLabelLayout = simideIpLabelLayout;
 
-    // Permintaan 54: plane rectangles of every interruption-point flag (leader + label) on the active page — the router
+    // Request 54: plane rectangles of every interruption-point flag (leader + label) on the active page — the router
     // treats them as obstacles so conductors never run underneath a label (same geometry as the renderer below).
     window.simideInterruptionFlagRects = function (schemObj = null) {
       const schem = schemObj || currentSchematic;
@@ -713,7 +713,7 @@
           out.push(Object.assign(r, { id: `flag:${part.id}:${pin.name}`, flag: true, partId: part.id, pin: pin.name }));
         });
       });
-      // Permintaan 68: contact mirrors under relays / contactors are obstacles too (src/03k), after the labels
+      // Request 68: contact mirrors under relays / contactors are obstacles too (src/03k), after the labels
       try { if (typeof window.simideContactMirrorRects === "function") window.simideContactMirrorRects(schem).forEach(r => out.push(r)); } catch (e) { /* no mirrors */ }
       return out;
     };
@@ -754,7 +754,7 @@
           const bgFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#f8fafc" : (anyCut ? "#450a0a" : (isProbed ? "#083344" : "#09152b"));
           const txtFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#0f172a" : (anyCut ? "#fecdd3" : (isProbed ? "#67e8f9" : "#fde68a"));
 
-          const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Permintaan 49)
+          const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Request 49)
           // the text is scaled by the page frame scale later (annotative text); the flag box follows the same scale
           const kF = (() => { try { const f = window.simidePageFrameOf && window.simidePageFrameOf(schemObj || currentSchematic); return (f && f.scale > 0) ? f.scale : 1; } catch (e) { return 1; } })();
           const tagW = Math.max(44 * kF, (primaryCode.length * fsF * 0.62 + fsF * 1.6) * kF);
@@ -765,7 +765,7 @@
           let tx = 0, ty = (fsF * 0.35 * kF).toFixed(1);
           let leaderX2 = pt.x, leaderY2 = pt.y;
 
-          // label geometry (Permintaan 54/65/67): anchor A at the end of the conductor, direction of the label
+          // label geometry (Request 54/65/67): anchor A at the end of the conductor, direction of the label
           const lay = simideIpLabelLayout(part, pin, pt, leadL), A = lay.A;
           const leaderPts = lay.pts;
           const branchDot = lay.branch ? `<circle data-ip-branch="1" cx="${lay.branch.x.toFixed(1)}" cy="${lay.branch.y.toFixed(1)}" r="2.6" fill="${(plotStyle === "monochrome" || plotStyle === "white") ? "#0f172a" : (targets[0].color || "#38bdf8")}" stroke="none"/>` : "";
@@ -793,7 +793,7 @@
           const sideEff = lay.dir;
           // arrow head of the unframed "arrow" style: at the conductor end, pointing away from the device (outward)
           const ah = tagH * 0.32, al = tagH * 0.55;
-          // Permintaan 67: the arrow shows where the CONDUCTOR continues, so it stays in line with the last conductor
+          // Request 67: the arrow shows where the CONDUCTOR continues, so it stays in line with the last conductor
           // segment (IEC 61082-1, as EPLAN) — it does not turn with a rotated label. Drawn in page coordinates at A.
           const prevPt = (leaderPts && leaderPts.length > 1) ? leaderPts[leaderPts.length - 2] : pt;
           let ux = A.x - prevPt.x, uy = A.y - prevPt.y; const un = Math.hypot(ux, uy) || 1; ux /= un; uy /= un;
@@ -827,7 +827,7 @@
     }
     window.renderSchematicTargetPortFlagsSvg = renderSchematicTargetPortFlagsSvg;
 
-    // Permintaan 65: drag an interruption-point label like a device (threshold 4 px, snapped to the 4 mm grid
+    // Request 65: drag an interruption-point label like a device (threshold 4 px, snapped to the 4 mm grid
     // vertically and 1 mm horizontally). Dropping it back next to its pin (< 12 units) restores the default place.
     (function () {
       if (typeof document === "undefined") return;
@@ -875,7 +875,7 @@
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
       }, true);
       document.addEventListener("click", e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
-      // Permintaan 67: remember which label opened the wire popover; its Rotate button acts on that label only
+      // Request 67: remember which label opened the wire popover; its Rotate button acts on that label only
       document.addEventListener("click", e => {
         const g = e.target && e.target.closest ? e.target.closest(".iec-target-port-flag[data-ip-part]") : null;
         const inPop = e.target && e.target.closest && e.target.closest("#wirePopover");
@@ -1407,7 +1407,7 @@
     window.toggleRatsnestOverlay = toggleRatsnestOverlay;
 
     // ========================================================================
-    // ERC FOCUS HIGHLIGHT (Permintaan 42): severity-coded part/pin/wire highlight + dim unrelated items
+    // ERC FOCUS HIGHLIGHT (Request 42): severity-coded part/pin/wire highlight + dim unrelated items
     // ========================================================================
     function simideErcPinMatches(part, connPin, targetPin) {
       const a = String(connPin || "").trim().toUpperCase();
@@ -1428,7 +1428,7 @@
     }
 
     // ========================================================================
-    // CONNECTION HIGHLIGHT (Permintaan 43): toggleable selection focus for wires & parts
+    // CONNECTION HIGHLIGHT (Request 43): toggleable selection focus for wires & parts
     // ========================================================================
     function simideIsConnectionHighlightEnabled() {
       if (simState.connectionHighlightEnabled === undefined) {

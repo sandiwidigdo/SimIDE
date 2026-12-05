@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SimIDE — audit Tailwind-style arbitrary classes (e.g. text-[10px], hover:bg-[#123]) used in the UI
 // against the offline CSS (src/01_offline_tailwind.css). Offline CSS is a hand-kept subset: a class
-// that is not defined there silently does nothing (Permintaan 126/127, QA S2.13).
+// that is not defined there silently does nothing (Request 126/127, QA S2.13).
 // Usage: node tools/css_class_audit.js [--list]
 "use strict";
 const fs = require("fs"),

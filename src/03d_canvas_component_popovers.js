@@ -944,7 +944,7 @@
       }
 
       if (typeof window.syncWirePopoverSchemModeUi === "function") window.syncWirePopoverSchemModeUi(conn);
-      if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn); // Permintaan 53
+      if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn); // Request 53
       document.getElementById("popWireTitle").textContent = meta.label || "Netlist Conductor";
       const existingJumpEl = document.getElementById("popWireCrossPageJumpBar");
       if (existingJumpEl) existingJumpEl.remove();
@@ -1986,7 +1986,7 @@
     };
 
 
-    // Permintaan 66: no native text / element selection on the canvas (WebKit "select all" effect while dragging a
+    // Request 66: no native text / element selection on the canvas (WebKit "select all" effect while dragging a
     // device). Selection starting inside the canvas is blocked, any stray selection is cleared when a drag starts,
     // native image / SVG drag is suppressed, and Esc clears a selection. Form fields keep normal selection.
     (function () {
@@ -2002,7 +2002,7 @@
       document.addEventListener("keydown", e => { if (e.key === "Escape") clearSel(); }, true);
     })();
 
-// Permintaan 107: multi-selection like AutoCAD — Ctrl / Cmd / Shift + click adds or removes a device, a selection
+// Request 107: multi-selection like AutoCAD — Ctrl / Cmd / Shift + click adds or removes a device, a selection
 // rectangle on empty canvas selects devices (drag left→right = window: fully inside; right→left = crossing: touched).
 // The selection acts like a single device: drag, rotate, duplicate, delete, lock, move to page. Closing the popover keeps
 // the selection; Esc or a click on empty canvas ends it. State: simState.selectedPartIds (+ primary simState.selectedPartId).

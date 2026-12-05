@@ -6,7 +6,7 @@
 //   (reorder, duplicate, description, Check run counts per page), page override for Paper viewports and a
 //   multi-page PDF assembler with bookmarks ("plot all pages", used by src/06).
 // Pages are a concept of the Schematic (IEC) view only; the Wiring view stays the physical / panel layout that
-//   shows every device (decision of Permintaan 28).
+//   shows every device (decision of Request 28).
 // Layout: @@SIMIDE_PAGES_BEGIN / _END is pure (frame geometry, columns, cross-reference text, page reordering,
 //   page duplication plan, PDF assembly) and is loaded by tests_js/test_schematic_pages.js; browser glue follows.
 // Main globals: simidePageFrameOf, simidePageFrameRect, simidePageColumnAt, simidePageRowAt, simideFormatXref,
@@ -112,7 +112,7 @@
         return window.simideTitleBlockCells({
           project: window.simideGetProjectTitleBlock(),
           drawing: (pg && pg.title) || "", description: (pg && pg.desc) || "",
-          // Permintaan 72/73: a project-level page (Whole-project ToC) belongs to the project itself — the PROJECT field already
+          // Request 72/73: a project-level page (Whole-project ToC) belongs to the project itself — the PROJECT field already
           // names it, so the SYSTEM (=) field stays empty (EPLAN: no higher-level function on project documents)
           node: (pg && pg.kind === "toc" && pg.tocScope === "project") ? "" : window.simideTitleBlockNodeName(s), format: frame.format,
           pageNum: info ? info.num : (pg && pg.num) || 1, pageTotal: info ? info.total : null, date: isoDate()
@@ -130,7 +130,7 @@
         // project-wide numbers when the Schematic Tree uses "project" numbering (src/03h)
         const info = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
         const withTb = !(opts && opts.titleBlock === false);
-        // Permintaan 48: frame + title block colours follow the page — a page background (light -> paper colours, dark ->
+        // Request 48: frame + title block colours follow the page — a page background (light -> paper colours, dark ->
         // blueprint colours; title block filled with it) or, on the canvas, Paper look (paper colours, near-white fill).
         const pageBg = (typeof window.simidePageBackgroundOf === "function") ? window.simidePageBackgroundOf(s, pg.id) : "";
         if (pageBg && plotStyle !== "monochrome") plotStyle = window.simidePageBackgroundIsDark(pageBg) ? "blueprint" : "white";

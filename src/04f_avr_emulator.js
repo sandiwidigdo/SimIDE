@@ -1,4 +1,4 @@
-// SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Permintaan 136)
+// SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Request 136)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run the REAL compiled firmware (.hex from arduino-cli, /sim/avr/hex) of an ATmega2560 (Mega) or ATmega328P
 //   (Uno / Nano) instruction by instruction with avr8js (MIT, assets/vendor/avr8js), inside a Web Worker so the Canvas
