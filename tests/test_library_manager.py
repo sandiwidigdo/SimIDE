@@ -1,4 +1,5 @@
 """LIB-2 (P125): Library Manager — list installed user libraries with usage, uninstall only confirmed user libraries."""
+
 import json
 import os
 import sys
@@ -24,18 +25,25 @@ class LibraryManagerTests(unittest.TestCase):
         os.makedirs(self.rtc)
         with open(os.path.join(self.rtc, "library.properties"), "w") as f:
             f.write("name=RTClib\ndepends=Adafruit BusIO (>=1.0), Wire\n")
-        self.listing = {"installed_libraries": [
-            lib("OneWire", ["OneWire.h"]), lib("RTClib", ["RTClib.h"], install_dir=self.rtc),
-            lib("Adafruit BusIO", ["Adafruit_I2CDevice.h"], install_dir=self.busio),
-            lib("Unused", ["Unused.h"]), lib("WiFi", ["WiFi.h"], location="platform")]}
+        self.listing = {
+            "installed_libraries": [
+                lib("OneWire", ["OneWire.h"]),
+                lib("RTClib", ["RTClib.h"], install_dir=self.rtc),
+                lib("Adafruit BusIO", ["Adafruit_I2CDevice.h"], install_dir=self.busio),
+                lib("Unused", ["Unused.h"]),
+                lib("WiFi", ["WiFi.h"], location="platform"),
+            ]
+        }
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def run_list(self, firmware):
         done = mock.Mock(returncode=0, stdout=json.dumps(self.listing), stderr="")
-        with mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"), \
-             mock.patch.object(b.subprocess, "run", return_value=done):
+        with (
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+            mock.patch.object(b.subprocess, "run", return_value=done),
+        ):
             return b.list_installed_libraries(firmware)
 
     def test_depends_parsed(self):
@@ -54,8 +62,10 @@ class LibraryManagerTests(unittest.TestCase):
     def test_uninstall_only_listed_user_libraries(self):
         self.run_list({})
         done = mock.Mock(returncode=0, stdout="ok", stderr="")
-        with mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"), \
-             mock.patch.object(b.subprocess, "run", return_value=done) as run:
+        with (
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+            mock.patch.object(b.subprocess, "run", return_value=done) as run,
+        ):
             out = b.uninstall_libraries(["Unused", "WiFi", "Never Listed", "bad;rm"])
         ok = {r["name"]: r["ok"] for r in out["results"]}
         self.assertEqual(ok, {"Unused": True, "WiFi": False, "Never Listed": False, "bad;rm": False})

@@ -3052,28 +3052,28 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 875 lines
+### `run_full_simide_qa.js` — 1,650 lines
 
 ```text
 run_full_simide_qa.js:33                         const   ROOT
 run_full_simide_qa.js:34                         const   ARGS
-run_full_simide_qa.js:42                         fn      record
-run_full_simide_qa.js:47                         fn      check
-run_full_simide_qa.js:59                         const   BRIDGE_PARTS
-run_full_simide_qa.js:60                         const   SRC03B_PARTS
-run_full_simide_qa.js:61                         const   SRC05_PARTS
-run_full_simide_qa.js:66                         fn      htmlModules
-run_full_simide_qa.js:74                         fn      stripJsComments
-run_full_simide_qa.js:91                         fn      staticSuites
-run_full_simide_qa.js:460                        const   ID_MONTHS
-run_full_simide_qa.js:490                        const   SIZE_BUDGET
-run_full_simide_qa.js:491                        const   SIZE_CAPS
-run_full_simide_qa.js:693                        fn      unitSuites
-run_full_simide_qa.js:730                        fn      freePort
-run_full_simide_qa.js:740                        fn      copyProject
-run_full_simide_qa.js:756                        fn      findChromium
-run_full_simide_qa.js:777                        fn      httpJson
-run_full_simide_qa.js:783                        fn      runtimeSuites
+run_full_simide_qa.js:46                         fn      record
+run_full_simide_qa.js:53                         fn      check
+run_full_simide_qa.js:65                         const   BRIDGE_PARTS
+run_full_simide_qa.js:75                         const   SRC03B_PARTS
+run_full_simide_qa.js:82                         const   SRC05_PARTS
+run_full_simide_qa.js:95                         fn      htmlModules
+run_full_simide_qa.js:103                        fn      stripJsComments
+run_full_simide_qa.js:128                        fn      staticSuites
+run_full_simide_qa.js:876                        const   ID_MONTHS
+run_full_simide_qa.js:966                        const   SIZE_BUDGET
+run_full_simide_qa.js:967                        const   SIZE_CAPS
+run_full_simide_qa.js:1378                       fn      unitSuites
+run_full_simide_qa.js:1422                       fn      freePort
+run_full_simide_qa.js:1435                       fn      copyProject
+run_full_simide_qa.js:1465                       fn      findChromium
+run_full_simide_qa.js:1491                       fn      httpJson
+run_full_simide_qa.js:1501                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,426 lines
@@ -3105,45 +3105,45 @@ qa/simide_runtime_suites.js:3406                 fn      finish
 qa/simide_runtime_suites.js:3414                 fn      main
 ```
 
-### `tools/build_code_index.js` — 184 lines
+### `tools/build_code_index.js` — 250 lines
 
 ```text
 tools/build_code_index.js:21                     const   ROOT
 tools/build_code_index.js:26                     fn      loadedModules
 tools/build_code_index.js:36                     fn      jsHeader
 tools/build_code_index.js:49                     fn      jsSymbols
-tools/build_code_index.js:75                     fn      pySymbols
-tools/build_code_index.js:94                     fn      pyHeader
-tools/build_code_index.js:101                    fn      htmlSymbols
-tools/build_code_index.js:113                    fn      block
-tools/build_code_index.js:140                    fn      build
+tools/build_code_index.js:78                     fn      pySymbols
+tools/build_code_index.js:101                    fn      pyHeader
+tools/build_code_index.js:112                    fn      htmlSymbols
+tools/build_code_index.js:124                    fn      block
+tools/build_code_index.js:163                    fn      build
 ```
 
 ## 3. Tests
 
-### `tests_js/test_avr_emulator.js` — 33 lines
+### `tests_js/test_avr_emulator.js` — 50 lines
 
 > P136 (EMU-AVR8JS): the real ATmega2560 binary of tests_js/fixtures/avr_mega_selftest.ino (compiled with arduino-cli,
 > arduino:avr:mega) runs in src/04f on the vendored avr8js: timer0 vector (millis), USART0 + USART2 (Mega addresses),
 > EEPROM, TWI RTC, pull-ups, HC-SR04 echo, GPIO events.
 
 ```text
-tests_js/test_avr_emulator.js:6                  const   ROOT
+tests_js/test_avr_emulator.js:8                  const   ROOT
 ```
 
-### `tests_js/test_ble_initial_values.js` — 43 lines
+### `tests_js/test_ble_initial_values.js` — 58 lines
 
 ```text
-tests_js/test_ble_initial_values.js:6            const   ROOT
+tests_js/test_ble_initial_values.js:9            const   ROOT
 ```
 
-### `tests_js/test_cognitive_complexity.js` — 29 lines
+### `tests_js/test_cognitive_complexity.js` — 53 lines
 
 > P149 CLEAN-6: the offline Cognitive Complexity rule scores the SonarSource white-paper examples exactly.
 
-### `tests_js/test_coverage_tool.js` — 27 lines
+### `tests_js/test_coverage_tool.js` — 40 lines
 
-### `tests_js/test_design_export.js` — 330 lines
+### `tests_js/test_design_export.js` — 449 lines
 
 ```text
 tests_js/test_design_export.js:12                const   ROOT
@@ -3154,13 +3154,13 @@ tests_js/test_design_export.js:22                const   SRC03
 tests_js/test_design_export.js:23                const   PURE_03F
 tests_js/test_design_export.js:24                const   PURE_04
 tests_js/test_design_export.js:25                const   DESIGNATOR
-tests_js/test_design_export.js:27                const   DIAGRAM
-tests_js/test_design_export.js:44                fn      test
-tests_js/test_design_export.js:48                fn      parensBalanced
-tests_js/test_design_export.js:275               const   UNIVERSAL
+tests_js/test_design_export.js:28                const   DIAGRAM
+tests_js/test_design_export.js:52                fn      test
+tests_js/test_design_export.js:62                fn      parensBalanced
+tests_js/test_design_export.js:377               const   UNIVERSAL
 ```
 
-### `tests_js/test_firmware_pin_usage.js` — 554 lines
+### `tests_js/test_firmware_pin_usage.js` — 751 lines
 
 ```text
 tests_js/test_firmware_pin_usage.js:13           const   ROOT
@@ -3174,87 +3174,87 @@ tests_js/test_firmware_pin_usage.js:28           const   PURE_SRC
 tests_js/test_firmware_pin_usage.js:30           const   GLUE_SRC
 tests_js/test_firmware_pin_usage.js:32           const   CMD_SRC
 tests_js/test_firmware_pin_usage.js:35           fn      loadDesignatorSource
-tests_js/test_firmware_pin_usage.js:45           fn      makeSandbox
-tests_js/test_firmware_pin_usage.js:59           fn      test
-tests_js/test_firmware_pin_usage.js:130          const   SKETCH
-tests_js/test_firmware_pin_usage.js:227          const   NODE
-tests_js/test_firmware_pin_usage.js:332          fn      makeConsole
-tests_js/test_firmware_pin_usage.js:389          const   PROJ2
-tests_js/test_firmware_pin_usage.js:390          const   MEGA2
-tests_js/test_firmware_pin_usage.js:391          const   DK_V1
-tests_js/test_firmware_pin_usage.js:392          const   DIAGRAM2
-tests_js/test_firmware_pin_usage.js:435          const   NODE2
-tests_js/test_firmware_pin_usage.js:463          const   OLED_SRC
-tests_js/test_firmware_pin_usage.js:464          const   PANEL_SRC
-tests_js/test_firmware_pin_usage.js:465          const   LEGACY_V22
-tests_js/test_firmware_pin_usage.js:469          const   GENERIC_SKETCH
-tests_js/test_firmware_pin_usage.js:471          fn      makeUiSandbox
+tests_js/test_firmware_pin_usage.js:47           fn      makeSandbox
+tests_js/test_firmware_pin_usage.js:64           fn      test
+tests_js/test_firmware_pin_usage.js:135          const   SKETCH
+tests_js/test_firmware_pin_usage.js:234          const   NODE
+tests_js/test_firmware_pin_usage.js:382          fn      makeConsole
+tests_js/test_firmware_pin_usage.js:487          const   PROJ2
+tests_js/test_firmware_pin_usage.js:488          const   MEGA2
+tests_js/test_firmware_pin_usage.js:489          const   DK_V1
+tests_js/test_firmware_pin_usage.js:490          const   DIAGRAM2
+tests_js/test_firmware_pin_usage.js:546          const   NODE2
+tests_js/test_firmware_pin_usage.js:586          const   OLED_SRC
+tests_js/test_firmware_pin_usage.js:591          const   PANEL_SRC
+tests_js/test_firmware_pin_usage.js:596          const   LEGACY_V22
+tests_js/test_firmware_pin_usage.js:603          const   GENERIC_SKETCH
+tests_js/test_firmware_pin_usage.js:606          fn      makeUiSandbox
 ```
 
-### `tests_js/test_part_renderer_keys.js` — 49 lines
+### `tests_js/test_part_renderer_keys.js` — 66 lines
 
 ```text
-tests_js/test_part_renderer_keys.js:7            const   ROOT
-tests_js/test_part_renderer_keys.js:16           const   CASES
+tests_js/test_part_renderer_keys.js:10           const   ROOT
+tests_js/test_part_renderer_keys.js:19           const   CASES
 ```
 
-### `tests_js/test_schematic_pages.js` — 182 lines
+### `tests_js/test_schematic_pages.js` — 269 lines
 
 ```text
 tests_js/test_schematic_pages.js:12              const   ROOT
-tests_js/test_schematic_pages.js:23              const   PAD_X
-tests_js/test_schematic_pages.js:26              fn      test
-tests_js/test_schematic_pages.js:96              fn      checkPdf
+tests_js/test_schematic_pages.js:26              const   PAD_X
+tests_js/test_schematic_pages.js:31              fn      test
+tests_js/test_schematic_pages.js:114             fn      checkPdf
 ```
 
-### `tests_js/test_schematic_tree.js` — 239 lines
+### `tests_js/test_schematic_tree.js` — 354 lines
 
 ```text
 tests_js/test_schematic_tree.js:12               const   ROOT
-tests_js/test_schematic_tree.js:25               fn      test
-tests_js/test_schematic_tree.js:90               const   SCHEM_A
-tests_js/test_schematic_tree.js:120              fn      sampleIndex
+tests_js/test_schematic_tree.js:37               fn      test
+tests_js/test_schematic_tree.js:118              const   SCHEM_A
+tests_js/test_schematic_tree.js:178              fn      sampleIndex
 ```
 
-### `tests_js/test_sheets_viewports.js` — 176 lines
+### `tests_js/test_sheets_viewports.js` — 315 lines
 
 ```text
 tests_js/test_sheets_viewports.js:12             const   ROOT
-tests_js/test_sheets_viewports.js:25             fn      test
+tests_js/test_sheets_viewports.js:37             fn      test
 ```
 
-### `tests_js/test_title_block_template.js` — 144 lines
+### `tests_js/test_title_block_template.js` — 254 lines
 
 ```text
 tests_js/test_title_block_template.js:12         const   ROOT
-tests_js/test_title_block_template.js:25         fn      test
+tests_js/test_title_block_template.js:37         fn      test
 ```
 
-### `tests_js/test_trace_scenarios.js` — 239 lines
+### `tests_js/test_trace_scenarios.js` — 372 lines
 
 ```text
 tests_js/test_trace_scenarios.js:12              const   ROOT
 tests_js/test_trace_scenarios.js:14              fn      sliceBetween
-tests_js/test_trace_scenarios.js:28              const   MEGA1
-tests_js/test_trace_scenarios.js:30              const   MEGA2
-tests_js/test_trace_scenarios.js:31              const   ESP2
-tests_js/test_trace_scenarios.js:35              fn      test
-tests_js/test_trace_scenarios.js:165             const   EXAMPLES
+tests_js/test_trace_scenarios.js:33              const   MEGA1
+tests_js/test_trace_scenarios.js:35              const   MEGA2
+tests_js/test_trace_scenarios.js:36              const   ESP2
+tests_js/test_trace_scenarios.js:41              fn      test
+tests_js/test_trace_scenarios.js:246             const   EXAMPLES
 ```
 
-### `tests/test_avr_hex.py` — 32 lines
+### `tests/test_avr_hex.py` — 33 lines
 
 > P136 (EMU-AVR8JS): /sim/avr/hex compiles AVR sketches with arduino-cli and returns the Intel HEX (cached).
 
 ```text
-tests/test_avr_hex.py:6                          const   HERE
-tests/test_avr_hex.py:10                         const   BLINK
-tests/test_avr_hex.py:13                         class   AvrHexTests
-tests/test_avr_hex.py:14                         def·    test_non_avr_board_is_refused
-tests/test_avr_hex.py:20                         def·    test_mega_hex_is_built_and_cached
+tests/test_avr_hex.py:7                          const   HERE
+tests/test_avr_hex.py:11                         const   BLINK
+tests/test_avr_hex.py:14                         class   AvrHexTests
+tests/test_avr_hex.py:15                         def·    test_non_avr_board_is_refused
+tests/test_avr_hex.py:21                         def·    test_mega_hex_is_built_and_cached
 ```
 
-### `tests/test_bridge.py` — 1,118 lines
+### `tests/test_bridge.py` — 1,290 lines
 
 > SimIDE bridge security & Server-tab contract tests (stdlib unittest only, pytest-compatible).
 > Run from the project root:
@@ -3263,286 +3263,295 @@ tests/test_avr_hex.py:20                         def·    test_mega_hex_is_built
 > (--no-virtual-nodes --no-port-cleanup --token test-token). The real project folder is never written.
 
 ```text
-tests/test_bridge.py:22                          const   ROOT
-tests/test_bridge.py:23                          const   BRIDGE_SRC
-tests/test_bridge.py:26                          def     BRIDGE_SOURCE_TEXT
-tests/test_bridge.py:31                          const   TOKEN
-tests/test_bridge.py:32                          const   SECRET_MARKER
-tests/test_bridge.py:37                          def     _free_port
-tests/test_bridge.py:43                          def     _load_bridge_module
-tests/test_bridge.py:50                          def     setUpModule
-tests/test_bridge.py:114                         def     tearDownModule
-tests/test_bridge.py:129                         def     request
-tests/test_bridge.py:156                         def     jreq
-tests/test_bridge.py:164                         def     raw_http
-tests/test_bridge.py:182                         class   SafeJoinUnitTests
-tests/test_bridge.py:184                         def·    setUpClass
-tests/test_bridge.py:191                         def·    tearDownClass
-tests/test_bridge.py:194                         def·    test_accepts_relative_paths
-tests/test_bridge.py:201                         def·    test_rejects_unsafe_paths
-tests/test_bridge.py:208                         def·    test_rejects_symlink_escape
-tests/test_bridge.py:216                         def·    test_offline_rewriter_unit
-tests/test_bridge.py:240                         def·    test_validators
-tests/test_bridge.py:254                         class   BridgeSecurityTests
-tests/test_bridge.py:255                         def·    test_health_without_token
-tests/test_bridge.py:261                         def·    test_status_and_ping_without_token
-tests/test_bridge.py:265                         def·    test_missing_or_wrong_token_401
-tests/test_bridge.py:272                         def·    test_wrong_host_403
-tests/test_bridge.py:280                         def·    test_no_cors_headers
-tests/test_bridge.py:290                         def·    test_text_plain_post_415
-tests/test_bridge.py:298                         def·    test_body_limits
-tests/test_bridge.py:310                         def·    test_invalid_json_400
-tests/test_bridge.py:314                         def·    test_unknown_routes_404
-tests/test_bridge.py:319                         def·    test_static_serving_and_traversal
-tests/test_bridge.py:333                         def·    test_studio_token_and_qa_injection
-tests/test_bridge.py:347                         def·    test_qa_report_roundtrip
-tests/test_bridge.py:355                         def·    test_open_browser_rejects_non_loopback
-tests/test_bridge.py:362                         def·    test_set_dashboard_url_validation
-tests/test_bridge.py:368                         def·    test_save_disk_file_containment
-tests/test_bridge.py:378                         class   SchematicTreeStateTests
-tests/test_bridge.py:379                         def·    test_schematic_tree_roundtrip_and_sanitising
-tests/test_bridge.py:403                         def·    test_schematic_tree_limits_and_type_check
-tests/test_bridge.py:417                         class   TitleBlockStateTests
-tests/test_bridge.py:418                         def·    test_title_block_roundtrip_and_sanitising
-tests/test_bridge.py:434                         def·    test_title_block_type_check_and_token
-tests/test_bridge.py:441                         class   TitleBlockTemplateTests
-tests/test_bridge.py:442                         def·    test_template_roundtrip_and_sanitising
-tests/test_bridge.py:465                         def·    test_template_type_check
-tests/test_bridge.py:472                         class   TitleBlockLibraryTests
-tests/test_bridge.py:477                         def·    test_save_list_get_overwrite_delete
-tests/test_bridge.py:496                         def·    test_rejects_bad_names_paths_templates_and_tokens
-tests/test_bridge.py:513                         class   SafeDiagramPersistenceTests
-tests/test_bridge.py:517                         def·    _node
-tests/test_bridge.py:526                         def·    _diag
-tests/test_bridge.py:531                         def·    _save
-tests/test_bridge.py:536                         def·    _path
-tests/test_bridge.py:541                         def·    test_rev_conflict_force_and_backups
-tests/test_bridge.py:562                         def·    test_suspicious_drop_invalid_and_untouched_file
-tests/test_bridge.py:577                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
-tests/test_bridge.py:591                         def·    test_failed_write_keeps_original
-tests/test_bridge.py:611                         def·    test_stale_temp_cleanup
-tests/test_bridge.py:625                         class   SheetFormatTests
-tests/test_bridge.py:626                         def·    test_cover_sanitised_and_returned
-tests/test_bridge.py:637                         def·    test_abbreviations_sanitised_and_returned
-tests/test_bridge.py:647                         def·    test_sheet_format_sanitised_and_returned
-tests/test_bridge.py:660                         class   ProjectScenarioTests
-tests/test_bridge.py:661                         def·    test_scenarios_list_and_containment
-tests/test_bridge.py:681                         class   ServerTabContractTests
-tests/test_bridge.py:682                         def·    ws
-tests/test_bridge.py:685                         def·    test_a_traversal_rejected_on_set_main_py
-tests/test_bridge.py:693                         def·    test_b_set_main_py_missing_file_404
-tests/test_bridge.py:699                         def·    test_c_workspace_sync_traversal_and_hidden
-tests/test_bridge.py:717                         def·    test_d_main_py_persistence_roundtrip
-tests/test_bridge.py:762                         def·    test_e_delete_file_traversal
-tests/test_bridge.py:769                         def·    test_f_delete_folder
-tests/test_bridge.py:786                         def·    test_g_template_never_overwritten
-tests/test_bridge.py:836                         def·    test_h_offline_rewrite_endpoint
-tests/test_bridge.py:851                         def·    test_i_dashboard_lifecycle_offline_and_loopback
-tests/test_bridge.py:901                         def     _listening_on_non_loopback
-tests/test_bridge.py:918                         class   TestClusterProfileUniversalA5
-tests/test_bridge.py:921                         def·    test_neutral_profile_when_absent
-tests/test_bridge.py:930                         def·    test_explicit_none_profile_is_neutral
-tests/test_bridge.py:936                         def·    test_groundtank_profile_loads_all_nodes_and_macros
-tests/test_bridge.py:951                         class   TestExternalProjectFolderAProj
-tests/test_bridge.py:954                         def·    test_workspace_endpoint_and_external_create_open_switch
-tests/test_bridge.py:1002                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
-tests/test_bridge.py:1030                        def·    test_project_folder_holds_user_files_only
-tests/test_bridge.py:1087                        class   TestServerBacklog
-tests/test_bridge.py:1088                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
-tests/test_bridge.py:1101                        class   TitleBlockStripTest
-tests/test_bridge.py:1102                        def·    test_fit_width_kept
-tests/test_bridge.py:1110                        class   TocModeTest
-tests/test_bridge.py:1111                        def·    test_save_state_toc_mode_source
+tests/test_bridge.py:23                          const   ROOT
+tests/test_bridge.py:24                          const   BRIDGE_SRC
+tests/test_bridge.py:27                          def     BRIDGE_SOURCE_TEXT
+tests/test_bridge.py:34                          const   TOKEN
+tests/test_bridge.py:35                          const   SECRET_MARKER
+tests/test_bridge.py:40                          def     _free_port
+tests/test_bridge.py:46                          def     _load_bridge_module
+tests/test_bridge.py:53                          def     setUpModule
+tests/test_bridge.py:136                         def     tearDownModule
+tests/test_bridge.py:151                         def     request
+tests/test_bridge.py:178                         def     jreq
+tests/test_bridge.py:186                         def     raw_http
+tests/test_bridge.py:204                         class   SafeJoinUnitTests
+tests/test_bridge.py:206                         def·    setUpClass
+tests/test_bridge.py:213                         def·    tearDownClass
+tests/test_bridge.py:216                         def·    test_accepts_relative_paths
+tests/test_bridge.py:223                         def·    test_rejects_unsafe_paths
+tests/test_bridge.py:247                         def·    test_rejects_symlink_escape
+tests/test_bridge.py:255                         def·    test_offline_rewriter_unit
+tests/test_bridge.py:279                         def·    test_validators
+tests/test_bridge.py:307                         class   BridgeSecurityTests
+tests/test_bridge.py:308                         def·    test_health_without_token
+tests/test_bridge.py:314                         def·    test_status_and_ping_without_token
+tests/test_bridge.py:318                         def·    test_missing_or_wrong_token_401
+tests/test_bridge.py:325                         def·    test_wrong_host_403
+tests/test_bridge.py:333                         def·    test_no_cors_headers
+tests/test_bridge.py:351                         def·    test_text_plain_post_415
+tests/test_bridge.py:360                         def·    test_body_limits
+tests/test_bridge.py:372                         def·    test_invalid_json_400
+tests/test_bridge.py:376                         def·    test_unknown_routes_404
+tests/test_bridge.py:381                         def·    test_static_serving_and_traversal
+tests/test_bridge.py:402                         def·    test_studio_token_and_qa_injection
+tests/test_bridge.py:416                         def·    test_qa_report_roundtrip
+tests/test_bridge.py:424                         def·    test_open_browser_rejects_non_loopback
+tests/test_bridge.py:437                         def·    test_set_dashboard_url_validation
+tests/test_bridge.py:443                         def·    test_save_disk_file_containment
+tests/test_bridge.py:453                         class   SchematicTreeStateTests
+tests/test_bridge.py:454                         def·    test_schematic_tree_roundtrip_and_sanitising
+tests/test_bridge.py:486                         def·    test_schematic_tree_limits_and_type_check
+tests/test_bridge.py:502                         class   TitleBlockStateTests
+tests/test_bridge.py:503                         def·    test_title_block_roundtrip_and_sanitising
+tests/test_bridge.py:519                         def·    test_title_block_type_check_and_token
+tests/test_bridge.py:526                         class   TitleBlockTemplateTests
+tests/test_bridge.py:527                         def·    test_template_roundtrip_and_sanitising
+tests/test_bridge.py:591                         def·    test_template_type_check
+tests/test_bridge.py:598                         class   TitleBlockLibraryTests
+tests/test_bridge.py:609                         def·    test_save_list_get_overwrite_delete
+tests/test_bridge.py:632                         def·    test_rejects_bad_names_paths_templates_and_tokens
+tests/test_bridge.py:649                         class   SafeDiagramPersistenceTests
+tests/test_bridge.py:653                         def·    _node
+tests/test_bridge.py:662                         def·    _diag
+tests/test_bridge.py:667                         def·    _save
+tests/test_bridge.py:672                         def·    _path
+tests/test_bridge.py:677                         def·    test_rev_conflict_force_and_backups
+tests/test_bridge.py:698                         def·    test_suspicious_drop_invalid_and_untouched_file
+tests/test_bridge.py:713                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
+tests/test_bridge.py:727                         def·    test_failed_write_keeps_original
+tests/test_bridge.py:749                         def·    test_stale_temp_cleanup
+tests/test_bridge.py:763                         class   SheetFormatTests
+tests/test_bridge.py:764                         def·    test_cover_sanitised_and_returned
+tests/test_bridge.py:779                         def·    test_abbreviations_sanitised_and_returned
+tests/test_bridge.py:800                         def·    test_sheet_format_sanitised_and_returned
+tests/test_bridge.py:813                         class   ProjectScenarioTests
+tests/test_bridge.py:814                         def·    test_scenarios_list_and_containment
+tests/test_bridge.py:834                         class   ServerTabContractTests
+tests/test_bridge.py:835                         def·    ws
+tests/test_bridge.py:838                         def·    test_a_traversal_rejected_on_set_main_py
+tests/test_bridge.py:846                         def·    test_b_set_main_py_missing_file_404
+tests/test_bridge.py:852                         def·    test_c_workspace_sync_traversal_and_hidden
+tests/test_bridge.py:874                         def·    test_d_main_py_persistence_roundtrip
+tests/test_bridge.py:924                         def·    test_e_delete_file_traversal
+tests/test_bridge.py:931                         def·    test_f_delete_folder
+tests/test_bridge.py:948                         def·    test_g_template_never_overwritten
+tests/test_bridge.py:998                         def·    test_h_offline_rewrite_endpoint
+tests/test_bridge.py:1013                        def·    test_i_dashboard_lifecycle_offline_and_loopback
+tests/test_bridge.py:1058                        def     _listening_on_non_loopback
+tests/test_bridge.py:1074                        class   TestClusterProfileUniversalA5
+tests/test_bridge.py:1077                        def·    test_neutral_profile_when_absent
+tests/test_bridge.py:1086                        def·    test_explicit_none_profile_is_neutral
+tests/test_bridge.py:1092                        def·    test_groundtank_profile_loads_all_nodes_and_macros
+tests/test_bridge.py:1106                        class   TestExternalProjectFolderAProj
+tests/test_bridge.py:1109                        def·    test_workspace_endpoint_and_external_create_open_switch
+tests/test_bridge.py:1164                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
+tests/test_bridge.py:1198                        def·    test_project_folder_holds_user_files_only
+tests/test_bridge.py:1255                        class   TestServerBacklog
+tests/test_bridge.py:1256                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
+tests/test_bridge.py:1271                        class   TitleBlockStripTest
+tests/test_bridge.py:1272                        def·    test_fit_width_kept
+tests/test_bridge.py:1281                        class   TocModeTest
+tests/test_bridge.py:1282                        def·    test_save_state_toc_mode_source
 ```
 
-### `tests/test_bridge_undefined_names.py` — 19 lines
+### `tests/test_bridge_undefined_names.py` — 20 lines
 
 > P145 (BUG-BASED): b70 called launch_dashboard_terminal_window(base_d, ...) with base_d never defined.
 
 ```text
-tests/test_bridge_undefined_names.py:6           const   ROOT
-tests/test_bridge_undefined_names.py:9           class   DashboardTerminalArgTest
-tests/test_bridge_undefined_names.py:10          def·    test_b70_has_no_base_d_reference
+tests/test_bridge_undefined_names.py:7           const   ROOT
+tests/test_bridge_undefined_names.py:10          class   DashboardTerminalArgTest
+tests/test_bridge_undefined_names.py:11          def·    test_b70_has_no_base_d_reference
 ```
 
-### `tests/test_compile_status.py` — 55 lines
+### `tests/test_compile_status.py` — 56 lines
 
 > P131: compile status is stored in the project folder and reused only for identical firmware.
 
 ```text
-tests/test_compile_status.py:9                   const   HERE
-tests/test_compile_status.py:14                  class   CompileStatusTests
-tests/test_compile_status.py:15                  def·    setUp
-tests/test_compile_status.py:22                  def·    tearDown
-tests/test_compile_status.py:27                  def·    test_status_file_lives_in_project
-tests/test_compile_status.py:30                  def·    test_put_get_survives_restart_and_any_change_resets
-tests/test_compile_status.py:40                  def·    test_clear_removes_project_status
-tests/test_compile_status.py:47                  def·    test_entries_are_capped
+tests/test_compile_status.py:10                  const   HERE
+tests/test_compile_status.py:15                  class   CompileStatusTests
+tests/test_compile_status.py:16                  def·    setUp
+tests/test_compile_status.py:23                  def·    tearDown
+tests/test_compile_status.py:28                  def·    test_status_file_lives_in_project
+tests/test_compile_status.py:31                  def·    test_put_get_survives_restart_and_any_change_resets
+tests/test_compile_status.py:41                  def·    test_clear_removes_project_status
+tests/test_compile_status.py:48                  def·    test_entries_are_capped
 ```
 
-### `tests/test_host_firmware_twin.py` — 172 lines
+### `tests/test_host_firmware_twin.py` — 176 lines
 
 > P132 (BLE-FW-1): the node firmware runs on the host as a 'firmware twin' so BLE commands hit the real logic.
 
 ```text
-tests/test_host_firmware_twin.py:9               const   HERE
-tests/test_host_firmware_twin.py:13              const   SKETCH
-tests/test_host_firmware_twin.py:24              class   Cb
-tests/test_host_firmware_twin.py:43              def     _hex
-tests/test_host_firmware_twin.py:48              class   HostFirmwareTwinTests
-tests/test_host_firmware_twin.py:49              def·    setUp
-tests/test_host_firmware_twin.py:53              def·    tearDown
-tests/test_host_firmware_twin.py:57              def·    wait_for
-tests/test_host_firmware_twin.py:68              def·    test_real_firmware_logic_answers_ble_commands
-tests/test_host_firmware_twin.py:82              def·    test_build_is_cached_and_unknown_library_is_reported
-tests/test_host_firmware_twin.py:90              def·    test_common_avr_libraries_build_and_run
-tests/test_host_firmware_twin.py:119             def·    test_two_twins_talk_over_a_linked_uart_and_stay_offline
-tests/test_host_firmware_twin.py:164             def·    test_canvas_inputs_become_protocol_lines
+tests/test_host_firmware_twin.py:10              const   HERE
+tests/test_host_firmware_twin.py:14              const   SKETCH
+tests/test_host_firmware_twin.py:25              class   Cb
+tests/test_host_firmware_twin.py:44              def     _hex
+tests/test_host_firmware_twin.py:49              class   HostFirmwareTwinTests
+tests/test_host_firmware_twin.py:50              def·    setUp
+tests/test_host_firmware_twin.py:56              def·    tearDown
+tests/test_host_firmware_twin.py:60              def·    wait_for
+tests/test_host_firmware_twin.py:71              def·    test_real_firmware_logic_answers_ble_commands
+tests/test_host_firmware_twin.py:85              def·    test_build_is_cached_and_unknown_library_is_reported
+tests/test_host_firmware_twin.py:93              def·    test_common_avr_libraries_build_and_run
+tests/test_host_firmware_twin.py:122             def·    test_two_twins_talk_over_a_linked_uart_and_stay_offline
+tests/test_host_firmware_twin.py:168             def·    test_canvas_inputs_become_protocol_lines
 ```
 
-### `tests/test_ino_build_configs.py` — 89 lines
+### `tests/test_ino_build_configs.py` — 93 lines
 
 > P118: stand-alone ESP32 firmware is the node's main MCU, and platformio.ini / simide.toml follow the active firmware
 > without overwriting hand-edited files.
 
 ```text
-tests/test_ino_build_configs.py:10               const   HERE
-tests/test_ino_build_configs.py:16               const   ESP_BLE
-tests/test_ino_build_configs.py:26               const   MEGA
-tests/test_ino_build_configs.py:29               class   InoBuildConfigTest
-tests/test_ino_build_configs.py:30               def·    setUp
-tests/test_ino_build_configs.py:33               def·    tearDown
-tests/test_ino_build_configs.py:36               def·    test_standalone_esp32_is_main_mcu
-tests/test_ino_build_configs.py:41               def·    test_esp32_next_to_real_mega_is_bridge
-tests/test_ino_build_configs.py:49               def·    test_empty_starter_sketch_is_not_a_main
-tests/test_ino_build_configs.py:54               def·    test_starter_toml_recognised_whatever_the_project_name
-tests/test_ino_build_configs.py:62               def·    test_user_main_choice_wins
-tests/test_ino_build_configs.py:68               def·    test_configs_written_for_starter_and_kept_when_edited
+tests/test_ino_build_configs.py:11               const   HERE
+tests/test_ino_build_configs.py:17               const   ESP_BLE
+tests/test_ino_build_configs.py:27               const   MEGA
+tests/test_ino_build_configs.py:33               class   InoBuildConfigTest
+tests/test_ino_build_configs.py:34               def·    setUp
+tests/test_ino_build_configs.py:37               def·    tearDown
+tests/test_ino_build_configs.py:40               def·    test_standalone_esp32_is_main_mcu
+tests/test_ino_build_configs.py:45               def·    test_esp32_next_to_real_mega_is_bridge
+tests/test_ino_build_configs.py:53               def·    test_empty_starter_sketch_is_not_a_main
+tests/test_ino_build_configs.py:58               def·    test_starter_toml_recognised_whatever_the_project_name
+tests/test_ino_build_configs.py:66               def·    test_user_main_choice_wins
+tests/test_ino_build_configs.py:72               def·    test_configs_written_for_starter_and_kept_when_edited
 ```
 
-### `tests/test_library_diagnosis.py` — 112 lines
+### `tests/test_library_diagnosis.py` — 119 lines
 
 > LIB-1 (P122): compile library diagnosis — blocked folders, missing headers, no caching of failures.
 
 ```text
-tests/test_library_diagnosis.py:12               class   LibraryDiagnosisTests
-tests/test_library_diagnosis.py:13               def·    test_missing_headers_clang_and_gcc
-tests/test_library_diagnosis.py:19               def·    test_no_missing_headers
-tests/test_library_diagnosis.py:22               def·    test_access_report_ok_and_absent
-tests/test_library_diagnosis.py:28               def·    test_access_report_permission_denied
-tests/test_library_diagnosis.py:41               def·    test_failed_compile_not_cached
-tests/test_library_diagnosis.py:45               def·    test_missing_header_does_not_fall_back_to_gpp
-tests/test_library_diagnosis.py:53               class   LibraryResolveInstallTests
-tests/test_library_diagnosis.py:56               def·    test_includes_and_missing_detection
-tests/test_library_diagnosis.py:62               def·    test_available_headers_scan
-tests/test_library_diagnosis.py:75               def·    test_rank_candidates_exact_first
-tests/test_library_diagnosis.py:88               def·    test_install_rejects_names_not_offered
-tests/test_library_diagnosis.py:95               def·    test_install_offered_records_map_and_clears_cache
+tests/test_library_diagnosis.py:13               class   LibraryDiagnosisTests
+tests/test_library_diagnosis.py:14               def·    test_missing_headers_clang_and_gcc
+tests/test_library_diagnosis.py:22               def·    test_no_missing_headers
+tests/test_library_diagnosis.py:25               def·    test_access_report_ok_and_absent
+tests/test_library_diagnosis.py:31               def·    test_access_report_permission_denied
+tests/test_library_diagnosis.py:45               def·    test_failed_compile_not_cached
+tests/test_library_diagnosis.py:49               def·    test_missing_header_does_not_fall_back_to_gpp
+tests/test_library_diagnosis.py:56               class   LibraryResolveInstallTests
+tests/test_library_diagnosis.py:59               def·    test_includes_and_missing_detection
+tests/test_library_diagnosis.py:65               def·    test_available_headers_scan
+tests/test_library_diagnosis.py:78               def·    test_rank_candidates_exact_first
+tests/test_library_diagnosis.py:91               def·    test_install_rejects_names_not_offered
+tests/test_library_diagnosis.py:100              def·    test_install_offered_records_map_and_clears_cache
 ```
 
-### `tests/test_library_manager.py` — 69 lines
+### `tests/test_library_manager.py` — 79 lines
 
 > LIB-2 (P125): Library Manager — list installed user libraries with usage, uninstall only confirmed user libraries.
 
 ```text
-tests/test_library_manager.py:9                  const   HERE
-tests/test_library_manager.py:14                 def     lib
-tests/test_library_manager.py:18                 class   LibraryManagerTests
-tests/test_library_manager.py:19                 def·    setUp
-tests/test_library_manager.py:32                 def·    tearDown
-tests/test_library_manager.py:35                 def·    run_list
-tests/test_library_manager.py:41                 def·    test_depends_parsed
-tests/test_library_manager.py:44                 def·    test_list_usage_and_dependencies
-tests/test_library_manager.py:54                 def·    test_uninstall_only_listed_user_libraries
+tests/test_library_manager.py:10                 const   HERE
+tests/test_library_manager.py:15                 def     lib
+tests/test_library_manager.py:19                 class   LibraryManagerTests
+tests/test_library_manager.py:20                 def·    setUp
+tests/test_library_manager.py:38                 def·    tearDown
+tests/test_library_manager.py:41                 def·    run_list
+tests/test_library_manager.py:49                 def·    test_depends_parsed
+tests/test_library_manager.py:52                 def·    test_list_usage_and_dependencies
+tests/test_library_manager.py:62                 def·    test_uninstall_only_listed_user_libraries
 ```
 
-### `tests/test_native_folder_picker.py` — 72 lines
+### `tests/test_native_folder_picker.py` — 77 lines
 
 > P127: native OS folder dialog for the Project Manager (Finder / Windows Explorer) via the local bridge.
 
 ```text
-tests/test_native_folder_picker.py:9             const   HERE
-tests/test_native_folder_picker.py:14            def     done
-tests/test_native_folder_picker.py:18            class   NativeFolderPickerTests
-tests/test_native_folder_picker.py:19            def·    setUp
-tests/test_native_folder_picker.py:23            def·    tearDown
-tests/test_native_folder_picker.py:26            def·    test_macos_returns_chosen_folder_and_passes_values_as_argv
-tests/test_native_folder_picker.py:37            def·    test_macos_cancel
-tests/test_native_folder_picker.py:42            def·    test_windows_uses_env_not_command_text
-tests/test_native_folder_picker.py:52            def·    test_windows_cancel_and_other_platforms
-tests/test_native_folder_picker.py:58            def·    test_missing_start_dir_falls_back_to_home
-tests/test_native_folder_picker.py:64            def·    test_nonexistent_result_is_rejected
+tests/test_native_folder_picker.py:10            const   HERE
+tests/test_native_folder_picker.py:15            def     done
+tests/test_native_folder_picker.py:19            class   NativeFolderPickerTests
+tests/test_native_folder_picker.py:20            def·    setUp
+tests/test_native_folder_picker.py:24            def·    tearDown
+tests/test_native_folder_picker.py:27            def·    test_macos_returns_chosen_folder_and_passes_values_as_argv
+tests/test_native_folder_picker.py:40            def·    test_macos_cancel
+tests/test_native_folder_picker.py:47            def·    test_windows_uses_env_not_command_text
+tests/test_native_folder_picker.py:56            def·    test_windows_cancel_and_other_platforms
+tests/test_native_folder_picker.py:62            def·    test_missing_start_dir_falls_back_to_home
+tests/test_native_folder_picker.py:67            def·    test_nonexistent_result_is_rejected
 ```
 
-### `tests/test_project_file.py` — 109 lines
+### `tests/test_project_file.py` — 117 lines
 
 > PROJ-FILE-1 (P129): single project file <Project>.sim — format, open by file, index refresh, OS open request.
 
 ```text
-tests/test_project_file.py:9                     const   HERE
-tests/test_project_file.py:15                    class   ProjectFileTests
-tests/test_project_file.py:16                    def·    setUp
-tests/test_project_file.py:27                    def·    tearDown
-tests/test_project_file.py:31                    def·    test_ensure_creates_valid_file_named_after_project
-tests/test_project_file.py:42                    def·    test_ensure_is_idempotent_and_refreshes_index
-tests/test_project_file.py:55                    def·    test_unsafe_name_chars_are_replaced
-tests/test_project_file.py:61                    def·    test_resolve_accepts_file_or_folder_and_rejects_foreign_files
-tests/test_project_file.py:75                    def·    test_switch_by_file_records_project_file_in_recents
-tests/test_project_file.py:87                    def·    test_open_request_queue_roundtrip
-tests/test_project_file.py:94                    def·    test_windows_command_passes_file_as_quoted_argument
-tests/test_project_file.py:99                    def·    test_native_file_dialog_is_limited_to_sim
+tests/test_project_file.py:10                    const   HERE
+tests/test_project_file.py:16                    class   ProjectFileTests
+tests/test_project_file.py:17                    def·    setUp
+tests/test_project_file.py:28                    def·    tearDown
+tests/test_project_file.py:32                    def·    test_ensure_creates_valid_file_named_after_project
+tests/test_project_file.py:43                    def·    test_ensure_is_idempotent_and_refreshes_index
+tests/test_project_file.py:56                    def·    test_unsafe_name_chars_are_replaced
+tests/test_project_file.py:62                    def·    test_resolve_accepts_file_or_folder_and_rejects_foreign_files
+tests/test_project_file.py:76                    def·    test_switch_by_file_records_project_file_in_recents
+tests/test_project_file.py:92                    def·    test_open_request_queue_roundtrip
+tests/test_project_file.py:99                    def·    test_windows_command_passes_file_as_quoted_argument
+tests/test_project_file.py:104                   def·    test_native_file_dialog_is_limited_to_sim
 ```
 
-### `tests/test_release_manifest.py` — 77 lines
+### `tests/test_release_manifest.py` — 78 lines
 
 > Rollback guard (P116): tools/release_manifest.py detects a project folder or file that went back to an older release.
 
 ```text
-tests/test_release_manifest.py:8                 const   HERE
-tests/test_release_manifest.py:14                class   ReleaseManifestTest
-tests/test_release_manifest.py:15                def·    setUp
-tests/test_release_manifest.py:24                def·    tearDown
-tests/test_release_manifest.py:31                def·    put
-tests/test_release_manifest.py:35                def·    release
-tests/test_release_manifest.py:40                def·    test_first_run_is_skipped
-tests/test_release_manifest.py:44                def·    test_current_release_and_work_in_progress_pass
-tests/test_release_manifest.py:50                def·    test_whole_folder_rollback_is_detected
-tests/test_release_manifest.py:61                def·    test_single_file_rollback_is_detected
-tests/test_release_manifest.py:69                def·    test_missing_project_manifest_is_reported
+tests/test_release_manifest.py:9                 const   HERE
+tests/test_release_manifest.py:15                class   ReleaseManifestTest
+tests/test_release_manifest.py:16                def·    setUp
+tests/test_release_manifest.py:25                def·    tearDown
+tests/test_release_manifest.py:32                def·    put
+tests/test_release_manifest.py:36                def·    release
+tests/test_release_manifest.py:41                def·    test_first_run_is_skipped
+tests/test_release_manifest.py:45                def·    test_current_release_and_work_in_progress_pass
+tests/test_release_manifest.py:51                def·    test_whole_folder_rollback_is_detected
+tests/test_release_manifest.py:62                def·    test_single_file_rollback_is_detected
+tests/test_release_manifest.py:70                def·    test_missing_project_manifest_is_reported
 ```
 
-### `tests/test_skills_bundle.py` — 83 lines
+### `tests/test_secret_scan.py` — 25 lines
+
+```text
+tests/test_secret_scan.py:10                     class   SecretScanTest
+tests/test_secret_scan.py:11                     def·    test_detects_telegram_token
+tests/test_secret_scan.py:15                     def·    test_detects_named_secret
+tests/test_secret_scan.py:18                     def·    test_ignores_placeholders
+```
+
+### `tests/test_skills_bundle.py` — 85 lines
 
 > Shared agent skills (P117): tools/build_skills_bundle.py validates Skills/ and keeps the index and zip current.
 
 ```text
-tests/test_skills_bundle.py:8                    const   HERE
-tests/test_skills_bundle.py:14                   class   SkillsBundleTest
-tests/test_skills_bundle.py:15                   def·    setUp
-tests/test_skills_bundle.py:26                   def·    tearDown
-tests/test_skills_bundle.py:31                   def·    put
-tests/test_skills_bundle.py:36                   def·    build
-tests/test_skills_bundle.py:43                   def·    test_build_then_check_is_clean_and_deterministic
-tests/test_skills_bundle.py:49                   def·    test_new_skill_makes_index_and_zip_stale
-tests/test_skills_bundle.py:56                   def·    test_invalid_skill_is_rejected
-tests/test_skills_bundle.py:66                   def·    test_upload_queue_tracks_changes_since_last_upload
-tests/test_skills_bundle.py:80                   def·    test_description_with_tag_is_rejected
+tests/test_skills_bundle.py:9                    const   HERE
+tests/test_skills_bundle.py:15                   class   SkillsBundleTest
+tests/test_skills_bundle.py:16                   def·    setUp
+tests/test_skills_bundle.py:27                   def·    tearDown
+tests/test_skills_bundle.py:32                   def·    put
+tests/test_skills_bundle.py:37                   def·    build
+tests/test_skills_bundle.py:44                   def·    test_build_then_check_is_clean_and_deterministic
+tests/test_skills_bundle.py:50                   def·    test_new_skill_makes_index_and_zip_stale
+tests/test_skills_bundle.py:57                   def·    test_invalid_skill_is_rejected
+tests/test_skills_bundle.py:67                   def·    test_upload_queue_tracks_changes_since_last_upload
+tests/test_skills_bundle.py:82                   def·    test_description_with_tag_is_rejected
 ```
 
-### `tests/test_toolchain_setup.py` — 96 lines
+### `tests/test_toolchain_setup.py` — 113 lines
 
 > P124 (Toolchain-A): arduino-cli is the only compiler; every catalog board maps to a real FQBN; one-click setup.
 
 ```text
-tests/test_toolchain_setup.py:8                  const   HERE
-tests/test_toolchain_setup.py:13                 def     catalog_board_ids
-tests/test_toolchain_setup.py:20                 class   ToolchainTests
-tests/test_toolchain_setup.py:21                 def·    test_every_catalog_board_has_fqbn_or_reason
-tests/test_toolchain_setup.py:33                 def·    test_attiny_not_compiled_as_uno
-tests/test_toolchain_setup.py:36                 def·    test_gpp_fallback_removed
-tests/test_toolchain_setup.py:41                 def·    test_status_variants
-tests/test_toolchain_setup.py:56                 def·    test_setup_refuses_unsupported_board
-tests/test_toolchain_setup.py:60                 def·    test_release_asset_names
-tests/test_toolchain_setup.py:66                 def·    test_worker_stops_on_low_disk
-tests/test_toolchain_setup.py:78                 def·    test_worker_installs_core_with_index_url
+tests/test_toolchain_setup.py:9                  const   HERE
+tests/test_toolchain_setup.py:14                 def     catalog_board_ids
+tests/test_toolchain_setup.py:21                 class   ToolchainTests
+tests/test_toolchain_setup.py:22                 def·    test_every_catalog_board_has_fqbn_or_reason
+tests/test_toolchain_setup.py:34                 def·    test_attiny_not_compiled_as_uno
+tests/test_toolchain_setup.py:37                 def·    test_gpp_fallback_removed
+tests/test_toolchain_setup.py:42                 def·    test_status_variants
+tests/test_toolchain_setup.py:59                 def·    test_setup_refuses_unsupported_board
+tests/test_toolchain_setup.py:63                 def·    test_release_asset_names
+tests/test_toolchain_setup.py:73                 def·    test_worker_stops_on_low_disk
+tests/test_toolchain_setup.py:91                 def·    test_worker_installs_core_with_index_url
 ```

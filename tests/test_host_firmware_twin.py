@@ -1,4 +1,5 @@
 """P132 (BLE-FW-1): the node firmware runs on the host as a 'firmware twin' so BLE commands hit the real logic."""
+
 import json
 import os
 import sys
@@ -10,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import simide_bridge as b  # noqa: E402
 
-SKETCH = r'''
+SKETCH = r"""
 #include <Arduino.h>
 #include <Preferences.h>
 #include <BLEDevice.h>
@@ -37,7 +38,7 @@ void loop() {
   else if (strcmp(buf, "START") == 0 && authed) { state = 1; digitalWrite(26, LOW); }
   sendStatus();
 }
-'''
+"""
 
 
 def _hex(s):
@@ -47,7 +48,9 @@ def _hex(s):
 @unittest.skipUnless(b.find_host_cxx(), "no host C++ compiler")
 class HostFirmwareTwinTests(unittest.TestCase):
     def setUp(self):
-        self.p = mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", lambda: "")  # raw sketch path: fast, no toolchain
+        self.p = mock.patch.object(
+            b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", lambda: ""
+        )  # raw sketch path: fast, no toolchain
         self.p.start()
 
     def tearDown(self):
@@ -71,7 +74,7 @@ class HostFirmwareTwinTests(unittest.TestCase):
         self.wait_for(lambda e: e.get("ev") == "ready")
         self.wait_for(lambda e: e.get("ev") == "serial" and "boot" in e.get("text", ""))
         u = "0000aaa2-0000-1000-8000-00805f9b34fb"
-        b.send_host_firmware(["C 1", "W %s %s" % (u, _hex("START"))])        # not authenticated: firmware refuses
+        b.send_host_firmware(["C 1", "W %s %s" % (u, _hex("START"))])  # not authenticated: firmware refuses
         self.wait_for(lambda e: e.get("ev") == "notify" and e.get("data") == '{"st":0,"btn":0}')
         b.send_host_firmware(["W %s %s" % (u, _hex("AUTH:0000"))])
         time.sleep(0.1)
@@ -89,7 +92,7 @@ class HostFirmwareTwinTests(unittest.TestCase):
 
     def test_common_avr_libraries_build_and_run(self):
         """P134: Wire, U8g2 (OLED text), RTClib, EEPROM, avr/wdt, avr/pgmspace, Mega A-pins, pulseIn from the Canvas."""
-        sketch = r'''
+        sketch = r"""
 #include <Wire.h>
 #include <U8g2lib.h>
 #include <RTClib.h>
@@ -108,7 +111,7 @@ void setup() {
   Serial.begin(9600); Serial.println(rtc.now().year() > 2020 ? "rtc ok" : "rtc bad");
 }
 void loop() {}
-'''
+"""
         r = b.start_host_firmware(sketch, "avr_libs.ino", "simide-arduino-mega", {"pulses": {"23": 95 * 58}})
         self.assertTrue(r.get("ok"), r.get("detail") or r)
         self.wait_for(lambda e: e.get("ev") == "display" and e.get("lines") == ["LEVEL 95"])
@@ -118,15 +121,15 @@ void loop() {}
 
     def test_two_twins_talk_over_a_linked_uart_and_stay_offline(self):
         """P135 (TWIN-ALL): one twin per MCU; Serial2 of A is linked to Serial1 of B; WiFi / HTTP never leave the computer."""
-        a_src = r'''
+        a_src = r"""
 void setup() { Serial2.begin(19200); }
 unsigned long t = 0;
 void loop() {
   if (millis() - t > 200) { t = millis(); Serial2.println("PING"); }
   while (Serial2.available()) { String l = Serial2.readStringUntil('\n'); if (l.startsWith("PONG")) { Serial.println("A got PONG"); } }
 }
-'''
-        b_src = r'''
+"""
+        b_src = r"""
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WebServer.h>
@@ -141,7 +144,7 @@ void loop() {
   server.handleClient();
   while (Serial1.available()) { String l = Serial1.readStringUntil('\n'); if (l.startsWith("PING")) Serial1.println("PONG"); }
 }
-'''
+"""
         self.assertTrue(b.start_host_firmware(a_src, "a.ino", "simide-arduino-mega", {}, tid="A").get("ok"))
         rb = b.start_host_firmware(b_src, "b.ino", "simide-esp32-c3-supermini", {}, tid="B")
         self.assertTrue(rb.get("ok"), rb.get("detail") or rb)
@@ -157,6 +160,7 @@ void loop() {
         self.assertTrue(got, "A never received PONG from B over the linked UART")
         self.assertEqual(blocked[0].get("host"), "api.example.com")  # host only: no path / token reported or contacted
         import urllib.request
+
         self.assertEqual(urllib.request.urlopen("http://127.0.0.1:%d/state" % port, timeout=5).read(), b'{"ok":1}')
         b.stop_host_firmware("A")
         self.assertEqual(b.host_firmware_events({}, "*")["links"], [])

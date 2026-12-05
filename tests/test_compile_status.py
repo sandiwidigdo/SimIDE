@@ -1,4 +1,5 @@
 """P131: compile status is stored in the project folder and reused only for identical firmware."""
+
 import json
 import os
 import sys
@@ -30,7 +31,7 @@ class CompileStatusTests(unittest.TestCase):
     def test_put_get_survives_restart_and_any_change_resets(self):
         key = b._compile_cache_key("esp32", "a.ino", "void setup(){}")
         b._compile_cache_put(key, {"status": "success", "compile_seconds": 12.5}, 12.5)
-        b._COMPILE_CACHE.clear()                       # bridge restart
+        b._COMPILE_CACHE.clear()  # bridge restart
         self.assertEqual(b._compile_cache_get(key)["status"], "success")
         for other in (("esp32", "a.ino", "void setup(){ }"), ("uno", "a.ino", "void setup(){}"), ("esp32", "b.ino", "void setup(){}")):
             self.assertIsNone(b._compile_cache_get(b._compile_cache_key(*other)), other)

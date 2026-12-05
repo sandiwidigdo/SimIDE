@@ -4,7 +4,8 @@
 // number may only go down: new checks are behaviour tests (tests/*.py, tests_js/*.js, qa/ runtime suites R…).
 // Usage: node tools/qa_text_pins.js            → prints the count per check, exits 1 if above the baseline
 //        node tools/qa_text_pins.js --update   → writes tools/qa_text_pins_baseline.json (only when it went down)
-const fs = require("fs"), path = require("path");
+const fs = require("fs"),
+  path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const BASE = path.join(__dirname, "qa_text_pins_baseline.json");
 const src = fs.readFileSync(path.join(ROOT, "run_full_simide_qa.js"), "utf8");
@@ -21,20 +22,38 @@ starts.forEach(([at, id], i) => {
   // [srcVar, "needle"] / [srcVar, 'needle'] pairs
   n += (body.match(/\[\s*[A-Za-z_$][\w$]*\s*,\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*\]/g) || []).length;
   // ["needle", "needle"].filter(k => x.indexOf(k) === -1 / !x.includes(k))
-  for (const lm of body.matchAll(/\[((?:\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,?)+)\]\s*\.filter\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*(?:!\s*\w+\.includes\(\s*\2|\w+\.indexOf\(\s*\2\s*\)\s*===\s*-1)/g)) {
+  for (const lm of body.matchAll(
+    /\[((?:\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,?)+)\]\s*\.filter\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*(?:!\s*\w+\.includes\(\s*\2|\w+\.indexOf\(\s*\2\s*\)\s*===\s*-1)/g,
+  )) {
     n += (lm[1].match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g) || []).length;
   }
   if (n) counts[id] = (counts[id] || 0) + n;
 });
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
 const base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, "utf8")) : null;
-if (process.argv.includes("--list")) Object.entries(counts).sort().forEach(([k, v]) => console.log(`${k} ${v}`));
+if (process.argv.includes("--list"))
+  Object.entries(counts)
+    .sort()
+    .forEach(([k, v]) => console.log(`${k} ${v}`));
 if (process.argv.includes("--update")) {
-  if (base && total > base.total) { console.log(`qa text pins: ${total} > baseline ${base.total} — replace pins with behaviour tests instead`); process.exit(1); }
+  if (base && total > base.total) {
+    console.log(`qa text pins: ${total} > baseline ${base.total} — replace pins with behaviour tests instead`);
+    process.exit(1);
+  }
   fs.writeFileSync(BASE, JSON.stringify({ total, perCheck: counts }, null, 1) + "\n");
   console.log(`qa text pins baseline written: ${total}`);
   process.exit(0);
 }
-if (!base) { console.log(`qa text pins: ${total} (no baseline — run with --update)`); process.exit(1); }
-if (total > base.total) { console.log(`qa text pins: ${total} > baseline ${base.total} — new source-text pins are not allowed; write a behaviour test (tests/, tests_js/, qa/ R…)`); process.exit(1); }
-console.log(`qa text pins OK: ${total} (baseline ${base.total})${total < base.total ? " — lower the baseline: node tools/qa_text_pins.js --update" : ""}`);
+if (!base) {
+  console.log(`qa text pins: ${total} (no baseline — run with --update)`);
+  process.exit(1);
+}
+if (total > base.total) {
+  console.log(
+    `qa text pins: ${total} > baseline ${base.total} — new source-text pins are not allowed; write a behaviour test (tests/, tests_js/, qa/ R…)`,
+  );
+  process.exit(1);
+}
+console.log(
+  `qa text pins OK: ${total} (baseline ${base.total})${total < base.total ? " — lower the baseline: node tools/qa_text_pins.js --update" : ""}`,
+);

@@ -1,4 +1,5 @@
 """Shared agent skills (P117): tools/build_skills_bundle.py validates Skills/ and keeps the index and zip current."""
+
 import importlib.util
 import os
 import shutil
@@ -65,6 +66,7 @@ if __name__ == "__main__":
 
     def test_upload_queue_tracks_changes_since_last_upload(self):
         import zipfile
+
         self.assertEqual(sb.refresh_upload_queue(), ["good-skill"])
         zpath = os.path.join(self.tmp, "upload", "pending", "good-skill.zip")
         with zipfile.ZipFile(zpath) as z:

@@ -7,6 +7,7 @@ Run from the project root:
 The bridge is started as a subprocess from a TEMPORARY COPY of the needed files on free ports
 (--no-virtual-nodes --no-port-cleanup --token test-token). The real project folder is never written.
 """
+
 import http.client
 import importlib.util
 import json
@@ -28,6 +29,8 @@ def BRIDGE_SOURCE_TEXT():
     parts = os.path.join(ROOT, "bridge_parts")
     files = [BRIDGE_SRC] + [os.path.join(parts, f) for f in sorted(os.listdir(parts)) if f.endswith(".py")]
     return "\n".join(open(f, encoding="utf-8").read() for f in files)
+
+
 TOKEN = "test-token"
 SECRET_MARKER = "SIMIDE-TEST-SECRET-OUTSIDE-BASE"
 
@@ -52,8 +55,9 @@ def setUpModule():
     base = os.path.join(outer, "simide_app")
     os.makedirs(base)
     shutil.copy2(BRIDGE_SRC, os.path.join(base, "simide_bridge.py"))
-    shutil.copytree(os.path.join(ROOT, "bridge_parts"), os.path.join(base, "bridge_parts"),
-                    ignore=shutil.ignore_patterns("__pycache__"))  # P140: the bridge body lives in bridge_parts/
+    shutil.copytree(
+        os.path.join(ROOT, "bridge_parts"), os.path.join(base, "bridge_parts"), ignore=shutil.ignore_patterns("__pycache__")
+    )  # P140: the bridge body lives in bridge_parts/
     studio = os.path.join(ROOT, "simide_studio_modular.html")
     if os.path.isfile(studio):
         shutil.copy2(studio, os.path.join(base, "simide_studio_modular.html"))
@@ -90,12 +94,30 @@ def setUpModule():
     # Never touch the user's real ~/.simide (recent projects) from the tests (Permintaan 51)
     env["SIMIDE_USER_CONFIG_DIR"] = os.path.join(outer, "user_config")
     proc = subprocess.Popen(
-        [sys.executable, os.path.join(base, "simide_bridge.py"), "--control-port", str(port),
-         "--no-virtual-nodes", "--no-port-cleanup", "--token", TOKEN],
-        cwd=base, stdout=log_fh, stderr=subprocess.STDOUT, env=env,
+        [
+            sys.executable,
+            os.path.join(base, "simide_bridge.py"),
+            "--control-port",
+            str(port),
+            "--no-virtual-nodes",
+            "--no-port-cleanup",
+            "--token",
+            TOKEN,
+        ],
+        cwd=base,
+        stdout=log_fh,
+        stderr=subprocess.STDOUT,
+        env=env,
     )
-    _STATE.update(outer=outer, base=base, port=port, proc=proc, log_fh=log_fh, log_path=log_path,
-                  ws=os.path.join(base, "projects", "server_workspace"))
+    _STATE.update(
+        outer=outer,
+        base=base,
+        port=port,
+        proc=proc,
+        log_fh=log_fh,
+        log_path=log_path,
+        ws=os.path.join(base, "projects", "server_workspace"),
+    )
     deadline = time.time() + 30
     while time.time() < deadline:
         if proc.poll() is not None:
@@ -200,9 +222,26 @@ class SafeJoinUnitTests(unittest.TestCase):
 
     def test_rejects_unsafe_paths(self):
         sj = self.mod.safe_join
-        for bad in ("", ".", "./", "..", "../x", "sub/../../x", "..\\x", "sub\\..\\..\\x", "/etc/passwd",
-                    "\\windows\\x", "C:/x", "C:\\x", "c:x", "\\\\server\\share\\x", "//server/share/x",
-                    "a\x00b", None, 123):
+        for bad in (
+            "",
+            ".",
+            "./",
+            "..",
+            "../x",
+            "sub/../../x",
+            "..\\x",
+            "sub\\..\\..\\x",
+            "/etc/passwd",
+            "\\windows\\x",
+            "C:/x",
+            "C:\\x",
+            "c:x",
+            "\\\\server\\share\\x",
+            "//server/share/x",
+            "a\x00b",
+            None,
+            123,
+        ):
             self.assertIsNone(sj(self.base, bad), f"accepted unsafe path {bad!r}")
 
     def test_rejects_symlink_escape(self):
@@ -215,7 +254,7 @@ class SafeJoinUnitTests(unittest.TestCase):
 
     def test_offline_rewriter_unit(self):
         html = (
-            '<html><head>'
+            "<html><head>"
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono" rel="stylesheet">'
             '<style>@import url("https://fonts.googleapis.com/css?family=Open+Sans");body{color:red}</style>'
@@ -241,13 +280,27 @@ class SafeJoinUnitTests(unittest.TestCase):
         m = self.mod
         self.assertEqual(m.validate_dashboard_url("http://127.0.0.1:5050/"), "http://127.0.0.1:5050")
         self.assertEqual(m.validate_dashboard_url("http://localhost:8000"), "http://localhost:8000")
-        for bad in ("https://127.0.0.1:5050", "http://evil.com:5050", "http://127.0.0.1:5050/x", "javascript:alert(1)",
-                    "http://127.0.0.1", "http://127.0.0.1:99999", '"><script>'):
+        for bad in (
+            "https://127.0.0.1:5050",
+            "http://evil.com:5050",
+            "http://127.0.0.1:5050/x",
+            "javascript:alert(1)",
+            "http://127.0.0.1",
+            "http://127.0.0.1:99999",
+            '"><script>',
+        ):
             self.assertIsNone(m.validate_dashboard_url(bad), bad)
         self.assertTrue(m.validate_loopback_browser_url("http://127.0.0.1:5050/dashboard"))
         self.assertTrue(m.validate_loopback_browser_url("https://localhost/"))
-        for bad in ("file:///etc/passwd", "http://evil.com/", "http://127.0.0.1:5050@evil.com/", "javascript:alert(1)",
-                    "ftp://127.0.0.1/", "http://user:pw@127.0.0.1/", "http://0.0.0.0:5050/"):
+        for bad in (
+            "file:///etc/passwd",
+            "http://evil.com/",
+            "http://127.0.0.1:5050@evil.com/",
+            "javascript:alert(1)",
+            "ftp://127.0.0.1/",
+            "http://user:pw@127.0.0.1/",
+            "http://0.0.0.0:5050/",
+        ):
             self.assertIsNone(m.validate_loopback_browser_url(bad), bad)
 
 
@@ -278,18 +331,27 @@ class BridgeSecurityTests(unittest.TestCase):
         self.assertEqual(request("GET", "/sim/health", token=False, host=f"[::1]:{port}")[0], 200)
 
     def test_no_cors_headers(self):
-        status, hdrs, _ = request("OPTIONS", "/sim/server/set_main_py", token=False,
-                                  headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+        status, hdrs, _ = request(
+            "OPTIONS",
+            "/sim/server/set_main_py",
+            token=False,
+            headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
+        )
         self.assertEqual(status, 204)
         self.assertFalse(any(k.startswith("access-control-") for k in hdrs), hdrs)
-        for method, path, body in (("GET", "/sim/health", None), ("GET", "/sim/server/workspace", None),
-                                   ("POST", "/sim/server/workspace", {"files": []}), ("GET", "/", None)):
+        for method, path, body in (
+            ("GET", "/sim/health", None),
+            ("GET", "/sim/server/workspace", None),
+            ("POST", "/sim/server/workspace", {"files": []}),
+            ("GET", "/", None),
+        ):
             _s, hdrs, _ = request(method, path, body, headers={"Origin": "https://evil.example"})
             self.assertFalse(any(k.startswith("access-control-") for k in hdrs), (path, hdrs))
 
     def test_text_plain_post_415(self):
-        status, _h, body = jreq("POST", "/sim/server/set_main_py",
-                                json.dumps({"main_py": "../plain_escape.py", "py_content": "x=1"}), ctype="text/plain")
+        status, _h, body = jreq(
+            "POST", "/sim/server/set_main_py", json.dumps({"main_py": "../plain_escape.py", "py_content": "x=1"}), ctype="text/plain"
+        )
         self.assertEqual(status, 415)
         self.assertFalse(os.path.exists(os.path.join(_STATE["base"], "plain_escape.py")))
         status, _h, _b = jreq("POST", "/sim/server/workspace", json.dumps({"files": []}), ctype="application/x-www-form-urlencoded")
@@ -322,9 +384,16 @@ class BridgeSecurityTests(unittest.TestCase):
         s, h, b = request("GET", "/assets/vendor/chartjs/chart.umd.js", token=False)
         self.assertEqual(s, 200)
         self.assertTrue(h.get("content-type", "").startswith("application/javascript"))
-        for path in ("/src/../simide_bridge.py", "/src/../../secret.txt", "/assets/..%2f..%2fsecret.txt",
-                     "/qa/%2e%2e/%2e%2e/secret.txt", "/src/..%5c..%5csecret.txt", "/assets/%2fetc%2fpasswd",
-                     "/src/C:%5cWindows%5cwin.ini", "/qa/..;/secret.txt"):
+        for path in (
+            "/src/../simide_bridge.py",
+            "/src/../../secret.txt",
+            "/assets/..%2f..%2fsecret.txt",
+            "/qa/%2e%2e/%2e%2e/secret.txt",
+            "/src/..%5c..%5csecret.txt",
+            "/assets/%2fetc%2fpasswd",
+            "/src/C:%5cWindows%5cwin.ini",
+            "/qa/..;/secret.txt",
+        ):
             s, _h, b = request("GET", path, token=False)
             self.assertNotEqual(s, 200, path)
             self.assertNotIn(SECRET_MARKER.encode(), b, path)
@@ -353,8 +422,14 @@ class BridgeSecurityTests(unittest.TestCase):
         self.assertEqual(body, {"suite": "smoke", "passed": 3, "failed": 0})
 
     def test_open_browser_rejects_non_loopback(self):
-        for url in ("file:///etc/passwd", "http://evil.example/", "http://127.0.0.1:5050@evil.example/",
-                    "javascript:alert(1)", "ftp://127.0.0.1/x", "http://0.0.0.0:5050/"):
+        for url in (
+            "file:///etc/passwd",
+            "http://evil.example/",
+            "http://127.0.0.1:5050@evil.example/",
+            "javascript:alert(1)",
+            "ftp://127.0.0.1/x",
+            "http://0.0.0.0:5050/",
+        ):
             status, _h, body = jreq("POST", "/sim/open_browser", {"url": url, "port": 5050})
             self.assertEqual(status, 400, url)
             self.assertEqual(body.get("status"), "error")
@@ -377,8 +452,16 @@ class BridgeSecurityTests(unittest.TestCase):
 
 class SchematicTreeStateTests(unittest.TestCase):
     def test_schematic_tree_roundtrip_and_sanitising(self):
-        good = {"version": 7, "page_numbering": "node", "groups": [{"id": "grp_1", "name": "Ground <b>Tank</b>" + "x" * 100, "expanded": False, "children": ["node_a", "bad id!", "../x"]}],
-                "root": ["grp_1", "node_b", "../evil", 5], "open": {"node_a": True, "grp:grp_1": False, "k" * 200: True}, "extra": {"x": 1}}
+        good = {
+            "version": 7,
+            "page_numbering": "node",
+            "groups": [
+                {"id": "grp_1", "name": "Ground <b>Tank</b>" + "x" * 100, "expanded": False, "children": ["node_a", "bad id!", "../x"]}
+            ],
+            "root": ["grp_1", "node_b", "../evil", 5],
+            "open": {"node_a": True, "grp:grp_1": False, "k" * 200: True},
+            "extra": {"x": 1},
+        }
         status, _h, data = jreq("POST", "/sim/tree/save_state", {"schematic_tree": good})
         self.assertEqual(status, 200)
         tree = data["schematic_tree"]
@@ -410,7 +493,9 @@ class SchematicTreeStateTests(unittest.TestCase):
         self.assertEqual(status, 400)
         status, _h, _d = jreq("POST", "/sim/tree/save_state", {"schematic_tree": {}}, token=False)
         self.assertEqual(status, 401)
-        status, _h, data = jreq("POST", "/sim/tree/save_state", {"schematic_tree": {"groups": [{"id": "grp_dup"}, {"id": "grp_dup"}, {"id": "nogrp"}]}})
+        status, _h, data = jreq(
+            "POST", "/sim/tree/save_state", {"schematic_tree": {"groups": [{"id": "grp_dup"}, {"id": "grp_dup"}, {"id": "nogrp"}]}}
+        )
         self.assertEqual([g["id"] for g in data["schematic_tree"]["groups"]], ["grp_dup"], "duplicate / malformed group ids dropped")
 
 
@@ -440,13 +525,54 @@ class TitleBlockStateTests(unittest.TestCase):
 
 class TitleBlockTemplateTests(unittest.TestCase):
     def test_template_roundtrip_and_sanitising(self):
-        tpl = {"w": 9999, "h": 40, "attributes": [{"key": "approved_by", "label": "Approved <b>by</b>"}, {"key": "project", "label": "dup builtin"}, {"key": "Bad Key"}],
-               "items": [
-                   {"id": "frame", "type": "rect", "x": -5, "y": 0, "w": 9999, "h": 40, "lw": 9},
-                   {"id": "frame", "type": "text", "x": 10, "y": 5, "w": 50, "h": 8, "text": "<script>x</script>", "size": 99, "align": "middle", "valign": "top", "color": "red"},
-                   {"id": "a1", "type": "attr", "x": 20, "y": 10, "w": 40, "h": 8, "key": "approved_by", "align": "right", "valign": "bottom", "bold": 1},
-                   {"id": "a2", "type": "attr", "key": "../etc"}, {"type": "circle"}, "junk"]}
-        status, _h, data = jreq("POST", "/sim/tree/save_state", {"title_block_template": tpl, "title_block": {"project": "P", "extra": {"approved_by": "QA <x>", "Bad": "y", "nested": {"a": 1}}}})
+        tpl = {
+            "w": 9999,
+            "h": 40,
+            "attributes": [
+                {"key": "approved_by", "label": "Approved <b>by</b>"},
+                {"key": "project", "label": "dup builtin"},
+                {"key": "Bad Key"},
+            ],
+            "items": [
+                {"id": "frame", "type": "rect", "x": -5, "y": 0, "w": 9999, "h": 40, "lw": 9},
+                {
+                    "id": "frame",
+                    "type": "text",
+                    "x": 10,
+                    "y": 5,
+                    "w": 50,
+                    "h": 8,
+                    "text": "<script>x</script>",
+                    "size": 99,
+                    "align": "middle",
+                    "valign": "top",
+                    "color": "red",
+                },
+                {
+                    "id": "a1",
+                    "type": "attr",
+                    "x": 20,
+                    "y": 10,
+                    "w": 40,
+                    "h": 8,
+                    "key": "approved_by",
+                    "align": "right",
+                    "valign": "bottom",
+                    "bold": 1,
+                },
+                {"id": "a2", "type": "attr", "key": "../etc"},
+                {"type": "circle"},
+                "junk",
+            ],
+        }
+        status, _h, data = jreq(
+            "POST",
+            "/sim/tree/save_state",
+            {
+                "title_block_template": tpl,
+                "title_block": {"project": "P", "extra": {"approved_by": "QA <x>", "Bad": "y", "nested": {"a": 1}}},
+            },
+        )
         self.assertEqual(status, 200)
         t = data["title_block_template"]
         self.assertEqual((t["w"], t["h"]), (400, 40))
@@ -470,9 +596,15 @@ class TitleBlockTemplateTests(unittest.TestCase):
 
 
 class TitleBlockLibraryTests(unittest.TestCase):
-    TPL = {"w": 150, "h": 25, "items": [{"id": "r", "type": "rect", "x": 0, "y": 0, "w": 150, "h": 25},
-                                         {"id": "t", "type": "text", "x": 0, "y": 0, "w": 150, "h": 25, "text": "<b>Lib</b>", "align": "center"}],
-           "attributes": [{"key": "customer", "label": "Customer"}]}
+    TPL = {
+        "w": 150,
+        "h": 25,
+        "items": [
+            {"id": "r", "type": "rect", "x": 0, "y": 0, "w": 150, "h": 25},
+            {"id": "t", "type": "text", "x": 0, "y": 0, "w": 150, "h": 25, "text": "<b>Lib</b>", "align": "center"},
+        ],
+        "attributes": [{"key": "customer", "label": "Customer"}],
+    }
 
     def test_save_list_get_overwrite_delete(self):
         status, _h, data = jreq("POST", "/sim/title_blocks/save", {"name": "QA Plant / A3 (v1)", "template": self.TPL})
@@ -480,11 +612,15 @@ class TitleBlockLibraryTests(unittest.TestCase):
         self.assertEqual(data["file"], "QA_Plant_A3_v1.json", "name -> safe file name")
         status, _h, data = jreq("POST", "/sim/title_blocks/save", {"name": "QA Plant / A3 (v1)", "template": self.TPL})
         self.assertEqual(status, 409, "no silent overwrite")
-        status, _h, data = jreq("POST", "/sim/title_blocks/save", {"name": "QA Plant / A3 (v1)", "template": dict(self.TPL, h=30), "overwrite": True})
+        status, _h, data = jreq(
+            "POST", "/sim/title_blocks/save", {"name": "QA Plant / A3 (v1)", "template": dict(self.TPL, h=30), "overwrite": True}
+        )
         self.assertEqual(status, 200)
         status, _h, data = jreq("GET", "/sim/title_blocks")
         entry = [t for t in data["templates"] if t["file"] == "QA_Plant_A3_v1.json"][0]
-        self.assertEqual((entry["name"], entry["w"], entry["h"], entry["items"], entry["attributes"]), ("QA Plant / A3 (v1)", 150, 30, 2, 1))
+        self.assertEqual(
+            (entry["name"], entry["w"], entry["h"], entry["items"], entry["attributes"]), ("QA Plant / A3 (v1)", 150, 30, 2, 1)
+        )
         status, _h, data = jreq("GET", "/sim/title_blocks/get?file=QA_Plant_A3_v1.json")
         self.assertEqual(status, 200)
         self.assertEqual(data["template"]["items"][1]["text"], "bLib/b", "stored sanitised")
@@ -595,14 +731,16 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         before = open(path, encoding="utf-8").read()
         bridge_mod = _load_bridge_module()
         real = bridge_mod.os.replace
+
         def boom(src, dst):
             if dst == path:
                 raise OSError("disk full")
             return real(src, dst)
+
         bridge_mod.os.replace = boom
         try:
             with self.assertRaises(OSError):
-                bridge_mod._write_text_safely(path, "{\"parts\": [], \"connections\": []}", backups=False)
+                bridge_mod._write_text_safely(path, '{"parts": [], "connections": []}', backups=False)
         finally:
             bridge_mod.os.replace = real
         self.assertEqual(open(path, encoding="utf-8").read(), before, "original intact after a failed write")
@@ -624,7 +762,11 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
 
 class SheetFormatTests(unittest.TestCase):
     def test_cover_sanitised_and_returned(self):
-        status, _h, data = jreq("POST", "/sim/tree/save_state", {"cover": {"supply": "3/N/PE AC 400 V <b>", "frequency": "50 Hz", "evil": "x", "notes": "n" * 300}})
+        status, _h, data = jreq(
+            "POST",
+            "/sim/tree/save_state",
+            {"cover": {"supply": "3/N/PE AC 400 V <b>", "frequency": "50 Hz", "evil": "x", "notes": "n" * 300}},
+        )
         self.assertEqual(status, 200)
         self.assertEqual(data["cover"]["supply"], "3/N/PE AC 400 V b")
         self.assertNotIn("evil", data["cover"])
@@ -635,7 +777,18 @@ class SheetFormatTests(unittest.TestCase):
         self.assertEqual(status, 400)
 
     def test_abbreviations_sanitised_and_returned(self):
-        status, _h, data = jreq("POST", "/sim/tree/save_state", {"abbreviations": [{"abbr": "TR<A>", "meaning": "Transfer <pump> A"}, {"abbr": "tra", "meaning": "dup"}, {"abbr": "", "meaning": "x"}, "bad"]})
+        status, _h, data = jreq(
+            "POST",
+            "/sim/tree/save_state",
+            {
+                "abbreviations": [
+                    {"abbr": "TR<A>", "meaning": "Transfer <pump> A"},
+                    {"abbr": "tra", "meaning": "dup"},
+                    {"abbr": "", "meaning": "x"},
+                    "bad",
+                ]
+            },
+        )
         self.assertEqual((status, data["abbreviations"]), (200, [{"abbr": "TRA", "meaning": "Transfer pump A"}]))
         status, _h, data = jreq("GET", "/sim/tree/state")
         self.assertEqual(data.get("abbreviations"), [{"abbr": "TRA", "meaning": "Transfer pump A"}])  # sent back on load
@@ -697,16 +850,20 @@ class ServerTabContractTests(unittest.TestCase):
         self.assertTrue(body.get("message"))
 
     def test_c_workspace_sync_traversal_and_hidden(self):
-        status, _h, body = jreq("POST", "/sim/server/workspace", {
-            "folders": ["../outside_dir", "okdir"],
-            "files": [
-                {"path": "../escape.txt", "content": "x"},
-                {"path": "..\\escape2.txt", "content": "x"},
-                {"path": "/tmp/simide_abs_escape.txt", "content": "x"},
-                {"path": ".simide/server_state.json", "content": json.dumps({"main_py": "hijack.py"})},
-                {"path": "okdir/ok.txt", "content": "fine"},
-            ],
-        })
+        status, _h, body = jreq(
+            "POST",
+            "/sim/server/workspace",
+            {
+                "folders": ["../outside_dir", "okdir"],
+                "files": [
+                    {"path": "../escape.txt", "content": "x"},
+                    {"path": "..\\escape2.txt", "content": "x"},
+                    {"path": "/tmp/simide_abs_escape.txt", "content": "x"},
+                    {"path": ".simide/server_state.json", "content": json.dumps({"main_py": "hijack.py"})},
+                    {"path": "okdir/ok.txt", "content": "fine"},
+                ],
+            },
+        )
         self.assertEqual(status, 200)
         self.assertGreaterEqual(len(body.get("rejected", [])), 5)
         self.assertFalse(os.path.exists(os.path.join(_STATE["base"], "escape.txt")))
@@ -715,7 +872,9 @@ class ServerTabContractTests(unittest.TestCase):
         self.assertNotEqual(body.get("main_py"), "hijack.py")
 
     def test_d_main_py_persistence_roundtrip(self):
-        status, _h, body = jreq("POST", "/sim/server/set_main_py", {"main_py": "app/main.py", "py_content": "print('main')\n", "entry_route": "/home"})
+        status, _h, body = jreq(
+            "POST", "/sim/server/set_main_py", {"main_py": "app/main.py", "py_content": "print('main')\n", "entry_route": "/home"}
+        )
         self.assertEqual(status, 200, body)
         self.assertEqual(body["main_py"], "app/main.py")
         self.assertIn("kept_existing", body)
@@ -734,8 +893,11 @@ class ServerTabContractTests(unittest.TestCase):
         self.assertTrue(all("mtime" in f for f in ws["files"]))
 
         # Workspace sync ignores main_py; entry_route may change
-        jreq("POST", "/sim/server/workspace", {"main_py": "other.py", "entry_route": "/dash", "port": 5050,
-                                                "files": [{"path": "other.py", "content": "print('other')\n"}]})
+        jreq(
+            "POST",
+            "/sim/server/workspace",
+            {"main_py": "other.py", "entry_route": "/dash", "port": 5050, "files": [{"path": "other.py", "content": "print('other')\n"}]},
+        )
         status, _h, ws = jreq("GET", "/sim/server/workspace")
         self.assertEqual(ws["main_py"], "app/main.py")
         self.assertEqual(ws["entry_route"], "/dash")
@@ -854,20 +1016,15 @@ class ServerTabContractTests(unittest.TestCase):
             '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-x" crossorigin="anonymous"></script>'
             "</head><body>dash ok</body></html>"
         )
-        py = (
-            "from flask import Flask\n"
-            "app = Flask(__name__)\n"
-            f"PAGE = {page!r}\n"
-            "@app.route('/')\n"
-            "def index():\n"
-            "    return PAGE\n"
-        )
+        py = f"from flask import Flask\napp = Flask(__name__)\nPAGE = {page!r}\n@app.route('/')\ndef index():\n    return PAGE\n"
         status, _h, body = jreq("POST", "/sim/server/set_main_py", {"main_py": "dash/app.py", "py_content": py})
         self.assertEqual(status, 200, body)
         with open(self.ws("dash", "app.py"), encoding="utf-8") as fh:
             disk_before = fh.read()
         dport = _free_port()
-        status, _h, body = jreq("POST", "/sim/dashboard/start", {"port": dport, "entry_route": "/", "open_terminal": False, "open_browser": False})
+        status, _h, body = jreq(
+            "POST", "/sim/dashboard/start", {"port": dport, "entry_route": "/", "open_terminal": False, "open_browser": False}
+        )
         self.assertEqual(status, 200, body)
         self.assertTrue(body["dashboard_running"])
         try:
@@ -914,7 +1071,6 @@ def _listening_on_non_loopback(port):
         return s.connect_ex((lan_ip, port)) == 0
 
 
-
 class TestClusterProfileUniversalA5(unittest.TestCase):
     """Paket A5: cluster profile externalised from simide_bridge.py; neutral empty when absent."""
 
@@ -947,7 +1103,6 @@ class TestClusterProfileUniversalA5(unittest.TestCase):
         self.assertEqual(hmap.get("esp32ground.local"), 18081)
 
 
-
 class TestExternalProjectFolderAProj(unittest.TestCase):
     """Paket A-PROJ: create & open external project folders outside SIMIDE_BASE_DIR."""
 
@@ -960,12 +1115,16 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
 
         ext_parent = tempfile.mkdtemp(prefix="simide_ext_parent_")
         try:
-            status, _, created_b = request("POST", "/sim/project/create", {
-                "parent_dir": ext_parent,
-                "folder_name": "MyPumpPlant",
-                "project_name": "My Pump Plant",
-                "template": "blank",
-            })
+            status, _, created_b = request(
+                "POST",
+                "/sim/project/create",
+                {
+                    "parent_dir": ext_parent,
+                    "folder_name": "MyPumpPlant",
+                    "project_name": "My Pump Plant",
+                    "template": "blank",
+                },
+            )
             self.assertEqual(status, 200, created_b)
             created = json.loads(created_b)
             ext_dir = created["active_project_dir"]
@@ -987,17 +1146,20 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
             self.assertTrue(any(d["name"] == "MyPumpPlant" and d["is_simide_project"] for d in br["dirs"]))
 
             # Verify invalid folder name is rejected
-            status, _, bad = request("POST", "/sim/project/create", {
-                "parent_dir": ext_parent,
-                "folder_name": "../escape",
-                "template": "blank",
-            })
+            status, _, bad = request(
+                "POST",
+                "/sim/project/create",
+                {
+                    "parent_dir": ext_parent,
+                    "folder_name": "../escape",
+                    "template": "blank",
+                },
+            )
             self.assertEqual(status, 400)
         finally:
             # Always switch bridge back to original workspace so other tests stay isolated
             request("POST", "/sim/project/open", {"path": orig_dir})
             shutil.rmtree(ext_parent, ignore_errors=True)
-
 
     def test_external_project_saves_stay_in_project_and_open_needs_a_project_folder(self):
         """Permintaan 48: save_disk_file / scenarios follow the ACTIVE project; Open never alters a plain folder."""
@@ -1006,14 +1168,20 @@ class TestExternalProjectFolderAProj(unittest.TestCase):
         ext_parent = tempfile.mkdtemp(prefix="simide_ext_parent_")
         plain = tempfile.mkdtemp(prefix="simide_plain_")
         try:
-            status, _, created_b = request("POST", "/sim/project/create", {"parent_dir": ext_parent, "folder_name": "SavePlant", "template": "blank"})
+            status, _, created_b = request(
+                "POST", "/sim/project/create", {"parent_dir": ext_parent, "folder_name": "SavePlant", "template": "blank"}
+            )
             self.assertEqual(status, 200, created_b)
             ext_dir = json.loads(created_b)["active_project_dir"]
             rel = "projects/node_main/scenarios/p48_check.json"
             status, _, saved_b = request("POST", "/sim/save_disk_file", {"rel_path": rel, "content": {"name": "p48"}})
             self.assertEqual(status, 200, saved_b)
-            self.assertTrue(os.path.isfile(os.path.join(ext_dir, "node_main", "scenarios", "p48_check.json")), "saved inside the external project")
-            self.assertFalse(os.path.isfile(os.path.join(orig_dir, "node_main", "scenarios", "p48_check.json")), "nothing written to the default project")
+            self.assertTrue(
+                os.path.isfile(os.path.join(ext_dir, "node_main", "scenarios", "p48_check.json")), "saved inside the external project"
+            )
+            self.assertFalse(
+                os.path.isfile(os.path.join(orig_dir, "node_main", "scenarios", "p48_check.json")), "nothing written to the default project"
+            )
             status, _, sc_b = request("GET", "/sim/project/scenarios?folder=node_main")
             self.assertEqual(status, 200)
             self.assertEqual([f["name"] for f in json.loads(sc_b)["files"]], ["p48_check.json"])
@@ -1090,9 +1258,11 @@ class TestServerBacklog(unittest.TestCase):
         src = BRIDGE_SOURCE_TEXT()
         self.assertIn("ThreadingHTTPServer.request_queue_size = 128", src)
         import concurrent.futures
+
         def get(_):
             status, _h, _b = request("GET", "/sim/health", token=False)
             return status
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=40) as ex:
             codes = list(ex.map(get, range(80)))
         self.assertEqual(codes.count(200), 80)
@@ -1107,11 +1277,13 @@ class TitleBlockStripTest(unittest.TestCase):
         tpl["fit"] = "x"
         self.assertNotIn("fit", bridge._sanitize_title_block_template(tpl))
 
+
 class TocModeTest(unittest.TestCase):
     def test_save_state_toc_mode_source(self):
         """Permintaan 76: the bridge stores the project-wide table-of-contents mode (system | project)."""
         src = BRIDGE_SOURCE_TEXT()
         self.assertIn('tree["toc_mode"] = "project" if data["toc_mode"] == "project" else "system"', src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,38 @@
+# SimIDE CI (P161 FND-2): static QA gate + Node/Python unit tests on every push and pull request.
+# Runtime (browser) suites run locally until FND-3 makes them headless.
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SIMIDE_DEVTOOLS: ${{ runner.temp }}/devtools
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Install pinned developer tools
+        run: python3 tools/setup_devtools.py
+      - name: Secret scan
+        run: python3 tools/secret_scan.py
+      - name: Static QA gate (lint, types, format, coverage, docs, unit tests)
+        # exit 2 = all static checks green, runtime suites not run (expected here)
+        run: |
+          set +e
+          node run_full_simide_qa.js --static-only
+          code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi

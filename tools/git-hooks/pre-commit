@@ -1,0 +1,8 @@
+#!/bin/sh
+# SimIDE pre-commit hook (P161 FND-4). Installed by python3 tools/setup_devtools.py (git config core.hooksPath tools/git-hooks).
+# Fast local checks only; CI runs the full static QA gate. Skip in an emergency with: git commit --no-verify
+set -e
+cd "$(git rev-parse --show-toplevel)"
+python3 tools/secret_scan.py --staged
+node tools/format.js
+node tools/lint.js

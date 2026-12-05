@@ -2,7 +2,10 @@
 // SimIDE — BLE virtual peripheral (src/04d): payload fields start from the firmware's own initial values
 // (#define, globals, enum members) instead of zeros (Permintaan 130). Run: node tests_js/test_ble_initial_values.js
 "use strict";
-const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
+const fs = require("fs"),
+  path = require("path"),
+  vm = require("vm"),
+  assert = require("assert");
 const ROOT = path.resolve(__dirname, "..");
 const ctx = { window: { addEventListener() {} }, console, TextEncoder, TextDecoder };
 vm.createContext(ctx);
@@ -33,10 +36,22 @@ void sendStatus() {
 }
 `;
 const p = W.simideBleProfileFromIno(INO);
-const dflt = fn => Object.fromEntries(p.formats.find(f => f.fn === fn).fields.filter(f => f.spec).map(f => [f.key, f.dflt]));
-assert.deepStrictEqual(JSON.parse(JSON.stringify(dflt("sendParams"))), { fon: 450, idm: 5, oi: 500, rs: 1 }, "params defaults (x: function call stays unknown)");
+const dflt = (fn) =>
+  Object.fromEntries(
+    p.formats
+      .find((f) => f.fn === fn)
+      .fields.filter((f) => f.spec)
+      .map((f) => [f.key, f.dflt]),
+  );
+assert.deepStrictEqual(
+  JSON.parse(JSON.stringify(dflt("sendParams"))),
+  { fon: 450, idm: 5, oi: 500, rs: 1 },
+  "params defaults (x: function call stays unknown)",
+);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(dflt("sendStatus"))), { st: 0, fan: 0 });
 assert.strictEqual(W.simideBleInitialValueOf("ST_IDLE", INO), 7);
 // never evaluates code: calls, member access and unknown names are rejected
-["process.exit(1)", "evil()", "a.b", "unknownVar * 2", "constructor"].forEach(e => assert.strictEqual(W.simideBleInitialValueOf(e, INO), null, e));
+["process.exit(1)", "evil()", "a.b", "unknownVar * 2", "constructor"].forEach((e) =>
+  assert.strictEqual(W.simideBleInitialValueOf(e, INO), null, e),
+);
 console.log("test_ble_initial_values: 4 checks passed");

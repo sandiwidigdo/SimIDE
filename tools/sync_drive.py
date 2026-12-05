@@ -2,6 +2,7 @@
 """Copy files changed in the git work copy (BASE..HEAD, minus projects/) into the Drive folder.
 Protocol: refuse when the Drive file differs from the BASE blob (someone else changed it), archive the old Drive file to
 logs_sim_archive/_prev_<tag>_<flat name>, atomic replace, sha256 check. Usage: sync_drive.py <work> <drive> <tag> <base> [--apply]"""
+
 import hashlib, os, shutil, subprocess, sys
 
 work, drive, tag, base = sys.argv[1:5]

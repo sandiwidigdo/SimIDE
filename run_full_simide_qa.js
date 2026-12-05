@@ -31,18 +31,24 @@ const crypto = require("crypto");
 const { spawnSync, spawn } = require("child_process");
 
 const ROOT = __dirname;
-const ARGS = Object.fromEntries(process.argv.slice(2).map((a) => {
-  const m = a.match(/^--([^=]+)(?:=(.*))?$/);
-  return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true];
-}));
+const ARGS = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+    return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true];
+  }),
+);
 const PY = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
 const results = [];
-const C = process.stdout.isTTY ? { g: "\x1b[32m", r: "\x1b[31m", y: "\x1b[33m", d: "\x1b[2m", x: "\x1b[0m" } : { g: "", r: "", y: "", d: "", x: "" };
+const C = process.stdout.isTTY
+  ? { g: "\x1b[32m", r: "\x1b[31m", y: "\x1b[33m", d: "\x1b[2m", x: "\x1b[0m" }
+  : { g: "", r: "", y: "", d: "", x: "" };
 
 function record(id, name, status, details) {
   results.push({ id, name, status, details: details || "" });
   const col = status === "PASS" ? C.g : status === "FAIL" ? C.r : C.y;
-  console.log(`  ${col}${status.padEnd(4)}${C.x} ${id} ${name}${details ? C.d + " — " + String(details).split("\n")[0].slice(0, 220) + C.x : ""}`);
+  console.log(
+    `  ${col}${status.padEnd(4)}${C.x} ${id} ${name}${details ? C.d + " — " + String(details).split("\n")[0].slice(0, 220) + C.x : ""}`,
+  );
 }
 function check(id, name, fn) {
   try {
@@ -56,12 +62,35 @@ function check(id, name, fn) {
 }
 const read0 = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 // P140: simide_bridge.py runs bridge_parts/*.py in its namespace, so source checks read the bridge as one text.
-const BRIDGE_PARTS = () => { const d = path.join(ROOT, "bridge_parts"); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".py")).sort().map((f) => "bridge_parts/" + f) : []; };
-const SRC03B_PARTS = ["src/03b2_board_svgs_and_iec_symbols.js", "src/03b3_part_visual_builder.js", "src/03b5_part_renderers_boards_io.js", "src/03b6_part_renderers_power_panels.js", "src/03b4_part_render_api_and_live_canvas.js"]; // P142 MOD-3
+const BRIDGE_PARTS = () => {
+  const d = path.join(ROOT, "bridge_parts");
+  return fs.existsSync(d)
+    ? fs
+        .readdirSync(d)
+        .filter((f) => f.endsWith(".py"))
+        .sort()
+        .map((f) => "bridge_parts/" + f)
+    : [];
+};
+const SRC03B_PARTS = [
+  "src/03b2_board_svgs_and_iec_symbols.js",
+  "src/03b3_part_visual_builder.js",
+  "src/03b5_part_renderers_boards_io.js",
+  "src/03b6_part_renderers_power_panels.js",
+  "src/03b4_part_render_api_and_live_canvas.js",
+]; // P142 MOD-3
 const SRC05_PARTS = ["src/05b_project_tree_sidebar.js", "src/05c_server_workspace_dashboard.js"]; // P143 MOD-4
-const read = (rel) => rel === "src/05_project_tree_and_node_bundle.js" ? [read0(rel)].concat(SRC05_PARTS.filter((f) => fs.existsSync(path.join(ROOT, f))).map(read0)).join("\n") : rel === "simide_bridge.py" ? [read0(rel)].concat(BRIDGE_PARTS().map(read0)).join("\n") : rel === "src/03b_canvas_part_renderers.js" ? [read0(rel)].concat(SRC03B_PARTS.filter((f) => fs.existsSync(path.join(ROOT, f))).map(read0)).join("\n") : read0(rel);
+const read = (rel) =>
+  rel === "src/05_project_tree_and_node_bundle.js"
+    ? [read0(rel)].concat(SRC05_PARTS.filter((f) => fs.existsSync(path.join(ROOT, f))).map(read0)).join("\n")
+    : rel === "simide_bridge.py"
+      ? [read0(rel)].concat(BRIDGE_PARTS().map(read0)).join("\n")
+      : rel === "src/03b_canvas_part_renderers.js"
+        ? [read0(rel)].concat(SRC03B_PARTS.filter((f) => fs.existsSync(path.join(ROOT, f))).map(read0)).join("\n")
+        : read0(rel);
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
-const run = (cmd, args, opts) => spawnSync(cmd, args, Object.assign({ cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }, opts || {}));
+const run = (cmd, args, opts) =>
+  spawnSync(cmd, args, Object.assign({ cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }, opts || {}));
 
 function htmlModules() {
   const html = read("simide_studio_modular.html");
@@ -73,16 +102,24 @@ function htmlModules() {
 }
 function stripJsComments(src) {
   // Good enough for scanning: drops /* */ blocks and // line comments that are not inside quotes.
-  return src.replace(/\/\*[\s\S]*?\*\//g, " ").split("\n").map((l) => {
-    let inS = null;
-    for (let i = 0; i < l.length; i++) {
-      const ch = l[i];
-      if (inS) { if (ch === "\\") i++; else if (ch === inS) inS = null; continue; }
-      if (ch === '"' || ch === "'" || ch === "`") inS = ch;
-      else if (ch === "/" && l[i + 1] === "/") return l.slice(0, i);
-    }
-    return l;
-  }).join("\n");
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .split("\n")
+    .map((l) => {
+      let inS = null;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (inS) {
+          if (ch === "\\") i++;
+          else if (ch === inS) inS = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === "`") inS = ch;
+        else if (ch === "/" && l[i + 1] === "/") return l.slice(0, i);
+      }
+      return l;
+    })
+    .join("\n");
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -94,18 +131,41 @@ function staticSuites() {
   const jsMods = mods.filter((m) => m.rel.endsWith(".js"));
 
   check("S1.1", "node --check on every src module, QA and JS tests", () => {
-    const files = jsMods.map((m) => m.rel)
+    const files = jsMods
+      .map((m) => m.rel)
       .concat(["run_full_simide_qa.js"])
-      .concat(exists("qa") ? fs.readdirSync(path.join(ROOT, "qa")).filter((f) => f.endsWith(".js")).map((f) => "qa/" + f) : [])
-      .concat(exists("tests_js") ? fs.readdirSync(path.join(ROOT, "tests_js")).filter((f) => f.endsWith(".js")).map((f) => "tests_js/" + f) : []);
+      .concat(
+        exists("qa")
+          ? fs
+              .readdirSync(path.join(ROOT, "qa"))
+              .filter((f) => f.endsWith(".js"))
+              .map((f) => "qa/" + f)
+          : [],
+      )
+      .concat(
+        exists("tests_js")
+          ? fs
+              .readdirSync(path.join(ROOT, "tests_js"))
+              .filter((f) => f.endsWith(".js"))
+              .map((f) => "tests_js/" + f)
+          : [],
+      );
     const bad = files.filter((f) => run(process.execPath, ["--check", f]).status !== 0);
     return bad.length ? `syntax errors: ${bad.join(", ")}` : true;
   });
   check("S1.2", "python py_compile (bridge, desktop, bundler, tests)", () => {
-    const files = ["simide_bridge.py", "simide_desktop.py", "build_simide_bundle.py"].concat(BRIDGE_PARTS())
-      .concat(exists("tests") ? fs.readdirSync(path.join(ROOT, "tests")).filter((f) => f.endsWith(".py")).map((f) => "tests/" + f) : []);
+    const files = ["simide_bridge.py", "simide_desktop.py", "build_simide_bundle.py"].concat(BRIDGE_PARTS()).concat(
+      exists("tests")
+        ? fs
+            .readdirSync(path.join(ROOT, "tests"))
+            .filter((f) => f.endsWith(".py"))
+            .map((f) => "tests/" + f)
+        : [],
+    );
     // compile() in memory: unlike py_compile it never writes __pycache__ into the (Drive-synced) project
-    const bad = files.filter((f) => run(PY, ["-c", "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')", f]).status !== 0);
+    const bad = files.filter(
+      (f) => run(PY, ["-c", "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')", f]).status !== 0,
+    );
     return bad.length ? `compile errors: ${bad.join(", ")}` : true;
   });
   check("S1.3", "no raw '</script' inside any JS module (bundle safety)", () => {
@@ -113,7 +173,10 @@ function staticSuites() {
     return bad.length ? bad.join(", ") : true;
   });
   check("S1.4", "every src/*.js on disk is loaded by the HTML and all share one ?v= cache-buster", () => {
-    const onDisk = fs.readdirSync(path.join(ROOT, "src")).filter((f) => f.endsWith(".js")).map((f) => "src/" + f);
+    const onDisk = fs
+      .readdirSync(path.join(ROOT, "src"))
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => "src/" + f);
     const loaded = new Set(jsMods.map((m) => m.rel));
     const orphan = onDisk.filter((f) => !loaded.has(f));
     const versions = new Set(mods.map((m) => m.v));
@@ -121,7 +184,9 @@ function staticSuites() {
     if (versions.size !== 1 || versions.has("")) return `cache-busters differ or missing: ${[...versions].join(" | ")}`;
     return true;
   });
-  check("S1.5", "src/00_simide_core_utils.js is loaded before every other module", () => jsMods.length && jsMods[0].rel === "src/00_simide_core_utils.js" ? true : `first module is ${jsMods[0] && jsMods[0].rel}`);
+  check("S1.5", "src/00_simide_core_utils.js is loaded before every other module", () =>
+    jsMods.length && jsMods[0].rel === "src/00_simide_core_utils.js" ? true : `first module is ${jsMods[0] && jsMods[0].rel}`,
+  );
 
   check("S2.1", "bundler builds a fresh single-file bundle (temp output)", () => {
     const out = path.join(os.tmpdir(), `simide_bundle_qa_${process.pid}.html`);
@@ -136,208 +201,516 @@ function staticSuites() {
   });
   check("S2.3", "launcher never deletes the bundle", () => {
     const src = read("simide_desktop.py");
-    return /os\.remove\(\s*legacy_html\s*\)/.test(src) || /simide_studio\.html[^\n]*\n[^\n]*os\.remove/.test(src) ? "simide_desktop.py still removes simide_studio.html" : true;
+    return /os\.remove\(\s*legacy_html\s*\)/.test(src) || /simide_studio\.html[^\n]*\n[^\n]*os\.remove/.test(src)
+      ? "simide_desktop.py still removes simide_studio.html"
+      : true;
   });
 
-  check("S2.4", "universal: no sample-project title block defaults in core code (project / drawn by / revision come from the project title block)", () => {
-    const hits = ["src/05_project_tree_and_node_bundle.js", "src/06_cad_paper_layout_and_custom_parts.js", "src/03g_schematic_pages_eplan.js"]
-      .filter((rel) => /SMART FACTORY WATER|Sandi Widigdo|["']Rev 4\.0["']/.test(read(rel)));
-    return hits.length ? `sample defaults in: ${hits.join(", ")}` : true;
-  });
+  check(
+    "S2.4",
+    "universal: no sample-project title block defaults in core code (project / drawn by / revision come from the project title block)",
+    () => {
+      const hits = [
+        "src/05_project_tree_and_node_bundle.js",
+        "src/06_cad_paper_layout_and_custom_parts.js",
+        "src/03g_schematic_pages_eplan.js",
+      ].filter((rel) => /SMART FACTORY WATER|Sandi Widigdo|["']Rev 4\.0["']/.test(read(rel)));
+      return hits.length ? `sample defaults in: ${hits.join(", ")}` : true;
+    },
+  );
 
-  check("S2.5", "offline: every Wokwi element drawn in the Wiring view has an offline SVG — behaviour is tested at runtime by R23.1 (Wiring draws every part, Wokwi elements fall back to offline SVG) and R29.2 (no empty <wokwi-*>); P148 CLEAN-5 replaced the source-text scan", () => {
-    const qa = read("qa/simide_runtime_suites.js");
-    const miss = ["R23.1", "R29.2"].filter(id => qa.indexOf('suite("' + id + '"') === -1);
-    return miss.length ? "runtime suites missing: " + miss.join(", ") : true;
-  });
-  check("S2.7", "macOS desktop window: the native SimIDE.app (WKWebView) has a transparent full-size title bar, a simideWindow drag/zoom handler and pushes traffic-light metrics; the page's Row 1 handles them (Permintaan 59)", () => {
-    const py = read("simide_desktop.py"), js = read("src/05_project_tree_and_node_bundle.js");
-    const need = [[py, "NSWindowStyleMaskFullSizeContentView"], [py, "setTitlebarAppearsTransparent:YES"], [py, "setTitleVisibility:NSWindowTitleHidden"],
-      [py, 'addScriptMessageHandler:self name:@"simideWindow"'], [py, "performWindowDragWithEvent"], [py, "pushTitlebarMetrics"], [py, "simideNativeTitlebar"],
-      [js, "window.simideNativeTitlebar = function"], [js, 'messageHandlers.simideWindow'], [js, "metrics.fullscreen"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.9", "Row 1 quick-access buttons use desktop-toolbar sizing: 32x28 px buttons, 18 px icons, 8 px gap, 38 px row that native title-bar metrics never shrink (Permintaan 62)", () => {
-    const html = read("simide_studio_modular.html"), js = read("src/05_project_tree_and_node_bundle.js");
-    const a = html.indexOf('id="simideQuickAccessBar"'), seg = html.slice(a, html.indexOf("Center Draggable Active Project Title", a));
-    const bad = [];
-    if (!/id="simideQuickAccessBar" class="[^"]*gap-2/.test(html)) bad.push("gap-2");
-    if ((seg.match(/w-\[32px\] h-\[28px\]/g) || []).length !== 7) bad.push("7 buttons 32x28 (New, Open, Save, Undo, Redo, Select, Pan — P110)");
-    if ((seg.match(/<svg width="18" height="18" viewBox="0 0 24 24"/g) || []).length !== 7) bad.push("7 icons 18px");
-    if (!/id="simideMenuBarRow1" class="[^"]*h-\[38px\]/.test(html)) bad.push("row 38px");
-    if (js.indexOf("Math.max(38, Math.round(th))") === -1) bad.push("min row height on macOS");
-    return bad.length ? "wrong: " + bad.join(", ") : true;
-  });
-  check("S2.12", "UI language: every user-visible string is English, EPLAN register (docs/UI_STYLE_RULES.md §5; tools/ui_language_scan.js) (Permintaan 126)", () => {
-    const hits = require("./tools/ui_language_scan.js").scan();
-    return hits.length ? `${hits.length} Indonesian UI string(s): ` + hits.slice(0, 6).map(h => `${h.file}:${h.line} "${h.text.slice(0, 50)}"`).join(" | ") : true;
-  });
-  check("S2.13", "offline CSS: every Tailwind arbitrary class used by the UI (z-[…], text-[…], min-w-[…], hover:bg-[…] …) is defined in src/01_offline_tailwind.css — an undefined class silently does nothing, e.g. a dialog without z-index hides behind the editor (tools/css_class_audit.js; docs/UI_UX_RULES.md; Permintaan 126/127)", () => {
-    const bad = require("./tools/css_class_audit.js").scan();
-    return bad.length ? bad.length + " undefined class(es): " + bad.slice(0, 8).map(b => b.cls + " (" + b.where[0] + ")").join(", ") : true;
-  });
-  check("S2.14", "project open: sidebar shows 'Loading project…' until the active project's tree arrives (no built-in / previous cards), Browse uses the native OS folder dialog (/sim/fs/pick_folder) with the in-app browser only as fallback, no extra reload delay (Permintaan 128)", () => {
-    const js5 = read("src/05_project_tree_and_node_bundle.js"), js6 = read("src/06_cad_paper_layout_and_custom_parts.js"), css = read("src/01_offline_tailwind.css"), py = read("simide_bridge.py");
-    const need = [[js6, 'classList.add("simide-tree-loading")'], [js6, 'classList.remove("simide-tree-loading")'], [css, "#projectTreeSidebar.simide-tree-loading::after"],
-      [js5, "/sim/fs/pick_folder"], [py, '"/sim/fs/pick_folder"']];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    if (/setTimeout\(function \(\) \{ location\.reload\(\); \}, 350\)/.test(js5)) miss.push("350 ms reload delay is back");
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_native_folder_picker.py
-    ["tests/test_native_folder_picker.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.15", "PROJ-FILE-1: a project opens from its <Name>.sim project file (format simide-project v1, index of the project), native .sim file dialog, recents keep the file, and .sim files opened from Finder / Explorer reach the running window (open_request queue; macOS document type + openURLs, Windows HKCU association) (Permintaan 129)", () => {
-    const py = read("simide_bridge.py"), dk = read("simide_desktop.py"), js5 = read("src/05_project_tree_and_node_bundle.js"), html = read("simide_studio_modular.html");
-    const need = [[py, '"/sim/fs/pick_project_file"'], [py, '"/sim/project/open_request"'], [dk, "<string>sim</string>"], [dk, "LSItemContentTypes"], [dk, "openURLs:(NSArray<NSURL *> *)urls"], [dk, "def register_windows_file_association"], [dk, '"--open-project"'], [dk, "def queue_open_project_request"],
-      [js5, "window.simidePmPickProjectFile"], [js5, "/sim/project/open_request"], [html, "Project File (.sim)"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_project_file.py
-    ["tests/test_project_file.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.16", "BLE dashboard: the Server ▶ / ⋮ floating buttons are hidden while it runs (they covered the dashboard header / Connect), and payload fields start from the firmware's initial values instead of zeros (tests_js/test_ble_initial_values.js) (Permintaan 130)", () => {
-    const js5 = read("src/05_project_tree_and_node_bundle.js"), js4d = read("src/04d_ble_virtual.js");
-    const need = [[js5, 'getElementById("serverFloatingControls")?.classList.toggle("hidden", !!on)']];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests_js/test_ble_initial_values.js
-    ["tests_js/test_ble_initial_values.js"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.17", "Start Simulation: compile status is kept in the project (<project>/.simide/compile_status.json, key = sha256(board, file, code)) and reused for unchanged firmware — /sim/compile no longer forces a rebuild; Verify forces one; a progress panel with elapsed / estimated time shows while a real compile runs (Permintaan 131)", () => {
-    const py = read("simide_bridge.py"), js5 = read("src/05_project_tree_and_node_bundle.js"), css = read("src/01_offline_tailwind.css");
-    const need = [[py, "force_recompile=bool(data.get(\"force\"))"], [js5, "simStartProgressBegin"], [js5, "force: !!options.force"], [js5, "verifyActiveInoCode({ silentSuccessToast: false, force: true })"], [css, ".simide-sim-progress"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    if (/force_recompile=True\)/.test(py)) miss.push("a forced rebuild on every /sim/compile is back");
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_compile_status.py
-    ["tests/test_compile_status.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.25", "Dot speed follows the estimated current (EveryCircuit style): part draw from its own parameters (currentA / current_mA / powerW + volt) or a typical figure per type and state, supply / 0 V conductors carry the sum of everything downstream (KCL, bucks convert by voltage at 90 %), speed is logarithmic in mA, wires without current show no dots, power labels show the current (Permintaan 139)", () => {
-    const js = read("src/04e_live_circuit_fx.js");
-    const miss = ["function paramMa", "function partDrawMa", "function powerCurrents", "animationDuration", "m.mA < 0.05", "data-ma"].filter(k => js.indexOf(k) === -1);
-    // P148 CLEAN-5: dot speed vs. current is tested at runtime by R33.1 (window.simideFxSpeedOf)
-    if (read("qa/simide_runtime_suites.js").indexOf('suite("R33.1"') === -1) miss.push("runtime suite R33.1 missing");
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.24", "Current dots flow steadily one way (EveryCircuit style): overlay wire / dot paths are persistent elements keyed by conductor, and every dot animation is anchored to the document clock (startTime 0) so canvas re-renders never restart it; one dot spacing per animation cycle (Permintaan 138)", () => {
-    const js = read("src/04e_live_circuit_fx.js"), css = read("src/01_offline_tailwind.css");
-    const miss = [[js, 'data-fx'], [js, "an.startTime = 0"], [css, "stroke-dasharray: 0.1 15.9"], [css, "stroke-dashoffset: -16"]].filter(([x, k]) => x.indexOf(k) === -1).map(([, k]) => k);
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.23", "Live FX on real projects: rail-named supply pins (VOUT_5V, V5_MCU …) are supplies, power / 0 V conductors carry current from the upstream source (adapter > buck > terminal > MCU) whenever the circuit runs, relay COM follows the closed contact (NO on / NC off), bus lines between modules are drawn as data, MCU pins the firmware never sets up are marked 'not used by firmware' (Permintaan 137)", () => {
-    const js = read("src/04e_live_circuit_fx.js");
-    const miss = ["const isSupplyPin", "const powerRank", "const BUS_RE", 'wired("NC")', "not used by firmware"].filter(k => js.indexOf(k) === -1);
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.22", "EMU-AVR8JS: avr8js (MIT) vendored offline in assets/vendor/avr8js with VENDOR.json; /sim/avr/hex compiles the real .hex; src/04f runs ATmega2560 / ATmega328P binaries in a Web Worker (Mega vectors, USART0-3, TWI RTC, pull-ups, echo sensors); the Settings engine selector picks Firmware twin or AVR emulator, the emulator is the automatic fallback for AVR, and the old synthesized avr8 program never runs next to real firmware (Permintaan 136)", () => {
-    const js = read("src/04f_avr_emulator.js"), js4e = read("src/04e_live_circuit_fx.js"), js4 = read("src/04_json_sync_and_firmware_sim.js"), py = read("simide_bridge.py"), html = read("simide_studio_modular.html");
-    const need = [[js, "new Worker(url)"], [js, "driven.has(pin)"],
-      [js4e, "function startEmulator"], [js4e, "function routeUart"], [js4e, 'simState.simEngine === "avr8js"'], [js4, "!realFirmwareRuns"], [py, '"/sim/avr/hex"'],
-      [html, "assets/vendor/avr8js/avr8js.js"], [html, "src/04f_avr_emulator.js?v="], [html, "<span>AVR emulator</span>"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    ["assets/vendor/avr8js/avr8js.js", "assets/vendor/avr8js/LICENSE", "assets/vendor/avr8js/VENDOR.json", "tests_js/test_avr_emulator.js", "tests_js/fixtures/avr_mega_selftest.hex"].forEach(f => { if (!fs.existsSync(path.join(ROOT, f))) miss.push(f); });
-    if (/AST Source|Behavioral Telemetry Bridge|QEMU esp32c3 \(RISC-V/.test(js4 + html)) miss.push("old synthesized-engine status labels are back");
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests_js/test_avr_emulator.js, tests/test_avr_hex.py
-    ["tests_js/test_avr_emulator.js", "tests/test_avr_hex.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.21", "TWIN-ALL: one firmware twin per MCU of the node (main + companion), bridge keeps many twins and routes UART bytes between linked ports, links made from ports opened at the same baud, WiFi / WebServer / HTTPClient / mDNS / ESP-IDF shims stay on this computer (LAN names → 127.0.0.1, public hosts refused), real pure-software Arduino libraries compiled from the user's library folder (Permintaan 135)", () => {
-    const js = read("src/04e_live_circuit_fx.js"), py = read("simide_bridge.py");
-    const need = [[js, "function nodeTwinPlan"], [js, "function autoLink"], [js, '"/sim/hostfw/link"'], [js, 'id: "*", since'], [py, '"/sim/hostfw/link"'], [py, "def _hostfw_find_library"], [py, "SIMIDE_TWIN_INDEX"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    ["WiFi.h", "WebServer.h", "HTTPClient.h", "ESPmDNS.h", "esp_wifi.h", "esp_mac.h", "esp_system.h"].forEach(f => { if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f); });
-    const wifi = fs.existsSync(path.join(ROOT, "assets", "hostsim", "WiFi.h")) ? read("assets/hostsim/WiFi.h") : "";
-    if (wifi.indexOf("simide_is_lan_host") === -1 || wifi.indexOf("net_blocked") === -1) miss.push("WiFi.h must keep traffic on this computer (LAN redirect + public block)");
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_host_firmware_twin.py
-    ["tests/test_host_firmware_twin.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.20", "Firmware twin is universal across boards: shims for Wire, U8g2/U8x8 (display text → Canvas OLED), RTClib, EEPROM, avr/wdt, avr/pgmspace, board A-pins (Mega / Uno / ESP32 / C3), Serial1-3, pulseIn fed by Canvas ultrasonic sensors; switch-to-0 V contacts read LOW when ON; the Canvas effects fall back to the behavioural pin states when no twin runs (Permintaan 134)", () => {
-    const js = read("src/04e_live_circuit_fx.js"), py = read("simide_bridge.py"), ard = read("assets/hostsim/Arduino.h");
-    const need = [[js, "function mcuPinNum"], [js, "function levelSource"], [js, "function switchLevel"], [js, "LEGACY_BTN_PIN"], [js, 'e.ev === "display"'], [js, "Math.round(cm * 58)"],
-      [py, "def _hostfw_generated_header"], [py, "def _hostfw_board_define"], [py, "os.walk(HOSTSIM_DIR)"], [ard, "SIMIDE_BOARD_AVR_MEGA"], [ard, "extern HardwareSerial Serial3;"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    ["Wire.h", "U8g2lib.h", "U8x8lib.h", "RTClib.h", "EEPROM.h", "avr/wdt.h", "avr/pgmspace.h"].forEach(f => { if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.19", "Live circuit effects: ▶ Start Simulation runs the shared firmware twin (src/04e window.simideTwin, owners canvas / ble), its GPIO outputs drive relay / MOSFET / fan / LED / generated operator panel attrs (restored on stop), and the Canvas overlay #simideLiveFx shows conductor voltage colours, moving current dots and live pin labels in Wiring + Schematic (Permintaan 133)", () => {
-    const js = read("src/04e_live_circuit_fx.js"), js4 = read("src/04_json_sync_and_firmware_sim.js"), js3b = read("src/03b_canvas_part_renderers.js"), css = read("src/01_offline_tailwind.css"), html = read("simide_studio_modular.html"), py = read("simide_bridge.py");
-    const need = [[js, "window.simideTwin = {"], [js, 'owner: "canvas"'], [js, "function computePartStates"], [js, "function wireModel"], [js, 'g.id = "simideLiveFx"'], [js, "simide-fx-flow"], [js, "window.simideGenericPanelHtml"],
-      [js, "restore: nothing the twin wrote is saved"], [js4, "window.simideTwinApplyPartAttrs(schem)"], [js3b, "window.simideGenericPanelHtml(part)"], [js3b, 'part.attrs?.fwTwin === "1" ? part.attrs.running'],
-      [css, "@keyframes simide-fx-flow"], [css, ".schem-part.simide-fx-active"], [html, "src/04e_live_circuit_fx.js?v="], [py, "reuse: bool = False"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.18", "BLE dashboard runs the real firmware logic: the node .ino is built for this computer against assets/hostsim shims (firmware twin, /sim/hostfw/*), dashboard writes reach the firmware onWrite callback, firmware notifies reach the dashboard, Canvas inputs feed digitalRead / DS18B20; behavioral auto-ack only as fallback (Permintaan 132)", () => {
-    const py = read("simide_bridge.py"), js = read("src/04d_ble_virtual.js"), js5 = read("src/05_project_tree_and_node_bundle.js");
-    const need = [[py, '"/sim/hostfw/start"'], [py, '"/sim/hostfw/events"'], [py, '"/sim/hostfw/stop"'], [py, "--preprocess"],
-      [js, "twinStart(firmware, opts)"], [js, '"W " + String(uuid'], [js, 'T().stop("ble")'], [js5, "P132: firmware twin"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    ["Arduino.h", "BLEDevice.h", "Preferences.h", "DallasTemperature.h", "OneWire.h", "esp_task_wdt.h", "simide_host_main.cpp"].forEach(f => { if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f); });
-    // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_host_firmware_twin.py
-    ["tests/test_host_firmware_twin.py"].forEach(t => { if (!exists(t)) miss.push("behaviour test missing: " + t); });
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.10", "canvas never takes a native selection: -webkit-user-select on every select-none rule and the whole #schematicViewport (WebKit / macOS app), selectstart / dragstart blocked, Esc clears the selection (Permintaan 66)", () => {
-    const css = read("src/01_offline_tailwind.css"), js = read("src/03d_canvas_component_popovers.js");
-    const bad = [];
-    if (/(^|[^-\w])user-select:\s*none;/.test(css.replace(/-webkit-user-select:\s*none;\s*user-select:\s*none;/g, ""))) bad.push("unprefixed user-select:none in CSS");
-    if (!/#schematicViewport, #schematicViewport \* \{ -webkit-user-select: none;/.test(css)) bad.push("#schematicViewport rule");
-    ["\"selectstart\"", "\"dragstart\"", "removeAllRanges", "e.key === \"Escape\""].forEach(k => { if (js.indexOf(k) === -1) bad.push(k); });
-    return bad.length ? "missing: " + bad.join(", ") : true;
-  });
-  check("S2.8", "launchers install Python automatically (Windows: x64 Python, never win-arm64, winget / python.org; macOS: Homebrew / python.org) and the Windows window keeps its native frame with Row 1 as title bar (drag + double-click) (Permintaan 60)", () => {
-    const bat = read("start_simide.bat"), cmd = read("start_simide.command"), py = read("simide_desktop.py"), js = read("src/05_project_tree_and_node_bundle.js");
-    const need = [[bat, "PY_OK_CODE"], [bat, "win-arm64"], [bat, "winget install -e --id Python.Python.3.12"], [bat, "python-3.12.10-amd64.exe"], [bat, ":refresh_user_path"],
-      [cmd, "find_python"], [cmd, "brew"], [cmd, "python-3.12.10-macos11.pkg"],
-      [py, "def window_start_drag"], [py, "SC_DRAGMOVE"], [py, "class SimideTitlebarHook : NativeWindow"], [py, "Marshal.ReadInt32(m.LParam, 4)"],
-      [py, "_start_windows_maximize_watch"], [py, "0xF020"], [py, "PostMessageW(hwnd, 0x0010"], [py, "SIMIDE_WEBVIEW_RETRY"], [py, "simide_desktop.log"],
-      [js, "windows-pywebview"], [js, "api.window_start_drag"]];
-    const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
-    // the window procedure must never run Python (GIL / Invoke deadlock = "Not Responding", Permintaan 60)
-    if (/GWLP_WNDPROC|SetWindowLongPtrW?\b[^\n]*-4/.test(py)) miss.push("Python WNDPROC subclass (GWLP_WNDPROC) is back — use the C# hook");
-    if (bat.indexOf("\r\n") === -1) miss.push("start_simide.bat must use CRLF line endings");
-    return miss.length ? "missing: " + miss.join(", ") : true;
-  });
-  check("S2.6", "universal bridge (Paket A5): no sample cluster constants in simide_bridge.py, profile externalised & main_py starts empty", () => {
-    const py = read("simide_bridge.py");
-    const codeNoComments = py.split("\n").map((l) => l.replace(/#.*$/, "")).join("\n");
-    const bad = [];
-    [
-      "mega1_groundtank", "mega2_toren_lantai5", "Dashboard_V13_",
-      "esp32ground", "esp32toren", "esp32devkit.local", "esp32extflow.local",
-      "GROUND_TANK", "TOREN_LANTAI_5", "TOREN_SOFTENER", "TOREN_TOILET_DK",
-      "SOFTENER_RO_OUTLET_EXT", "_make_softener_node",
-      "Esp32_C3_Groundtank", "Esp32_Devkit_V1_Toren"
-    ].forEach((tok) => {
-      if (codeNoComments.includes(tok)) bad.push(`hardcoded ${tok}`);
-    });
-    if (!/def\s+load_cluster_profile\s*\(/.test(py)) bad.push("load_cluster_profile() missing");
-    if (!/state\s*=\s*\{"main_py":\s*"",\s*"entry_route":\s*""\}/.test(py)) bad.push("default main_py is not empty string");
-    if (!exists("assets/examples/groundtank/cluster_profile.json")) bad.push("assets/examples/groundtank/cluster_profile.json missing");
-    else {
-      const prof = JSON.parse(read("assets/examples/groundtank/cluster_profile.json"));
-      if (!prof.node_port_map || !prof.pin_macro_to_role || !prof.initial_nodes) bad.push("cluster_profile.json incomplete");
-    }
-    return bad.length ? bad.join("; ") : true;
-  });
+  check(
+    "S2.5",
+    "offline: every Wokwi element drawn in the Wiring view has an offline SVG — behaviour is tested at runtime by R23.1 (Wiring draws every part, Wokwi elements fall back to offline SVG) and R29.2 (no empty <wokwi-*>); P148 CLEAN-5 replaced the source-text scan",
+    () => {
+      const qa = read("qa/simide_runtime_suites.js");
+      const miss = ["R23.1", "R29.2"].filter((id) => qa.indexOf('suite("' + id + '"') === -1);
+      return miss.length ? "runtime suites missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.7",
+    "macOS desktop window: the native SimIDE.app (WKWebView) has a transparent full-size title bar, a simideWindow drag/zoom handler and pushes traffic-light metrics; the page's Row 1 handles them (Permintaan 59)",
+    () => {
+      const py = read("simide_desktop.py"),
+        js = read("src/05_project_tree_and_node_bundle.js");
+      const need = [
+        [py, "NSWindowStyleMaskFullSizeContentView"],
+        [py, "setTitlebarAppearsTransparent:YES"],
+        [py, "setTitleVisibility:NSWindowTitleHidden"],
+        [py, 'addScriptMessageHandler:self name:@"simideWindow"'],
+        [py, "performWindowDragWithEvent"],
+        [py, "pushTitlebarMetrics"],
+        [py, "simideNativeTitlebar"],
+        [js, "window.simideNativeTitlebar = function"],
+        [js, "messageHandlers.simideWindow"],
+        [js, "metrics.fullscreen"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.9",
+    "Row 1 quick-access buttons use desktop-toolbar sizing: 32x28 px buttons, 18 px icons, 8 px gap, 38 px row that native title-bar metrics never shrink (Permintaan 62)",
+    () => {
+      const html = read("simide_studio_modular.html"),
+        js = read("src/05_project_tree_and_node_bundle.js");
+      const a = html.indexOf('id="simideQuickAccessBar"'),
+        seg = html.slice(a, html.indexOf("Center Draggable Active Project Title", a));
+      const bad = [];
+      if (!/id="simideQuickAccessBar" class="[^"]*gap-2/.test(html)) bad.push("gap-2");
+      if ((seg.match(/w-\[32px\] h-\[28px\]/g) || []).length !== 7)
+        bad.push("7 buttons 32x28 (New, Open, Save, Undo, Redo, Select, Pan — P110)");
+      if ((seg.match(/<svg width="18" height="18" viewBox="0 0 24 24"/g) || []).length !== 7) bad.push("7 icons 18px");
+      if (!/id="simideMenuBarRow1" class="[^"]*h-\[38px\]/.test(html)) bad.push("row 38px");
+      if (js.indexOf("Math.max(38, Math.round(th))") === -1) bad.push("min row height on macOS");
+      return bad.length ? "wrong: " + bad.join(", ") : true;
+    },
+  );
+  check(
+    "S2.12",
+    "UI language: every user-visible string is English, EPLAN register (docs/UI_STYLE_RULES.md §5; tools/ui_language_scan.js) (Permintaan 126)",
+    () => {
+      const hits = require("./tools/ui_language_scan.js").scan();
+      return hits.length
+        ? `${hits.length} Indonesian UI string(s): ` +
+            hits
+              .slice(0, 6)
+              .map((h) => `${h.file}:${h.line} "${h.text.slice(0, 50)}"`)
+              .join(" | ")
+        : true;
+    },
+  );
+  check(
+    "S2.13",
+    "offline CSS: every Tailwind arbitrary class used by the UI (z-[…], text-[…], min-w-[…], hover:bg-[…] …) is defined in src/01_offline_tailwind.css — an undefined class silently does nothing, e.g. a dialog without z-index hides behind the editor (tools/css_class_audit.js; docs/UI_UX_RULES.md; Permintaan 126/127)",
+    () => {
+      const bad = require("./tools/css_class_audit.js").scan();
+      return bad.length
+        ? bad.length +
+            " undefined class(es): " +
+            bad
+              .slice(0, 8)
+              .map((b) => b.cls + " (" + b.where[0] + ")")
+              .join(", ")
+        : true;
+    },
+  );
+  check(
+    "S2.14",
+    "project open: sidebar shows 'Loading project…' until the active project's tree arrives (no built-in / previous cards), Browse uses the native OS folder dialog (/sim/fs/pick_folder) with the in-app browser only as fallback, no extra reload delay (Permintaan 128)",
+    () => {
+      const js5 = read("src/05_project_tree_and_node_bundle.js"),
+        js6 = read("src/06_cad_paper_layout_and_custom_parts.js"),
+        css = read("src/01_offline_tailwind.css"),
+        py = read("simide_bridge.py");
+      const need = [
+        [js6, 'classList.add("simide-tree-loading")'],
+        [js6, 'classList.remove("simide-tree-loading")'],
+        [css, "#projectTreeSidebar.simide-tree-loading::after"],
+        [js5, "/sim/fs/pick_folder"],
+        [py, '"/sim/fs/pick_folder"'],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      if (/setTimeout\(function \(\) \{ location\.reload\(\); \}, 350\)/.test(js5)) miss.push("350 ms reload delay is back");
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_native_folder_picker.py
+      ["tests/test_native_folder_picker.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.15",
+    "PROJ-FILE-1: a project opens from its <Name>.sim project file (format simide-project v1, index of the project), native .sim file dialog, recents keep the file, and .sim files opened from Finder / Explorer reach the running window (open_request queue; macOS document type + openURLs, Windows HKCU association) (Permintaan 129)",
+    () => {
+      const py = read("simide_bridge.py"),
+        dk = read("simide_desktop.py"),
+        js5 = read("src/05_project_tree_and_node_bundle.js"),
+        html = read("simide_studio_modular.html");
+      const need = [
+        [py, '"/sim/fs/pick_project_file"'],
+        [py, '"/sim/project/open_request"'],
+        [dk, "<string>sim</string>"],
+        [dk, "LSItemContentTypes"],
+        [dk, "openURLs:(NSArray<NSURL *> *)urls"],
+        [dk, "def register_windows_file_association"],
+        [dk, '"--open-project"'],
+        [dk, "def queue_open_project_request"],
+        [js5, "window.simidePmPickProjectFile"],
+        [js5, "/sim/project/open_request"],
+        [html, "Project File (.sim)"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_project_file.py
+      ["tests/test_project_file.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.16",
+    "BLE dashboard: the Server ▶ / ⋮ floating buttons are hidden while it runs (they covered the dashboard header / Connect), and payload fields start from the firmware's initial values instead of zeros (tests_js/test_ble_initial_values.js) (Permintaan 130)",
+    () => {
+      const js5 = read("src/05_project_tree_and_node_bundle.js"),
+        js4d = read("src/04d_ble_virtual.js");
+      const need = [[js5, 'getElementById("serverFloatingControls")?.classList.toggle("hidden", !!on)']];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests_js/test_ble_initial_values.js
+      ["tests_js/test_ble_initial_values.js"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.17",
+    "Start Simulation: compile status is kept in the project (<project>/.simide/compile_status.json, key = sha256(board, file, code)) and reused for unchanged firmware — /sim/compile no longer forces a rebuild; Verify forces one; a progress panel with elapsed / estimated time shows while a real compile runs (Permintaan 131)",
+    () => {
+      const py = read("simide_bridge.py"),
+        js5 = read("src/05_project_tree_and_node_bundle.js"),
+        css = read("src/01_offline_tailwind.css");
+      const need = [
+        [py, 'force_recompile=bool(data.get("force"))'],
+        [js5, "simStartProgressBegin"],
+        [js5, "force: !!options.force"],
+        [js5, "verifyActiveInoCode({ silentSuccessToast: false, force: true })"],
+        [css, ".simide-sim-progress"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      if (/force_recompile=True\)/.test(py)) miss.push("a forced rebuild on every /sim/compile is back");
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_compile_status.py
+      ["tests/test_compile_status.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.25",
+    "Dot speed follows the estimated current (EveryCircuit style): part draw from its own parameters (currentA / current_mA / powerW + volt) or a typical figure per type and state, supply / 0 V conductors carry the sum of everything downstream (KCL, bucks convert by voltage at 90 %), speed is logarithmic in mA, wires without current show no dots, power labels show the current (Permintaan 139)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js");
+      const miss = [
+        "function paramMa",
+        "function partDrawMa",
+        "function powerCurrents",
+        "animationDuration",
+        "m.mA < 0.05",
+        "data-ma",
+      ].filter((k) => js.indexOf(k) === -1);
+      // P148 CLEAN-5: dot speed vs. current is tested at runtime by R33.1 (window.simideFxSpeedOf)
+      if (read("qa/simide_runtime_suites.js").indexOf('suite("R33.1"') === -1) miss.push("runtime suite R33.1 missing");
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.24",
+    "Current dots flow steadily one way (EveryCircuit style): overlay wire / dot paths are persistent elements keyed by conductor, and every dot animation is anchored to the document clock (startTime 0) so canvas re-renders never restart it; one dot spacing per animation cycle (Permintaan 138)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js"),
+        css = read("src/01_offline_tailwind.css");
+      const miss = [
+        [js, "data-fx"],
+        [js, "an.startTime = 0"],
+        [css, "stroke-dasharray: 0.1 15.9"],
+        [css, "stroke-dashoffset: -16"],
+      ]
+        .filter(([x, k]) => x.indexOf(k) === -1)
+        .map(([, k]) => k);
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.23",
+    "Live FX on real projects: rail-named supply pins (VOUT_5V, V5_MCU …) are supplies, power / 0 V conductors carry current from the upstream source (adapter > buck > terminal > MCU) whenever the circuit runs, relay COM follows the closed contact (NO on / NC off), bus lines between modules are drawn as data, MCU pins the firmware never sets up are marked 'not used by firmware' (Permintaan 137)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js");
+      const miss = ["const isSupplyPin", "const powerRank", "const BUS_RE", 'wired("NC")', "not used by firmware"].filter(
+        (k) => js.indexOf(k) === -1,
+      );
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.22",
+    "EMU-AVR8JS: avr8js (MIT) vendored offline in assets/vendor/avr8js with VENDOR.json; /sim/avr/hex compiles the real .hex; src/04f runs ATmega2560 / ATmega328P binaries in a Web Worker (Mega vectors, USART0-3, TWI RTC, pull-ups, echo sensors); the Settings engine selector picks Firmware twin or AVR emulator, the emulator is the automatic fallback for AVR, and the old synthesized avr8 program never runs next to real firmware (Permintaan 136)",
+    () => {
+      const js = read("src/04f_avr_emulator.js"),
+        js4e = read("src/04e_live_circuit_fx.js"),
+        js4 = read("src/04_json_sync_and_firmware_sim.js"),
+        py = read("simide_bridge.py"),
+        html = read("simide_studio_modular.html");
+      const need = [
+        [js, "new Worker(url)"],
+        [js, "driven.has(pin)"],
+        [js4e, "function startEmulator"],
+        [js4e, "function routeUart"],
+        [js4e, 'simState.simEngine === "avr8js"'],
+        [js4, "!realFirmwareRuns"],
+        [py, '"/sim/avr/hex"'],
+        [html, "assets/vendor/avr8js/avr8js.js"],
+        [html, "src/04f_avr_emulator.js?v="],
+        [html, "<span>AVR emulator</span>"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      [
+        "assets/vendor/avr8js/avr8js.js",
+        "assets/vendor/avr8js/LICENSE",
+        "assets/vendor/avr8js/VENDOR.json",
+        "tests_js/test_avr_emulator.js",
+        "tests_js/fixtures/avr_mega_selftest.hex",
+      ].forEach((f) => {
+        if (!fs.existsSync(path.join(ROOT, f))) miss.push(f);
+      });
+      if (/AST Source|Behavioral Telemetry Bridge|QEMU esp32c3 \(RISC-V/.test(js4 + html))
+        miss.push("old synthesized-engine status labels are back");
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests_js/test_avr_emulator.js, tests/test_avr_hex.py
+      ["tests_js/test_avr_emulator.js", "tests/test_avr_hex.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.21",
+    "TWIN-ALL: one firmware twin per MCU of the node (main + companion), bridge keeps many twins and routes UART bytes between linked ports, links made from ports opened at the same baud, WiFi / WebServer / HTTPClient / mDNS / ESP-IDF shims stay on this computer (LAN names → 127.0.0.1, public hosts refused), real pure-software Arduino libraries compiled from the user's library folder (Permintaan 135)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js"),
+        py = read("simide_bridge.py");
+      const need = [
+        [js, "function nodeTwinPlan"],
+        [js, "function autoLink"],
+        [js, '"/sim/hostfw/link"'],
+        [js, 'id: "*", since'],
+        [py, '"/sim/hostfw/link"'],
+        [py, "def _hostfw_find_library"],
+        [py, "SIMIDE_TWIN_INDEX"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      ["WiFi.h", "WebServer.h", "HTTPClient.h", "ESPmDNS.h", "esp_wifi.h", "esp_mac.h", "esp_system.h"].forEach((f) => {
+        if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f);
+      });
+      const wifi = fs.existsSync(path.join(ROOT, "assets", "hostsim", "WiFi.h")) ? read("assets/hostsim/WiFi.h") : "";
+      if (wifi.indexOf("simide_is_lan_host") === -1 || wifi.indexOf("net_blocked") === -1)
+        miss.push("WiFi.h must keep traffic on this computer (LAN redirect + public block)");
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_host_firmware_twin.py
+      ["tests/test_host_firmware_twin.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.20",
+    "Firmware twin is universal across boards: shims for Wire, U8g2/U8x8 (display text → Canvas OLED), RTClib, EEPROM, avr/wdt, avr/pgmspace, board A-pins (Mega / Uno / ESP32 / C3), Serial1-3, pulseIn fed by Canvas ultrasonic sensors; switch-to-0 V contacts read LOW when ON; the Canvas effects fall back to the behavioural pin states when no twin runs (Permintaan 134)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js"),
+        py = read("simide_bridge.py"),
+        ard = read("assets/hostsim/Arduino.h");
+      const need = [
+        [js, "function mcuPinNum"],
+        [js, "function levelSource"],
+        [js, "function switchLevel"],
+        [js, "LEGACY_BTN_PIN"],
+        [js, 'e.ev === "display"'],
+        [js, "Math.round(cm * 58)"],
+        [py, "def _hostfw_generated_header"],
+        [py, "def _hostfw_board_define"],
+        [py, "os.walk(HOSTSIM_DIR)"],
+        [ard, "SIMIDE_BOARD_AVR_MEGA"],
+        [ard, "extern HardwareSerial Serial3;"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      ["Wire.h", "U8g2lib.h", "U8x8lib.h", "RTClib.h", "EEPROM.h", "avr/wdt.h", "avr/pgmspace.h"].forEach((f) => {
+        if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.19",
+    "Live circuit effects: ▶ Start Simulation runs the shared firmware twin (src/04e window.simideTwin, owners canvas / ble), its GPIO outputs drive relay / MOSFET / fan / LED / generated operator panel attrs (restored on stop), and the Canvas overlay #simideLiveFx shows conductor voltage colours, moving current dots and live pin labels in Wiring + Schematic (Permintaan 133)",
+    () => {
+      const js = read("src/04e_live_circuit_fx.js"),
+        js4 = read("src/04_json_sync_and_firmware_sim.js"),
+        js3b = read("src/03b_canvas_part_renderers.js"),
+        css = read("src/01_offline_tailwind.css"),
+        html = read("simide_studio_modular.html"),
+        py = read("simide_bridge.py");
+      const need = [
+        [js, "window.simideTwin = {"],
+        [js, 'owner: "canvas"'],
+        [js, "function computePartStates"],
+        [js, "function wireModel"],
+        [js, 'g.id = "simideLiveFx"'],
+        [js, "simide-fx-flow"],
+        [js, "window.simideGenericPanelHtml"],
+        [js, "restore: nothing the twin wrote is saved"],
+        [js4, "window.simideTwinApplyPartAttrs(schem)"],
+        [js3b, "window.simideGenericPanelHtml(part)"],
+        [js3b, 'part.attrs?.fwTwin === "1" ? part.attrs.running'],
+        [css, "@keyframes simide-fx-flow"],
+        [css, ".schem-part.simide-fx-active"],
+        [html, "src/04e_live_circuit_fx.js?v="],
+        [py, "reuse: bool = False"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.18",
+    "BLE dashboard runs the real firmware logic: the node .ino is built for this computer against assets/hostsim shims (firmware twin, /sim/hostfw/*), dashboard writes reach the firmware onWrite callback, firmware notifies reach the dashboard, Canvas inputs feed digitalRead / DS18B20; behavioral auto-ack only as fallback (Permintaan 132)",
+    () => {
+      const py = read("simide_bridge.py"),
+        js = read("src/04d_ble_virtual.js"),
+        js5 = read("src/05_project_tree_and_node_bundle.js");
+      const need = [
+        [py, '"/sim/hostfw/start"'],
+        [py, '"/sim/hostfw/events"'],
+        [py, '"/sim/hostfw/stop"'],
+        [py, "--preprocess"],
+        [js, "twinStart(firmware, opts)"],
+        [js, '"W " + String(uuid'],
+        [js, 'T().stop("ble")'],
+        [js5, "P132: firmware twin"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      ["Arduino.h", "BLEDevice.h", "Preferences.h", "DallasTemperature.h", "OneWire.h", "esp_task_wdt.h", "simide_host_main.cpp"].forEach(
+        (f) => {
+          if (!fs.existsSync(path.join(ROOT, "assets", "hostsim", f))) miss.push("assets/hostsim/" + f);
+        },
+      );
+      // P148 CLEAN-5: the removed source pins are covered by behaviour tests (run in U2/U3): tests/test_host_firmware_twin.py
+      ["tests/test_host_firmware_twin.py"].forEach((t) => {
+        if (!exists(t)) miss.push("behaviour test missing: " + t);
+      });
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.10",
+    "canvas never takes a native selection: -webkit-user-select on every select-none rule and the whole #schematicViewport (WebKit / macOS app), selectstart / dragstart blocked, Esc clears the selection (Permintaan 66)",
+    () => {
+      const css = read("src/01_offline_tailwind.css"),
+        js = read("src/03d_canvas_component_popovers.js");
+      const bad = [];
+      if (/(^|[^-\w])user-select:\s*none;/.test(css.replace(/-webkit-user-select:\s*none;\s*user-select:\s*none;/g, "")))
+        bad.push("unprefixed user-select:none in CSS");
+      if (!/#schematicViewport, #schematicViewport \* \{ -webkit-user-select: none;/.test(css)) bad.push("#schematicViewport rule");
+      ['"selectstart"', '"dragstart"', "removeAllRanges", 'e.key === "Escape"'].forEach((k) => {
+        if (js.indexOf(k) === -1) bad.push(k);
+      });
+      return bad.length ? "missing: " + bad.join(", ") : true;
+    },
+  );
+  check(
+    "S2.8",
+    "launchers install Python automatically (Windows: x64 Python, never win-arm64, winget / python.org; macOS: Homebrew / python.org) and the Windows window keeps its native frame with Row 1 as title bar (drag + double-click) (Permintaan 60)",
+    () => {
+      const bat = read("start_simide.bat"),
+        cmd = read("start_simide.command"),
+        py = read("simide_desktop.py"),
+        js = read("src/05_project_tree_and_node_bundle.js");
+      const need = [
+        [bat, "PY_OK_CODE"],
+        [bat, "win-arm64"],
+        [bat, "winget install -e --id Python.Python.3.12"],
+        [bat, "python-3.12.10-amd64.exe"],
+        [bat, ":refresh_user_path"],
+        [cmd, "find_python"],
+        [cmd, "brew"],
+        [cmd, "python-3.12.10-macos11.pkg"],
+        [py, "def window_start_drag"],
+        [py, "SC_DRAGMOVE"],
+        [py, "class SimideTitlebarHook : NativeWindow"],
+        [py, "Marshal.ReadInt32(m.LParam, 4)"],
+        [py, "_start_windows_maximize_watch"],
+        [py, "0xF020"],
+        [py, "PostMessageW(hwnd, 0x0010"],
+        [py, "SIMIDE_WEBVIEW_RETRY"],
+        [py, "simide_desktop.log"],
+        [js, "windows-pywebview"],
+        [js, "api.window_start_drag"],
+      ];
+      const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
+      // the window procedure must never run Python (GIL / Invoke deadlock = "Not Responding", Permintaan 60)
+      if (/GWLP_WNDPROC|SetWindowLongPtrW?\b[^\n]*-4/.test(py))
+        miss.push("Python WNDPROC subclass (GWLP_WNDPROC) is back — use the C# hook");
+      if (bat.indexOf("\r\n") === -1) miss.push("start_simide.bat must use CRLF line endings");
+      return miss.length ? "missing: " + miss.join(", ") : true;
+    },
+  );
+  check(
+    "S2.6",
+    "universal bridge (Paket A5): no sample cluster constants in simide_bridge.py, profile externalised & main_py starts empty",
+    () => {
+      const py = read("simide_bridge.py");
+      const codeNoComments = py
+        .split("\n")
+        .map((l) => l.replace(/#.*$/, ""))
+        .join("\n");
+      const bad = [];
+      [
+        "mega1_groundtank",
+        "mega2_toren_lantai5",
+        "Dashboard_V13_",
+        "esp32ground",
+        "esp32toren",
+        "esp32devkit.local",
+        "esp32extflow.local",
+        "GROUND_TANK",
+        "TOREN_LANTAI_5",
+        "TOREN_SOFTENER",
+        "TOREN_TOILET_DK",
+        "SOFTENER_RO_OUTLET_EXT",
+        "_make_softener_node",
+        "Esp32_C3_Groundtank",
+        "Esp32_Devkit_V1_Toren",
+      ].forEach((tok) => {
+        if (codeNoComments.includes(tok)) bad.push(`hardcoded ${tok}`);
+      });
+      if (!/def\s+load_cluster_profile\s*\(/.test(py)) bad.push("load_cluster_profile() missing");
+      if (!/state\s*=\s*\{"main_py":\s*"",\s*"entry_route":\s*""\}/.test(py)) bad.push("default main_py is not empty string");
+      if (!exists("assets/examples/groundtank/cluster_profile.json")) bad.push("assets/examples/groundtank/cluster_profile.json missing");
+      else {
+        const prof = JSON.parse(read("assets/examples/groundtank/cluster_profile.json"));
+        if (!prof.node_port_map || !prof.pin_macro_to_role || !prof.initial_nodes) bad.push("cluster_profile.json incomplete");
+      }
+      return bad.length ? bad.join("; ") : true;
+    },
+  );
 
-  check("S3.1", "core helpers exist in src/05 (normalizeRelPath, getFileIconByPath, appendServerConsole, syncServerWorkspaceToBridge)", () => {
-    const src = read("src/05_project_tree_and_node_bundle.js");
-    const missing = ["normalizeRelPath", "getFileIconByPath", "appendServerConsole", "syncServerWorkspaceToBridge"]
-      .filter((n) => !new RegExp(`(?:async\\s+)?function\\s+${n}\\s*\\(`).test(src));
-    return missing.length ? `missing: ${missing.join(", ")}` : true;
-  });
-  check("S3.2", "main_py is assigned only by window.serverSetMainPy (clearing to \"\" allowed)", () => {
+  check(
+    "S3.1",
+    "core helpers exist in src/05 (normalizeRelPath, getFileIconByPath, appendServerConsole, syncServerWorkspaceToBridge)",
+    () => {
+      const src = read("src/05_project_tree_and_node_bundle.js");
+      const missing = ["normalizeRelPath", "getFileIconByPath", "appendServerConsole", "syncServerWorkspaceToBridge"].filter(
+        (n) => !new RegExp(`(?:async\\s+)?function\\s+${n}\\s*\\(`).test(src),
+      );
+      return missing.length ? `missing: ${missing.join(", ")}` : true;
+    },
+  );
+  check("S3.2", 'main_py is assigned only by window.serverSetMainPy (clearing to "" allowed)', () => {
     const offenders = [];
     for (const m of jsMods) {
       const src = read(m.rel);
       const setMainStart = src.search(/window\.serverSetMainPy\s*=\s*(?:async\s+)?function/);
       let setMainEnd = -1;
       if (setMainStart >= 0) {
-        let depth = 0, i = src.indexOf("{", setMainStart);
-        for (; i < src.length; i++) { if (src[i] === "{") depth++; else if (src[i] === "}") { depth--; if (depth === 0) break; } }
+        let depth = 0,
+          i = src.indexOf("{", setMainStart);
+        for (; i < src.length; i++) {
+          if (src[i] === "{") depth++;
+          else if (src[i] === "}") {
+            depth--;
+            if (depth === 0) break;
+          }
+        }
         setMainEnd = i;
       }
       const re = /\bmain_py\s*=(?!=)\s*([^;\n]*)/g;
@@ -350,7 +723,8 @@ function staticSuites() {
         // must carry the explicit marker "simide-main-py: mirror-bridge".
         const lineEnd = src.indexOf("\n", mm.index);
         const mirror = /simide-main-py:\s*mirror-bridge/.test(src.slice(mm.index, lineEnd < 0 ? undefined : lineEnd));
-        if (!inSetMain && !clearing && !mirror) offenders.push(`${m.rel}:${src.slice(0, mm.index).split("\n").length} main_py = ${rhs.slice(0, 50)}`);
+        if (!inSetMain && !clearing && !mirror)
+          offenders.push(`${m.rel}:${src.slice(0, mm.index).split("\n").length} main_py = ${rhs.slice(0, 50)}`);
       }
     }
     return offenders.length ? offenders.join(" ; ") : true;
@@ -367,7 +741,14 @@ function staticSuites() {
     const p = ".claude/skills/simide-engineering-guardrails/SKILL.md";
     if (!exists(p)) return `missing ${p}`;
     const s = read(p);
-    const need = ["main_py", "</script>", "?v=", "run_full_simide_qa.js", "logs_sim_archive", "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md"];
+    const need = [
+      "main_py",
+      "</script>",
+      "?v=",
+      "run_full_simide_qa.js",
+      "logs_sim_archive",
+      "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md",
+    ];
     const miss = need.filter((k) => !s.includes(k));
     return miss.length ? `skill lacks: ${miss.join(", ")}` : true;
   });
@@ -424,12 +805,38 @@ function staticSuites() {
   check("S5.3", "docs/SIMIDE_TASK_PROGRESS.md status date and batch range match the latest batch", () => {
     if (!exists("docs/SIMIDE_TASK_PROGRESS.md")) return "docs/SIMIDE_TASK_PROGRESS.md missing";
     const doc = read("docs/SIMIDE_TASK_PROGRESS.md");
-    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
-    const toNum = (d, mon, y) => (MON[mon.slice(0, 3).toLowerCase()] ? Number(y) * 10000 + MON[mon.slice(0, 3).toLowerCase()] * 100 + Number(d) : NaN);
-    const lastDate = (txt) => { const all = [...txt.matchAll(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/g)]; const m = all[all.length - 1]; return m ? toNum(m[1], m[2], m[3]) : NaN; };
+    const MON = {
+      jan: 1,
+      feb: 2,
+      mar: 3,
+      apr: 4,
+      mei: 5,
+      may: 5,
+      jun: 6,
+      jul: 7,
+      agu: 8,
+      agt: 8,
+      aug: 8,
+      sep: 9,
+      okt: 10,
+      oct: 10,
+      nov: 11,
+      des: 12,
+      dec: 12,
+    };
+    const toNum = (d, mon, y) =>
+      MON[mon.slice(0, 3).toLowerCase()] ? Number(y) * 10000 + MON[mon.slice(0, 3).toLowerCase()] * 100 + Number(d) : NaN;
+    const lastDate = (txt) => {
+      const all = [...txt.matchAll(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/g)];
+      const m = all[all.length - 1];
+      return m ? toNum(m[1], m[2], m[3]) : NaN;
+    };
     const head = doc.match(/Status Ringkasan Saat Ini \(([^)]*)\)/);
     if (!head) return "header 'Status Ringkasan Saat Ini (<tanggal>)' not found";
-    const batches = [...doc.matchAll(/\[DONE\] Batch (?:\d+ – Batch )?(\d+) \(([^)]*)\)/g)].map((m) => ({ n: Number(m[1]), d: lastDate(m[2]) }));
+    const batches = [...doc.matchAll(/\[DONE\] Batch (?:\d+ – Batch )?(\d+) \(([^)]*)\)/g)].map((m) => ({
+      n: Number(m[1]),
+      d: lastDate(m[2]),
+    }));
     if (!batches.length) return "no '[DONE] Batch N (<tanggal>)' lines found";
     const maxN = Math.max(...batches.map((b) => b.n));
     const maxD = Math.max(...batches.map((b) => b.d).filter((d) => !Number.isNaN(d)));
@@ -440,164 +847,392 @@ function staticSuites() {
     return problems.length ? problems.join("; ") : true;
   });
   // Summaries at the TOP of long documents drift when only the end is appended (Permintaan 34).
-  const htmlV = (() => { const m = read("simide_studio_modular.html").match(/src\/[^"']+\?v=([^"'&]+)/); return m ? m[1] : ""; })();
-  const qaStatus = (txt) => { const m = txt.match(/LULUS — (\d+) PASS · (\d+) FAIL · (\d+) WARN · (\d+) SKIP\*\*[^\n]*?cache-buster `([^`]+)`/); return m ? { pass: +m[1], fail: +m[2], v: m[5] } : null; };
+  const htmlV = (() => {
+    const m = read("simide_studio_modular.html").match(/src\/[^"']+\?v=([^"'&]+)/);
+    return m ? m[1] : "";
+  })();
+  const qaStatus = (txt) => {
+    const m = txt.match(/LULUS — (\d+) PASS · (\d+) FAIL · (\d+) WARN · (\d+) SKIP\*\*[^\n]*?cache-buster `([^`]+)`/);
+    return m ? { pass: +m[1], fail: +m[2], v: m[5] } : null;
+  };
   check("S5.7", "QA_AUDIT_REPORT.md top banner = latest QA result in docs/SIMIDE_TASK_PROGRESS.md and the current ?v= cache-buster", () => {
-    if (!exists("docs/QA_AUDIT_REPORT.md") || !exists("docs/SIMIDE_TASK_PROGRESS.md")) return "docs/QA_AUDIT_REPORT.md or docs/SIMIDE_TASK_PROGRESS.md missing";
+    if (!exists("docs/QA_AUDIT_REPORT.md") || !exists("docs/SIMIDE_TASK_PROGRESS.md"))
+      return "docs/QA_AUDIT_REPORT.md or docs/SIMIDE_TASK_PROGRESS.md missing";
     const report = read("docs/QA_AUDIT_REPORT.md");
     const banner = qaStatus(report.split("\n").slice(0, 8).join("\n"));
     const progress = qaStatus(read("docs/SIMIDE_TASK_PROGRESS.md"));
     if (!banner) return "no 'LULUS — N PASS · … cache-buster `v`' banner in the first lines of docs/QA_AUDIT_REPORT.md";
     if (!progress) return "no 'LULUS — N PASS · … cache-buster `v`' status in docs/SIMIDE_TASK_PROGRESS.md";
     const problems = [];
-    if (banner.pass !== progress.pass || banner.v !== progress.v) problems.push(`report banner says ${banner.pass} PASS (${banner.v}) but progress says ${progress.pass} PASS (${progress.v})`);
+    if (banner.pass !== progress.pass || banner.v !== progress.v)
+      problems.push(`report banner says ${banner.pass} PASS (${banner.v}) but progress says ${progress.pass} PASS (${progress.v})`);
     if (progress.v !== htmlV) problems.push(`progress cache-buster ${progress.v} != HTML ?v=${htmlV}`);
     const results = [...report.matchAll(/\*\*Hasil\*\*: (\d+) PASS/g)];
-    if (results.length && +results[results.length - 1][1] !== banner.pass) problems.push(`last 'Hasil' section says ${results[results.length - 1][1]} PASS, banner says ${banner.pass}`);
+    if (results.length && +results[results.length - 1][1] !== banner.pass)
+      problems.push(`last 'Hasil' section says ${results[results.length - 1][1]} PASS, banner says ${banner.pass}`);
     return problems.length ? problems.join("; ") : true;
   });
   // P140: the text around the numbers drifted while the numbers stayed right — date, last request and order are checked too.
-  const ID_MONTHS = { jan: 0, januari: 0, feb: 1, februari: 1, mar: 2, maret: 2, apr: 3, april: 3, mei: 4, jun: 5, juni: 5, jul: 6, juli: 6, agu: 7, agustus: 7, sep: 8, september: 8, okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11 };
-  const idDate = (t) => { const m = /(\d{1,2}) ([A-Za-z]+) (\d{4})/.exec(t || ""); const mo = m && ID_MONTHS[m[2].toLowerCase()]; return m && mo !== undefined ? Date.UTC(+m[3], mo, +m[1]) : null; };
-  check("S5.15", "tracker text agrees (P140): roadmap §1 date/QA/request, QA banner date/request, progress batches strictly ascending", () => {
-    const need = ["SIMIDE_ROADMAP_RESUME.md", "docs/QA_AUDIT_REPORT.md", "docs/SIMIDE_TASK_PROGRESS.md"].filter((f) => !exists(f));
-    if (need.length) return need.join(", ") + " missing";
-    const road = read("SIMIDE_ROADMAP_RESUME.md"), report = read("docs/QA_AUDIT_REPORT.md"), prog = read("docs/SIMIDE_TASK_PROGRESS.md");
-    const sec1 = road.slice(road.indexOf("## 1. "), road.indexOf("## 2. "));
-    const head = report.split("\n").slice(0, 8).join("\n"), banner = qaStatus(head);
-    const batches = [...prog.matchAll(/^\* \*\*\[DONE\] Batch (\d+) \(([^)]+)\)/gm)].map((m) => ({ n: +m[1], d: idDate(m[2]) }));
-    const problems = [];
-    batches.forEach((b, i) => { if (i && b.n <= batches[i - 1].n) problems.push(`progress: Batch ${b.n} follows Batch ${batches[i - 1].n} (must ascend, append new batches at the end)`); });
-    const lastDate = Math.max(...batches.map((b) => b.d || 0));
-    const roadDate = idDate((/Tanggal Pembaruan Terakhir:\*\* ([^\n]+)/.exec(sec1) || [])[1]);
-    if (!roadDate || roadDate < lastDate) problems.push("roadmap §1 'Tanggal Pembaruan Terakhir' is older than the newest progress batch");
-    const roadPass = /Status QA Gate v2:\*\* \*\*(\d+) PASS/.exec(sec1);
-    if (!roadPass || !banner || +roadPass[1] !== banner.pass) problems.push(`roadmap §1 QA says ${roadPass ? roadPass[1] : "?"} PASS, banner says ${banner ? banner.pass : "?"}`);
-    const roadReq = /Baseline Implementasi:\*\* Permintaan (\d+)[^\n]*\?v=([^`]+)`/.exec(sec1);
-    if (!roadReq || roadReq[2] !== htmlV) problems.push(`roadmap §1 baseline ?v=${roadReq ? roadReq[2] : "?"} != HTML ?v=${htmlV}`);
-    const banReq = /\(terakhir: Permintaan (\d+)\)/.exec(head), banDate = idDate((/Status Audit Terakhir \(([^,)]+)/.exec(head) || [])[1]);
-    if (!banReq || !roadReq || banReq[1] !== roadReq[1]) problems.push(`QA banner '(terakhir: Permintaan ${banReq ? banReq[1] : "?"})' != roadmap baseline Permintaan ${roadReq ? roadReq[1] : "?"}`);
-    if (!banDate || banDate < lastDate) problems.push("QA banner 'Status Audit Terakhir (date …)' is older than the newest progress batch");
-    return problems.length ? problems.join("; ") : true;
-  });
-  check("S5.16", "no Python bytecode cache in the project root or bridge_parts/ (P140: __pycache__ synced to Drive causes cross-OS conflicts)", () => {
-    const hits = ["__pycache__", "bridge_parts/__pycache__", "tools/__pycache__", "tests/__pycache__"].filter((d) => exists(d));
-    const guards = [["simide_bridge.py", "sys.dont_write_bytecode = True"], ["simide_desktop.py", "sys.dont_write_bytecode = True"], ["start_simide.command", "PYTHONDONTWRITEBYTECODE=1"], ["start_simide.bat", "PYTHONDONTWRITEBYTECODE=1"]]
-      .filter(([f, s]) => exists(f) && !read(f).includes(s)).map(([f, s]) => `${f} lacks ${s}`);
-    return hits.concat(guards).length ? hits.map((h) => h + " exists").concat(guards).join("; ") : true;
-  });
+  const ID_MONTHS = {
+    jan: 0,
+    januari: 0,
+    feb: 1,
+    februari: 1,
+    mar: 2,
+    maret: 2,
+    apr: 3,
+    april: 3,
+    mei: 4,
+    jun: 5,
+    juni: 5,
+    jul: 6,
+    juli: 6,
+    agu: 7,
+    agustus: 7,
+    sep: 8,
+    september: 8,
+    okt: 9,
+    oktober: 9,
+    nov: 10,
+    november: 10,
+    des: 11,
+    desember: 11,
+  };
+  const idDate = (t) => {
+    const m = /(\d{1,2}) ([A-Za-z]+) (\d{4})/.exec(t || "");
+    const mo = m && ID_MONTHS[m[2].toLowerCase()];
+    return m && mo !== undefined ? Date.UTC(+m[3], mo, +m[1]) : null;
+  };
+  check(
+    "S5.15",
+    "tracker text agrees (P140): roadmap §1 date/QA/request, QA banner date/request, progress batches strictly ascending",
+    () => {
+      const need = ["SIMIDE_ROADMAP_RESUME.md", "docs/QA_AUDIT_REPORT.md", "docs/SIMIDE_TASK_PROGRESS.md"].filter((f) => !exists(f));
+      if (need.length) return need.join(", ") + " missing";
+      const road = read("SIMIDE_ROADMAP_RESUME.md"),
+        report = read("docs/QA_AUDIT_REPORT.md"),
+        prog = read("docs/SIMIDE_TASK_PROGRESS.md");
+      const sec1 = road.slice(road.indexOf("## 1. "), road.indexOf("## 2. "));
+      const head = report.split("\n").slice(0, 8).join("\n"),
+        banner = qaStatus(head);
+      const batches = [...prog.matchAll(/^\* \*\*\[DONE\] Batch (\d+) \(([^)]+)\)/gm)].map((m) => ({ n: +m[1], d: idDate(m[2]) }));
+      const problems = [];
+      batches.forEach((b, i) => {
+        if (i && b.n <= batches[i - 1].n)
+          problems.push(`progress: Batch ${b.n} follows Batch ${batches[i - 1].n} (must ascend, append new batches at the end)`);
+      });
+      const lastDate = Math.max(...batches.map((b) => b.d || 0));
+      const roadDate = idDate((/Tanggal Pembaruan Terakhir:\*\* ([^\n]+)/.exec(sec1) || [])[1]);
+      if (!roadDate || roadDate < lastDate)
+        problems.push("roadmap §1 'Tanggal Pembaruan Terakhir' is older than the newest progress batch");
+      const roadPass = /Status QA Gate v2:\*\* \*\*(\d+) PASS/.exec(sec1);
+      if (!roadPass || !banner || +roadPass[1] !== banner.pass)
+        problems.push(`roadmap §1 QA says ${roadPass ? roadPass[1] : "?"} PASS, banner says ${banner ? banner.pass : "?"}`);
+      const roadReq = /Baseline Implementasi:\*\* Permintaan (\d+)[^\n]*\?v=([^`]+)`/.exec(sec1);
+      if (!roadReq || roadReq[2] !== htmlV) problems.push(`roadmap §1 baseline ?v=${roadReq ? roadReq[2] : "?"} != HTML ?v=${htmlV}`);
+      const banReq = /\(terakhir: Permintaan (\d+)\)/.exec(head),
+        banDate = idDate((/Status Audit Terakhir \(([^,)]+)/.exec(head) || [])[1]);
+      if (!banReq || !roadReq || banReq[1] !== roadReq[1])
+        problems.push(
+          `QA banner '(terakhir: Permintaan ${banReq ? banReq[1] : "?"})' != roadmap baseline Permintaan ${roadReq ? roadReq[1] : "?"}`,
+        );
+      if (!banDate || banDate < lastDate)
+        problems.push("QA banner 'Status Audit Terakhir (date …)' is older than the newest progress batch");
+      return problems.length ? problems.join("; ") : true;
+    },
+  );
+  check(
+    "S5.16",
+    "no Python bytecode cache in the project root or bridge_parts/ (P140: __pycache__ synced to Drive causes cross-OS conflicts)",
+    () => {
+      const hits = ["__pycache__", "bridge_parts/__pycache__", "tools/__pycache__", "tests/__pycache__"].filter((d) => exists(d));
+      const guards = [
+        ["simide_bridge.py", "sys.dont_write_bytecode = True"],
+        ["simide_desktop.py", "sys.dont_write_bytecode = True"],
+        ["start_simide.command", "PYTHONDONTWRITEBYTECODE=1"],
+        ["start_simide.bat", "PYTHONDONTWRITEBYTECODE=1"],
+      ]
+        .filter(([f, s]) => exists(f) && !read(f).includes(s))
+        .map(([f, s]) => `${f} lacks ${s}`);
+      return hits.concat(guards).length
+        ? hits
+            .map((h) => h + " exists")
+            .concat(guards)
+            .join("; ")
+        : true;
+    },
+  );
   // P140 (B): size budget. New code goes into new modules; files that were already large may not grow past their cap.
   const SIZE_BUDGET = 300 * 1024;
   const SIZE_CAPS = { "src/04_json_sync_and_firmware_sim.js": 328 * 1024 };
-  check("S5.18", "src/05 shared-name contract (P144 MOD-6): every name a part uses from window.simide05Shared is provided by another part, every simide05.X it reads is declared, and destructured names are declared uses", () => {
-    const files = { "05": "src/05_project_tree_and_node_bundle.js", "05b": "src/05b_project_tree_sidebar.js", "05c": "src/05c_server_workspace_dashboard.js" };
-    const prov = {}, uses = {}, bad = [];
-    const API = new Set(["provide", "uses", "verify", "providedBy", "usedBy"]);
-    for (const [id, rel] of Object.entries(files)) {
-      const src = read0(rel);
-      const u = src.match(new RegExp('simide05\\.uses\\("' + id + '", \\[([^\\]]*)\\]'));
-      const p = src.match(new RegExp('simide05\\.provide\\("' + id + '", \\{([\\s\\S]*?)\\}\\);'));
-      if (!u || !p) { bad.push(id + ": missing uses/provide"); continue; }
-      uses[id] = [...u[1].matchAll(/"([\w$]+)"/g)].map((m) => m[1]);
-      prov[id] = [...p[1].replace(/\/\/[^\n]*/g, "").replace(/\([^)]*\)\s*=>\s*\{[^}]*\}/g, "").matchAll(/(?:^|[,{\s])([A-Za-z_$][\w$]*)\s*(?=[,:}]|$)/g)].map((m) => m[1]);
-      for (const m of src.matchAll(/simide05\.([A-Za-z_$][\w$]*)/g)) if (!API.has(m[1]) && !uses[id].includes(m[1]) && !prov[id].includes(m[1])) bad.push(id + " reads undeclared simide05." + m[1]);
-      for (const m of src.matchAll(/const \{([^}]*)\} = simide05;/g)) m[1].split(",").map((s) => s.trim()).filter(Boolean).forEach((n) => { if (!uses[id].includes(n)) bad.push(id + " destructures undeclared " + n); });
-    }
-    for (const [id, list] of Object.entries(uses)) for (const n of list) if (!Object.entries(prov).some(([o, pl]) => o !== id && pl.includes(n))) bad.push(id + " uses " + n + " but no other part provides it");
-    return bad.length ? bad.join("; ") : true;
-  });
-  check("S5.19", "part renderer table (P144 MOD-5, P146 MOD-8): buildPartVisualInner has no per-part if-chain left; every SIMIDE_PART_RENDERERS entry has a unique order and key and a known family; which part goes to which renderer is data in SIMIDE_PART_KEY_RULES (only the view entries keep their own match) — tests_js/test_part_renderer_keys.js passes", () => {
-    const files = ["src/03b3_part_visual_builder.js", "src/03b5_part_renderers_boards_io.js", "src/03b6_part_renderers_power_panels.js"];
-    const fams = new Set(["view", "mcu", "sensor", "input", "display", "output", "passive", "actuator", "power", "interface", "panel"]);
-    const entries = files.flatMap((f) => [...read0(f).matchAll(/\{ order: (\d+), key: "([^"]+)", family: "([^"]+)",/g)].map((m) => ({ order: +m[1], key: m[2], family: m[3], f })));
-    const bad = [];
-    const body = read0(files[0]).split("function buildPartVisualInner(")[1] || "";
-    if (/\n      if \(part\./.test(body)) bad.push("buildPartVisualInner still has a per-part if branch");
-    if (entries.length < 20) bad.push("only " + entries.length + " table entries");
-    const dup = (k) => entries.map((e) => e[k]).filter((v, i, a) => a.indexOf(v) !== i);
-    if (dup("order").length) bad.push("duplicate order " + dup("order").join(","));
-    if (dup("key").length) bad.push("duplicate key " + dup("key").join(","));
-    entries.filter((e) => !fams.has(e.family)).forEach((e) => bad.push(e.key + " has unknown family " + e.family));
-    const allSrc = files.map(read0).join("\n");
-    [...allSrc.matchAll(/\{ order: \d+, key: "([^"]+)", family: "([^"]+)",\n {8}match:/g)].filter((m) => m[2] !== "view").forEach((m) => bad.push(m[1] + " has its own match() (put the rule in SIMIDE_PART_KEY_RULES)"));
-    if (!/window\.SIMIDE_PART_KEY_RULES = \{/.test(read0(files[0]))) bad.push("SIMIDE_PART_KEY_RULES missing");
-    try { require("child_process").execFileSync(process.execPath, [path.join(ROOT, "tests_js/test_part_renderer_keys.js")], { stdio: "pipe" }); }
-    catch (e) { bad.push("tests_js/test_part_renderer_keys.js: " + String(e.stderr || e.message).split("\n").find((l) => /Error|assert/i.test(l))); }
-    return bad.length ? bad.join("; ") : true;
-  });
-  check("S5.20", "bridge parts are real Python modules (P144 MOD-7): simide_bridge.py imports bridge_parts/* (no exec loader), every bNN.<name> a part uses has an explicit `from bridge_parts import … as bNN`, and parts never use their own file as the bridge file", () => {
-    const entry = read0("simide_bridge.py"), bad = [];
-    if (/exec\(compile\(/.test(entry)) bad.push("simide_bridge.py still exec()s the parts");
-    if (!/importlib\.import_module\("bridge_parts\." \+/.test(entry)) bad.push("simide_bridge.py does not import bridge_parts modules");
-    for (const rel of BRIDGE_PARTS()) {
-      if (rel.endsWith("__init__.py")) continue;
-      const src = read0(rel), own = path.basename(rel).slice(0, 3);
-      const imported = new Set([...src.matchAll(/^from bridge_parts import \w+ as (b\d\d)\b/gm)].map((m) => m[1]));
-      const used = new Set([...src.replace(/#[^\n]*/g, "").matchAll(/(?<![\w.])(b\d\d)\.[A-Za-z_]/g)].map((m) => m[1]).filter((x) => x !== own));
-      const miss = [...used].filter((x) => !imported.has(x));
-      if (miss.length) bad.push(rel + " uses " + miss.join(",") + " without import");
-      if (own !== "b00" && /\babspath\(__file__\)/.test(src)) bad.push(rel + " uses its own __file__ (use b00.SIMIDE_BRIDGE_FILE)");
-    }
-    return bad.length ? bad.join("; ") : true;
-  });
-  check("S5.25", "test-coverage ratchet (P154 CLEAN-9): line and branch coverage of the pure core src/modules/*.mjs (V8 block coverage while tests_js run) and of bridge_parts/ + tools/ (coverage.py --branch while tests/ run) never drop below tools/coverage_baseline.json; a new pure-core module needs >= 80 % branch coverage (tools/coverage.js)", () => {
-    const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/coverage.js")], { cwd: ROOT, encoding: "utf8", timeout: 900000 });
-    const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
-    if (r.status === 0) return { status: "PASS", details: out.split("\n")[0] };
-    if (r.status === 2) return { status: "WARN", details: out };
-    return out.split("\n").slice(0, 12).join(" | ");
-  });
-  check("S5.22", "type check (P147 CLEAN-2): TypeScript checks src/*.js as plain JS (checkJs) with the core shapes in types/simide_types.d.ts; no unknown names, and errors per file never rise above tools/typecheck_baseline.json (tools/typecheck.js)", () => {
-    const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/typecheck.js")], { cwd: ROOT, encoding: "utf8" });
-    const out = String(r.stdout || "") + String(r.stderr || "");
-    if (r.status === 0) return true;
-    if (r.status === 2) return { status: "WARN", details: out.trim() };
-    return out.trim().split("\n").slice(0, 12).join(" | ");
-  });
-  check("S5.23", "ES modules (P147 CLEAN-4 / P148 CLEAN-4b): src/00b_esm_modules.gen.js is exactly what tools/build_esm_modules.py links from src/modules/*.mjs (edit the .mjs, never the generated file); it loads right after src/00, and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)", () => {
-    const r = require("child_process").spawnSync("python3", ["-B", path.join(ROOT, "tools/build_esm_modules.py"), "--check"], { cwd: ROOT, encoding: "utf8" });
-    const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
-    if (r.status !== 0) return out || "build_esm_modules.py --check failed";
-    const html = read("simide_studio_modular.html");
-    const order = [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => m[1]);
-    if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_modules.gen.js") return "src/00b_esm_modules.gen.js must be the second script, right after src/00";
-    const bad = [];
-    const mods = fs.readdirSync(path.join(ROOT, "src/modules")).filter((f) => f.endsWith(".mjs")).map((f) => f.slice(0, -4));
-    const calls = order.flatMap((f) => [...read0(f).matchAll(/simideEsmPublish\("([\w]+)"\)/g)].map((m) => m[1]));
-    for (const m of mods) {
-      const n = calls.filter((c) => c === m).length;
-      if (/export const SIMIDE_GLOBALS/.test(read0("src/modules/" + m + ".mjs")) && n !== 1) bad.push(`${m}: published ${n}×`);
-    }
-    calls.filter((c) => !mods.includes(c)).forEach((c) => bad.push(`unknown module ${c}`));
-    return bad.length ? bad.join("; ") : true;
-  });
-  check("S5.24", "QA text-pin ratchet (P148 CLEAN-5): source-text pins in these static checks (needles looked up in source files) never rise above tools/qa_text_pins_baseline.json — new checks are behaviour tests (tests/, tests_js/, qa/ R…) (tools/qa_text_pins.js)", () => {
-    const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/qa_text_pins.js")], { cwd: ROOT, encoding: "utf8" });
-    return r.status === 0 ? true : String(r.stdout || r.stderr || "").trim();
-  });
-  check("S5.21", "lint gate (P147 CLEAN-1): ESLint over src/*.js (one shared global scope) and ruff (pyflakes rules) over the bridge, tools and tests find nothing beyond tools/lint_baseline.json — fix new findings, never raise the baseline (tools/lint.js; tools via python3 tools/setup_devtools.py)", () => {
-    const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/lint.js")], { cwd: ROOT, encoding: "utf8" });
-    const out = String(r.stdout || "") + String(r.stderr || "");
-    if (r.status === 0) return true;
-    if (r.status === 2) return { status: "WARN", details: out.trim() };
-    return out.trim().split("\n").slice(0, 12).join(" | ");
-  });
-  check("S5.17", "source size budget (P140): every src/ module and bridge part ≤ 300 KB; grandfathered large files stay under their cap", () => {
-    const files = fs.readdirSync(path.join(ROOT, "src")).filter((f) => /\.(js|css)$/.test(f)).map((f) => "src/" + f)
-      .concat(exists("bridge_parts") ? fs.readdirSync(path.join(ROOT, "bridge_parts")).filter((f) => f.endsWith(".py")).map((f) => "bridge_parts/" + f) : [])
-      .concat(["simide_bridge.py", "simide_desktop.py"]);
-    const over = files.filter(exists).map((f) => [f, fs.statSync(path.join(ROOT, f)).size]).filter(([f, n]) => n > (SIZE_CAPS[f] || SIZE_BUDGET));
-    return over.length ? over.map(([f, n]) => `${f} ${Math.round(n / 1024)} KB > ${Math.round((SIZE_CAPS[f] || SIZE_BUDGET) / 1024)} KB — put new code in a new module`).join("; ") : true;
-  });
+  check(
+    "S5.18",
+    "src/05 shared-name contract (P144 MOD-6): every name a part uses from window.simide05Shared is provided by another part, every simide05.X it reads is declared, and destructured names are declared uses",
+    () => {
+      const files = {
+        "05": "src/05_project_tree_and_node_bundle.js",
+        "05b": "src/05b_project_tree_sidebar.js",
+        "05c": "src/05c_server_workspace_dashboard.js",
+      };
+      const prov = {},
+        uses = {},
+        bad = [];
+      const API = new Set(["provide", "uses", "verify", "providedBy", "usedBy"]);
+      for (const [id, rel] of Object.entries(files)) {
+        const src = read0(rel);
+        const u = src.match(new RegExp('simide05\\.uses\\("' + id + '", \\[([^\\]]*)\\]'));
+        const p = src.match(new RegExp('simide05\\.provide\\("' + id + '", \\{([\\s\\S]*?)\\}\\);'));
+        if (!u || !p) {
+          bad.push(id + ": missing uses/provide");
+          continue;
+        }
+        uses[id] = [...u[1].matchAll(/"([\w$]+)"/g)].map((m) => m[1]);
+        prov[id] = [
+          ...p[1]
+            .replace(/\/\/[^\n]*/g, "")
+            .replace(/\([^)]*\)\s*=>\s*\{[^}]*\}/g, "")
+            .matchAll(/(?:^|[,{\s])([A-Za-z_$][\w$]*)\s*(?=[,:}]|$)/g),
+        ].map((m) => m[1]);
+        for (const m of src.matchAll(/simide05\.([A-Za-z_$][\w$]*)/g))
+          if (!API.has(m[1]) && !uses[id].includes(m[1]) && !prov[id].includes(m[1])) bad.push(id + " reads undeclared simide05." + m[1]);
+        for (const m of src.matchAll(/const \{([^}]*)\} = simide05;/g))
+          m[1]
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .forEach((n) => {
+              if (!uses[id].includes(n)) bad.push(id + " destructures undeclared " + n);
+            });
+      }
+      for (const [id, list] of Object.entries(uses))
+        for (const n of list)
+          if (!Object.entries(prov).some(([o, pl]) => o !== id && pl.includes(n)))
+            bad.push(id + " uses " + n + " but no other part provides it");
+      return bad.length ? bad.join("; ") : true;
+    },
+  );
+  check(
+    "S5.19",
+    "part renderer table (P144 MOD-5, P146 MOD-8): buildPartVisualInner has no per-part if-chain left; every SIMIDE_PART_RENDERERS entry has a unique order and key and a known family; which part goes to which renderer is data in SIMIDE_PART_KEY_RULES (only the view entries keep their own match) — tests_js/test_part_renderer_keys.js passes",
+    () => {
+      const files = ["src/03b3_part_visual_builder.js", "src/03b5_part_renderers_boards_io.js", "src/03b6_part_renderers_power_panels.js"];
+      const fams = new Set(["view", "mcu", "sensor", "input", "display", "output", "passive", "actuator", "power", "interface", "panel"]);
+      const entries = files.flatMap((f) =>
+        [...read0(f).matchAll(/\{ order: (\d+), key: "([^"]+)", family: "([^"]+)",/g)].map((m) => ({
+          order: +m[1],
+          key: m[2],
+          family: m[3],
+          f,
+        })),
+      );
+      const bad = [];
+      const body = read0(files[0]).split("function buildPartVisualInner(")[1] || "";
+      if (/\n      if \(part\./.test(body)) bad.push("buildPartVisualInner still has a per-part if branch");
+      if (entries.length < 20) bad.push("only " + entries.length + " table entries");
+      const dup = (k) => entries.map((e) => e[k]).filter((v, i, a) => a.indexOf(v) !== i);
+      if (dup("order").length) bad.push("duplicate order " + dup("order").join(","));
+      if (dup("key").length) bad.push("duplicate key " + dup("key").join(","));
+      entries.filter((e) => !fams.has(e.family)).forEach((e) => bad.push(e.key + " has unknown family " + e.family));
+      const allSrc = files.map(read0).join("\n");
+      [...allSrc.matchAll(/\{ order: \d+, key: "([^"]+)", family: "([^"]+)",\n {8}match:/g)]
+        .filter((m) => m[2] !== "view")
+        .forEach((m) => bad.push(m[1] + " has its own match() (put the rule in SIMIDE_PART_KEY_RULES)"));
+      if (!/window\.SIMIDE_PART_KEY_RULES = \{/.test(read0(files[0]))) bad.push("SIMIDE_PART_KEY_RULES missing");
+      try {
+        require("child_process").execFileSync(process.execPath, [path.join(ROOT, "tests_js/test_part_renderer_keys.js")], {
+          stdio: "pipe",
+        });
+      } catch (e) {
+        bad.push(
+          "tests_js/test_part_renderer_keys.js: " +
+            String(e.stderr || e.message)
+              .split("\n")
+              .find((l) => /Error|assert/i.test(l)),
+        );
+      }
+      return bad.length ? bad.join("; ") : true;
+    },
+  );
+  check(
+    "S5.20",
+    "bridge parts are real Python modules (P144 MOD-7): simide_bridge.py imports bridge_parts/* (no exec loader), every bNN.<name> a part uses has an explicit `from bridge_parts import … as bNN`, and parts never use their own file as the bridge file",
+    () => {
+      const entry = read0("simide_bridge.py"),
+        bad = [];
+      if (/exec\(compile\(/.test(entry)) bad.push("simide_bridge.py still exec()s the parts");
+      if (!/importlib\.import_module\("bridge_parts\." \+/.test(entry)) bad.push("simide_bridge.py does not import bridge_parts modules");
+      for (const rel of BRIDGE_PARTS()) {
+        if (rel.endsWith("__init__.py")) continue;
+        const src = read0(rel),
+          own = path.basename(rel).slice(0, 3);
+        const imported = new Set([...src.matchAll(/^from bridge_parts import \w+ as (b\d\d)\b/gm)].map((m) => m[1]));
+        const used = new Set(
+          [...src.replace(/#[^\n]*/g, "").matchAll(/(?<![\w.])(b\d\d)\.[A-Za-z_]/g)].map((m) => m[1]).filter((x) => x !== own),
+        );
+        const miss = [...used].filter((x) => !imported.has(x));
+        if (miss.length) bad.push(rel + " uses " + miss.join(",") + " without import");
+        if (own !== "b00" && /\babspath\(__file__\)/.test(src)) bad.push(rel + " uses its own __file__ (use b00.SIMIDE_BRIDGE_FILE)");
+      }
+      return bad.length ? bad.join("; ") : true;
+    },
+  );
+  check(
+    "S5.25",
+    "test-coverage ratchet (P154 CLEAN-9): line and branch coverage of the pure core src/modules/*.mjs (V8 block coverage while tests_js run) and of bridge_parts/ + tools/ (coverage.py --branch while tests/ run) never drop below tools/coverage_baseline.json; a new pure-core module needs >= 80 % branch coverage (tools/coverage.js)",
+    () => {
+      const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/coverage.js")], {
+        cwd: ROOT,
+        encoding: "utf8",
+        timeout: 900000,
+      });
+      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
+      if (r.status === 0) return { status: "PASS", details: out.split("\n")[0] };
+      if (r.status === 2) return { status: "WARN", details: out };
+      return out.split("\n").slice(0, 12).join(" | ");
+    },
+  );
+  check(
+    "S5.26",
+    "format ratchet (P161 FND-4): every path in tools/format_paths.json is formatted (Prettier for JS/YAML, ruff format for Python); the list only grows (tools/format.js)",
+    () => {
+      const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/format.js")], { cwd: ROOT, encoding: "utf8" });
+      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
+      if (r.status === 0) return { status: "PASS", details: out };
+      if (r.status === 2) return { status: "WARN", details: out };
+      return out.split("\n").slice(0, 12).join(" | ");
+    },
+  );
+  check(
+    "S5.27",
+    "secret scan (P161 FND-1/FND-10): no tracked file holds a real-looking credential (bot tokens, API keys, private keys); real config stays gitignored (tools/secret_scan.py)",
+    () => {
+      if (!exists(".git")) return { status: "SKIP", details: "not a git checkout" };
+      const r = require("child_process").spawnSync("python3", ["-B", path.join(ROOT, "tools/secret_scan.py")], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
+      return r.status === 0 ? true : out.split("\n").slice(0, 12).join(" | ");
+    },
+  );
+  check(
+    "S5.22",
+    "type check (P147 CLEAN-2): TypeScript checks src/*.js as plain JS (checkJs) with the core shapes in types/simide_types.d.ts; no unknown names, and errors per file never rise above tools/typecheck_baseline.json (tools/typecheck.js)",
+    () => {
+      const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/typecheck.js")], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      const out = String(r.stdout || "") + String(r.stderr || "");
+      if (r.status === 0) return true;
+      if (r.status === 2) return { status: "WARN", details: out.trim() };
+      return out.trim().split("\n").slice(0, 12).join(" | ");
+    },
+  );
+  check(
+    "S5.23",
+    "ES modules (P147 CLEAN-4 / P148 CLEAN-4b): src/00b_esm_modules.gen.js is exactly what tools/build_esm_modules.py links from src/modules/*.mjs (edit the .mjs, never the generated file); it loads right after src/00, and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)",
+    () => {
+      const r = require("child_process").spawnSync("python3", ["-B", path.join(ROOT, "tools/build_esm_modules.py"), "--check"], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
+      if (r.status !== 0) return out || "build_esm_modules.py --check failed";
+      const html = read("simide_studio_modular.html");
+      const order = [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => m[1]);
+      if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_modules.gen.js")
+        return "src/00b_esm_modules.gen.js must be the second script, right after src/00";
+      const bad = [];
+      const mods = fs
+        .readdirSync(path.join(ROOT, "src/modules"))
+        .filter((f) => f.endsWith(".mjs"))
+        .map((f) => f.slice(0, -4));
+      const calls = order.flatMap((f) => [...read0(f).matchAll(/simideEsmPublish\("([\w]+)"\)/g)].map((m) => m[1]));
+      for (const m of mods) {
+        const n = calls.filter((c) => c === m).length;
+        if (/export const SIMIDE_GLOBALS/.test(read0("src/modules/" + m + ".mjs")) && n !== 1) bad.push(`${m}: published ${n}×`);
+      }
+      calls.filter((c) => !mods.includes(c)).forEach((c) => bad.push(`unknown module ${c}`));
+      return bad.length ? bad.join("; ") : true;
+    },
+  );
+  check(
+    "S5.24",
+    "QA text-pin ratchet (P148 CLEAN-5): source-text pins in these static checks (needles looked up in source files) never rise above tools/qa_text_pins_baseline.json — new checks are behaviour tests (tests/, tests_js/, qa/ R…) (tools/qa_text_pins.js)",
+    () => {
+      const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/qa_text_pins.js")], {
+        cwd: ROOT,
+        encoding: "utf8",
+      });
+      return r.status === 0 ? true : String(r.stdout || r.stderr || "").trim();
+    },
+  );
+  check(
+    "S5.21",
+    "lint gate (P147 CLEAN-1): ESLint over src/*.js (one shared global scope) and ruff (pyflakes rules) over the bridge, tools and tests find nothing beyond tools/lint_baseline.json — fix new findings, never raise the baseline (tools/lint.js; tools via python3 tools/setup_devtools.py)",
+    () => {
+      const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/lint.js")], { cwd: ROOT, encoding: "utf8" });
+      const out = String(r.stdout || "") + String(r.stderr || "");
+      if (r.status === 0) return true;
+      if (r.status === 2) return { status: "WARN", details: out.trim() };
+      return out.trim().split("\n").slice(0, 12).join(" | ");
+    },
+  );
+  check(
+    "S5.17",
+    "source size budget (P140): every src/ module and bridge part ≤ 300 KB; grandfathered large files stay under their cap",
+    () => {
+      const files = fs
+        .readdirSync(path.join(ROOT, "src"))
+        .filter((f) => /\.(js|css)$/.test(f))
+        .map((f) => "src/" + f)
+        .concat(
+          exists("bridge_parts")
+            ? fs
+                .readdirSync(path.join(ROOT, "bridge_parts"))
+                .filter((f) => f.endsWith(".py"))
+                .map((f) => "bridge_parts/" + f)
+            : [],
+        )
+        .concat(["simide_bridge.py", "simide_desktop.py"]);
+      const over = files
+        .filter(exists)
+        .map((f) => [f, fs.statSync(path.join(ROOT, f)).size])
+        .filter(([f, n]) => n > (SIZE_CAPS[f] || SIZE_BUDGET));
+      return over.length
+        ? over
+            .map(
+              ([f, n]) =>
+                `${f} ${Math.round(n / 1024)} KB > ${Math.round((SIZE_CAPS[f] || SIZE_BUDGET) / 1024)} KB — put new code in a new module`,
+            )
+            .join("; ")
+        : true;
+    },
+  );
   check("S5.8", "context log Bab 1 (map) and Bab 3 (ownership) name every loaded src module, tools/ and the protocol files", () => {
     if (!exists("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md")) return "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md missing";
     const log = read("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md");
-    const sec = (start, end) => { const a = log.indexOf(start); if (a < 0) return null; const b = end ? log.indexOf(end, a + start.length) : -1; return log.slice(a, b < 0 ? undefined : b); };
-    const bab1 = sec("## 1. ", "## 2. "), bab3 = sec("## 3. ", null);
+    const sec = (start, end) => {
+      const a = log.indexOf(start);
+      if (a < 0) return null;
+      const b = end ? log.indexOf(end, a + start.length) : -1;
+      return log.slice(a, b < 0 ? undefined : b);
+    };
+    const bab1 = sec("## 1. ", "## 2. "),
+      bab3 = sec("## 3. ", null);
     if (!bab1 || !bab3) return "Bab 1 ('## 1. …') or Bab 3 ('## 3. …') not found";
-    const need = mods.map((m) => path.basename(m.rel)).concat(["tools/build_code_index.js", "CLAUDE.md", "AGENTS.md", "SIMIDE_WORK_CHECKPOINT.md"]);
+    const need = mods
+      .map((m) => path.basename(m.rel))
+      .concat(["tools/build_code_index.js", "CLAUDE.md", "AGENTS.md", "SIMIDE_WORK_CHECKPOINT.md"]);
     const problems = [];
-    [["Bab 1", bab1], ["Bab 3", bab3]].forEach(([name, txt]) => { const miss = need.filter((n) => !txt.includes(n)); if (miss.length) problems.push(`${name} misses ${miss.join(", ")}`); });
+    [
+      ["Bab 1", bab1],
+      ["Bab 3", bab3],
+    ].forEach(([name, txt]) => {
+      const miss = need.filter((n) => !txt.includes(n));
+      if (miss.length) problems.push(`${name} misses ${miss.join(", ")}`);
+    });
     return problems.length ? problems.join("; ") : true;
   });
 
@@ -607,42 +1242,79 @@ function staticSuites() {
     const { build } = require(path.join(ROOT, "tools", "build_code_index.js"));
     return build() === read("docs/CODE_INDEX.md") ? true : "stale — run: node tools/build_code_index.js";
   });
-  check("S5.10", "SIMIDE_ROADMAP_RESUME.html (people's view of the roadmap) matches SIMIDE_ROADMAP_RESUME.md — python3 tools/build_roadmap_html.py (P95)", () => {
-    if (!exists("tools/build_roadmap_html.py")) return "tools/build_roadmap_html.py missing";
-    if (!exists("SIMIDE_ROADMAP_RESUME.html")) return "SIMIDE_ROADMAP_RESUME.html missing — run: python3 tools/build_roadmap_html.py";
-    const want = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "SIMIDE_ROADMAP_RESUME.md"))).digest("hex");
-    const m = read("SIMIDE_ROADMAP_RESUME.html").slice(0, 4096).match(/name="simide-source-sha256" content="([0-9a-f]{64})"/);
-    return m && m[1] === want ? true : "stale — run: python3 tools/build_roadmap_html.py";
-  });
-  check("S5.11", "AI search ignore lists exist and are identical (.ignore = .cursorignore = .geminiignore) and skip the archive + generated bundle (P100)", () => {
-    const names = [".ignore", ".cursorignore", ".geminiignore"];
-    const miss = names.filter((n) => !exists(n));
-    if (miss.length) return "missing: " + miss.join(", ");
-    const body = read(".ignore");
-    if (names.some((n) => read(n) !== body)) return "ignore files differ — keep the three in sync";
-    const need = ["logs_sim_archive/", "simide_studio.html", "__pycache__/"].filter((x) => !body.split(/\r?\n/).includes(x));
-    return need.length ? "not ignored: " + need.join(", ") : true;
-  });
+  check(
+    "S5.10",
+    "SIMIDE_ROADMAP_RESUME.html (people's view of the roadmap) matches SIMIDE_ROADMAP_RESUME.md — python3 tools/build_roadmap_html.py (P95)",
+    () => {
+      if (!exists("tools/build_roadmap_html.py")) return "tools/build_roadmap_html.py missing";
+      if (!exists("SIMIDE_ROADMAP_RESUME.html")) return "SIMIDE_ROADMAP_RESUME.html missing — run: python3 tools/build_roadmap_html.py";
+      const want = crypto
+        .createHash("sha256")
+        .update(fs.readFileSync(path.join(ROOT, "SIMIDE_ROADMAP_RESUME.md")))
+        .digest("hex");
+      const m = read("SIMIDE_ROADMAP_RESUME.html")
+        .slice(0, 4096)
+        .match(/name="simide-source-sha256" content="([0-9a-f]{64})"/);
+      return m && m[1] === want ? true : "stale — run: python3 tools/build_roadmap_html.py";
+    },
+  );
+  check(
+    "S5.11",
+    "AI search ignore lists exist and are identical (.ignore = .cursorignore = .geminiignore) and skip the archive + generated bundle (P100)",
+    () => {
+      const names = [".ignore", ".cursorignore", ".geminiignore"];
+      const miss = names.filter((n) => !exists(n));
+      if (miss.length) return "missing: " + miss.join(", ");
+      const body = read(".ignore");
+      if (names.some((n) => read(n) !== body)) return "ignore files differ — keep the three in sync";
+      const need = ["logs_sim_archive/", "simide_studio.html", "__pycache__/"].filter((x) => !body.split(/\r?\n/).includes(x));
+      return need.length ? "not ignored: " + need.join(", ") : true;
+    },
+  );
   check("S5.6", "resume protocol is published to every agent entry point + work checkpoint exists", () => {
-    const need = { "CLAUDE.md": /RESUME PROTOCOL/, "AGENTS.md": /RESUME PROTOCOL/, "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md": /RESUME PROTOCOL/,
-      ".claude/skills/simide-engineering-guardrails/SKILL.md": /RESUME PROTOCOL/, "SIMIDE_WORK_CHECKPOINT.md": /## Sedang dikerjakan[\s\S]*## Riwayat/ };
+    const need = {
+      "CLAUDE.md": /RESUME PROTOCOL/,
+      "AGENTS.md": /RESUME PROTOCOL/,
+      "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md": /RESUME PROTOCOL/,
+      ".claude/skills/simide-engineering-guardrails/SKILL.md": /RESUME PROTOCOL/,
+      "SIMIDE_WORK_CHECKPOINT.md": /## Sedang dikerjakan[\s\S]*## Riwayat/,
+    };
     const bad = Object.keys(need).filter((f) => !exists(f) || !need[f].test(read(f)));
     return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
   });
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");
-    const missingSec = ["ROADMAP RESUME PROTOCOL", "## 1. Baseline Aktif", "## 2. Daftar Rencana", "PENDING APPROVAL"]
-      .filter((s) => !rm.includes(s));
+    const missingSec = ["ROADMAP RESUME PROTOCOL", "## 1. Baseline Aktif", "## 2. Daftar Rencana", "PENDING APPROVAL"].filter(
+      (s) => !rm.includes(s),
+    );
     if (missingSec.length) return `SIMIDE_ROADMAP_RESUME.md misses: ${missingSec.join(", ")}`;
-    const refs = ["README.md", "CLAUDE.md", "AGENTS.md", "GEMINI.md", "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md", ".claude/skills/simide-engineering-guardrails/SKILL.md"]
-      .filter((f) => !exists(f) || !read(f).includes("SIMIDE_ROADMAP_RESUME.md"));
+    const refs = [
+      "README.md",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "GEMINI.md",
+      "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md",
+      ".claude/skills/simide-engineering-guardrails/SKILL.md",
+    ].filter((f) => !exists(f) || !read(f).includes("SIMIDE_ROADMAP_RESUME.md"));
     return refs.length ? `missing SIMIDE_ROADMAP_RESUME.md reference in: ${refs.join(", ")}` : true;
   });
   check("S5.5", "docs/CODE_MAP.md only names symbols that exist in the code", () => {
     if (!exists("docs/CODE_MAP.md")) return "docs/CODE_MAP.md missing";
-    const corpus = mods.map((m) => read(m.rel))
-      .concat(["simide_bridge.py", "simide_desktop.py", "build_simide_bundle.py", "run_full_simide_qa.js", "qa/simide_runtime_suites.js", "tools/build_code_index.js"].filter(exists).map(read))
+    const corpus = mods
+      .map((m) => read(m.rel))
+      .concat(
+        [
+          "simide_bridge.py",
+          "simide_desktop.py",
+          "build_simide_bundle.py",
+          "run_full_simide_qa.js",
+          "qa/simide_runtime_suites.js",
+          "tools/build_code_index.js",
+        ]
+          .filter(exists)
+          .map(read),
+      )
       .join("\n");
     const tokens = new Set();
     for (const m of read("docs/CODE_MAP.md").matchAll(/`([^`\n]+)`/g)) {
@@ -659,32 +1331,45 @@ function staticSuites() {
     const cm = read("docs/CODE_MAP.md");
     const s4Idx = cm.indexOf("## 4.");
     const s5Idx = cm.indexOf("## 5.");
-    const sec4 = (s4Idx >= 0 && s5Idx > s4Idx) ? cm.slice(s4Idx, s5Idx) : cm;
+    const sec4 = s4Idx >= 0 && s5Idx > s4Idx ? cm.slice(s4Idx, s5Idx) : cm;
     const missingMods = mods
       .filter((m) => m.rel.startsWith("src/") && m.rel.endsWith(".js"))
       .map((m) => m.rel.slice(0, m.rel.indexOf("_")))
       .filter((prefix) => !new RegExp(`\\b${prefix.replace(/\//g, "\\/")}\\b`).test(sec4));
     if (missingMods.length) return `src modules missing from CODE_MAP.md §4: ${missingMods.join(", ")}`;
-    const refs = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "docs/WORKING_METHOD.md"]
-      .filter((f) => !exists(f) || !read(f).includes("CODE_MAP.md") || !read(f).includes("CODE_INDEX.md"));
+    const refs = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "docs/WORKING_METHOD.md"].filter(
+      (f) => !exists(f) || !read(f).includes("CODE_MAP.md") || !read(f).includes("CODE_INDEX.md"),
+    );
     return refs.length ? `missing CODE_MAP.md / CODE_INDEX.md rule in: ${refs.join(", ")}` : true;
   });
   // P116: rollback guard — an old snapshot is consistent with itself, so the checks above cannot see it.
-  check("S5.13", "rollback guard: the folder (or a file) has not gone back to an older release than this computer last recorded (tools/release_manifest.py, P116)", () => {
-    if (!exists("tools/release_manifest.py")) return "tools/release_manifest.py missing";
-    const r = run(PY, ["tools/release_manifest.py", "--check"], { env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }) });
-    const out = String(r.stdout || "").trim();
-    if (r.status !== 0) return out || String(r.stderr || "").trim() || "release_manifest.py failed";
-    return /^SKIP/.test(out) ? { status: "SKIP", details: out } : true;
-  });
+  check(
+    "S5.13",
+    "rollback guard: the folder (or a file) has not gone back to an older release than this computer last recorded (tools/release_manifest.py, P116)",
+    () => {
+      if (!exists("tools/release_manifest.py")) return "tools/release_manifest.py missing";
+      const r = run(PY, ["tools/release_manifest.py", "--check"], {
+        env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }),
+      });
+      const out = String(r.stdout || "").trim();
+      if (r.status !== 0) return out || String(r.stderr || "").trim() || "release_manifest.py failed";
+      return /^SKIP/.test(out) ? { status: "SKIP", details: out } : true;
+    },
+  );
   // P117: shared agent skills — valid, indexed, zipped, and announced to every agent entry point.
-  check("S5.14", "shared skills: Skills/*/SKILL.md valid, Skills/README.md index and SimIDE_Skills_Bundle.zip current, rule in CLAUDE/AGENTS/GEMINI (P117)", () => {
-    if (!exists("tools/build_skills_bundle.py")) return "tools/build_skills_bundle.py missing";
-    const r = run(PY, ["tools/build_skills_bundle.py", "--check"], { env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }) });
-    if (r.status !== 0) return String(r.stdout || r.stderr || "").trim();
-    const miss = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"].filter((f) => !exists(f) || !read(f).includes("Skills/README.md"));
-    return miss.length ? `shared-skills rule missing in: ${miss.join(", ")}` : true;
-  });
+  check(
+    "S5.14",
+    "shared skills: Skills/*/SKILL.md valid, Skills/README.md index and SimIDE_Skills_Bundle.zip current, rule in CLAUDE/AGENTS/GEMINI (P117)",
+    () => {
+      if (!exists("tools/build_skills_bundle.py")) return "tools/build_skills_bundle.py missing";
+      const r = run(PY, ["tools/build_skills_bundle.py", "--check"], {
+        env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }),
+      });
+      if (r.status !== 0) return String(r.stdout || r.stderr || "").trim();
+      const miss = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"].filter((f) => !exists(f) || !read(f).includes("Skills/README.md"));
+      return miss.length ? `shared-skills rule missing in: ${miss.join(", ")}` : true;
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -702,14 +1387,18 @@ function unitSuites() {
     const w = sandbox;
     const errs = [];
     if (w.simideEscapeHtml(`<a href="x">'&`) !== "&lt;a href=&quot;x&quot;&gt;&#39;&amp;") errs.push("escapeHtml");
-    if (w.simideSafeRelPath("a/../b") !== "" || w.simideSafeRelPath("C:/x") !== "" || w.simideSafeRelPath("./a//b") !== "a/b") errs.push("safeRelPath");
+    if (w.simideSafeRelPath("a/../b") !== "" || w.simideSafeRelPath("C:/x") !== "" || w.simideSafeRelPath("./a//b") !== "a/b")
+      errs.push("safeRelPath");
     const s = w.simideScopeSvgIds(`<g><linearGradient id="g"/><rect fill="url(#g)"/><use href="#g"/></g>`, "p1");
     if (!/id="p1__g"/.test(s) || !/url\(#p1__g\)/.test(s) || !/href="#p1__g"/.test(s)) errs.push("scopeSvgIds");
     if (!w.simideIsBridgeUrl("http://localhost:5055/sim/x") || w.simideIsBridgeUrl("https://example.com/sim")) errs.push("isBridgeUrl");
     return errs.length ? errs.join(", ") : true;
   });
   if (exists("tests_js")) {
-    for (const f of fs.readdirSync(path.join(ROOT, "tests_js")).filter((x) => x.endsWith(".js")).sort()) {
+    for (const f of fs
+      .readdirSync(path.join(ROOT, "tests_js"))
+      .filter((x) => x.endsWith(".js"))
+      .sort()) {
       check("U2", `tests_js/${f}`, () => {
         const r = run(process.execPath, [path.join("tests_js", f)]);
         return r.status === 0 ? true : ((r.stdout || "") + (r.stderr || "")).trim().split("\n").slice(-6).join(" | ");
@@ -718,7 +1407,10 @@ function unitSuites() {
   } else record("U2", "tests_js/ (firmware pin-usage tests)", "FAIL", "tests_js/ folder missing");
   check("U3", "bridge unittest suite (python3 -m unittest discover -s tests)", () => {
     if (!exists("tests")) return "tests/ folder missing";
-    const r = run(PY, ["-m", "unittest", "discover", "-s", "tests"], { env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }), timeout: 600000 });
+    const r = run(PY, ["-m", "unittest", "discover", "-s", "tests"], {
+      env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }),
+      timeout: 600000,
+    });
     const tail = ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-3).join(" | ");
     return r.status === 0 ? { status: "PASS", details: tail } : tail;
   });
@@ -732,14 +1424,31 @@ function freePort() {
     const srv = net.createServer();
     srv.unref();
     srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => { const p = srv.address().port; srv.close(() => resolve(p)); });
+    srv.listen(0, "127.0.0.1", () => {
+      const p = srv.address().port;
+      srv.close(() => resolve(p));
+    });
   });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function copyProject(dst) {
-  const skip = new Set([".git", "node_modules", "logs_sim_archive", "vendor_packages", "exports_pdf", "SimIDE.app", "__pycache__", ".simide_trash"]);
-  const skipRel = new Set(["logs_sim/Archive_Before_Patch_v2", "server_workspace/.simide", "projects/logs_sim/Archive_Before_Patch_v2", "projects/server_workspace/.simide"]);
+  const skip = new Set([
+    ".git",
+    "node_modules",
+    "logs_sim_archive",
+    "vendor_packages",
+    "exports_pdf",
+    "SimIDE.app",
+    "__pycache__",
+    ".simide_trash",
+  ]);
+  const skipRel = new Set([
+    "logs_sim/Archive_Before_Patch_v2",
+    "server_workspace/.simide",
+    "projects/logs_sim/Archive_Before_Patch_v2",
+    "projects/server_workspace/.simide",
+  ]);
   const walk = (rel) => {
     const abs = path.join(ROOT, rel);
     fs.mkdirSync(path.join(dst, rel), { recursive: true });
@@ -756,28 +1465,37 @@ function copyProject(dst) {
 function findChromium() {
   if (ARGS.browser && ARGS.browser !== "auto" && ARGS.browser !== "open") return fs.existsSync(ARGS.browser) ? ARGS.browser : null;
   if (process.env.SIMIDE_QA_BROWSER && fs.existsSync(process.env.SIMIDE_QA_BROWSER)) return process.env.SIMIDE_QA_BROWSER;
-  const cands = process.platform === "darwin" ? [
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium",
-    path.join(os.homedir(), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
-  ] : process.platform === "win32" ? [
-    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  ] : ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"].map((b) => {
-    const r = spawnSync("which", [b], { encoding: "utf8" });
-    return r.status === 0 ? r.stdout.trim() : "";
-  });
+  const cands =
+    process.platform === "darwin"
+      ? [
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+          "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+          "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+          "/Applications/Chromium.app/Contents/MacOS/Chromium",
+          path.join(os.homedir(), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        ]
+      : process.platform === "win32"
+        ? [
+            "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+            "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+            "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+            "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+          ]
+        : ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"].map((b) => {
+            const r = spawnSync("which", [b], { encoding: "utf8" });
+            return r.status === 0 ? r.stdout.trim() : "";
+          });
   return cands.find((c) => c && fs.existsSync(c)) || null;
 }
 
 async function httpJson(url, token, opts) {
   const res = await fetch(url, Object.assign({ headers: { "X-SimIDE-Token": token, "Content-Type": "application/json" } }, opts || {}));
   const text = await res.text();
-  try { return { status: res.status, body: JSON.parse(text) }; } catch (e) { return { status: res.status, body: text }; }
+  try {
+    return { status: res.status, body: JSON.parse(text) };
+  } catch (e) {
+    return { status: res.status, body: text };
+  }
 }
 
 async function runtimeSuites() {
@@ -789,44 +1507,90 @@ async function runtimeSuites() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "simide_qa_"));
   const token = crypto.randomBytes(18).toString("hex");
   const runId = crypto.randomBytes(6).toString("hex");
-  let bridge = null, browser = null, profile = null;
+  let bridge = null,
+    browser = null,
+    profile = null;
   const cleanup = () => {
-    try { if (browser) browser.kill(); } catch (e) {}
-    try { if (bridge) bridge.kill(); } catch (e) {}
+    try {
+      if (browser) browser.kill();
+    } catch (e) {}
+    try {
+      if (bridge) bridge.kill();
+    } catch (e) {}
     if (!ARGS["keep-temp"]) {
-      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
-      try { if (profile) fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {}
+      try {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      } catch (e) {}
+      try {
+        if (profile) fs.rmSync(profile, { recursive: true, force: true });
+      } catch (e) {}
     }
   };
   try {
     copyProject(tmp);
     const port = await freePort();
-    const env = Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1", SIMIDE_USER_CONFIG_DIR: path.join(tmp, ".qa_user_config"), SIMIDE_PROJECT_DIR: "", PYTHONPATH: [path.join(ROOT, "vendor_packages"), process.env.PYTHONPATH || ""].filter(Boolean).join(path.delimiter) });
+    const env = Object.assign({}, process.env, {
+      PYTHONDONTWRITEBYTECODE: "1",
+      SIMIDE_USER_CONFIG_DIR: path.join(tmp, ".qa_user_config"),
+      SIMIDE_PROJECT_DIR: "",
+      PYTHONPATH: [path.join(ROOT, "vendor_packages"), process.env.PYTHONPATH || ""].filter(Boolean).join(path.delimiter),
+    });
     const log = fs.openSync(path.join(tmp, "qa_bridge.log"), "w");
-    bridge = spawn(PY, ["simide_bridge.py", "--control-port", String(port), "--no-virtual-nodes", "--no-port-cleanup", "--token", token], { cwd: tmp, env, stdio: ["ignore", log, log] });
+    bridge = spawn(PY, ["simide_bridge.py", "--control-port", String(port), "--no-virtual-nodes", "--no-port-cleanup", "--token", token], {
+      cwd: tmp,
+      env,
+      stdio: ["ignore", log, log],
+    });
     const base = `http://127.0.0.1:${port}`;
     let healthy = false;
     for (let i = 0; i < 60 && !healthy; i++) {
       await sleep(500);
-      try { const r = await fetch(base + "/sim/health"); healthy = r.ok; } catch (e) {}
+      try {
+        const r = await fetch(base + "/sim/health");
+        healthy = r.ok;
+      } catch (e) {}
       if (bridge.exitCode !== null) break;
     }
     if (!healthy) {
-      record("R0", "bridge starts in a temp copy", "FAIL", fs.readFileSync(path.join(tmp, "qa_bridge.log"), "utf8").split("\n").slice(-8).join(" | "));
+      record(
+        "R0",
+        "bridge starts in a temp copy",
+        "FAIL",
+        fs.readFileSync(path.join(tmp, "qa_bridge.log"), "utf8").split("\n").slice(-8).join(" | "),
+      );
       return "failed";
     }
     record("R0", "bridge starts in a temp copy", "PASS", base);
 
-    const url = `${base}/?simide_qa=1&qa_run=${runId}` + (typeof ARGS.only === "string" && ARGS.only ? `&qa_only=${encodeURIComponent(ARGS.only)}` : "");
+    const url =
+      `${base}/?simide_qa=1&qa_run=${runId}` +
+      (typeof ARGS.only === "string" && ARGS.only ? `&qa_only=${encodeURIComponent(ARGS.only)}` : "");
     const chromium = ARGS.browser === "open" ? null : findChromium();
     if (ARGS["no-open"]) {
       console.log(`  ${C.y}Open this URL in a browser to run the runtime suites:${C.x}\n  ${url}`);
     } else if (chromium) {
       profile = fs.mkdtempSync(path.join(os.tmpdir(), "simide_qa_profile_"));
-      browser = spawn(chromium, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${profile}`, "--window-size=1680,1050", url], { stdio: "ignore" });
+      browser = spawn(
+        chromium,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--no-first-run",
+          "--no-default-browser-check",
+          `--user-data-dir=${profile}`,
+          "--window-size=1680,1050",
+          url,
+        ],
+        { stdio: "ignore" },
+      );
       console.log(`  ${C.d}headless browser: ${path.basename(chromium)}${C.x}`);
     } else {
-      const opener = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
+      const opener =
+        process.platform === "darwin"
+          ? ["open", [url]]
+          : process.platform === "win32"
+            ? ["cmd", ["/c", "start", "", url]]
+            : ["xdg-open", [url]];
       spawn(opener[0], opener[1], { stdio: "ignore", detached: true }).unref();
       console.log(`  ${C.y}No Chrome/Edge found — opened the default browser. Keep the SimIDE QA tab in front until it finishes.${C.x}`);
     }
@@ -838,18 +1602,26 @@ async function runtimeSuites() {
       await sleep(1500);
       try {
         const r = await httpJson(base + "/sim/qa/report", token);
-        if (r.status === 200 && r.body && r.body.run_id === runId && r.body.done) { report = r.body; break; }
+        if (r.status === 200 && r.body && r.body.run_id === runId && r.body.done) {
+          report = r.body;
+          break;
+        }
       } catch (e) {}
     }
     if (!report) {
-      record("R0", "runtime report received", "FAIL", `no report within ${timeoutMs / 1000}s (see ${ARGS["keep-temp"] ? tmp : "--keep-temp"})`);
+      record(
+        "R0",
+        "runtime report received",
+        "FAIL",
+        `no report within ${timeoutMs / 1000}s (see ${ARGS["keep-temp"] ? tmp : "--keep-temp"})`,
+      );
       return "failed";
     }
     for (const s of report.suites || []) record(s.id, s.name, s.status, s.details);
     if (report.metrics) console.log(`  ${C.d}metrics: ${JSON.stringify(report.metrics)}${C.x}`);
     return "ran";
   } catch (e) {
-    record("R0", "runtime suites", "FAIL", String(e && e.stack || e));
+    record("R0", "runtime suites", "FAIL", String((e && e.stack) || e));
     return "failed";
   } finally {
     cleanup();
@@ -867,8 +1639,11 @@ async function runtimeSuites() {
   const pass = results.filter((r) => r.status === "PASS").length;
   const warn = results.filter((r) => r.status === "WARN").length;
   const skip = results.filter((r) => r.status === "SKIP").length;
-  const code = fail ? 1 : (rt === "skipped" ? 2 : 0);
-  console.log(`\nRESULT: ${pass} PASS · ${fail} FAIL · ${warn} WARN · ${skip} SKIP — ${((Date.now() - started) / 1000).toFixed(1)}s — ${code === 0 ? C.g + (typeof ARGS.only === "string" && ARGS.only ? "SCOPED GREEN (" + ARGS.only + ") — not a final gate" : "ALL GREEN") : code === 2 ? C.y + "INCOMPLETE (runtime not run)" : C.r + "FAILED"}${C.x}`);
-  if (ARGS.json) fs.writeFileSync(path.resolve(String(ARGS.json)), JSON.stringify({ when: new Date().toISOString(), code, results }, null, 2));
+  const code = fail ? 1 : rt === "skipped" ? 2 : 0;
+  console.log(
+    `\nRESULT: ${pass} PASS · ${fail} FAIL · ${warn} WARN · ${skip} SKIP — ${((Date.now() - started) / 1000).toFixed(1)}s — ${code === 0 ? C.g + (typeof ARGS.only === "string" && ARGS.only ? "SCOPED GREEN (" + ARGS.only + ") — not a final gate" : "ALL GREEN") : code === 2 ? C.y + "INCOMPLETE (runtime not run)" : C.r + "FAILED"}${C.x}`,
+  );
+  if (ARGS.json)
+    fs.writeFileSync(path.resolve(String(ARGS.json)), JSON.stringify({ when: new Date().toISOString(), code, results }, null, 2));
   process.exit(code);
 })();

@@ -1,4 +1,5 @@
 """P127: native OS folder dialog for the Project Manager (Finder / Windows Explorer) via the local bridge."""
+
 import os
 import subprocess
 import sys
@@ -24,24 +25,27 @@ class NativeFolderPickerTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_macos_returns_chosen_folder_and_passes_values_as_argv(self):
-        with mock.patch.object(b.sys, "platform", "darwin"), \
-             mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir + "/\n")) as run:
+        with (
+            mock.patch.object(b.sys, "platform", "darwin"),
+            mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir + "/\n")) as run,
+        ):
             r = b.pick_native_folder(self.dir, 'Pick "x" & y')
         self.assertEqual(r, {"status": "success", "path": self.dir})
         cmd = run.call_args[0][0]
         self.assertEqual(cmd[0], "osascript")
-        self.assertEqual(cmd[-2:], ['Pick "x" & y', self.dir])       # argv, not script text
+        self.assertEqual(cmd[-2:], ['Pick "x" & y', self.dir])  # argv, not script text
         self.assertTrue(all(self.dir not in a for a in cmd[:-2]))
         self.assertIn("choose folder", " ".join(cmd))
 
     def test_macos_cancel(self):
-        with mock.patch.object(b.sys, "platform", "darwin"), \
-             mock.patch.object(b.subprocess, "run", return_value=done(1, "", "execution error: User canceled. (-128)")):
+        with (
+            mock.patch.object(b.sys, "platform", "darwin"),
+            mock.patch.object(b.subprocess, "run", return_value=done(1, "", "execution error: User canceled. (-128)")),
+        ):
             self.assertEqual(b.pick_native_folder(self.dir), {"status": "cancelled"})
 
     def test_windows_uses_env_not_command_text(self):
-        with mock.patch.object(b.sys, "platform", "win32"), \
-             mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir)) as run:
+        with mock.patch.object(b.sys, "platform", "win32"), mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir)) as run:
             r = b.pick_native_folder(self.dir, "Select")
         self.assertEqual(r["status"], "success")
         kw = run.call_args[1]
@@ -56,14 +60,15 @@ class NativeFolderPickerTests(unittest.TestCase):
             self.assertEqual(b.pick_native_folder(self.dir), {"status": "unsupported"})
 
     def test_missing_start_dir_falls_back_to_home(self):
-        with mock.patch.object(b.sys, "platform", "darwin"), \
-             mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir)) as run:
+        with mock.patch.object(b.sys, "platform", "darwin"), mock.patch.object(b.subprocess, "run", return_value=done(0, self.dir)) as run:
             b.pick_native_folder(os.path.join(self.dir, "nope"))
         self.assertEqual(run.call_args[0][0][-1], os.path.expanduser("~"))
 
     def test_nonexistent_result_is_rejected(self):
-        with mock.patch.object(b.sys, "platform", "darwin"), \
-             mock.patch.object(b.subprocess, "run", return_value=done(0, os.path.join(self.dir, "gone"))):
+        with (
+            mock.patch.object(b.sys, "platform", "darwin"),
+            mock.patch.object(b.subprocess, "run", return_value=done(0, os.path.join(self.dir, "gone"))),
+        ):
             self.assertEqual(b.pick_native_folder(self.dir)["status"], "unsupported")
 
 

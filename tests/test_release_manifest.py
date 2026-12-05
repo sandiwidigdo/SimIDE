@@ -1,4 +1,5 @@
 """Rollback guard (P116): tools/release_manifest.py detects a project folder or file that went back to an older release."""
+
 import importlib.util
 import os
 import shutil

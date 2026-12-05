@@ -220,6 +220,7 @@ Urutan: Fase 0 (FND-0, FND-A1..A4) → Fase 1 (FND-1, 2, 4, 5) → Fase 2 (FND-3
 | **FND-15** | Satu sumber aturan agen: `AGENTS.md` sumber, `CLAUDE.md`/`GEMINI.md` hanya merujuk; aturan berlaku dipisah dari riwayat (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 sesi | `PENDING APPROVAL` | Mengurangi beban onboarding dan duplikasi. |
 | **FND-16** | Dokumen untuk manusia: `CONTRIBUTING`, diagram arsitektur ringkas (C4), Definition of Done di satu tempat; log/ARCHITECTURE besar dirampingkan. | P2 | 3 | 1 sesi | `PENDING APPROVAL` |  |
 | **FND-17** | Laporan & banner QA dibangkitkan otomatis dari hasil QA (tidak diketik ulang di 3–4 file). | P1 | 3 | ½ sesi | `PENDING APPROVAL` | Sekarang run pertama selalu gagal S5.7/S5.15 sampai banner disunting manual. |
+| **DOC-EN** | Seluruh isi repo ke bahasa Inggris gaya developer: semua markdown (±1,36 MB termasuk riwayat ±0,75 MB), komentar kode, pesan QA/alat; kata kunci QA berbahasa Indonesia ("LULUS", "Permintaan", "Batch", "Hasil") diganti padanan Inggris beserta pemeriksanya; entri baru sejak itu ditulis dalam bahasa Inggris. Percakapan dengan user tetap bahasa Indonesia. | P1 | 6 | beberapa sesi | `APPROVED` (P161, setelah Fase 1) | User: "Tolong rubah content di GitHub menjadi bahasa inggris, dengan gaya bahasa developer software"; cakupan "Everything"; urutan "Phase 1 first". Dikerjakan lewat PR yang diperiksa CI. |
 
 ## 3. Keputusan Terbuka (Menunggu Persetujuan User)
 
@@ -246,6 +247,7 @@ Urutan: Fase 0 (FND-0, FND-A1..A4) → Fase 1 (FND-1, 2, 4, 5) → Fase 2 (FND-3
 * **5 Des 2026 (Rev 114)** — Permintaan 150: CLEAN-6b tahap 1 (3 modul inti murni bebas temuan kompleksitas) → `PARTIAL`.
 * **5 Des 2026 (Rev 115)** — Permintaan 151: CLEAN-6b tahap 2 (5 modul inti murni sisanya) — tetap `PARTIAL` (sisa: file `src/` lama); skill pribadi ikut tersinkron otomatis.
 * **5 Des 2026 (Rev 116)** — Permintaan 152: audit clean code → 6 celah dicatat (CLEAN-6b sisa diperinci, CLEAN-7/8/9/10 baru `PENDING APPROVAL`, CLEAN-5b tetap `PENDING APPROVAL`); skill bersama `clean-code` dibuat.
+* **5 Des 2026 (Rev 125)** — Permintaan 161: DOC-EN `APPROVED` (seluruh repo ke bahasa Inggris, setelah Fase 1); Fase 1 FOUNDATION dimulai (FND-5, FND-2, FND-4, FND-1).
 * **5 Des 2026 (Rev 124)** — Permintaan 160: FND-0 `DONE` (ADR-0001..0004 + checklist fondasi). Berikutnya Fase 1 (FND-1 sisa, FND-2, FND-4, FND-5) — perlu persetujuan mulai.
 * **5 Des 2026 (Rev 123)** — Permintaan 159: FND-A4 `DECIDED` — selama pra-final setiap fitur yang mengubah data wajib membawa migrasi (`schema_version` naik, migrasi vN→vN+1 satu pemilik, fixture versi lama, cadangan otomatis, versi lebih baru ditolak); pembakuan format 1.0 nanti.
 * **5 Des 2026 (Rev 122)** — Permintaan 158: FND-1 `PARTIAL` — repo GitHub privat dibuat dan di-push; salinan kerja pindah ke `~/Developer/SimIDE`, Drive jadi cermin.

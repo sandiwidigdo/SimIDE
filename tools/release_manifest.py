@@ -19,6 +19,7 @@ A rollback is reported when
      something else (single file went back). Work in progress produces new hashes and is never reported.
 User data (projects/, logs, custom parts) is not covered. Zero dependencies, offline, deterministic.
 """
+
 import hashlib
 import json
 import os
@@ -30,11 +31,37 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "release_manifest.json"
 KEY = "SimIDE"
 HISTORY = 30  # releases kept per file in the local history
-SKIP_DIRS = {".git", "projects", "logs_sim", "logs_sim_archive", "vendor_packages", "server_workspace", "exports_pdf",
-             "SimIDE.app", "Start SimIDE.app", "__pycache__", "Request", "node_modules"}
+SKIP_DIRS = {
+    ".git",
+    "projects",
+    "logs_sim",
+    "logs_sim_archive",
+    "vendor_packages",
+    "server_workspace",
+    "exports_pdf",
+    "SimIDE.app",
+    "Start SimIDE.app",
+    "__pycache__",
+    "Request",
+    "node_modules",
+}
 SKIP_FILES = {NAME, "custom_parts_library.json", ".DS_Store"}
-EXTS = (".md", ".html", ".py", ".js", ".json", ".css", ".command", ".bat", ".txt", ".svg", ".ts", ".ignore",
-        ".cursorignore", ".geminiignore")
+EXTS = (
+    ".md",
+    ".html",
+    ".py",
+    ".js",
+    ".json",
+    ".css",
+    ".command",
+    ".bat",
+    ".txt",
+    ".svg",
+    ".ts",
+    ".ignore",
+    ".cursorignore",
+    ".geminiignore",
+)
 
 
 def local_dir():
@@ -125,7 +152,9 @@ def check(root=ROOT):
     if not loc:
         return "skip", ["no local manifest on this computer yet (first sync from here) — nothing to compare"]
     if not proj:
-        return "rollback", [f"{NAME} is missing in the project but this computer recorded P{loc.get('request')} — folder restored from an old state?"]
+        return "rollback", [
+            f"{NAME} is missing in the project but this computer recorded P{loc.get('request')} — folder restored from an old state?"
+        ]
     msgs = []
     lreq, preq, cur = int(loc.get("request") or 0), int(proj.get("request") or 0), latest_request(root)
     if lreq > preq:

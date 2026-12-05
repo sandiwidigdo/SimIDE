@@ -1,5 +1,6 @@
 """P118: stand-alone ESP32 firmware is the node's main MCU, and platformio.ini / simide.toml follow the active firmware
 without overwriting hand-edited files."""
+
 import importlib.util
 import os
 import shutil
@@ -23,7 +24,10 @@ OneWire oneWire(4);
 void setup() { Serial.begin(115200); pinMode(PIN_FAN, OUTPUT); }
 void loop() { digitalWrite(PIN_FAN, HIGH); }
 """
-MEGA = "void setup(){ Serial.begin(9600); Serial2.begin(9600); pinMode(30, OUTPUT); }\nvoid loop(){ digitalWrite(30, HIGH); delay(100); digitalWrite(30, LOW); delay(100); }\n" * 2
+MEGA = (
+    "void setup(){ Serial.begin(9600); Serial2.begin(9600); pinMode(30, OUTPUT); }\nvoid loop(){ digitalWrite(30, HIGH); delay(100); digitalWrite(30, LOW); delay(100); }\n"
+    * 2
+)
 
 
 class InoBuildConfigTest(unittest.TestCase):
