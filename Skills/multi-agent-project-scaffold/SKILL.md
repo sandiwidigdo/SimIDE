@@ -114,3 +114,11 @@ After scaffolding a new project with this blueprint:
 - **Burying ideas in conversation logs:** Ideas mentioned only in chat or chronological logs get lost; every deferred idea must be added to a table row in `<PROJECT>_ROADMAP_RESUME.md`.
 - **Forgetting partial roadmap updates:** Ad-hoc requests often complete half of a multi-part roadmap ID; require a quick §2 scan at the end of every request to mark `PARTIAL` cleanly.
 - **Conflicting anti-regression rules:** When a newer standard or design decision supersedes an older rule, explicitly mark the older rule as superseded in the guardrails skill and context log so agents do not fight each other.
+
+## Foundation lessons (verified in SimIDE P157–P160)
+- Keep the git repo OUTSIDE cloud-synced folders (Drive/Dropbox corrupt `.git`); the cloud folder becomes a release mirror
+  filled by a sync script that archives the old file and checks sha256.
+- Before the first push, scan the tree and the history for secrets; if history holds real tokens, start a fresh history
+  (one import commit) and gitignore the real config, keeping a `*.example.json`.
+- Record binding decisions as ADRs (`docs/adr/NNNN-*.md`: Status · Context · Decision · Consequences · Rejected
+  alternatives) plus one "Definition of Done" checklist per foundation phase, linked from the agent entry files.

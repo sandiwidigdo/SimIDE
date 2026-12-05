@@ -1400,6 +1400,10 @@ Folder utama proyek: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 - CLEAN-3 lanjutan: `src/02f_example_schematics_data.js` (data contoh dari createDefaultSchematic/SubAssembly) dan `src/06b_pdf_vector_writer_steps.js` (helper PDF). Bukti dengan dua bridge (commit lama vs baru): PDF semua halaman identik (hash), skematik contoh identik. Lint kini membatasi fungsi baru ≤ 300 baris (ratchet). Sisa fungsi besar dicatat di roadmap.
 - CLEAN-4 (pilot): ES module asli `src/modules/trace_bus.mjs` (inti murni dari src/04b) + linker `tools/build_esm_modules.py` → `src/04a_esm_modules.gen.js`; QA S5.23 (file generate tidak basi, urutan muat); lint/typecheck memeriksa `.mjs` terisolasi dari global lama. Uji 16/16 lewat file generate; ESM asli == hasil link. Konversi modul lain → CLEAN-4b (`PENDING APPROVAL`).
 
+### Permintaan 158–160 — repo GitHub, A4 disetujui, FND-0 (5 Des 2026)
+- P158: user "Sudah login", akun Sandi Widigdo, repo "SimIDE, privat", lokasi `~/Developer/SimIDE` → repo privat dibuat (riwayat baru tanpa secret), Drive jadi cermin (`tools/sync_drive.py`).
+- P159: "Setuju A4" → aturan guardrails 16 (migrasi wajib). P160: "Mulai FND-0" → ADR-0001..0004 + checklist fondasi.
+
 ### Permintaan 157 — keputusan fondasi A1–A4 (5 Des 2026)
 - User: "A1. Pakai GitHub. Saya sudah koneksikan mcp nya, tolong atur langkah berikutnya. A2. Esbuild untuk seluruh kode sekaligus. A3. Strict di seluruh kode. A4. … Selama belum final, upgrade features harus upgrade data proyek … Berikan saran anda".
 - Temuan: konektor GitHub tidak tersedia di sesi Claude Code ini dan `gh` belum terpasang; riwayat git salinan kerja memuat token bot Telegram asli → repo GitHub dimulai dengan riwayat baru tanpa secret. `strict: true` diukur = 10.523 error. A4: usulan migrasi wajib selama pra-final.
