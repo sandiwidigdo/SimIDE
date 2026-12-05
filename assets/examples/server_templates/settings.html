@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>⚙️ Settings - Smart Factory Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh;padding:20px}
+.container{max-width:900px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.topbar a{color:#00d4ff;text-decoration:none;font-size:.85em;}
+.topbar button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:.8em;}
+h1{font-size:1.7em;background:linear-gradient(135deg,#00d4ff,#e94560);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px;}
+.sub{color:#8899aa;font-size:.85em;margin-bottom:24px;}
+.gate{max-width:400px;margin:80px auto;background:rgba(15,25,45,.95);padding:36px;border-radius:20px;border:1px solid rgba(0,212,255,.3);text-align:center;}
+.gate h2{margin-bottom:20px;color:#00d4ff;}
+.gate input{width:100%;padding:12px 15px;background:rgba(255,255,255,.1);border:1px solid rgba(0,212,255,.3);border-radius:10px;color:#fff;font-size:1em;margin-bottom:16px;}
+.gate button{width:100%;padding:12px;background:linear-gradient(135deg,#00d4ff,#0099cc);border:none;border-radius:10px;color:#fff;font-size:1em;font-weight:700;cursor:pointer;}
+.gate .hint{margin-top:16px;font-size:.7em;color:#667;}
+.card{background:rgba(15,25,45,.85);border-radius:16px;padding:20px;border:1px solid rgba(0,212,255,.2);margin-bottom:18px;}
+.card h3{font-size:1em;color:#00d4ff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.badge{font-size:.65em;padding:3px 8px;border-radius:20px;font-weight:700;}
+.badge-on{background:rgba(0,255,136,.15);color:#0f8;border:1px solid rgba(0,255,136,.3);}
+.badge-off{background:rgba(255,68,68,.15);color:#f44;border:1px solid rgba(255,68,68,.3);}
+.badge-warn{background:rgba(255,170,0,.15);color:#fa0;border:1px solid rgba(255,170,0,.3);}
+.field-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.field-row label{flex:1 1 220px;font-size:.8em;color:#aabbcc;}
+.field-row input{flex:0 0 120px;padding:8px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;font-size:.9em;}
+.field-row button{flex:0 0 auto;padding:8px 14px;background:linear-gradient(135deg,#00d4ff,#0099cc);border:none;border-radius:8px;color:#fff;font-size:.8em;font-weight:700;cursor:pointer;}
+.field-row button:disabled{background:#334;cursor:not-allowed;opacity:.6;}
+.node-note{font-size:.7em;color:#667;margin-top:2px;margin-bottom:10px;}
+.telegram-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.telegram-row label{font-size:.8em;color:#aabbcc;flex:1 1 140px;}
+.telegram-row input{flex:1 1 220px;padding:9px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;font-size:.9em;}
+.switch{position:relative;display:inline-block;width:46px;height:24px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#334;border-radius:24px;transition:.2s;}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked + .slider{background:#0f8;}
+input:checked + .slider:before{transform:translateX(22px);}
+.btnrow{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.btnrow button{padding:9px 16px;border:none;border-radius:8px;font-size:.8em;font-weight:700;cursor:pointer;}
+.btn-primary{background:linear-gradient(135deg,#00d4ff,#0099cc);color:#fff;}
+.btn-secondary{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)!important;}
+.toast{position:fixed;bottom:20px;right:20px;background:#00d4ff;color:#0a0e17;padding:12px 20px;border-radius:12px;z-index:1001;font-weight:700;animation:slideIn .3s ease}
+.toast.err{background:#f44;color:#fff;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:600px){.field-row label{flex-basis:100%;}.field-row input{flex:1 1 auto;}}
+</style></head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <a href="/dashboard">← Kembali ke Dashboard</a>
+    <button onclick="settingsLogout()" id="btnSettingsLogout" style="display:none;">🚪 Keluar dari Settings</button>
+  </div>
+  <h1>⚙️ Settings</h1>
+  <div class="sub">Threshold Toren &amp; Notifikasi Telegram — KS Tubun 72</div>
+
+  <div id="gateBox" class="gate" style="display:none;">
+    <h2>🔒 Password Settings</h2>
+    <input type="password" id="gatePassword" placeholder="Password khusus Settings" onkeypress="if(event.key==='Enter')settingsLogin()">
+    <button onclick="settingsLogin()">Masuk</button>
+    <div class="hint">Password ini TERPISAH dari password login dashboard. Default: 0000 — segera ganti lewat menu Ganti Password di bawah setelah masuk.</div>
+  </div>
+
+  <div id="mainBox" style="display:none;">
+    <div class="card">
+      <div class="node-note" style="margin:0;">Threshold &amp; Notifikasi Telegram digabung per node biar gampang dilihat. Tiap node punya Bot Token/Chat ID/aktif-tidaknya Telegram SENDIRI-SENDIRI. Panel Kipas Panel ESP32-C3 muncul di mega1 dan mega2 (dua node ini punya chip ESP32-C3 dengan kontrol kipas MOSFET). Node yang OFFLINE juga dikabari lewat Telegram-nya masing-masing.</div>
+    </div>
+    <div id="nodesArea"></div>
+
+    <div class="card" id="syncCard">
+      <h3>🔄 Sync Log dari SD Device <span id="syncStatusBadge" class="badge badge-on">--</span></h3>
+      <div style="font-size:.75em;color:#8899aa;margin-bottom:10px;">
+        Auto-sync otomatis jam 02:00 untuk node: <strong id="syncNodes">--</strong>. Tombol di bawah untuk trigger manual (test / recovery).
+      </div>
+      <div style="font-size:.75em;color:#aabbcc;margin-bottom:12px;line-height:1.6;">
+        <div>🕐 <strong>Last run:</strong> <span id="syncLastRun">--</span></div>
+        <div>📊 <strong>Last status:</strong> <span id="syncLastStatus">--</span></div>
+        <div>⏭️ <strong>Next run:</strong> <span id="syncNextRun">--</span></div>
+        <div>⚡ <strong>Running:</strong> <span id="syncRunning">--</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn-primary" id="btnSyncNow" onclick="triggerSyncNow()">🔄 Sync Sekarang</button>
+        <button class="btn-secondary" onclick="refreshSyncStatus()">📊 Refresh Status</button>
+      </div>
+      <div id="syncDetail" style="margin-top:12px;font-size:.7em;color:#8899aa;"></div>
+    </div>
+        <div class="card" id="errorRefCard">
+      <h3>📖 Referensi Error (untuk Teknisi)</h3>
+      <div style="font-size:.75em;color:#8899aa;margin-bottom:12px;">
+        Daftar semua jenis error yang mungkin muncul, lengkap dengan penjelasan & saran tindakan.
+      </div>
+      <div id="errorRefContent">Loading...</div>
+    </div>
+    <div class="card" id="logStatsCard">
+      <h3>📁 Statistik Log Server <span id="logTotalBadge" class="badge badge-on">-- MB</span></h3>
+      <div id="logStatsContent">Loading...</div>
+      <div class="btnrow" style="margin-top:12px;">
+        <button class="btn-secondary" onclick="refreshLogStats()">🔄 Refresh</button>
+        <button class="btn-secondary" onclick="cleanupLogs(180)" style="background:rgba(255,68,68,.15);border-color:#f44!important;color:#f44!important;">🗑️ Cleanup &gt; 180 hari</button>
+        <button class="btn-secondary" onclick="cleanupLogs(365)" style="background:rgba(255,170,0,.15);border-color:#fa0!important;color:#fa0!important;">🗑️ Cleanup &gt; 1 tahun</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔑 Ganti Password Settings</h3>
+      <div class="telegram-row">
+        <label>Password baru</label>
+        <input type="password" id="newSettingsPw" placeholder="Minimal 4 karakter">
+      </div>
+      <div class="btnrow"><button class="btn-primary" onclick="changeSettingsPassword()">💾 Ganti Password</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showToast(msg, isErr){
+  const t=document.createElement('div');
+  t.className='toast'+(isErr?' err':'');
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+async function loadSettings(){
+  try{
+    const res = await fetch('/api/settings/data');
+    if(res.status===401){
+      document.getElementById('gateBox').style.display='block';
+      document.getElementById('mainBox').style.display='none';
+      document.getElementById('btnSettingsLogout').style.display='none';
+      return;
+    }
+    document.getElementById('gateBox').style.display='none';
+    document.getElementById('mainBox').style.display='block';
+    document.getElementById('btnSettingsLogout').style.display='inline-block';
+    const data = await res.json();
+    renderSettingsCards(data.nodes, data.telegram);
+    refreshLogStats();      // [V13_14] tambahan
+    refreshSyncStatus();    // [V13_15] tambahan
+    renderErrorReference(); // [V13_16] tambahan
+  }catch(e){ console.error(e); }
+}
+
+// [V13_14] Fungsi baru untuk statistik log
+async function refreshLogStats(){
+  try{
+    const res = await fetch('/api/log_stats');
+    if(res.status!==200) return;
+    const data = await res.json();
+    document.getElementById('logTotalBadge').textContent = data.total_size_mb + ' MB';
+    let html = `<div style="font-size:.75em;color:#8899aa;margin-bottom:10px;">Total: ${data.total_rows.toLocaleString()} baris · ${data.total_size_mb} MB · Auto-cleanup: &gt; ${data.auto_cleanup_days} hari</div>`;
+    html += '<table style="width:100%;font-size:.7em;border-collapse:collapse;">';
+    html += '<tr style="background:rgba(0,212,255,.15);color:#00d4ff;"><th style="padding:4px;text-align:left;">Node</th><th style="padding:4px;text-align:right;">Files</th><th style="padding:4px;text-align:right;">Rows</th><th style="padding:4px;text-align:right;">Size (KB)</th></tr>';
+    for(const [k,v] of Object.entries(data.per_node)){
+      html += `<tr style="border-bottom:1px solid rgba(255,255,255,.05);"><td style="padding:4px;">${k}</td><td style="padding:4px;text-align:right;">${v.files}</td><td style="padding:4px;text-align:right;">${v.rows.toLocaleString()}</td><td style="padding:4px;text-align:right;">${v.size_kb}</td></tr>`;
+    }
+    html += '</table>';
+    document.getElementById('logStatsContent').innerHTML = html;
+  }catch(e){ console.error(e); }
+}
+async function cleanupLogs(days){
+  if(!confirm(`Hapus log > ${days} hari? Tindakan ini tidak bisa dibatalkan.`)) return;
+  try{
+    const res = await fetch('/api/log_cleanup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:days, archive:false})});
+    const j = await res.json();
+    if(res.status===200){ showToast(`✅ Hapus ${j.removed} file`); refreshLogStats(); }
+    else { showToast('❌ '+(j.message||'Gagal'), true); }
+  }catch(e){ showToast('Error: '+e.message, true); }
+}
+
+async function settingsLogin(){
+  const pw = document.getElementById('gatePassword').value;
+  try{
+    const res = await fetch('/api/settings/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    if(res.status===200){ loadSettings(); } else { showToast('Password Settings salah', true); }
+  }catch(e){ showToast('Error koneksi', true); }
+}
+
+async function settingsLogout(){
+  await fetch('/api/settings/auth/logout',{method:'POST'});
+  loadSettings();
+}
+
+const CARD_ORDER = ['mega1','mega2','dk1','mega3','mega4','mega5','mega6','ext_flow','system'];
+
+
+// [V13_16 Fix] Tipe chip per node - untuk label di panel kipas
+const CHIP_TYPE_BY_NODE = {
+    'mega1': 'ESP32-C3',
+    'mega2': 'ESP32',
+    'mega3': 'ESP32',
+    'mega4': 'ESP32-S3',
+    'mega5': 'ESP32',
+    'mega6': 'ESP32-S3',
+    'dk1': 'ESP32',
+    'ext_flow': 'ESP32',
+};
+
+function renderSettingsCards(nodes, telegram){
+  const area = document.getElementById('nodesArea');
+  let html = '';
+  CARD_ORDER.forEach(key=>{
+    const n = nodes[key];
+    const tg = telegram[key];
+    if(!n && !tg) return;
+
+    const title = n ? n.name : (tg ? tg.label : key);
+    const statusBadge = n ? (n.connected ? '<span class="badge badge-on">ONLINE</span>' : '<span class="badge badge-off">OFFLINE</span>') : '';
+    html += `<div class="card"><h3>🏢 ${title} ${statusBadge}</h3>`;
+
+    if(n){
+      const ipBadge = n.has_ip ? '' : ' <span class="badge badge-warn">IP belum diisi</span>';
+      const fwBadge = n.firmware_ready ? '' : ' <span class="badge badge-warn">Firmware belum support</span>';
+      html += `<div class="node-note">${ipBadge}${fwBadge}</div>`;
+      if(n.buzzer_supported){
+        const buzzId = `buzz_${key}`;
+        html += `<div class="field-row">
+          <label>🔊 Suara Buzzer Alarm</label>
+          <label class="switch"><input type="checkbox" id="${buzzId}" ${n.buzzer_enabled?'checked':''} ${(!n.has_ip)?'disabled':''} onchange="toggleBuzzer('${key}','${buzzId}')"><span class="slider"></span></label>
+          <span style="font-size:.65em;color:#556;">${n.buzzer_enabled?'Bunyi saat alarm':'Bisu -- OLED & LED alarm tetap jalan'}</span>
+        </div>`;
+      }
+      // [V13_15] Panel kipas ESP32-C3 hanya untuk node yang BENAR-BENAR punya
+      // sensor suhu chip. mega2 (DevKit V1 tanpa sensor) di-exclude meskipun
+      // backend kirim esp32_fan_supported=true (dari ESP32_FAN_SUPPORTED_NODES
+      // yang tidak exclude mega2).
+
+            if(n.esp32_fan_supported){
+        const fanOn = n.esp32_fan_on;
+        const mode = n.esp32_fan_mode || 'AUTO';
+        const tempOk = n.esp32_temp_ok;
+        const tempVal = tempOk ? (n.esp32_temp||0).toFixed(1)+'°C' : 'SENSOR ERR';
+        const chipType = CHIP_TYPE_BY_NODE[key] || 'ESP32';
+        const alarmOn = n.esp32_temp_alarm && !n.esp32_temp_alarm_ack;
+        html += `
+          <div style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid ${alarmOn?'#f44':(tempOk?'rgba(0,212,255,0.25)':'rgba(255,68,68,0.4)')};background:${alarmOn?'rgba(255,68,68,0.08)':'rgba(0,212,255,0.04)'};">
+            <div style="display:flex;justify-content:space-between;font-size:.8em;color:#aabbcc;margin-bottom:8px;">
+              <span>🖥️ ${key==='mega2'?'Suhu DevKit (DS18B20)':(key==='mega3'&&n.temp_source==='DS18B20'?'Suhu Panel (DS18B20)':'Chip '+chipType)}: <strong style="color:${!tempOk?'#f44':((n.esp32_temp||0)>=(n.esp32_fan_threshold||55)?'#fa0':'#0af')};">${tempVal}</strong></span>
+              <span>🌀 Kipas: <strong style="color:${fanOn?'#0f8':'#8899aa'};">${fanOn?'ON':'OFF'}</strong></span>
+            </div>
+            <div class="field-row">
+              <label>Mode Kipas Panel</label>
+              <span style="display:flex;gap:6px;">
+                <button onclick="setEsp32FanModeSettings('${key}','AUTO',this)" style="padding:6px 14px;border-radius:8px;font-size:.8em;font-weight:700;cursor:pointer;border:1px solid ${mode==='AUTO'?'#0f8':'rgba(255,255,255,0.2)'};background:${mode==='AUTO'?'rgba(0,255,136,0.15)':'transparent'};color:${mode==='AUTO'?'#0f8':'#fff'};">AUTO</button>
+                <button onclick="setEsp32FanModeSettings('${key}','ON',this)" style="padding:6px 14px;border-radius:8px;font-size:.8em;font-weight:700;cursor:pointer;border:1px solid ${mode==='ON'?'#0f8':'rgba(255,255,255,0.2)'};background:${mode==='ON'?'rgba(0,255,136,0.15)':'transparent'};color:${mode==='ON'?'#0f8':'#fff'};">ON</button>
+                <button onclick="setEsp32FanModeSettings('${key}','OFF',this)" style="padding:6px 14px;border-radius:8px;font-size:.8em;font-weight:700;cursor:pointer;border:1px solid ${mode==='OFF'?'#f44':'rgba(255,255,255,0.2)'};background:${mode==='OFF'?'rgba(255,68,68,0.15)':'transparent'};color:${mode==='OFF'?'#f44':'#fff'};">OFF</button>
+              </span>
+            </div>
+            <div style="font-size:.65em;color:#556;margin-top:6px;">AUTO: nyala jika chip ≥ threshold. ON/OFF: paksa abaikan suhu.</div>
+            ${alarmOn ? `
+            <div style="margin-top:10px;padding:8px 10px;background:rgba(255,68,68,0.2);border:1px solid #f44;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:.8em;color:#f44;font-weight:700;">🚨 OVERHEAT AKTIF</span>
+              <button onclick="ackEsp32FanOverheatSettings('${key}')" style="padding:6px 12px;border:none;border-radius:6px;background:#fff;color:#f44;font-weight:700;cursor:pointer;font-size:.8em;">✅ ACK</button>
+            </div>
+            ${n.esp32_temp_alarm_ack ? '<div style="font-size:.7em;color:#fa0;margin-top:6px;text-align:center;">⏳ Alarm di-ACK — menunggu suhu turun</div>' : ''}
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if(n.reset_cutoff_channels && n.reset_cutoff_channels.length){
+        n.reset_cutoff_channels.forEach(ch=>{
+          html += `<div class="field-row">
+            <label>🔁 Reset Cutoff ${ch.label}</label>
+            <button onclick="resetCutoff('${key}','${ch.key}', this)" ${(!n.has_ip)?'disabled':''}>♻️ Reset</button>
+            <span style="font-size:.65em;color:#556;">Cadangan dari tombol fisik di unit - dipakai kalau tidak sempat ke lokasi</span>
+          </div>`;
+        });
+      }
+      if(n.primary_pump_supported){
+        const dis = (!n.has_ip) ? 'disabled' : '';
+        html += `<div class="field-row">
+          <label>🔀 Pompa Transfer Utama (Primary)</label>
+          <span>
+            <label style="margin-right:10px;"><input type="radio" name="pp_${key}" value="A" ${n.primary_pump==='A'?'checked':''} ${dis} onchange="setPrimaryPump('${key}','A')"> A</label>
+            <label><input type="radio" name="pp_${key}" value="B" ${n.primary_pump==='B'?'checked':''} ${dis} onchange="setPrimaryPump('${key}','B')"> B</label>
+          </span>
+          <span style="font-size:.65em;color:#556;">Yang bukan primary otomatis jadi cadangan</span>
+        </div>`;
+      }
+      if(n.primary_pump_pairs){
+        const dis = (!n.has_ip) ? 'disabled' : '';
+        n.primary_pump_pairs.forEach(([pairKey, label, optA, optB])=>{
+          const current = pairKey==='ab' ? n.primary_ab : n.primary_cd;
+          html += `<div class="field-row">
+            <label>🔀 ${label}</label>
+            <span>
+              <label style="margin-right:10px;"><input type="radio" name="pp_${key}_${pairKey}" value="${optA}" ${current===optA?'checked':''} ${dis} onchange="setPrimaryPumpPair('${key}','${pairKey}','${optA}')"> ${optA}</label>
+              <label><input type="radio" name="pp_${key}_${pairKey}" value="${optB}" ${current===optB?'checked':''} ${dis} onchange="setPrimaryPumpPair('${key}','${pairKey}','${optB}')"> ${optB}</label>
+            </span>
+            <span style="font-size:.65em;color:#556;">Yang bukan primary otomatis jadi cadangan</span>
+          </div>`;
+        });
+      }
+      n.fields.forEach(f=>{
+        const inputId = `thr_${key}_${f.key}`;
+        const val = (f.value===null||f.value===undefined) ? '' : f.value;
+        html += `<div class="field-row">
+          <label>${f.label}</label>
+          <input type="number" step="0.1" id="${inputId}" value="${val}">
+          <button onclick="saveThreshold('${key}','${f.key}','${inputId}')" ${(!n.has_ip || !n.firmware_ready)?'disabled':''}>💾 Simpan</button>
+          <span style="font-size:.65em;color:#556;">${(!n.has_ip)?'Isi IP dulu':(!n.firmware_ready?'Firmware blm support':'')}</span>
+        </div>`;
+      });
+    }
+
+    if(tg){
+      html += `<div style="border-top:1px solid rgba(255,255,255,.12);margin-top:${n?'14px':'0'};padding-top:12px;">${telegramSectionHtml(key, tg)}</div>`;
+    }
+
+    html += `</div>`;
+  });
+  area.innerHTML = html;
+}
+
+async function saveThreshold(nodeKey, field, inputId){
+  const val = document.getElementById(inputId).value;
+  if(val==='' || isNaN(parseFloat(val))){ showToast('Isi angka yang valid', true); return; }
+  try{
+    const res = await fetch('/api/settings/threshold',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_key:nodeKey, field:field, value:parseFloat(val)})});
+    const j = await res.json();
+    if(res.status===200){ showToast('✅ Threshold terkirim ke device'); }
+    else { showToast('❌ '+(j.message||'Gagal kirim'), true); }
+  }catch(e){ showToast('Error koneksi ke server', true); }
+}
+
+async function toggleBuzzer(nodeKey, checkboxId){
+  const cb = document.getElementById(checkboxId);
+  const enabled = cb.checked;
+  try{
+    const res = await fetch('/api/settings/buzzer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_key:nodeKey, enabled:enabled})});
+    const j = await res.json();
+    if(res.status===200){ showToast(enabled?'✅ Buzzer diaktifkan':'✅ Buzzer dibisukan'); loadSettings(); }
+    else { cb.checked = !enabled; showToast('❌ '+(j.message||'Gagal kirim'), true); }
+  }catch(e){ cb.checked = !enabled; showToast('Error koneksi ke server', true); }
+}
+
+async function resetCutoff(nodeKey, channel, btnEl){
+  if(!confirm('Reset status cutoff channel ini?')) return;
+  btnEl.disabled = true;
+  const orig = btnEl.textContent;
+  btnEl.textContent = '⏳ Mengirim...';
+  try{
+    const res = await fetch('/api/settings/reset_cutoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_key:nodeKey, channel:channel})});
+    const j = await res.json();
+    if(res.status===200){
+      if(j.warning){ showToast('⚠️ '+j.warning, true); }
+      else { showToast('✅ Cutoff direset, pompa dikonfirmasi menyala lagi'); }
+    } else { showToast('❌ '+(j.message||'Gagal kirim'), true); }
+  }catch(e){ showToast('Error koneksi ke server', true); }
+  btnEl.disabled = false;
+  btnEl.textContent = orig;
+}
+
+async function setPrimaryPump(nodeKey, pump){
+  try{
+    const res = await fetch('/api/settings/primary-pump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_key:nodeKey, pump:pump})});
+    const j = await res.json();
+    if(res.status===200){ showToast(`✅ Pompa Transfer ${pump} diset jadi primary`); loadSettings(); }
+    else { showToast('❌ '+(j.message||'Gagal kirim'), true); loadSettings(); }
+  }catch(e){ showToast('Error koneksi ke server', true); loadSettings(); }
+}
+
+async function setPrimaryPumpPair(nodeKey, pair, pump){
+  try{
+    const res = await fetch('/api/settings/primary-pump-pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_key:nodeKey, pair:pair, pump:pump})});
+    const j = await res.json();
+    if(res.status===200){ showToast(`✅ Pompa ${pump} diset jadi primary`); loadSettings(); }
+    else { showToast('❌ '+(j.message||'Gagal kirim'), true); loadSettings(); }
+  }catch(e){ showToast('Error koneksi ke server', true); loadSettings(); }
+}
+
+function telegramSectionHtml(key, tg){
+  const badgeId = `tgBadge_${key}`;
+  const enabledId = `tgEnabled_${key}`;
+  const tokenId = `tgToken_${key}`;
+  const chatId = `tgChatId_${key}`;
+  const tokenPlaceholder = tg.bot_token_set ? ('Token tersimpan: '+tg.bot_token_masked+' (isi utk ganti)') : 'Isi bot token dari @BotFather';
+  return `<div style="font-size:.8em;color:#00d4ff;font-weight:700;margin-bottom:10px;">📲 Notifikasi Telegram <span id="${badgeId}" class="badge ${tg.enabled?'badge-on':'badge-off'}">${tg.enabled?'ON':'OFF'}</span></div>
+    <div class="telegram-row">
+      <label>Aktifkan notifikasi</label>
+      <label class="switch"><input type="checkbox" id="${enabledId}" ${tg.enabled?'checked':''} onchange="toggleTelegram('${key}')"><span class="slider"></span></label>
+    </div>
+    <div class="telegram-row">
+      <label>Bot Token</label>
+      <input type="text" id="${tokenId}" placeholder="${tokenPlaceholder}">
+    </div>
+    <div class="telegram-row">
+      <label>Chat ID</label>
+      <input type="text" id="${chatId}" value="${tg.chat_id||''}" placeholder="Chat ID / Group ID (beberapa tujuan: pisahkan dengan koma)">
+    </div>
+    <div class="btnrow">
+      <button class="btn-primary" onclick="saveTelegram('${key}')">💾 Simpan Konfigurasi</button>
+      <button class="btn-secondary" onclick="testTelegram('${key}')">📨 Test Kirim Pesan</button>
+    </div>`;
+}
+
+function toggleTelegram(key){
+  const enabled = document.getElementById(`tgEnabled_${key}`).checked;
+  document.getElementById(`tgBadge_${key}`).className = 'badge ' + (enabled?'badge-on':'badge-off');
+  document.getElementById(`tgBadge_${key}`).textContent = enabled?'ON':'OFF';
+}
+
+async function saveTelegram(key){
+  const enabled = document.getElementById(`tgEnabled_${key}`).checked;
+  const token = document.getElementById(`tgToken_${key}`).value.trim();
+  const chatId = document.getElementById(`tgChatId_${key}`).value.trim();
+  try{
+    const res = await fetch(`/api/settings/telegram/${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:enabled, bot_token:token, chat_id:chatId})});
+    if(res.status===200){ showToast('✅ Konfigurasi Telegram tersimpan'); loadSettings(); }
+    else { showToast('❌ Gagal simpan', true); }
+  }catch(e){ showToast('Error koneksi', true); }
+}
+
+async function testTelegram(key){
+  try{
+    const res = await fetch(`/api/settings/telegram/${key}/test`,{method:'POST'});
+    const j = await res.json();
+    if(res.status===200){ showToast('✅ Test terkirim, cek Telegram'); }
+    else { showToast('❌ '+(j.message||'Gagal test'), true); }
+  }catch(e){ showToast('Error koneksi', true); }
+}
+
+async function setEsp32FanModeSettings(nodeKey, mode, btnEl){
+  btnEl.disabled = true;
+  try{
+    const res = await fetch('/api/settings/esp32-fan-mode',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({node_key:nodeKey, mode:mode})
+    });
+    const j = await res.json();
+    if(res.status===200){ showToast('🌀 Kipas mode '+mode); loadSettings(); }
+    else { showToast('❌ '+(j.message||'Gagal'), true); }
+  }catch(e){ showToast('Error koneksi', true); }
+  btnEl.disabled = false;
+}
+
+async function changeSettingsPassword(){
+  const pw = document.getElementById('newSettingsPw').value;
+  if(pw.length<4){ showToast('Password minimal 4 karakter', true); return; }
+  try{
+    const res = await fetch('/api/settings/change_password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({new_password:pw})});
+    if(res.status===200){ showToast('✅ Password Settings diganti'); document.getElementById('newSettingsPw').value=''; }
+    else { showToast('❌ Gagal ganti password', true); }
+  }catch(e){ showToast('Error koneksi', true); }
+}
+async function refreshSyncStatus(){
+  try{
+    const res = await fetch('/api/sync_status');
+    if(res.status !== 200) return;
+    const j = await res.json();
+    document.getElementById('syncNodes').textContent = (j.nodes || []).join(', ') || '--';
+    document.getElementById('syncLastRun').textContent = j.last_run || 'belum pernah';
+    document.getElementById('syncLastStatus').textContent = j.last_status || '--';
+    document.getElementById('syncNextRun').textContent = j.next_run ? j.next_run.replace('T', ' ').substring(0, 19) : '--';
+    document.getElementById('syncRunning').textContent = j.running ? '⏳ sedang jalan...' : '✅ idle';
+
+    const badge = document.getElementById('syncStatusBadge');
+    if (j.running) {
+      badge.className = 'badge badge-warn';
+      badge.textContent = 'RUNNING';
+    } else if (j.last_status === 'success') {
+      badge.className = 'badge badge-on';
+      badge.textContent = 'OK';
+    } else if (j.last_status === 'partial') {
+      badge.className = 'badge badge-warn';
+      badge.textContent = 'PARTIAL';
+    } else if (j.last_status === 'error') {
+      badge.className = 'badge badge-off';
+      badge.textContent = 'ERROR';
+    } else {
+      badge.className = 'badge badge-on';
+      badge.textContent = 'IDLE';
+    }
+
+    // Detail per node
+    let detailHtml = '';
+    if (j.last_detail && Object.keys(j.last_detail).length) {
+      for (const [node, det] of Object.entries(j.last_detail)) {
+        if (det.total_merged !== undefined) {
+          detailHtml += `<div style="margin-bottom:6px;"><strong>${node}:</strong> ${det.total_merged} baris baru</div>`;
+        }
+      }
+    }
+    document.getElementById('syncDetail').innerHTML = detailHtml || '<em>Belum ada detail. Klik "Sync Sekarang" untuk test.</em>';
+  }catch(e){ console.error(e); }
+}
+
+async function triggerSyncNow(){
+  const btn = document.getElementById('btnSyncNow');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mengirim...';
+  try{
+    const res = await fetch('/api/sync_now', {method: 'POST'});
+    const j = await res.json();
+    if(res.status === 200){
+      showToast('✅ Sync dimulai di background');
+      setTimeout(refreshSyncStatus, 1500);
+      setTimeout(refreshSyncStatus, 5000);
+      setTimeout(refreshSyncStatus, 15000);
+    } else if(res.status === 409){
+      showToast('⏳ Sync sedang berjalan', true);
+    } else {
+      showToast('❌ ' + (j.message || 'Gagal trigger sync'), true);
+    }
+  }catch(e){ showToast('Error koneksi: ' + e.message, true); }
+  btn.disabled = false;
+  btn.textContent = '🔄 Sync Sekarang';
+}
+
+// [V13_16] Render kartu referensi error
+function renderErrorReference(){
+  const ref = {
+    'SENSOR1 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 1 RUSAK', desc:'Sensor ultrasonic 1 tidak respon 3× berturut-turut.', saran:'Cek kabel & jarak objek sensor ultrasonic 1.'},
+    'SENSOR2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 2 RUSAK', desc:'Sensor ultrasonic 2 tidak respon 3× berturut-turut.', saran:'Cek kabel & jarak objek sensor ultrasonic 2.'},
+    'SENSOR1&2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 1 & 2 RUSAK', desc:'Kedua sensor ultrasonic tidak respon.', saran:'Cek kabel kedua sensor & koneksi ke board.'},
+    'BOTH SENSOR FAIL': {kat:'SENSOR', icon:'🔴', judul:'SENSOR MATI', desc:'Kedua sensor ultrasonic gagal baca.', saran:'Cek kabel & power sensor, restart jika perlu.'},
+    'T2 SENSOR1 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2-1 RUSAK', desc:'Sensor Toren-2 (1) tidak respon.', saran:'Cek kabel & jarak objek sensor T2-1.'},
+    'T2 SENSOR2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2-2 RUSAK', desc:'Sensor Toren-2 (2) tidak respon.', saran:'Cek kabel & jarak objek sensor T2-2.'},
+    'T2 SENSOR1&2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2 1 & 2 RUSAK', desc:'Kedua sensor Toren-2 tidak respon.', saran:'Cek kabel kedua sensor T2.'},
+    'T2 BOTH SENSOR FAIL': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2 MATI', desc:'Kedua sensor Toren-2 gagal baca.', saran:'Cek kabel kedua sensor T2.'},
+    'TR_LAB_A PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA A GAGAL TOTAL', desc:'Flow A tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa A, valve, dan flow switch A.'},
+    'TR_LAB_B PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA B GAGAL TOTAL', desc:'Flow B tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa B, valve, dan flow switch B.'},
+    'SOFT_A PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER A GAGAL TOTAL', desc:'Flow A tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa A, valve, dan flow switch A.'},
+    'SOFT_B PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER B GAGAL TOTAL', desc:'Flow B tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa B, valve, dan flow switch B.'},
+    'SOFT_C PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER C GAGAL TOTAL', desc:'Flow C tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa C, valve, dan flow switch C.'},
+    'SOFT_D PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER D GAGAL TOTAL', desc:'Flow D tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa D, valve, dan flow switch D.'},
+    'LEVEL KRITIS': {kat:'LEVEL', icon:'🟡', judul:'AIR KRITIS', desc:'Level air mendekati ambang kritis.', saran:'Cek Ground Tank & pompa transfer utama.'},
+    'GL2 LOW CRITICAL': {kat:'LEVEL', icon:'🟡', judul:'TOREN-2 AIR KRITIS', desc:'Level Toren-2 di bawah 50 cm (ambang kritis).', saran:'Cek suplai ke Toren-2 & valve inlet.'},
+    'EXT_LOCKOUT': {kat:'POMPA', icon:'🟡', judul:'CUTOFF AKTIF', desc:'Pompa output dikunci karena cutoff volume dari Ext Flow LT4.', saran:'Tekan tombol EXT_RESET fisik di LT4, atau via dashboard.'},
+    'OVERHEAT ESP32': {kat:'PANEL', icon:'🔴', judul:'PANEL PANAS', desc:'Suhu chip ESP32 melewati ambang aman.', saran:'Cek kipas panel & ventilasi box panel.'},
+    'OVERHEAT ESP32-C3': {kat:'PANEL', icon:'🔴', judul:'PANEL PANAS', desc:'Suhu chip ESP32-C3 melewati ambang aman.', saran:'Cek kipas panel & ventilasi box panel.'},
+    'RTC ERROR': {kat:'SISTEM', icon:'🟡', judul:'RTC RUSAK', desc:'RTC tidak terdeteksi atau data tidak valid.', saran:'Cek kabel I2C & baterai RTC.'},
+    'SD ERROR': {kat:'SISTEM', icon:'🟡', judul:'SD RUSAK', desc:'SD card tidak terdeteksi.', saran:'Cek SD card, format FAT32.'},
+    'WIFI ERROR': {kat:'SISTEM', icon:'🟡', judul:'WIFI PUTUS', desc:'ESP32 tidak terhubung ke WiFi.', saran:'Cek sinyal WiFi & restart ESP32.'}
+  };
+  const katOrder = ['SENSOR', 'POMPA', 'LEVEL', 'PANEL', 'SISTEM'];
+  const katColors = {SENSOR:'#f44', POMPA:'#f44', LEVEL:'#fa0', PANEL:'#f44', SISTEM:'#fa0'};
+  let html = '';
+  katOrder.forEach(kat => {
+    const items = Object.entries(ref).filter(([k,v]) => v.kat === kat);
+    if (!items.length) return;
+    html += `<div style="margin-bottom:14px;">
+      <div style="font-size:.85em;font-weight:700;color:${katColors[kat]};margin-bottom:6px;">${kat}</div>`;
+    items.forEach(([k, v]) => {
+      html += `
+      <div style="margin-bottom:6px;padding:6px 10px;background:rgba(0,0,0,0.25);border-left:3px solid ${katColors[kat]};border-radius:6px;">
+        <div style="font-size:.78em;font-weight:700;color:#fff;">${v.icon} ${v.judul}</div>
+        <div style="font-size:.72em;color:#ccc;margin-top:2px;">${v.desc}</div>
+        <div style="font-size:.72em;color:#0af;margin-top:2px;">→ ${v.saran}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('errorRefContent').innerHTML = html;
+}
+loadSettings();
+</script>
+</body></html>

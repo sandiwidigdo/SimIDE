@@ -1,0 +1,2745 @@
+{
+  "description": "SimIDE Studio EPLAN-Style Custom Part & Sub-Assembly Macro Library",
+  "editor": "simide",
+  "macros": [
+    {
+      "attrs": {
+        "channels": "3",
+        "coilVolt": "5VDC/220VAC",
+        "isCustomMacro": "1",
+        "role": "pump_contactor_driver"
+      },
+      "base_type": "simide-relay-module",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 165,
+      "id_prefix": "relay_pumps",
+      "keywords": "pump contactor relay module tra trb sub motor starter overload mcc sub-assembly macro",
+      "macro_id": "macro-pump-contactor-module",
+      "name": "\u26a1 Pump Contactor Relay Module (TRA/TRB/SUB)",
+      "pins": [
+        {
+          "desc": "Transfer Pump A Contactor Trigger (Pin 26)",
+          "name": "26_TRA",
+          "offset": 28,
+          "side": "left"
+        },
+        {
+          "desc": "Transfer Pump B Contactor Trigger (Pin 27)",
+          "name": "27_TRB",
+          "offset": 64,
+          "side": "left"
+        },
+        {
+          "desc": "Submersible Pump Contactor Trigger (Pin 28)",
+          "name": "28_SUB",
+          "offset": 100,
+          "side": "left"
+        },
+        {
+          "desc": "Relay Driver Common Ground (0V)",
+          "name": "GND",
+          "offset": 136,
+          "side": "left"
+        }
+      ],
+      "shortName": "Pump Contactor Module",
+      "sub_file_default": "sub_relay_pumps.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (Pump Contactor & Motor Power Panel)",
+        "connections": [
+          [
+            "tb_mcc:VCC_5V",
+            "rly_drv_a:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_vcc1",
+              "label": "+5V -> Relay Ch-A VCC",
+              "role": "sub_rp_vcc"
+            }
+          ],
+          [
+            "tb_mcc:VCC_5V",
+            "rly_drv_b:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_vcc2",
+              "label": "+5V -> Relay Ch-B VCC",
+              "role": "sub_rp_vcc"
+            }
+          ],
+          [
+            "tb_mcc:VCC_5V",
+            "rly_drv_sub:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_vcc3",
+              "label": "+5V -> Relay Sub VCC",
+              "role": "sub_rp_vcc"
+            }
+          ],
+          [
+            "tb_mcc:TRA_26",
+            "rly_drv_a:IN",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_ina",
+              "label": "Pin 26 -> Relay Ch-A IN",
+              "role": "sub_pump_a"
+            }
+          ],
+          [
+            "tb_mcc:TRB_27",
+            "rly_drv_b:IN",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_inb",
+              "label": "Pin 27 -> Relay Ch-B IN",
+              "role": "sub_pump_b"
+            }
+          ],
+          [
+            "tb_mcc:SUB_28",
+            "rly_drv_sub:IN",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_insub",
+              "label": "Pin 28 -> Relay Sub IN",
+              "role": "sub_pump_sub"
+            }
+          ],
+          [
+            "tb_mcc:GND_0V",
+            "rly_drv_a:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_gnd1",
+              "label": "GND -> Relay Ch-A GND",
+              "role": "sub_rp_gnd"
+            }
+          ],
+          [
+            "tb_mcc:GND_0V",
+            "rly_drv_b:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_gnd2",
+              "label": "GND -> Relay Ch-B GND",
+              "role": "sub_rp_gnd"
+            }
+          ],
+          [
+            "tb_mcc:GND_0V",
+            "rly_drv_sub:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_gnd3",
+              "label": "GND -> Relay Sub GND",
+              "role": "sub_rp_gnd"
+            }
+          ],
+          [
+            "rly_drv_a:NO",
+            "km_pump_a:A1",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_kma",
+              "label": "Relay Ch-A NO -> Contactor KM1 Coil A1",
+              "role": "sub_km_a"
+            }
+          ],
+          [
+            "rly_drv_b:NO",
+            "km_pump_b:A1",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_kmb",
+              "label": "Relay Ch-B NO -> Contactor KM2 Coil A1",
+              "role": "sub_km_b"
+            }
+          ],
+          [
+            "rly_drv_sub:NO",
+            "km_pump_sub:A1",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_kmsub",
+              "label": "Relay Sub NO -> Contactor KM3 Coil A1",
+              "role": "sub_km_sub"
+            }
+          ],
+          [
+            "tb_mcc:N_220V",
+            "km_pump_a:A2",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_na",
+              "label": "220V Neutral -> KM1 A2",
+              "role": "sub_km_n"
+            }
+          ],
+          [
+            "tb_mcc:N_220V",
+            "km_pump_b:A2",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_nb",
+              "label": "220V Neutral -> KM2 A2",
+              "role": "sub_km_n"
+            }
+          ],
+          [
+            "tb_mcc:N_220V",
+            "km_pump_sub:A2",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_nsub",
+              "label": "220V Neutral -> KM3 A2",
+              "role": "sub_km_n"
+            }
+          ],
+          [
+            "km_pump_a:T1",
+            "motor_pump_a:L",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_ma",
+              "label": "KM1 T1 -> Pump Motor A",
+              "role": "sub_motor_a"
+            }
+          ],
+          [
+            "km_pump_b:T1",
+            "motor_pump_b:L",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_mb",
+              "label": "KM2 T1 -> Pump Motor B",
+              "role": "sub_motor_b"
+            }
+          ],
+          [
+            "km_pump_sub:T1",
+            "motor_pump_sub:L",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_rp_msub",
+              "label": "KM3 T1 -> Submersible Motor",
+              "role": "sub_motor_sub"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "7",
+              "strip": "X2-MCC"
+            },
+            "h": 450,
+            "id": "tb_mcc",
+            "label": "TB_MCC (MCU Control & 3-Phase Feed)",
+            "left": 30,
+            "pins": [
+              {
+                "desc": "+5VDC Optocoupler Rail",
+                "name": "VCC_5V",
+                "offset": 45,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 26 (Pump A Active-LOW)",
+                "name": "TRA_26",
+                "offset": 110,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 27 (Pump B Active-LOW)",
+                "name": "TRB_27",
+                "offset": 175,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 28 (Submersible Active-LOW)",
+                "name": "SUB_28",
+                "offset": 240,
+                "side": "right"
+              },
+              {
+                "desc": "Control Ground Return (0V)",
+                "name": "GND_0V",
+                "offset": 305,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Contactor Coil Line (L)",
+                "name": "L_220V",
+                "offset": 365,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Neutral Return (N)",
+                "name": "N_220V",
+                "offset": 415,
+                "side": "right"
+              }
+            ],
+            "top": 40,
+            "type": "part-terminal-block",
+            "w": 195
+          },
+          {
+            "attrs": {
+              "channel": "A",
+              "mode": "ACTIVE_LOW"
+            },
+            "h": 130,
+            "id": "rly_drv_a",
+            "label": "K1: Opto Relay Driver Ch-A (Pin 26)",
+            "left": 300,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Active-LOW Input (Pin 26)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact -> KM1 Coil A1",
+                "name": "NO",
+                "offset": 35,
+                "side": "right"
+              },
+              {
+                "desc": "Common 220VAC Line",
+                "name": "COM",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 30,
+            "type": "simide-relay-module",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "channel": "B",
+              "mode": "ACTIVE_LOW"
+            },
+            "h": 130,
+            "id": "rly_drv_b",
+            "label": "K2: Opto Relay Driver Ch-B (Pin 27)",
+            "left": 300,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Active-LOW Input (Pin 27)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact -> KM2 Coil A1",
+                "name": "NO",
+                "offset": 35,
+                "side": "right"
+              },
+              {
+                "desc": "Common 220VAC Line",
+                "name": "COM",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 195,
+            "type": "simide-relay-module",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "channel": "SUB",
+              "mode": "ACTIVE_LOW"
+            },
+            "h": 130,
+            "id": "rly_drv_sub",
+            "label": "K3: Opto Relay Driver Sub (Pin 28)",
+            "left": 300,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Active-LOW Input (Pin 28)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact -> KM3 Coil A1",
+                "name": "NO",
+                "offset": 35,
+                "side": "right"
+              },
+              {
+                "desc": "Common 220VAC Line",
+                "name": "COM",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 360,
+            "type": "simide-relay-module",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "coilVolt": "220VAC",
+              "energized": "0",
+              "pumpRole": "A",
+              "trip": "0"
+            },
+            "h": 150,
+            "id": "km_pump_a",
+            "label": "KM1: 3-Phase Contactor (Pump A)",
+            "left": 590,
+            "pins": [
+              {
+                "desc": "Coil A1 (220VAC Switched)",
+                "name": "A1",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Coil A2 (Neutral)",
+                "name": "A2",
+                "offset": 105,
+                "side": "left"
+              },
+              {
+                "desc": "3-Phase Motor Out T1",
+                "name": "T1",
+                "offset": 50,
+                "side": "right"
+              },
+              {
+                "desc": "Aux NO -> Solenoid A",
+                "name": "14_NO",
+                "offset": 110,
+                "side": "right"
+              }
+            ],
+            "top": 20,
+            "type": "part-industrial-contactor",
+            "w": 245
+          },
+          {
+            "attrs": {
+              "coilVolt": "220VAC",
+              "energized": "0",
+              "pumpRole": "B",
+              "trip": "0"
+            },
+            "h": 150,
+            "id": "km_pump_b",
+            "label": "KM2: 3-Phase Contactor (Pump B)",
+            "left": 590,
+            "pins": [
+              {
+                "desc": "Coil A1 (220VAC Switched)",
+                "name": "A1",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Coil A2 (Neutral)",
+                "name": "A2",
+                "offset": 105,
+                "side": "left"
+              },
+              {
+                "desc": "3-Phase Motor Out T1",
+                "name": "T1",
+                "offset": 50,
+                "side": "right"
+              },
+              {
+                "desc": "Aux NO -> Solenoid B",
+                "name": "14_NO",
+                "offset": 110,
+                "side": "right"
+              }
+            ],
+            "top": 190,
+            "type": "part-industrial-contactor",
+            "w": 245
+          },
+          {
+            "attrs": {
+              "coilVolt": "220VAC",
+              "energized": "0",
+              "pumpRole": "SUB",
+              "trip": "0"
+            },
+            "h": 150,
+            "id": "km_pump_sub",
+            "label": "KM3: 3-Phase Contactor (Submersible)",
+            "left": 590,
+            "pins": [
+              {
+                "desc": "Coil A1 (220VAC Switched)",
+                "name": "A1",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Coil A2 (Neutral)",
+                "name": "A2",
+                "offset": 105,
+                "side": "left"
+              },
+              {
+                "desc": "3-Phase Submersible Out T1",
+                "name": "T1",
+                "offset": 75,
+                "side": "right"
+              }
+            ],
+            "top": 360,
+            "type": "part-industrial-contactor",
+            "w": 245
+          },
+          {
+            "attrs": {
+              "pumpRole": "A"
+            },
+            "h": 115,
+            "id": "motor_pump_a",
+            "label": "M1: Transfer Pump Motor A (1.5 kW)",
+            "left": 900,
+            "pins": [
+              {
+                "desc": "From KM1 T1",
+                "name": "L",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Return Neutral/Phase",
+                "name": "N",
+                "offset": 80,
+                "side": "left"
+              }
+            ],
+            "top": 25,
+            "type": "simide-pump-motor",
+            "w": 210
+          },
+          {
+            "attrs": {
+              "pumpRole": "B"
+            },
+            "h": 115,
+            "id": "motor_pump_b",
+            "label": "M2: Transfer Pump Motor B (1.5 kW)",
+            "left": 900,
+            "pins": [
+              {
+                "desc": "From KM2 T1",
+                "name": "L",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Return Neutral/Phase",
+                "name": "N",
+                "offset": 80,
+                "side": "left"
+              }
+            ],
+            "top": 195,
+            "type": "simide-pump-motor",
+            "w": 210
+          },
+          {
+            "attrs": {
+              "pumpRole": "SUB"
+            },
+            "h": 115,
+            "id": "motor_pump_sub",
+            "label": "M3: Deep-Well Submersible Motor (2.2 kW)",
+            "left": 900,
+            "pins": [
+              {
+                "desc": "From KM3 T1",
+                "name": "L",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Return Neutral/Phase",
+                "name": "N",
+                "offset": 80,
+                "side": "left"
+              }
+            ],
+            "top": 365,
+            "type": "simide-pump-motor",
+            "w": 210
+          }
+        ],
+        "sub_file": "sub_relay_pumps.json",
+        "sub_id": "relay_pumps",
+        "version": 1
+      },
+      "w": 285
+    },
+    {
+      "attrs": {
+        "channels": "3",
+        "isCustomMacro": "1",
+        "role": "failover_interlock_matrix"
+      },
+      "base_type": "simide-relay-module",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 165,
+      "id_prefix": "relay_failover",
+      "keywords": "failover interlock relay matrix series nc parallel no radar stuck override macro",
+      "macro_id": "macro-failover-relay-matrix",
+      "name": "\ud83d\udee1\ufe0f 3x Failover Interlock Relay Matrix (Pin 31/41/42)",
+      "pins": [
+        {
+          "desc": "Series NC Cut-Off Interlock Relay (Pin 31)",
+          "name": "31_SERI",
+          "offset": 28,
+          "side": "left"
+        },
+        {
+          "desc": "Parallel Backup Contactor A Relay (Pin 41)",
+          "name": "41_PARA",
+          "offset": 64,
+          "side": "left"
+        },
+        {
+          "desc": "Parallel Backup Contactor B Relay (Pin 42)",
+          "name": "42_PARB",
+          "offset": 100,
+          "side": "left"
+        },
+        {
+          "desc": "Relay Matrix Common Ground (0V)",
+          "name": "GND",
+          "offset": 136,
+          "side": "left"
+        }
+      ],
+      "shortName": "3x Failover Relay Matrix",
+      "sub_file_default": "sub_relay_failover.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (3x Failover Interlock Relay Matrix)",
+        "connections": [
+          [
+            "tb_failover:VCC_5V",
+            "rly_seri_31:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_vcc1",
+              "label": "+5V -> K_SERI VCC",
+              "role": "sub_fo_vcc"
+            }
+          ],
+          [
+            "tb_failover:VCC_5V",
+            "rly_para_41:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_vcc2",
+              "label": "+5V -> K_PAR_A VCC",
+              "role": "sub_fo_vcc"
+            }
+          ],
+          [
+            "tb_failover:VCC_5V",
+            "rly_parb_42:VCC",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_vcc3",
+              "label": "+5V -> K_PAR_B VCC",
+              "role": "sub_fo_vcc"
+            }
+          ],
+          [
+            "tb_failover:SERI_31",
+            "rly_seri_31:IN",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_seri",
+              "label": "Pin 31 -> K_SERI Input",
+              "role": "sub_relay_seri"
+            }
+          ],
+          [
+            "tb_failover:PARA_41",
+            "rly_para_41:IN",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_para",
+              "label": "Pin 41 -> K_PAR_A Input",
+              "role": "sub_relay_para"
+            }
+          ],
+          [
+            "tb_failover:PARB_42",
+            "rly_parb_42:IN",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_parb",
+              "label": "Pin 42 -> K_PAR_B Input",
+              "role": "sub_relay_parb"
+            }
+          ],
+          [
+            "tb_failover:GND_0V",
+            "rly_seri_31:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_gnd1",
+              "label": "GND -> K_SERI GND",
+              "role": "sub_fo_gnd"
+            }
+          ],
+          [
+            "tb_failover:GND_0V",
+            "rly_para_41:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_gnd2",
+              "label": "GND -> K_PAR_A GND",
+              "role": "sub_fo_gnd"
+            }
+          ],
+          [
+            "tb_failover:GND_0V",
+            "rly_parb_42:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_gnd3",
+              "label": "GND -> K_PAR_B GND",
+              "role": "sub_fo_gnd"
+            }
+          ],
+          [
+            "rly_para_41:NO",
+            "km_bypass_a:A1",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_bypa",
+              "label": "K_PAR_A NO -> KM1 Bypass A1",
+              "role": "sub_byp_a"
+            }
+          ],
+          [
+            "rly_parb_42:NO",
+            "km_bypass_b:A1",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_bypb",
+              "label": "K_PAR_B NO -> KM2 Bypass A1",
+              "role": "sub_byp_b"
+            }
+          ],
+          [
+            "rly_seri_31:NC",
+            "km_bypass_a:A2",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_ loop1",
+              "label": "K_SERI NC -> KM1 Loop Return",
+              "role": "sub_seri_nc"
+            }
+          ],
+          [
+            "rly_seri_31:NC",
+            "km_bypass_b:A2",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_fo_loop2",
+              "label": "K_SERI NC -> KM2 Loop Return",
+              "role": "sub_seri_nc"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "6",
+              "strip": "X3-FAILOVER"
+            },
+            "h": 410,
+            "id": "tb_failover",
+            "label": "TB_FAILOVER (Failover Control Strip X3)",
+            "left": 35,
+            "pins": [
+              {
+                "desc": "+5V Failover Relay Supply",
+                "name": "VCC_5V",
+                "offset": 45,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 31 (Series NC Cut-Off)",
+                "name": "SERI_31",
+                "offset": 110,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 41 (Parallel Backup A)",
+                "name": "PARA_41",
+                "offset": 175,
+                "side": "right"
+              },
+              {
+                "desc": "MCU Pin 42 (Parallel Backup B)",
+                "name": "PARB_42",
+                "offset": 240,
+                "side": "right"
+              },
+              {
+                "desc": "Relay Driver Common Ground (0V)",
+                "name": "GND_0V",
+                "offset": 305,
+                "side": "right"
+              },
+              {
+                "desc": "L5 Float Switch Interlock Loop",
+                "name": "FLOAT_LOOP",
+                "offset": 365,
+                "side": "right"
+              }
+            ],
+            "top": 45,
+            "type": "part-terminal-block",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "mode": "SERIES_NC",
+              "pin": "31"
+            },
+            "h": 130,
+            "id": "rly_seri_31",
+            "label": "K_SERI (Pin 31 Series NC Interlock)",
+            "left": 335,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Pin 31 Trigger (Trips Stuck-ON Float)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "Series NC Contact (Breaks Float Loop)",
+                "name": "NC",
+                "offset": 45,
+                "side": "right"
+              },
+              {
+                "desc": "Float Loop Common",
+                "name": "COM",
+                "offset": 95,
+                "side": "right"
+              }
+            ],
+            "top": 35,
+            "type": "simide-relay-module",
+            "w": 235
+          },
+          {
+            "attrs": {
+              "mode": "PARALLEL_NO",
+              "pin": "41"
+            },
+            "h": 130,
+            "id": "rly_para_41",
+            "label": "K_PAR_A (Pin 41 Parallel NO Backup A)",
+            "left": 335,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Pin 41 Trigger (Forces Pump A ON)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "Parallel NO Contact -> KM1 Coil",
+                "name": "NO",
+                "offset": 45,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Line Bypass",
+                "name": "COM",
+                "offset": 95,
+                "side": "right"
+              }
+            ],
+            "top": 195,
+            "type": "simide-relay-module",
+            "w": 235
+          },
+          {
+            "attrs": {
+              "mode": "PARALLEL_NO",
+              "pin": "42"
+            },
+            "h": 130,
+            "id": "rly_parb_42",
+            "label": "K_PAR_B (Pin 42 Parallel NO Backup B)",
+            "left": 335,
+            "pins": [
+              {
+                "desc": "+5V Supply",
+                "name": "VCC",
+                "offset": 30,
+                "side": "left"
+              },
+              {
+                "desc": "Pin 42 Trigger (Forces Pump B ON)",
+                "name": "IN",
+                "offset": 65,
+                "side": "left"
+              },
+              {
+                "desc": "Ground",
+                "name": "GND",
+                "offset": 100,
+                "side": "left"
+              },
+              {
+                "desc": "Parallel NO Contact -> KM2 Coil",
+                "name": "NO",
+                "offset": 45,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Line Bypass",
+                "name": "COM",
+                "offset": 95,
+                "side": "right"
+              }
+            ],
+            "top": 355,
+            "type": "simide-relay-module",
+            "w": 235
+          },
+          {
+            "attrs": {
+              "coilVolt": "220VAC",
+              "energized": "0",
+              "pumpRole": "PARA",
+              "trip": "0"
+            },
+            "h": 150,
+            "id": "km_bypass_a",
+            "label": "KM1_BYPASS: Pump A Contactor Bus",
+            "left": 665,
+            "pins": [
+              {
+                "desc": "From K_PAR_A NO Contact",
+                "name": "A1",
+                "offset": 50,
+                "side": "left"
+              },
+              {
+                "desc": "Series NC Interlock Return",
+                "name": "A2",
+                "offset": 105,
+                "side": "left"
+              }
+            ],
+            "top": 110,
+            "type": "part-industrial-contactor",
+            "w": 245
+          },
+          {
+            "attrs": {
+              "coilVolt": "220VAC",
+              "energized": "0",
+              "pumpRole": "PARB",
+              "trip": "0"
+            },
+            "h": 150,
+            "id": "km_bypass_b",
+            "label": "KM2_BYPASS: Pump B Contactor Bus",
+            "left": 665,
+            "pins": [
+              {
+                "desc": "From K_PAR_B NO Contact",
+                "name": "A1",
+                "offset": 50,
+                "side": "left"
+              },
+              {
+                "desc": "Series NC Interlock Return",
+                "name": "A2",
+                "offset": 105,
+                "side": "left"
+              }
+            ],
+            "top": 310,
+            "type": "part-industrial-contactor",
+            "w": 245
+          }
+        ],
+        "sub_file": "sub_relay_failover.json",
+        "sub_id": "relay_failover",
+        "version": 1
+      },
+      "w": 285
+    },
+    {
+      "attrs": {
+        "isCustomMacro": "1",
+        "node": "MEGA_1"
+      },
+      "base_type": "part-operator-panel",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 245,
+      "id_prefix": "btn_panel",
+      "keywords": "operator pushbutton pilot station panel a0 a1 a2 a3 a4 led buzzer macro",
+      "macro_id": "macro-operator-station",
+      "name": "\ud83c\udf9b\ufe0f Operator Pushbutton & Pilot Station (A0-A4 + LEDs)",
+      "pins": [
+        {
+          "desc": "OLED Page / Alarm ACK Pushbutton (Pin A0)",
+          "name": "A0",
+          "offset": 32,
+          "side": "top"
+        },
+        {
+          "desc": "AUTO / MANUAL Selector Pushbutton (Pin A1)",
+          "name": "A1",
+          "offset": 80,
+          "side": "top"
+        },
+        {
+          "desc": "Manual Pump A Pushbutton (Pin A2)",
+          "name": "A2",
+          "offset": 128,
+          "side": "top"
+        },
+        {
+          "desc": "Manual Pump B Pushbutton (Pin A3)",
+          "name": "A3",
+          "offset": 176,
+          "side": "top"
+        },
+        {
+          "desc": "Manual Submersible Pushbutton (Pin A4)",
+          "name": "A4",
+          "offset": 224,
+          "side": "top"
+        },
+        {
+          "desc": "Operator Station Common Ground (0V)",
+          "name": "GND",
+          "offset": 270,
+          "side": "top"
+        }
+      ],
+      "shortName": "Operator Pushbutton Station",
+      "sub_file_default": "sub_operator_panel.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (Operator Pushbutton & Pilot Station)",
+        "connections": [
+          [
+            "tb_door:A0",
+            "pb_oled:IN",
+            "#60a5fa",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_a0",
+              "label": "Harness A0 -> PB_OLED Input",
+              "role": "sub_btn_oled"
+            }
+          ],
+          [
+            "tb_door:A1",
+            "pb_mode:IN",
+            "#fbbf24",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_a1",
+              "label": "Harness A1 -> PB_MODE Input",
+              "role": "sub_btn_mode"
+            }
+          ],
+          [
+            "tb_door:A2",
+            "pb_pump_a:IN",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_a2",
+              "label": "Harness A2 -> PB_PUMP_A Input",
+              "role": "sub_btn_tra"
+            }
+          ],
+          [
+            "tb_door:A3",
+            "pb_pump_b:IN",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_a3",
+              "label": "Harness A3 -> PB_PUMP_B Input",
+              "role": "sub_btn_trb"
+            }
+          ],
+          [
+            "tb_door:A4",
+            "pb_sub:IN",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_a4",
+              "label": "Harness A4 -> PB_SUB Input",
+              "role": "sub_btn_sub"
+            }
+          ],
+          [
+            "tb_door:GND_PB",
+            "pb_oled:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_pb_gnd0",
+              "label": "PB Common GND Feed",
+              "role": "sub_btn_gnd"
+            }
+          ],
+          [
+            "pb_oled:GND",
+            "pb_mode:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_pb_gnd1",
+              "label": "PB Daisy-Chain GND (PB1-PB2)",
+              "role": "sub_btn_gnd_1"
+            }
+          ],
+          [
+            "pb_mode:GND",
+            "pb_pump_a:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_pb_gnd2",
+              "label": "PB Daisy-Chain GND (PB2-PB3)",
+              "role": "sub_btn_gnd_2"
+            }
+          ],
+          [
+            "pb_pump_a:GND",
+            "pb_pump_b:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_pb_gnd3",
+              "label": "PB Daisy-Chain GND (PB3-PB4)",
+              "role": "sub_btn_gnd_3"
+            }
+          ],
+          [
+            "pb_pump_b:GND",
+            "pb_sub:GND",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_pb_gnd4",
+              "label": "PB Daisy-Chain GND (PB4-PB5)",
+              "role": "sub_btn_gnd_4"
+            }
+          ],
+          [
+            "tb_door:33_TRA",
+            "r_tra:IN",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_r_tra",
+              "label": "Pin 33 -> R1 (220\u03a9)",
+              "role": "sub_led_tra"
+            }
+          ],
+          [
+            "r_tra:OUT",
+            "led_tra:A",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_led_tra",
+              "label": "R1 -> LED_TRA Anode",
+              "role": "sub_led_tra_a"
+            }
+          ],
+          [
+            "tb_door:34_TRB",
+            "r_trb:IN",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_r_trb",
+              "label": "Pin 34 -> R2 (220\u03a9)",
+              "role": "sub_led_trb"
+            }
+          ],
+          [
+            "r_trb:OUT",
+            "led_trb:A",
+            "#34d399",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_led_trb",
+              "label": "R2 -> LED_TRB Anode",
+              "role": "sub_led_trb_a"
+            }
+          ],
+          [
+            "tb_door:32_SUB",
+            "r_sub:IN",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_r_sub",
+              "label": "Pin 32 -> R3 (220\u03a9)",
+              "role": "sub_led_sub"
+            }
+          ],
+          [
+            "r_sub:OUT",
+            "led_sub:A",
+            "#22d3ee",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_led_sub",
+              "label": "R3 -> LED_SUB Anode",
+              "role": "sub_led_sub_a"
+            }
+          ],
+          [
+            "tb_door:38_ERR",
+            "r_err:IN",
+            "#f43f5e",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_r_err",
+              "label": "Pin 38 -> R4 (220\u03a9)",
+              "role": "sub_led_err"
+            }
+          ],
+          [
+            "r_err:OUT",
+            "led_err:A",
+            "#f43f5e",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_led_err",
+              "label": "R4 -> LED_ERR Anode",
+              "role": "sub_led_err_a"
+            }
+          ],
+          [
+            "tb_door:48_OVR",
+            "r_ovr:IN",
+            "#c084fc",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_r_ovr",
+              "label": "Pin 48 -> R5 (220\u03a9)",
+              "role": "sub_led_ovr"
+            }
+          ],
+          [
+            "r_ovr:OUT",
+            "led_ovr:A",
+            "#c084fc",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_led_ovr",
+              "label": "R5 -> LED_OVR Anode",
+              "role": "sub_led_ovr_a"
+            }
+          ],
+          [
+            "tb_door:47_BZR",
+            "bz_alarm:VCC",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_bz_vcc",
+              "label": "Pin 47 -> BZ_ALARM (+)",
+              "role": "sub_buzzer"
+            }
+          ],
+          [
+            "bz_alarm:GND",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_bz_gnd",
+              "label": "BZ_ALARM (-) -> Common GND",
+              "role": "sub_buzzer_gnd"
+            }
+          ],
+          [
+            "led_tra:C",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_ltra_gnd",
+              "label": "LED_TRA Cathode -> GND",
+              "role": "sub_led_gnd"
+            }
+          ],
+          [
+            "led_trb:C",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_ltrb_gnd",
+              "label": "LED_TRB Cathode -> GND",
+              "role": "sub_led_gnd"
+            }
+          ],
+          [
+            "led_sub:C",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_lsub_gnd",
+              "label": "LED_SUB Cathode -> GND",
+              "role": "sub_led_gnd"
+            }
+          ],
+          [
+            "led_err:C",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_lerr_gnd",
+              "label": "LED_ERR Cathode -> GND",
+              "role": "sub_led_gnd"
+            }
+          ],
+          [
+            "led_ovr:C",
+            "tb_door:GND_LED",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_w_lovr_gnd",
+              "label": "LED_OVR Cathode -> GND",
+              "role": "sub_led_gnd"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "12",
+              "strip": "X1-DOOR"
+            },
+            "h": 530,
+            "id": "tb_door",
+            "label": "TB_DOOR (Panel Harness Connector X1)",
+            "left": 30,
+            "pins": [
+              {
+                "desc": "From MCU Pin A0 (BTN_OLED)",
+                "name": "A0",
+                "offset": 35,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin A1 (BTN_MODE)",
+                "name": "A1",
+                "offset": 75,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin A2 (BTN_PUMP_A)",
+                "name": "A2",
+                "offset": 115,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin A3 (BTN_PUMP_B)",
+                "name": "A3",
+                "offset": 155,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin A4 (BTN_SUB)",
+                "name": "A4",
+                "offset": 195,
+                "side": "right"
+              },
+              {
+                "desc": "Pushbutton Common 0V GND",
+                "name": "GND_PB",
+                "offset": 240,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 33/A9 (Pilot LED Pump A)",
+                "name": "33_TRA",
+                "offset": 290,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 34/A7 (Pilot LED Pump B)",
+                "name": "34_TRB",
+                "offset": 335,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 32/A4 (Pilot LED Sub/OK)",
+                "name": "32_SUB",
+                "offset": 380,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 38/A5 (Fault Pilot LED)",
+                "name": "38_ERR",
+                "offset": 425,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 48/5 (Override Pilot LED)",
+                "name": "48_OVR",
+                "offset": 465,
+                "side": "right"
+              },
+              {
+                "desc": "From MCU Pin 47 (Piezo Alarm Horn)",
+                "name": "47_BZR",
+                "offset": 500,
+                "side": "right"
+              },
+              {
+                "desc": "Indicator Common Cathode Return (0V)",
+                "name": "GND_LED",
+                "offset": 100,
+                "side": "bottom"
+              }
+            ],
+            "top": 35,
+            "type": "part-terminal-block",
+            "w": 195
+          },
+          {
+            "attrs": {
+              "action": "oled",
+              "color": "blue",
+              "pin": "A0"
+            },
+            "h": 85,
+            "id": "pb_oled",
+            "label": "PB1: OLED Page / Alarm ACK (Pin A0)",
+            "left": 310,
+            "pins": [
+              {
+                "desc": "NO Contact Input (Pin A0)",
+                "name": "IN",
+                "offset": 42,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact Common Return (0V)",
+                "name": "GND",
+                "offset": 42,
+                "side": "right"
+              }
+            ],
+            "top": 20,
+            "type": "simide-pushbutton",
+            "w": 215
+          },
+          {
+            "attrs": {
+              "action": "mode",
+              "color": "yellow",
+              "pin": "A1"
+            },
+            "h": 85,
+            "id": "pb_mode",
+            "label": "PB2: AUTO / MANUAL Selector (Pin A1)",
+            "left": 310,
+            "pins": [
+              {
+                "desc": "NO Contact Input (Pin A1)",
+                "name": "IN",
+                "offset": 42,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact Common Return (0V)",
+                "name": "GND",
+                "offset": 42,
+                "side": "right"
+              }
+            ],
+            "top": 120,
+            "type": "simide-pushbutton",
+            "w": 215
+          },
+          {
+            "attrs": {
+              "action": "pump_a",
+              "color": "green",
+              "pin": "A2"
+            },
+            "h": 85,
+            "id": "pb_pump_a",
+            "label": "PB3: Manual Transfer Pump A (Pin A2)",
+            "left": 310,
+            "pins": [
+              {
+                "desc": "NO Contact Input (Pump A)",
+                "name": "IN",
+                "offset": 42,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact Common Return (0V)",
+                "name": "GND",
+                "offset": 42,
+                "side": "right"
+              }
+            ],
+            "top": 220,
+            "type": "simide-pushbutton",
+            "w": 215
+          },
+          {
+            "attrs": {
+              "action": "pump_b",
+              "color": "green",
+              "pin": "A3"
+            },
+            "h": 85,
+            "id": "pb_pump_b",
+            "label": "PB4: Manual Transfer Pump B (Pin A3)",
+            "left": 310,
+            "pins": [
+              {
+                "desc": "NO Contact Input (Pump B)",
+                "name": "IN",
+                "offset": 42,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact Common Return (0V)",
+                "name": "GND",
+                "offset": 42,
+                "side": "right"
+              }
+            ],
+            "top": 320,
+            "type": "simide-pushbutton",
+            "w": 215
+          },
+          {
+            "attrs": {
+              "action": "pump_sub",
+              "color": "cyan",
+              "pin": "A4"
+            },
+            "h": 85,
+            "id": "pb_sub",
+            "label": "PB5: Manual Submersible Pump (Pin A4)",
+            "left": 310,
+            "pins": [
+              {
+                "desc": "NO Contact Input (Pin A4)",
+                "name": "IN",
+                "offset": 42,
+                "side": "left"
+              },
+              {
+                "desc": "NO Contact Common Return (0V)",
+                "name": "GND",
+                "offset": 42,
+                "side": "right"
+              }
+            ],
+            "top": 420,
+            "type": "simide-pushbutton",
+            "w": 215
+          },
+          {
+            "attrs": {
+              "value": "220"
+            },
+            "h": 72,
+            "id": "r_tra",
+            "label": "R1: 220\u03a9 Series Limiter (TRA)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "From Terminal 33_TRA",
+                "name": "IN",
+                "offset": 36,
+                "side": "left"
+              },
+              {
+                "desc": "To LED_TRA Anode",
+                "name": "OUT",
+                "offset": 36,
+                "side": "right"
+              }
+            ],
+            "top": 25,
+            "type": "simide-resistor",
+            "w": 175
+          },
+          {
+            "attrs": {
+              "value": "220"
+            },
+            "h": 72,
+            "id": "r_trb",
+            "label": "R2: 220\u03a9 Series Limiter (TRB)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "From Terminal 34_TRB",
+                "name": "IN",
+                "offset": 36,
+                "side": "left"
+              },
+              {
+                "desc": "To LED_TRB Anode",
+                "name": "OUT",
+                "offset": 36,
+                "side": "right"
+              }
+            ],
+            "top": 115,
+            "type": "simide-resistor",
+            "w": 175
+          },
+          {
+            "attrs": {
+              "value": "220"
+            },
+            "h": 72,
+            "id": "r_sub",
+            "label": "R3: 220\u03a9 Series Limiter (SUB)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "From Terminal 32_SUB",
+                "name": "IN",
+                "offset": 36,
+                "side": "left"
+              },
+              {
+                "desc": "To LED_SUB Anode",
+                "name": "OUT",
+                "offset": 36,
+                "side": "right"
+              }
+            ],
+            "top": 205,
+            "type": "simide-resistor",
+            "w": 175
+          },
+          {
+            "attrs": {
+              "value": "220"
+            },
+            "h": 72,
+            "id": "r_err",
+            "label": "R4: 220\u03a9 Series Limiter (ERR)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "From Terminal 38_ERR",
+                "name": "IN",
+                "offset": 36,
+                "side": "left"
+              },
+              {
+                "desc": "To LED_ERR Anode",
+                "name": "OUT",
+                "offset": 36,
+                "side": "right"
+              }
+            ],
+            "top": 295,
+            "type": "simide-resistor",
+            "w": 175
+          },
+          {
+            "attrs": {
+              "value": "220"
+            },
+            "h": 72,
+            "id": "r_ovr",
+            "label": "R5: 220\u03a9 Series Limiter (OVR)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "From Terminal 48_OVR",
+                "name": "IN",
+                "offset": 36,
+                "side": "left"
+              },
+              {
+                "desc": "To LED_OVR Anode",
+                "name": "OUT",
+                "offset": 36,
+                "side": "right"
+              }
+            ],
+            "top": 385,
+            "type": "simide-resistor",
+            "w": 175
+          },
+          {
+            "attrs": {
+              "color": "green",
+              "ledRole": "tra"
+            },
+            "h": 80,
+            "id": "led_tra",
+            "label": "LED_TRA: Pump A Pilot Lamp (Green)",
+            "left": 850,
+            "pins": [
+              {
+                "desc": "Anode (+)",
+                "name": "A",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Cathode (- / GND)",
+                "name": "C",
+                "offset": 40,
+                "side": "right"
+              }
+            ],
+            "top": 20,
+            "type": "simide-led",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "color": "green",
+              "ledRole": "trb"
+            },
+            "h": 80,
+            "id": "led_trb",
+            "label": "LED_TRB: Pump B Pilot Lamp (Green)",
+            "left": 850,
+            "pins": [
+              {
+                "desc": "Anode (+)",
+                "name": "A",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Cathode (- / GND)",
+                "name": "C",
+                "offset": 40,
+                "side": "right"
+              }
+            ],
+            "top": 110,
+            "type": "simide-led",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "color": "cyan",
+              "ledRole": "sub"
+            },
+            "h": 80,
+            "id": "led_sub",
+            "label": "LED_SUB: Submersible Pilot Lamp (Cyan)",
+            "left": 850,
+            "pins": [
+              {
+                "desc": "Anode (+)",
+                "name": "A",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Cathode (- / GND)",
+                "name": "C",
+                "offset": 40,
+                "side": "right"
+              }
+            ],
+            "top": 200,
+            "type": "simide-led",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "color": "red",
+              "ledRole": "err"
+            },
+            "h": 80,
+            "id": "led_err",
+            "label": "LED_ERR: Fault Alarm Pilot (Red)",
+            "left": 850,
+            "pins": [
+              {
+                "desc": "Anode (+)",
+                "name": "A",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Cathode (- / GND)",
+                "name": "C",
+                "offset": 40,
+                "side": "right"
+              }
+            ],
+            "top": 290,
+            "type": "simide-led",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "color": "purple",
+              "ledRole": "ovr"
+            },
+            "h": 80,
+            "id": "led_ovr",
+            "label": "LED_OVR: Override Active Pilot (Purple)",
+            "left": 850,
+            "pins": [
+              {
+                "desc": "Anode (+)",
+                "name": "A",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Cathode (- / GND)",
+                "name": "C",
+                "offset": 40,
+                "side": "right"
+              }
+            ],
+            "top": 380,
+            "type": "simide-led",
+            "w": 205
+          },
+          {
+            "attrs": {
+              "bzRole": "alarm_horn"
+            },
+            "h": 90,
+            "id": "bz_alarm",
+            "label": "BZ_ALARM: Panel Audible Horn (Pin 47)",
+            "left": 610,
+            "pins": [
+              {
+                "desc": "Drive Input (+5V Pin 47)",
+                "name": "VCC",
+                "offset": 45,
+                "side": "left"
+              },
+              {
+                "desc": "Common Ground (0V)",
+                "name": "GND",
+                "offset": 45,
+                "side": "right"
+              }
+            ],
+            "top": 475,
+            "type": "simide-buzzer",
+            "w": 235
+          }
+        ],
+        "sub_file": "sub_operator_panel.json",
+        "sub_id": "btn_panel",
+        "version": 1
+      },
+      "w": 300
+    },
+    {
+      "attrs": {
+        "isCustomMacro": "1",
+        "subModule": "uln_bank"
+      },
+      "base_type": "part-sub-assembly",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 185,
+      "id_prefix": "uln_bank",
+      "keywords": "uln2003 15 lamp annunciator led bar graph darlington driver mega2 macro",
+      "macro_id": "macro-uln2003-lamp-bank",
+      "name": "\ud83d\udca1 ULN2003 15-Lamp Level Annunciator Bank",
+      "pins": [
+        {
+          "desc": "Ground Tank Lamp Bus (Pins 40..47)",
+          "name": "P40_47",
+          "offset": 34,
+          "side": "left"
+        },
+        {
+          "desc": "Roof Tank L5 Lamp Bus (Pins 32..39)",
+          "name": "P32_39",
+          "offset": 68,
+          "side": "left"
+        },
+        {
+          "desc": "+24VDC Lamp Common Anode Supply",
+          "name": "COM_24V",
+          "offset": 102,
+          "side": "left"
+        },
+        {
+          "desc": "ULN2003 Emitter Common Ground (0V)",
+          "name": "GND",
+          "offset": 136,
+          "side": "left"
+        },
+        {
+          "desc": "Annunciator Bus Status Output",
+          "name": "LAMP_OK",
+          "offset": 68,
+          "side": "right"
+        }
+      ],
+      "shortName": "ULN2003 15-Lamp Bank",
+      "sub_file_default": "sub_uln2003_lamps.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (Industrial Multi-Rail DC Power Supply)",
+        "connections": [
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_5v:VIN+",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_1",
+              "label": "24V Bus -> 5V Buck VIN+",
+              "role": "sub_pwr_5v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_5v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_2",
+              "label": "0V Bus -> 5V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ],
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_12v:VIN+",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_3",
+              "label": "24V Bus -> 12V Buck VIN+",
+              "role": "sub_pwr_12v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_12v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_4",
+              "label": "0V Bus -> 12V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "3",
+              "strip": "X0-AC220"
+            },
+            "h": 220,
+            "id": "tb_ac_in",
+            "label": "TB_AC_IN (220VAC 50Hz Panel Feed)",
+            "left": 40,
+            "pins": [
+              {
+                "desc": "220VAC Phase Line",
+                "name": "L_220V",
+                "offset": 55,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Neutral",
+                "name": "N_220V",
+                "offset": 115,
+                "side": "right"
+              },
+              {
+                "desc": "Protective Earth",
+                "name": "PE_GND",
+                "offset": 175,
+                "side": "right"
+              }
+            ],
+            "top": 90,
+            "type": "part-terminal-block",
+            "w": 185
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "5.0"
+            },
+            "h": 125,
+            "id": "psu_24v_5v",
+            "label": "PSU_5V: Buck Regulator (24V -> +5.0V Logic)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+5.0VDC Logic Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 50,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "12.0"
+            },
+            "h": 125,
+            "id": "psu_24v_12v",
+            "label": "PSU_12V: Buck Regulator (24V -> +12.0V Aux)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+12.0VDC Aux Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 220,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          }
+        ],
+        "sub_file": "sub_uln_bank.json",
+        "sub_id": "uln_bank",
+        "version": 1
+      },
+      "w": 285
+    },
+    {
+      "attrs": {
+        "hv": "5.0",
+        "isCustomMacro": "1",
+        "lv": "3.3",
+        "mode": "BI-DIRECTIONAL BSS138"
+      },
+      "base_type": "part-logic-level-shifter",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 150,
+      "id_prefix": "lvl_uart",
+      "keywords": "logic level shifter bss138 uart 5v 3.3v esp32 mega interface macro",
+      "macro_id": "macro-uart-level-shifter",
+      "name": "\ud83d\udd0c 4-Ch BSS138 UART Logic Level Shifter Sub-Assembly",
+      "pins": [
+        {
+          "desc": "High Voltage Ref (5V Mega)",
+          "name": "HV",
+          "offset": 22,
+          "side": "left"
+        },
+        {
+          "desc": "Channel 1 High Side (5V TX2)",
+          "name": "HV1",
+          "offset": 48,
+          "side": "left"
+        },
+        {
+          "desc": "Channel 2 High Side (5V RX2)",
+          "name": "HV2",
+          "offset": 72,
+          "side": "left"
+        },
+        {
+          "desc": "Channel 3 High Side (5V)",
+          "name": "HV3",
+          "offset": 96,
+          "side": "left"
+        },
+        {
+          "desc": "Channel 4 High Side (5V)",
+          "name": "HV4",
+          "offset": 120,
+          "side": "left"
+        },
+        {
+          "desc": "Common Ground (GND)",
+          "name": "GND",
+          "offset": 115,
+          "side": "bottom"
+        },
+        {
+          "desc": "Low Voltage Ref (3.3V ESP32)",
+          "name": "LV",
+          "offset": 22,
+          "side": "right"
+        },
+        {
+          "desc": "Channel 1 Low Side (3.3V RX)",
+          "name": "LV1",
+          "offset": 48,
+          "side": "right"
+        },
+        {
+          "desc": "Channel 2 Low Side (3.3V TX)",
+          "name": "LV2",
+          "offset": 72,
+          "side": "right"
+        },
+        {
+          "desc": "Channel 3 Low Side (3.3V)",
+          "name": "LV3",
+          "offset": 96,
+          "side": "right"
+        },
+        {
+          "desc": "Channel 4 Low Side (3.3V)",
+          "name": "LV4",
+          "offset": 120,
+          "side": "right"
+        }
+      ],
+      "shortName": "UART Logic Shifter Sub-Assy",
+      "sub_file_default": "sub_uart_shifter.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (Industrial Multi-Rail DC Power Supply)",
+        "connections": [
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_5v:VIN+",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_1",
+              "label": "24V Bus -> 5V Buck VIN+",
+              "role": "sub_pwr_5v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_5v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_2",
+              "label": "0V Bus -> 5V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ],
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_12v:VIN+",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_3",
+              "label": "24V Bus -> 12V Buck VIN+",
+              "role": "sub_pwr_12v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_12v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_4",
+              "label": "0V Bus -> 12V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "3",
+              "strip": "X0-AC220"
+            },
+            "h": 220,
+            "id": "tb_ac_in",
+            "label": "TB_AC_IN (220VAC 50Hz Panel Feed)",
+            "left": 40,
+            "pins": [
+              {
+                "desc": "220VAC Phase Line",
+                "name": "L_220V",
+                "offset": 55,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Neutral",
+                "name": "N_220V",
+                "offset": 115,
+                "side": "right"
+              },
+              {
+                "desc": "Protective Earth",
+                "name": "PE_GND",
+                "offset": 175,
+                "side": "right"
+              }
+            ],
+            "top": 90,
+            "type": "part-terminal-block",
+            "w": 185
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "5.0"
+            },
+            "h": 125,
+            "id": "psu_24v_5v",
+            "label": "PSU_5V: Buck Regulator (24V -> +5.0V Logic)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+5.0VDC Logic Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 50,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "12.0"
+            },
+            "h": 125,
+            "id": "psu_24v_12v",
+            "label": "PSU_12V: Buck Regulator (24V -> +12.0V Aux)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+12.0VDC Aux Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 220,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          }
+        ],
+        "sub_file": "sub_lvl1.json",
+        "sub_id": "lvl1",
+        "version": 1
+      },
+      "w": 235
+    },
+    {
+      "attrs": {
+        "isCustomMacro": "1",
+        "v12": "12.0",
+        "v24": "24.0",
+        "v5": "5.0"
+      },
+      "base_type": "part-power-supply",
+      "builtin": true,
+      "category": "\u2b50 Custom Parts & Macros (EPLAN Library)",
+      "h": 130,
+      "id_prefix": "pwr_panel",
+      "keywords": "power supply smps 24v 12v 5v 3.3v buck converter mcb emi filter macro",
+      "macro_id": "macro-power-distribution-panel",
+      "name": "\ud83d\udd0b Industrial Multi-Rail DC Power Supply (24V/12V/5V/3.3V)",
+      "pins": [
+        {
+          "desc": "220VAC Line Input",
+          "name": "AC_L",
+          "offset": 40,
+          "side": "left"
+        },
+        {
+          "desc": "220VAC Neutral Input",
+          "name": "AC_N",
+          "offset": 80,
+          "side": "left"
+        },
+        {
+          "desc": "+24VDC Output Rail",
+          "name": "24V+",
+          "offset": 25,
+          "side": "right"
+        },
+        {
+          "desc": "+12VDC Output Rail",
+          "name": "12V+",
+          "offset": 50,
+          "side": "right"
+        },
+        {
+          "desc": "+5VDC Output Rail",
+          "name": "5V+",
+          "offset": 75,
+          "side": "right"
+        },
+        {
+          "desc": "DC Common Ground (0V)",
+          "name": "GND",
+          "offset": 100,
+          "side": "right"
+        }
+      ],
+      "shortName": "Multi-Rail DC Power Panel",
+      "sub_file_default": "sub_power_supply.json",
+      "sub_schematic": {
+        "author": "Sandi Widigdo - SimIDE Sub-Assembly (Industrial Multi-Rail DC Power Supply)",
+        "connections": [
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_5v:VIN+",
+            "#ef4444",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_1",
+              "label": "24V Bus -> 5V Buck VIN+",
+              "role": "sub_pwr_5v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_5v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_2",
+              "label": "0V Bus -> 5V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ],
+          [
+            "tb_ac_in:L_220V",
+            "psu_24v_12v:VIN+",
+            "#f59e0b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_3",
+              "label": "24V Bus -> 12V Buck VIN+",
+              "role": "sub_pwr_12v"
+            }
+          ],
+          [
+            "tb_ac_in:N_220V",
+            "psu_24v_12v:VIN-",
+            "#64748b",
+            [],
+            {
+              "cut": false,
+              "id": "sub_pwr_4",
+              "label": "0V Bus -> 12V Buck GND",
+              "role": "sub_pwr_gnd"
+            }
+          ]
+        ],
+        "editor": "simide",
+        "parts": [
+          {
+            "attrs": {
+              "poles": "3",
+              "strip": "X0-AC220"
+            },
+            "h": 220,
+            "id": "tb_ac_in",
+            "label": "TB_AC_IN (220VAC 50Hz Panel Feed)",
+            "left": 40,
+            "pins": [
+              {
+                "desc": "220VAC Phase Line",
+                "name": "L_220V",
+                "offset": 55,
+                "side": "right"
+              },
+              {
+                "desc": "220VAC Neutral",
+                "name": "N_220V",
+                "offset": 115,
+                "side": "right"
+              },
+              {
+                "desc": "Protective Earth",
+                "name": "PE_GND",
+                "offset": 175,
+                "side": "right"
+              }
+            ],
+            "top": 90,
+            "type": "part-terminal-block",
+            "w": 185
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "5.0"
+            },
+            "h": 125,
+            "id": "psu_24v_5v",
+            "label": "PSU_5V: Buck Regulator (24V -> +5.0V Logic)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+5.0VDC Logic Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 50,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          },
+          {
+            "attrs": {
+              "enabled": "1",
+              "vin": "24.0",
+              "vout": "12.0"
+            },
+            "h": 125,
+            "id": "psu_24v_12v",
+            "label": "PSU_12V: Buck Regulator (24V -> +12.0V Aux)",
+            "left": 340,
+            "pins": [
+              {
+                "desc": "24VDC Input",
+                "name": "VIN+",
+                "offset": 40,
+                "side": "left"
+              },
+              {
+                "desc": "Common 0V",
+                "name": "VIN-",
+                "offset": 90,
+                "side": "left"
+              },
+              {
+                "desc": "+12.0VDC Aux Output",
+                "name": "VOUT+",
+                "offset": 40,
+                "side": "right"
+              },
+              {
+                "desc": "0V Ground Output",
+                "name": "VOUT-",
+                "offset": 90,
+                "side": "right"
+              }
+            ],
+            "top": 220,
+            "type": "part-dc-dc-stepdown",
+            "w": 225
+          }
+        ],
+        "sub_file": "sub_pwr1.json",
+        "sub_id": "pwr1",
+        "version": 1
+      },
+      "w": 225
+    }
+  ],
+  "total_macros": 6,
+  "version": "3.0"
+}

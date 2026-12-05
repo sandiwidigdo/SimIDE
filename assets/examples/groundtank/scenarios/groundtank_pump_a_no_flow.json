@@ -1,0 +1,152 @@
+{
+  "id": "groundtank_pump_a_no_flow",
+  "name": "No flow on pump A: COOL / TEST retries, permanent fault, pump B takes over",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 110,
+  "description": "Roof tank needs water, pump A starts, its flow switch conductor opens at t=3 s. Firmware handleFlowErrorTransferA(): NO_FLOW_TIMEOUT -> COOL, PUMP_RETRY_COOLDOWN_MS -> TEST, no flow after PUMP_TEST_DURATION_MS and PUMP_MAX_RETRY_COUNT reached -> perm_a (state NORM); then pump B runs.",
+  "requires": {
+    "parts": [
+      "mcu1",
+      "sw_flow_a",
+      "sw_flow_b"
+    ]
+  },
+  "steps": [
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.gl",
+      "value": 140
+    },
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.us1_level_cm",
+      "value": 140
+    },
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.us2_level_cm",
+      "value": 140
+    },
+    {
+      "at": 3,
+      "action": "cut",
+      "conductor": {
+        "role": "flow_a"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "id": "a-starts",
+      "text": "Pump A starts for the low roof tank",
+      "within": [
+        1,
+        4
+      ],
+      "when": "eventually",
+      "lane": "mega1.pump_tr_a",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "cool",
+      "text": "No flow -> state_a NORM -> COOL (pump A OFF)",
+      "within": [
+        20,
+        30
+      ],
+      "transition": {
+        "lane": "mega1.state_a",
+        "from": "NORM",
+        "to": "COOL"
+      }
+    },
+    {
+      "id": "test",
+      "text": "Cooldown over -> state_a COOL -> TEST (pump A ON again)",
+      "within": [
+        50,
+        62
+      ],
+      "transition": {
+        "lane": "mega1.state_a",
+        "from": "COOL",
+        "to": "TEST"
+      }
+    },
+    {
+      "id": "perm",
+      "text": "Still no flow after the last test -> permanent fault",
+      "within": [
+        70,
+        85
+      ],
+      "when": "eventually",
+      "lane": "mega1.perm_a",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "norm",
+      "text": "After the permanent fault state_a is NORM (firmware has no FAIL state)",
+      "within": [
+        70,
+        85
+      ],
+      "transition": {
+        "lane": "mega1.state_a",
+        "from": "TEST",
+        "to": "NORM"
+      }
+    },
+    {
+      "id": "b-takes-over",
+      "text": "Pump B takes over",
+      "within": [
+        72,
+        95
+      ],
+      "when": "eventually",
+      "lane": "mega1.pump_tr_b",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "interlock",
+      "text": "Pumps A and B never run together",
+      "within": [
+        0,
+        110
+      ],
+      "when": "never",
+      "all": [
+        {
+          "lane": "mega1.pump_tr_a",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "lane": "mega1.pump_tr_b",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "text": "Serial Monitor reports the permanent fault",
+      "within": [
+        70,
+        85
+      ],
+      "serial": "PERMANENT FAIL"
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

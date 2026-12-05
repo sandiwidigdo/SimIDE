@@ -1,0 +1,16 @@
+{
+  "examples": [
+    {
+      "folder": "groundtank",
+      "title": "Ground tank / roof tank pump control (sample project)",
+      "files": [
+        "groundtank_failover_try_b.json",
+        "groundtank_flow_collision.json",
+        "groundtank_mega2_timeout.json",
+        "groundtank_overheat.json",
+        "groundtank_pump_a_no_flow.json",
+        "groundtank_sensor_failure.json"
+      ]
+    }
+  ]
+}

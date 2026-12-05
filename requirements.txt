@@ -1,0 +1,7 @@
+# SimIDE Studio v3.0 — Required Python Libraries
+# Automatically checked & installed by simide_desktop.py from ./vendor_packages/ or pip
+pywebview>=4.0
+flask>=2.2.0
+werkzeug>=2.2.0
+requests>=2.28.0
+pyserial>=3.5

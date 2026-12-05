@@ -1,0 +1,750 @@
+{
+  "version": "4.0",
+  "sidebar_open": true,
+  "active_sidebar_tab": "pages",
+  "active_node_id": "node_mega1",
+  "dashboard_py_name": "Dashboard_V13_36.py",
+  "config_json_name": "dashboard_config.json",
+  "nodes": [
+    {
+      "id": "node_mega1",
+      "name": "mega1_groundtank_v22_8",
+      "folder": "mega1_groundtank_v22_8",
+      "target_key": "mega1",
+      "board_id": "simide-arduino-mega",
+      "expanded": true,
+      "ino_file": "mega_1_Groundtank_v22_12.ino",
+      "companion_ino_file": "Esp32_C3_Groundtank_V13.ino",
+      "diagram_file": "diagram.json",
+      "pio_file": "platformio.ini",
+      "toml_file": "simide.toml",
+      "sub_assemblies": [
+        {
+          "id": "relay_pumps",
+          "sub_file": "sub_relay_pumps.json",
+          "title": "8 Relay Module (5VDC Opto-Isolated)",
+          "pins": [
+            "GND",
+            "TRA",
+            "TRB",
+            "SUB",
+            "SERI",
+            "PARA",
+            "PARB",
+            "FAN",
+            "IN8",
+            "VCC",
+            "NO1",
+            "COM1",
+            "NC1",
+            "NO2",
+            "COM2",
+            "NC2",
+            "NO3",
+            "COM3",
+            "NC3",
+            "NO4",
+            "COM4",
+            "NC4",
+            "NO5",
+            "COM5",
+            "NC5",
+            "NO6",
+            "COM6",
+            "NC6",
+            "NO7",
+            "COM7",
+            "NC7",
+            "NO8",
+            "COM8",
+            "NC8",
+            "L_220V",
+            "N_220V"
+          ],
+          "parts_count": 10,
+          "nets_count": 18
+        },
+        {
+          "id": "btn_panel",
+          "sub_file": "sub_operator_panel.json",
+          "title": "Operator Pushbutton & Pilot Station (Vertical Door)",
+          "pins": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "GND",
+            "33_TRA",
+            "34_TRB",
+            "32_SUB",
+            "38_ERR",
+            "48_OVR",
+            "47_BZR"
+          ],
+          "parts_count": 17,
+          "nets_count": 27
+        }
+      ],
+      "deleted_ino_files": [
+        "mega_1_Groundtank_v22_8.ino",
+        "mega_1_Groundtank_v22_11-claude.ino",
+        "Esp32_C3_Groundtank_V12.ino"
+      ],
+      "ino_files": [
+        {
+          "filename": "mega_1_Groundtank_v22_12.ino",
+          "role": "mcu",
+          "board_id": "simide-arduino-mega",
+          "chip_label": "Mega 2560",
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "node_mega2",
+      "name": "mega2_toren_lantai5_v26",
+      "folder": "mega2_toren_lantai5_v26",
+      "target_key": "mega2",
+      "board_id": "simide-arduino-mega",
+      "expanded": false,
+      "ino_file": "Mega_2_Toren_Lantai5_v26.ino",
+      "companion_ino_file": "Esp32_Devkit_V1_Toren_Lantai_5_V_5.ino",
+      "diagram_file": "diagram.json",
+      "pio_file": "platformio.ini",
+      "toml_file": "simide.toml",
+      "sub_assemblies": [
+        {
+          "id": "relay_pumps",
+          "sub_file": "sub_relay_pumps.json",
+          "title": "Pump Contactor Relay Module (Lab A/B)",
+          "pins": [
+            "VCC",
+            "IN_A",
+            "IN_B",
+            "GND"
+          ],
+          "parts_count": 10,
+          "nets_count": 18
+        },
+        {
+          "id": "btn_panel",
+          "sub_file": "sub_operator_panel.json",
+          "title": "Operator Pushbutton & Pilot Station (A0-A3)",
+          "pins": [
+            "A0",
+            "A1",
+            "A3",
+            "A2",
+            "GND"
+          ],
+          "parts_count": 17,
+          "nets_count": 27
+        }
+      ]
+    },
+    {
+      "id": "node_1794334131588",
+      "name": "33333",
+      "folder": "33333",
+      "target_key": "dk1",
+      "board_id": "simide-arduino-mega",
+      "expanded": true,
+      "ino_file": "",
+      "companion_ino_file": "",
+      "diagram_file": "",
+      "pio_file": "",
+      "toml_file": ""
+    }
+  ],
+  "title_block_template": {
+    "version": 1,
+    "w": 287,
+    "h": 20,
+    "items": [
+      {
+        "id": "frame",
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 287,
+        "h": 20,
+        "lw": 0.5
+      },
+      {
+        "id": "r_owner",
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_owner",
+        "type": "text",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 10,
+        "text": "OWNER / COMPANY",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_owner",
+        "type": "attr",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "h": 10,
+        "key": "owner",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_project",
+        "type": "rect",
+        "x": 42,
+        "y": 0,
+        "w": 75,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_project",
+        "type": "text",
+        "x": 42,
+        "y": 0,
+        "w": 75,
+        "h": 10,
+        "text": "PROJECT",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_project",
+        "type": "attr",
+        "x": 42,
+        "y": 0,
+        "w": 75,
+        "h": 10,
+        "key": "project",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "accent"
+      },
+      {
+        "id": "r_drawing",
+        "type": "rect",
+        "x": 117,
+        "y": 0,
+        "w": 90,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_drawing",
+        "type": "text",
+        "x": 117,
+        "y": 0,
+        "w": 90,
+        "h": 10,
+        "text": "TITLE (PAGE DESCRIPTION)",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_drawing",
+        "type": "attr",
+        "x": 117,
+        "y": 0,
+        "w": 90,
+        "h": 10,
+        "key": "drawing",
+        "size": 3.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "normal"
+      },
+      {
+        "id": "r_doc_type",
+        "type": "rect",
+        "x": 207,
+        "y": 0,
+        "w": 34,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_doc_type",
+        "type": "text",
+        "x": 207,
+        "y": 0,
+        "w": 34,
+        "h": 10,
+        "text": "DOCUMENT TYPE",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_doc_type",
+        "type": "attr",
+        "x": 207,
+        "y": 0,
+        "w": 34,
+        "h": 10,
+        "key": "doc_type",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_doc_no",
+        "type": "rect",
+        "x": 241,
+        "y": 0,
+        "w": 46,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_doc_no",
+        "type": "text",
+        "x": 241,
+        "y": 0,
+        "w": 46,
+        "h": 10,
+        "text": "PROJECT / DOC. NO.",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_doc_no",
+        "type": "attr",
+        "x": 241,
+        "y": 0,
+        "w": 46,
+        "h": 10,
+        "key": "doc_no",
+        "size": 3.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "normal"
+      },
+      {
+        "id": "r_drawn_by",
+        "type": "rect",
+        "x": 0,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_drawn_by",
+        "type": "text",
+        "x": 0,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "text": "CREATED",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_drawn_by",
+        "type": "attr",
+        "x": 0,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "key": "drawn_by",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_approved",
+        "type": "rect",
+        "x": 30,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_approved",
+        "type": "text",
+        "x": 30,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "text": "APPROVED",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_approved",
+        "type": "attr",
+        "x": 30,
+        "y": 10,
+        "w": 30,
+        "h": 10,
+        "key": "approved",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_date",
+        "type": "rect",
+        "x": 60,
+        "y": 10,
+        "w": 22,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_date",
+        "type": "text",
+        "x": 60,
+        "y": 10,
+        "w": 22,
+        "h": 10,
+        "text": "DATE",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_date",
+        "type": "attr",
+        "x": 60,
+        "y": 10,
+        "w": 22,
+        "h": 10,
+        "key": "date",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_revision",
+        "type": "rect",
+        "x": 82,
+        "y": 10,
+        "w": 20,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_revision",
+        "type": "text",
+        "x": 82,
+        "y": 10,
+        "w": 20,
+        "h": 10,
+        "text": "REV",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_revision",
+        "type": "attr",
+        "x": 82,
+        "y": 10,
+        "w": 20,
+        "h": 10,
+        "key": "revision",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_lang",
+        "type": "rect",
+        "x": 102,
+        "y": 10,
+        "w": 15,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_lang",
+        "type": "text",
+        "x": 102,
+        "y": 10,
+        "w": 15,
+        "h": 10,
+        "text": "LANG",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_lang",
+        "type": "attr",
+        "x": 102,
+        "y": 10,
+        "w": 15,
+        "h": 10,
+        "key": "lang",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_node",
+        "type": "rect",
+        "x": 117,
+        "y": 10,
+        "w": 52,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_node",
+        "type": "text",
+        "x": 117,
+        "y": 10,
+        "w": 52,
+        "h": 10,
+        "text": "SYSTEM (=)",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_node",
+        "type": "attr",
+        "x": 117,
+        "y": 10,
+        "w": 52,
+        "h": 10,
+        "key": "node",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "normal"
+      },
+      {
+        "id": "r_location",
+        "type": "rect",
+        "x": 169,
+        "y": 10,
+        "w": 38,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_location",
+        "type": "text",
+        "x": 169,
+        "y": 10,
+        "w": 38,
+        "h": 10,
+        "text": "LOCATION (+)",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_location",
+        "type": "attr",
+        "x": 169,
+        "y": 10,
+        "w": 38,
+        "h": 10,
+        "key": "location",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "normal"
+      },
+      {
+        "id": "r_format",
+        "type": "rect",
+        "x": 207,
+        "y": 10,
+        "w": 34,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_format",
+        "type": "text",
+        "x": 207,
+        "y": 10,
+        "w": 34,
+        "h": 10,
+        "text": "FORMAT",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_format",
+        "type": "attr",
+        "x": 207,
+        "y": 10,
+        "w": 34,
+        "h": 10,
+        "key": "format",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": false,
+        "color": "normal"
+      },
+      {
+        "id": "r_page",
+        "type": "rect",
+        "x": 241,
+        "y": 10,
+        "w": 46,
+        "h": 10,
+        "lw": 0.25
+      },
+      {
+        "id": "l_page",
+        "type": "text",
+        "x": 241,
+        "y": 10,
+        "w": 46,
+        "h": 10,
+        "text": "PAGE",
+        "size": 1.8,
+        "align": "left",
+        "valign": "top",
+        "bold": false,
+        "color": "muted"
+      },
+      {
+        "id": "a_page",
+        "type": "attr",
+        "x": 241,
+        "y": 10,
+        "w": 46,
+        "h": 10,
+        "key": "page",
+        "size": 2.5,
+        "align": "left",
+        "valign": "bottom",
+        "bold": true,
+        "color": "accent"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "owner",
+        "label": "Owner / company"
+      },
+      {
+        "key": "doc_no",
+        "label": "Project / document number"
+      },
+      {
+        "key": "location",
+        "label": "Location (+)"
+      },
+      {
+        "key": "approved",
+        "label": "Approved by"
+      },
+      {
+        "key": "lang",
+        "label": "Language"
+      }
+    ],
+    "fit": "width"
+  },
+  "title_block": {
+    "project": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+    "drawn_by": "Sandi Widigdo",
+    "revision": "Rev 4.0",
+    "extra": {
+      "owner": "ICA",
+      "doc_no": "",
+      "location": "",
+      "approved": "",
+      "lang": ""
+    }
+  },
+  "display_theme": "multicolor",
+  "schematic_tree": {
+    "version": 1,
+    "page_numbering": "node",
+    "groups": [],
+    "root": [
+      "node_mega1",
+      "node_mega2",
+      "node_1794334131588"
+    ],
+    "open": {
+      "node_mega1": true,
+      "node_mega2": true,
+      "node_1794334131588": true
+    }
+  },
+  "sheet_format": {
+    "size": "A4",
+    "orientation": "landscape"
+  },
+  "toc_mode": "system"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "groundtank_sensor_failure",
+  "name": "Sensor failure: US1 ultrasonic disconnected",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 30,
+  "description": "US1 TRIG/ECHO conductors open at t=3 s and are restored at t=18 s. Expected: SENSOR1 error after 3 failed reads, failover to US2, recovery after restore.",
+  "requires": {
+    "parts": [
+      "us1",
+      "us2",
+      "mcu1"
+    ]
+  },
+  "steps": [
+    {
+      "at": 3,
+      "action": "cut",
+      "conductor": {
+        "role": "us1_trig"
+      }
+    },
+    {
+      "at": 3,
+      "action": "cut",
+      "conductor": {
+        "role": "us1_echo"
+      }
+    },
+    {
+      "at": 18,
+      "action": "restore",
+      "conductor": {
+        "role": "us1_trig"
+      }
+    },
+    {
+      "at": 18,
+      "action": "restore",
+      "conductor": {
+        "role": "us1_echo"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "id": "healthy",
+      "text": "No sensor error before the fault",
+      "within": [
+        0,
+        3
+      ],
+      "when": "always",
+      "lane": "mega1.error_sensor1",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "id": "flag",
+      "text": "SENSOR1 error after 3 consecutive failed reads",
+      "within": [
+        4,
+        8
+      ],
+      "when": "eventually",
+      "lane": "mega1.error_sensor1",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "failover",
+      "text": "Active sensor switches to US2",
+      "within": [
+        4,
+        10
+      ],
+      "when": "eventually",
+      "lane": "mega1.sensor_active",
+      "op": "eq",
+      "value": 2
+    },
+    {
+      "id": "log",
+      "text": "Serial Monitor reports the US1 failure",
+      "within": [
+        4,
+        10
+      ],
+      "serial": "US1 failed"
+    },
+    {
+      "id": "recover",
+      "text": "SENSOR1 error clears after the conductors are restored",
+      "within": [
+        19,
+        24
+      ],
+      "when": "eventually",
+      "lane": "mega1.error_sensor1",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "groundtank_overheat",
+  "name": "Overheat: control panel and ESP32 temperature",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 20,
+  "description": "Panel temperature rises to 45 °C and the ESP32 temperature probe (RTC module -U5 in this model) to 70 °C at t=3 s; both cool down at t=12 s. Expected: panel fan and ESP32 fan ON, ESP32 temperature alarm, then OFF again (hysteresis).",
+  "requires": {
+    "parts": [
+      "mcu1",
+      "rtc1"
+    ]
+  },
+  "steps": [
+    {
+      "at": 3,
+      "action": "state",
+      "path": "mega1.box_temp",
+      "value": 45
+    },
+    {
+      "at": 3,
+      "action": "set",
+      "part": "rtc1",
+      "attr": "temperature",
+      "value": "70"
+    },
+    {
+      "at": 12,
+      "action": "state",
+      "path": "mega1.box_temp",
+      "value": 28
+    },
+    {
+      "at": 12,
+      "action": "set",
+      "part": "rtc1",
+      "attr": "temperature",
+      "value": "40"
+    }
+  ],
+  "expect": [
+    {
+      "id": "fan-on",
+      "text": "Panel fan switches ON above the threshold",
+      "within": [
+        4,
+        5
+      ],
+      "when": "eventually",
+      "lane": "mega1.fan_on",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "esp-alarm",
+      "text": "ESP32 temperature alarm raised",
+      "within": [
+        4,
+        6
+      ],
+      "when": "eventually",
+      "lane": "mega1.esp32_temp_alarm",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "esp-fan",
+      "text": "ESP32 fan switches ON",
+      "within": [
+        4,
+        6
+      ],
+      "when": "eventually",
+      "lane": "mega1.esp32_fan_on",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "fan-off",
+      "text": "Panel fan switches OFF after cooling (hysteresis)",
+      "within": [
+        13,
+        16
+      ],
+      "when": "eventually",
+      "lane": "mega1.fan_on",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "id": "esp-alarm-off",
+      "text": "ESP32 temperature alarm clears",
+      "within": [
+        13,
+        16
+      ],
+      "when": "eventually",
+      "lane": "mega1.esp32_temp_alarm",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

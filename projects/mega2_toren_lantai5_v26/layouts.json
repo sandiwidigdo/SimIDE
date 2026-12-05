@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "editor": "simide",
+  "node_id": "node_mega2",
+  "node_name": "mega2_toren_lantai5_v26",
+  "active_layout_id": "layout_m2_1",
+  "layouts": [
+    {
+      "drawingTitle": "MEGA 2 ROOF TANK L5 \u2014 MAIN CONTROLLER SCHEMATIC",
+      "drawnBy": "Sandi Widigdo",
+      "id": "layout_m2_1",
+      "name": "Layout 1 (Mega2 Main A3)",
+      "orientation": "landscape",
+      "paperSize": "A3",
+      "plotStyle": "blueprint",
+      "projectTitle": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+      "revision": "Rev 4.0",
+      "showTitleBlock": true,
+      "viewports": [
+        {
+          "customScale": 1,
+          "h": 810,
+          "id": "vp_m2_main",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:main",
+          "title": "VP-1: Mega 2 Main Assembly (diagram.json)",
+          "w": 1330,
+          "x": 18,
+          "y": 18
+        }
+      ]
+    },
+    {
+      "drawingTitle": "MEGA 2 COMPLETE HIERARCHY (MAIN + ANNUNCIATOR + SUBS)",
+      "drawnBy": "Sandi Widigdo",
+      "id": "layout_m2_2",
+      "name": "Layout 2 (Mega2 All Sheets A2)",
+      "orientation": "landscape",
+      "paperSize": "A2",
+      "plotStyle": "blueprint",
+      "projectTitle": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+      "revision": "Rev 4.0",
+      "showTitleBlock": true,
+      "viewports": [
+        {
+          "customScale": 1,
+          "h": 545,
+          "id": "vp_m2_q1",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:main",
+          "title": "VP-1: Mega 2 Main Assembly",
+          "w": 800,
+          "x": 18,
+          "y": 18
+        },
+        {
+          "customScale": 1,
+          "h": 545,
+          "id": "vp_m2_q2",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:btn_panel",
+          "title": "VP-2: Operator Station",
+          "w": 795,
+          "x": 834,
+          "y": 18
+        },
+        {
+          "customScale": 1,
+          "h": 550,
+          "id": "vp_m2_q3",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:uln_bank",
+          "title": "VP-3: ULN2003 15-Lamp Annunciator Bank",
+          "w": 800,
+          "x": 18,
+          "y": 578
+        },
+        {
+          "customScale": 1,
+          "h": 415,
+          "id": "vp_m2_q4",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:lvl1",
+          "title": "VP-4: UART Logic Level Shifter",
+          "w": 795,
+          "x": 834,
+          "y": 578
+        }
+      ]
+    }
+  ]
+}

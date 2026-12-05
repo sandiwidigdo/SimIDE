@@ -1,0 +1,9 @@
+[simide]
+version = 1
+firmware = '.pio/build/megaatmega2560/firmware.hex'
+elf = '.pio/build/megaatmega2560/firmware.elf'
+rfc2217ServerPort = 4002
+
+[[net.forward]]
+from = "localhost:18082"
+to = "target:80"

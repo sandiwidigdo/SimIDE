@@ -1,0 +1,15 @@
+# SimIDE — paths AI agents' search (ripgrep / Claude Code / Codex) must skip: history, generated, vendored, binary.
+# Read them only when a task explicitly needs them. Same list: .cursorignore, .geminiignore (keep the three in sync).
+logs_sim_archive/
+simide_studio.html
+SimIDE_Skills_Bundle.zip
+vendor_packages/
+assets/vendor/
+SimIDE.app/
+Start SimIDE.app/
+__pycache__/
+*.pyc
+.DS_Store
+projects/exports_pdf/
+projects/logs_sim/
+projects/workspace_tree.json.bak

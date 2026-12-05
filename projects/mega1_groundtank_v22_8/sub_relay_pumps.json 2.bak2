@@ -1,0 +1,655 @@
+{
+  "version": 1,
+  "author": "Sandi Widigdo - SimIDE Sub-Assembly (Pump Contactor & Motor Power Panel)",
+  "editor": "simide",
+  "sub_id": "relay_pumps",
+  "sub_file": "sub_relay_pumps.json",
+  "schemPages": [
+    {
+      "id": "page_1",
+      "num": 1,
+      "title": "Page 1 \u2014 Main Circuit"
+    }
+  ],
+  "activeSchemPageId": "page_1",
+  "parts": [
+    {
+      "type": "part-terminal-block",
+      "id": "tb_mcc",
+      "label": "TB_MCC (MCU Control & 3-Phase Feed)",
+      "top": 40,
+      "left": 30,
+      "w": 195,
+      "h": 450,
+      "schemPageId": "page_1",
+      "attrs": {
+        "strip": "X2-MCC",
+        "poles": "7",
+        "schemPageId": "page_1"
+      },
+      "pins": [
+        {
+          "name": "VCC_5V",
+          "side": "right",
+          "offset": 45,
+          "desc": "+5VDC Optocoupler Rail"
+        },
+        {
+          "name": "TRA_26",
+          "side": "right",
+          "offset": 110,
+          "desc": "MCU Pin 26 (Pump A Active-LOW)"
+        },
+        {
+          "name": "TRB_27",
+          "side": "right",
+          "offset": 175,
+          "desc": "MCU Pin 27 (Pump B Active-LOW)"
+        },
+        {
+          "name": "SUB_28",
+          "side": "right",
+          "offset": 240,
+          "desc": "MCU Pin 28 (Submersible Active-LOW)"
+        },
+        {
+          "name": "GND_0V",
+          "side": "right",
+          "offset": 305,
+          "desc": "Control Ground Return (0V)"
+        },
+        {
+          "name": "L_220V",
+          "side": "right",
+          "offset": 365,
+          "desc": "220VAC Contactor Coil Line (L)"
+        },
+        {
+          "name": "N_220V",
+          "side": "right",
+          "offset": 415,
+          "desc": "220VAC Neutral Return (N)"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_drv_a",
+      "label": "K1: Opto Relay Driver Ch-A (Pin 26)",
+      "top": 30,
+      "left": 300,
+      "w": 225,
+      "h": 130,
+      "schemPageId": "page_1",
+      "attrs": {
+        "mode": "ACTIVE_LOW",
+        "channel": "A",
+        "schemPageId": "page_1",
+        "schemLeft": "334",
+        "schemTop": "686"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Active-LOW Input (Pin 26)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NO",
+          "side": "right",
+          "offset": 35,
+          "desc": "NO Contact -> KM1 Coil A1"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 90,
+          "desc": "Common 220VAC Line"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_drv_b",
+      "label": "K2: Opto Relay Driver Ch-B (Pin 27)",
+      "top": 195,
+      "left": 300,
+      "w": 225,
+      "h": 130,
+      "schemPageId": "page_1",
+      "attrs": {
+        "mode": "ACTIVE_LOW",
+        "channel": "B",
+        "schemPageId": "page_1",
+        "schemLeft": "334",
+        "schemTop": "934"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Active-LOW Input (Pin 27)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NO",
+          "side": "right",
+          "offset": 35,
+          "desc": "NO Contact -> KM2 Coil A1"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 90,
+          "desc": "Common 220VAC Line"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_drv_sub",
+      "label": "K3: Opto Relay Driver Sub (Pin 28)",
+      "top": 360,
+      "left": 300,
+      "w": 225,
+      "h": 130,
+      "schemPageId": "page_1",
+      "attrs": {
+        "mode": "ACTIVE_LOW",
+        "channel": "SUB",
+        "schemPageId": "page_1",
+        "schemLeft": "334",
+        "schemTop": "1182"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Active-LOW Input (Pin 28)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NO",
+          "side": "right",
+          "offset": 35,
+          "desc": "NO Contact -> KM3 Coil A1"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 90,
+          "desc": "Common 220VAC Line"
+        }
+      ]
+    },
+    {
+      "type": "part-industrial-contactor",
+      "id": "km_pump_a",
+      "label": "KM1: 3-Phase Contactor (Pump A)",
+      "top": 20,
+      "left": 590,
+      "w": 245,
+      "h": 150,
+      "schemPageId": "page_1",
+      "attrs": {
+        "coilVolt": "220VAC",
+        "energized": "0",
+        "trip": "0",
+        "pumpRole": "A",
+        "schemPageId": "page_1"
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "side": "left",
+          "offset": 40,
+          "desc": "Coil A1 (220VAC Switched)"
+        },
+        {
+          "name": "A2",
+          "side": "left",
+          "offset": 105,
+          "desc": "Coil A2 (Neutral)"
+        },
+        {
+          "name": "T1",
+          "side": "right",
+          "offset": 50,
+          "desc": "3-Phase Motor Out T1"
+        },
+        {
+          "name": "14_NO",
+          "side": "right",
+          "offset": 110,
+          "desc": "Aux NO -> Solenoid A"
+        }
+      ]
+    },
+    {
+      "type": "part-industrial-contactor",
+      "id": "km_pump_b",
+      "label": "KM2: 3-Phase Contactor (Pump B)",
+      "top": 190,
+      "left": 590,
+      "w": 245,
+      "h": 150,
+      "schemPageId": "page_1",
+      "attrs": {
+        "coilVolt": "220VAC",
+        "energized": "0",
+        "trip": "0",
+        "pumpRole": "B",
+        "schemPageId": "page_1",
+        "schemTop": "242"
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "side": "left",
+          "offset": 40,
+          "desc": "Coil A1 (220VAC Switched)"
+        },
+        {
+          "name": "A2",
+          "side": "left",
+          "offset": 105,
+          "desc": "Coil A2 (Neutral)"
+        },
+        {
+          "name": "T1",
+          "side": "right",
+          "offset": 50,
+          "desc": "3-Phase Motor Out T1"
+        },
+        {
+          "name": "14_NO",
+          "side": "right",
+          "offset": 110,
+          "desc": "Aux NO -> Solenoid B"
+        }
+      ]
+    },
+    {
+      "type": "part-industrial-contactor",
+      "id": "km_pump_sub",
+      "label": "KM3: 3-Phase Contactor (Submersible)",
+      "top": 360,
+      "left": 590,
+      "w": 245,
+      "h": 150,
+      "schemPageId": "page_1",
+      "attrs": {
+        "coilVolt": "220VAC",
+        "energized": "0",
+        "trip": "0",
+        "pumpRole": "SUB",
+        "schemPageId": "page_1",
+        "schemTop": "464"
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "side": "left",
+          "offset": 40,
+          "desc": "Coil A1 (220VAC Switched)"
+        },
+        {
+          "name": "A2",
+          "side": "left",
+          "offset": 105,
+          "desc": "Coil A2 (Neutral)"
+        },
+        {
+          "name": "T1",
+          "side": "right",
+          "offset": 75,
+          "desc": "3-Phase Submersible Out T1"
+        }
+      ]
+    },
+    {
+      "type": "simide-pump-motor",
+      "id": "motor_pump_a",
+      "label": "M1: Transfer Pump Motor A (1.5 kW)",
+      "top": 25,
+      "left": 900,
+      "w": 210,
+      "h": 115,
+      "schemPageId": "page_1",
+      "attrs": {
+        "pumpRole": "A",
+        "schemPageId": "page_1",
+        "schemLeft": "922"
+      },
+      "pins": [
+        {
+          "name": "L",
+          "side": "left",
+          "offset": 40,
+          "desc": "From KM1 T1"
+        },
+        {
+          "name": "N",
+          "side": "left",
+          "offset": 80,
+          "desc": "Return Neutral/Phase"
+        }
+      ]
+    },
+    {
+      "type": "simide-pump-motor",
+      "id": "motor_pump_b",
+      "label": "M2: Transfer Pump Motor B (1.5 kW)",
+      "top": 195,
+      "left": 900,
+      "w": 210,
+      "h": 115,
+      "schemPageId": "page_1",
+      "attrs": {
+        "pumpRole": "B",
+        "schemPageId": "page_1",
+        "schemLeft": "922",
+        "schemTop": "212"
+      },
+      "pins": [
+        {
+          "name": "L",
+          "side": "left",
+          "offset": 40,
+          "desc": "From KM2 T1"
+        },
+        {
+          "name": "N",
+          "side": "left",
+          "offset": 80,
+          "desc": "Return Neutral/Phase"
+        }
+      ]
+    },
+    {
+      "type": "simide-pump-motor",
+      "id": "motor_pump_sub",
+      "label": "M3: Deep-Well Submersible Motor (2.2 kW)",
+      "top": 365,
+      "left": 900,
+      "w": 210,
+      "h": 115,
+      "schemPageId": "page_1",
+      "attrs": {
+        "pumpRole": "SUB",
+        "schemPageId": "page_1",
+        "schemLeft": "922",
+        "schemTop": "399"
+      },
+      "pins": [
+        {
+          "name": "L",
+          "side": "left",
+          "offset": 40,
+          "desc": "From KM3 T1"
+        },
+        {
+          "name": "N",
+          "side": "left",
+          "offset": 80,
+          "desc": "Return Neutral/Phase"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    [
+      "tb_mcc:VCC_5V",
+      "rly_drv_a:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_rp_vcc1",
+        "label": "+5V -> Relay Ch-A VCC",
+        "role": "sub_rp_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:VCC_5V",
+      "rly_drv_b:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_rp_vcc2",
+        "label": "+5V -> Relay Ch-B VCC",
+        "role": "sub_rp_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:VCC_5V",
+      "rly_drv_sub:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_rp_vcc3",
+        "label": "+5V -> Relay Sub VCC",
+        "role": "sub_rp_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:TRA_26",
+      "rly_drv_a:IN",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_ina",
+        "label": "Pin 26 -> Relay Ch-A IN",
+        "role": "sub_pump_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:TRB_27",
+      "rly_drv_b:IN",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_inb",
+        "label": "Pin 27 -> Relay Ch-B IN",
+        "role": "sub_pump_b",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:SUB_28",
+      "rly_drv_sub:IN",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_insub",
+        "label": "Pin 28 -> Relay Sub IN",
+        "role": "sub_pump_sub",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:GND_0V",
+      "rly_drv_a:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_gnd1",
+        "label": "GND -> Relay Ch-A GND",
+        "role": "sub_rp_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:GND_0V",
+      "rly_drv_b:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_gnd2",
+        "label": "GND -> Relay Ch-B GND",
+        "role": "sub_rp_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:GND_0V",
+      "rly_drv_sub:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_gnd3",
+        "label": "GND -> Relay Sub GND",
+        "role": "sub_rp_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "rly_drv_a:NO",
+      "km_pump_a:A1",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_kma",
+        "label": "Relay Ch-A NO -> Contactor KM1 Coil A1",
+        "role": "sub_km_a",
+        "cut": false
+      }
+    ],
+    [
+      "rly_drv_b:NO",
+      "km_pump_b:A1",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_kmb",
+        "label": "Relay Ch-B NO -> Contactor KM2 Coil A1",
+        "role": "sub_km_b",
+        "cut": false
+      }
+    ],
+    [
+      "rly_drv_sub:NO",
+      "km_pump_sub:A1",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_rp_kmsub",
+        "label": "Relay Sub NO -> Contactor KM3 Coil A1",
+        "role": "sub_km_sub",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:N_220V",
+      "km_pump_a:A2",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_na",
+        "label": "220V Neutral -> KM1 A2",
+        "role": "sub_km_n",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:N_220V",
+      "km_pump_b:A2",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_nb",
+        "label": "220V Neutral -> KM2 A2",
+        "role": "sub_km_n",
+        "cut": false
+      }
+    ],
+    [
+      "tb_mcc:N_220V",
+      "km_pump_sub:A2",
+      "#64748b",
+      [],
+      {
+        "id": "sub_rp_nsub",
+        "label": "220V Neutral -> KM3 A2",
+        "role": "sub_km_n",
+        "cut": false
+      }
+    ],
+    [
+      "km_pump_a:T1",
+      "motor_pump_a:L",
+      "#34d399",
+      [],
+      {
+        "id": "sub_rp_ma",
+        "label": "KM1 T1 -> Pump Motor A",
+        "role": "sub_motor_a",
+        "cut": false
+      }
+    ],
+    [
+      "km_pump_b:T1",
+      "motor_pump_b:L",
+      "#34d399",
+      [],
+      {
+        "id": "sub_rp_mb",
+        "label": "KM2 T1 -> Pump Motor B",
+        "role": "sub_motor_b",
+        "cut": false
+      }
+    ],
+    [
+      "km_pump_sub:T1",
+      "motor_pump_sub:L",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_rp_msub",
+        "label": "KM3 T1 -> Submersible Motor",
+        "role": "sub_motor_sub",
+        "cut": false
+      }
+    ]
+  ]
+}

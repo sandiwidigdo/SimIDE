@@ -1,0 +1,119 @@
+{
+  "id": "groundtank_failover_try_b",
+  "name": "Failover: radar stuck OFF, pump A fails, TRY_B -> B_RUN",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 200,
+  "description": "Pump A contactor conductor is open, so the roof tank stays low without flow. After RADAR_STUCK_OFF_TRIGGER_MS the firmware enters TRY_A, verifies flow for VERIFY_FLOW_DELAY_MS, retries after RETRY_COOLDOWN_MS, gives up after PUMP_MAX_RETRY_COUNT (perm_a) and tries pump B (TRY_B -> B_RUN).",
+  "requires": {
+    "parts": [
+      "mcu1",
+      "relay_pumps",
+      "sw_flow_b"
+    ]
+  },
+  "steps": [
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.gl",
+      "value": 140
+    },
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.us1_level_cm",
+      "value": 140
+    },
+    {
+      "at": 0,
+      "action": "state",
+      "path": "mega2.us2_level_cm",
+      "value": 140
+    },
+    {
+      "at": 0,
+      "action": "cut",
+      "conductor": {
+        "role": "pump_a"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "id": "try-a",
+      "text": "Radar stuck OFF -> NORMAL -> TRY_A",
+      "within": [
+        95,
+        110
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "from": "NORMAL",
+        "to": "TRY_A"
+      }
+    },
+    {
+      "id": "try-b",
+      "text": "Pump A gives no flow after the retries -> TRY_A -> TRY_B",
+      "within": [
+        120,
+        165
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "from": "TRY_A",
+        "to": "TRY_B"
+      }
+    },
+    {
+      "id": "perm-a",
+      "text": "Pump A marked permanently failed",
+      "within": [
+        120,
+        165
+      ],
+      "when": "eventually",
+      "lane": "mega1.perm_a",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "b-run",
+      "text": "Pump B delivers flow -> TRY_B -> B_RUN",
+      "within": [
+        125,
+        185
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "from": "TRY_B",
+        "to": "B_RUN"
+      }
+    },
+    {
+      "id": "interlock",
+      "text": "Pumps A and B never run together",
+      "within": [
+        0,
+        200
+      ],
+      "when": "never",
+      "all": [
+        {
+          "lane": "mega1.flow_a",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "lane": "mega1.flow_b",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

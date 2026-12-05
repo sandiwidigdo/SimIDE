@@ -1,0 +1,37 @@
+{
+  "format": "simide-project",
+  "format_version": 1,
+  "app": "SimIDE",
+  "name": "projects",
+  "created": "2026-12-02T07:15:01Z",
+  "index": {
+    "workspace_tree": "workspace_tree.json",
+    "project_meta": "simide.project.json",
+    "nodes": [
+      {
+        "id": "node_mega1",
+        "name": "mega1_groundtank_v22_8",
+        "folder": "mega1_groundtank_v22_8",
+        "board_id": "simide-arduino-mega",
+        "ino_file": "mega_1_Groundtank_v22_12.ino"
+      },
+      {
+        "id": "node_mega2",
+        "name": "mega2_toren_lantai5_v26",
+        "folder": "mega2_toren_lantai5_v26",
+        "board_id": "simide-arduino-mega",
+        "ino_file": "Mega_2_Toren_Lantai5_v26.ino"
+      },
+      {
+        "id": "node_1794334131588",
+        "name": "33333",
+        "folder": "33333",
+        "board_id": "simide-arduino-mega"
+      }
+    ],
+    "server_workspace": "server_workspace",
+    "exports_pdf": "exports_pdf",
+    "logs": "logs_sim"
+  },
+  "modified": "2026-12-02T07:15:01Z"
+}

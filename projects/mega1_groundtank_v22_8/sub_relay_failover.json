@@ -1,0 +1,411 @@
+{
+  "version": 1,
+  "author": "Sandi Widigdo - SimIDE Sub-Assembly (3x Failover Interlock Relay Matrix)",
+  "editor": "simide",
+  "sub_id": "relay_failover",
+  "sub_file": "sub_relay_failover.json",
+  "parts": [
+    {
+      "type": "part-terminal-block",
+      "id": "tb_failover",
+      "label": "TB_FAILOVER (Failover Control Strip X3)",
+      "top": 45,
+      "left": 35,
+      "w": 205,
+      "h": 410,
+      "attrs": {
+        "strip": "X3-FAILOVER",
+        "poles": "6"
+      },
+      "pins": [
+        {
+          "name": "VCC_5V",
+          "side": "right",
+          "offset": 45,
+          "desc": "+5V Failover Relay Supply"
+        },
+        {
+          "name": "SERI_31",
+          "side": "right",
+          "offset": 110,
+          "desc": "MCU Pin 31 (Series NC Cut-Off)"
+        },
+        {
+          "name": "PARA_41",
+          "side": "right",
+          "offset": 175,
+          "desc": "MCU Pin 41 (Parallel Backup A)"
+        },
+        {
+          "name": "PARB_42",
+          "side": "right",
+          "offset": 240,
+          "desc": "MCU Pin 42 (Parallel Backup B)"
+        },
+        {
+          "name": "GND_0V",
+          "side": "right",
+          "offset": 305,
+          "desc": "Relay Driver Common Ground (0V)"
+        },
+        {
+          "name": "FLOAT_LOOP",
+          "side": "right",
+          "offset": 365,
+          "desc": "L5 Float Switch Interlock Loop"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_seri_31",
+      "label": "K_SERI (Pin 31 Series NC Interlock)",
+      "top": 35,
+      "left": 335,
+      "w": 235,
+      "h": 130,
+      "attrs": {
+        "mode": "SERIES_NC",
+        "pin": "31"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Pin 31 Trigger (Trips Stuck-ON Float)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NC",
+          "side": "right",
+          "offset": 45,
+          "desc": "Series NC Contact (Breaks Float Loop)"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 95,
+          "desc": "Float Loop Common"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_para_41",
+      "label": "K_PAR_A (Pin 41 Parallel NO Backup A)",
+      "top": 195,
+      "left": 335,
+      "w": 235,
+      "h": 130,
+      "attrs": {
+        "mode": "PARALLEL_NO",
+        "pin": "41"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Pin 41 Trigger (Forces Pump A ON)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NO",
+          "side": "right",
+          "offset": 45,
+          "desc": "Parallel NO Contact -> KM1 Coil"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 95,
+          "desc": "220VAC Line Bypass"
+        }
+      ]
+    },
+    {
+      "type": "simide-relay-module",
+      "id": "rly_parb_42",
+      "label": "K_PAR_B (Pin 42 Parallel NO Backup B)",
+      "top": 355,
+      "left": 335,
+      "w": 235,
+      "h": 130,
+      "attrs": {
+        "mode": "PARALLEL_NO",
+        "pin": "42"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 30,
+          "desc": "+5V Supply"
+        },
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 65,
+          "desc": "Pin 42 Trigger (Forces Pump B ON)"
+        },
+        {
+          "name": "GND",
+          "side": "left",
+          "offset": 100,
+          "desc": "Ground"
+        },
+        {
+          "name": "NO",
+          "side": "right",
+          "offset": 45,
+          "desc": "Parallel NO Contact -> KM2 Coil"
+        },
+        {
+          "name": "COM",
+          "side": "right",
+          "offset": 95,
+          "desc": "220VAC Line Bypass"
+        }
+      ]
+    },
+    {
+      "type": "part-industrial-contactor",
+      "id": "km_bypass_a",
+      "label": "KM1_BYPASS: Pump A Contactor Bus",
+      "top": 110,
+      "left": 665,
+      "w": 245,
+      "h": 150,
+      "attrs": {
+        "coilVolt": "220VAC",
+        "energized": "0",
+        "trip": "0",
+        "pumpRole": "PARA"
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "side": "left",
+          "offset": 50,
+          "desc": "From K_PAR_A NO Contact"
+        },
+        {
+          "name": "A2",
+          "side": "left",
+          "offset": 105,
+          "desc": "Series NC Interlock Return"
+        }
+      ]
+    },
+    {
+      "type": "part-industrial-contactor",
+      "id": "km_bypass_b",
+      "label": "KM2_BYPASS: Pump B Contactor Bus",
+      "top": 310,
+      "left": 665,
+      "w": 245,
+      "h": 150,
+      "attrs": {
+        "coilVolt": "220VAC",
+        "energized": "0",
+        "trip": "0",
+        "pumpRole": "PARB"
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "side": "left",
+          "offset": 50,
+          "desc": "From K_PAR_B NO Contact"
+        },
+        {
+          "name": "A2",
+          "side": "left",
+          "offset": 105,
+          "desc": "Series NC Interlock Return"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    [
+      "tb_failover:VCC_5V",
+      "rly_seri_31:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_vcc1",
+        "label": "+5V -> K_SERI VCC",
+        "role": "sub_fo_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:VCC_5V",
+      "rly_para_41:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_vcc2",
+        "label": "+5V -> K_PAR_A VCC",
+        "role": "sub_fo_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:VCC_5V",
+      "rly_parb_42:VCC",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_vcc3",
+        "label": "+5V -> K_PAR_B VCC",
+        "role": "sub_fo_vcc",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:SERI_31",
+      "rly_seri_31:IN",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_seri",
+        "label": "Pin 31 -> K_SERI Input",
+        "role": "sub_relay_seri",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:PARA_41",
+      "rly_para_41:IN",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_fo_para",
+        "label": "Pin 41 -> K_PAR_A Input",
+        "role": "sub_relay_para",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:PARB_42",
+      "rly_parb_42:IN",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_fo_parb",
+        "label": "Pin 42 -> K_PAR_B Input",
+        "role": "sub_relay_parb",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:GND_0V",
+      "rly_seri_31:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_fo_gnd1",
+        "label": "GND -> K_SERI GND",
+        "role": "sub_fo_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:GND_0V",
+      "rly_para_41:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_fo_gnd2",
+        "label": "GND -> K_PAR_A GND",
+        "role": "sub_fo_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "tb_failover:GND_0V",
+      "rly_parb_42:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_fo_gnd3",
+        "label": "GND -> K_PAR_B GND",
+        "role": "sub_fo_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "rly_para_41:NO",
+      "km_bypass_a:A1",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_fo_bypa",
+        "label": "K_PAR_A NO -> KM1 Bypass A1",
+        "role": "sub_byp_a",
+        "cut": false
+      }
+    ],
+    [
+      "rly_parb_42:NO",
+      "km_bypass_b:A1",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_fo_bypb",
+        "label": "K_PAR_B NO -> KM2 Bypass A1",
+        "role": "sub_byp_b",
+        "cut": false
+      }
+    ],
+    [
+      "rly_seri_31:NC",
+      "km_bypass_a:A2",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_ loop1",
+        "label": "K_SERI NC -> KM1 Loop Return",
+        "role": "sub_seri_nc",
+        "cut": false
+      }
+    ],
+    [
+      "rly_seri_31:NC",
+      "km_bypass_b:A2",
+      "#ef4444",
+      [],
+      {
+        "id": "sub_fo_loop2",
+        "label": "K_SERI NC -> KM2 Loop Return",
+        "role": "sub_seri_nc",
+        "cut": false
+      }
+    ]
+  ]
+}

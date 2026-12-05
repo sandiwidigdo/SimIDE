@@ -1,0 +1,967 @@
+{
+  "version": 1,
+  "author": "Sandi Widigdo - SimIDE Sub-Assembly (Operator Pushbutton & Pilot Station)",
+  "editor": "simide",
+  "sub_id": "btn_panel",
+  "sub_file": "sub_operator_panel.json",
+  "schemPages": [
+    {
+      "id": "page_1",
+      "num": 1,
+      "title": "Operator Pushbutton & Pilot Station (A0-A3)",
+      "frameAdjust": {
+        "dx": -480,
+        "dy": -10,
+        "scale": 1.0977
+      }
+    },
+    {
+      "id": "page_2",
+      "num": 2,
+      "title": "Indicators & alarm",
+      "frameAdjust": {
+        "dx": -391,
+        "dy": -10,
+        "scale": 1.0977
+      }
+    }
+  ],
+  "activeSchemPageId": "page_2",
+  "parts": [
+    {
+      "type": "part-terminal-block",
+      "id": "tb_door",
+      "label": "TB_DOOR (Panel Harness Connector X1)",
+      "top": 35,
+      "left": 30,
+      "w": 195,
+      "h": 530,
+      "schemPageId": "page_1",
+      "attrs": {
+        "strip": "X1-DOOR",
+        "poles": "12",
+        "schemPageId": "page_1",
+        "schemLeft": "32",
+        "schemTop": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A0",
+          "side": "right",
+          "offset": 35,
+          "desc": "From MCU Pin A0 (BTN_OLED)"
+        },
+        {
+          "name": "A1",
+          "side": "right",
+          "offset": 75,
+          "desc": "From MCU Pin A1 (BTN_MODE)"
+        },
+        {
+          "name": "A2",
+          "side": "right",
+          "offset": 115,
+          "desc": "From MCU Pin A2 (BTN_PUMP_A)"
+        },
+        {
+          "name": "A3",
+          "side": "right",
+          "offset": 155,
+          "desc": "From MCU Pin A3 (BTN_PUMP_B)"
+        },
+        {
+          "name": "A4",
+          "side": "right",
+          "offset": 195,
+          "desc": "From MCU Pin A4 (BTN_SUB)"
+        },
+        {
+          "name": "GND_PB",
+          "side": "right",
+          "offset": 240,
+          "desc": "Pushbutton Common 0V GND"
+        },
+        {
+          "name": "33_TRA",
+          "side": "right",
+          "offset": 290,
+          "desc": "From MCU Pin 33/A9 (Pilot LED Pump A)"
+        },
+        {
+          "name": "34_TRB",
+          "side": "right",
+          "offset": 335,
+          "desc": "From MCU Pin 34/A7 (Pilot LED Pump B)"
+        },
+        {
+          "name": "32_SUB",
+          "side": "right",
+          "offset": 380,
+          "desc": "From MCU Pin 32/A4 (Pilot LED Sub/OK)"
+        },
+        {
+          "name": "38_ERR",
+          "side": "right",
+          "offset": 425,
+          "desc": "From MCU Pin 38/A5 (Fault Pilot LED)"
+        },
+        {
+          "name": "48_OVR",
+          "side": "right",
+          "offset": 465,
+          "desc": "From MCU Pin 48/5 (Override Pilot LED)"
+        },
+        {
+          "name": "47_BZR",
+          "side": "right",
+          "offset": 500,
+          "desc": "From MCU Pin 47 (Piezo Alarm Horn)"
+        },
+        {
+          "name": "GND_LED",
+          "side": "bottom",
+          "offset": 100,
+          "desc": "Indicator Common Cathode Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-pushbutton",
+      "id": "pb_oled",
+      "label": "PB1: OLED Page / Alarm ACK (Pin A0)",
+      "top": 20,
+      "left": 310,
+      "w": 215,
+      "h": 85,
+      "schemPageId": "page_1",
+      "attrs": {
+        "color": "blue",
+        "action": "oled",
+        "pin": "A0",
+        "schemPageId": "page_1",
+        "schemLeft": "1024",
+        "schemTop": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 42,
+          "desc": "NO Contact Input (Pin A0)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 42,
+          "desc": "NO Contact Common Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-pushbutton",
+      "id": "pb_mode",
+      "label": "PB2: AUTO / MANUAL Selector (Pin A1)",
+      "top": 120,
+      "left": 310,
+      "w": 215,
+      "h": 85,
+      "schemPageId": "page_1",
+      "attrs": {
+        "color": "yellow",
+        "action": "mode",
+        "pin": "A1",
+        "schemPageId": "page_1",
+        "schemTop": "320",
+        "schemLeft": "1024",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 42,
+          "desc": "NO Contact Input (Pin A1)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 42,
+          "desc": "NO Contact Common Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-pushbutton",
+      "id": "pb_pump_a",
+      "label": "PB3: Manual Lab Pump A (Pin A3)",
+      "top": 220,
+      "left": 310,
+      "w": 215,
+      "h": 85,
+      "schemPageId": "page_1",
+      "attrs": {
+        "color": "green",
+        "action": "pump_a",
+        "pin": "A3",
+        "schemPageId": "page_1",
+        "schemTop": "608",
+        "schemLeft": "1024",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 42,
+          "desc": "NO Contact Input (Pump A)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 42,
+          "desc": "NO Contact Common Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-pushbutton",
+      "id": "pb_pump_b",
+      "label": "PB4: Manual Lab Pump B (Pin A2)",
+      "top": 320,
+      "left": 310,
+      "w": 215,
+      "h": 85,
+      "schemPageId": "page_1",
+      "attrs": {
+        "color": "green",
+        "action": "pump_b",
+        "pin": "A2",
+        "schemPageId": "page_1",
+        "schemTop": "896",
+        "schemLeft": "1024",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 42,
+          "desc": "NO Contact Input (Pump B)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 42,
+          "desc": "NO Contact Common Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-pushbutton",
+      "id": "pb_sub",
+      "label": "PB5: Manual Submersible Pump (Pin A4)",
+      "top": 420,
+      "left": 310,
+      "w": 215,
+      "h": 85,
+      "schemPageId": "page_1",
+      "attrs": {
+        "color": "cyan",
+        "action": "pump_sub",
+        "pin": "A4",
+        "schemPageId": "page_1",
+        "schemTop": "1184",
+        "schemLeft": "1024",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 42,
+          "desc": "NO Contact Input (Pin A4)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 42,
+          "desc": "NO Contact Common Return (0V)"
+        }
+      ]
+    },
+    {
+      "type": "simide-resistor",
+      "id": "r_tra",
+      "label": "R1: 220\u03a9 Series Limiter (TRA)",
+      "top": 25,
+      "left": 610,
+      "w": 175,
+      "h": 72,
+      "schemPageId": "page_2",
+      "attrs": {
+        "value": "220",
+        "schemPageId": "page_2",
+        "schemLeft": "32",
+        "schemTop": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 36,
+          "desc": "From Terminal 33_TRA"
+        },
+        {
+          "name": "OUT",
+          "side": "right",
+          "offset": 36,
+          "desc": "To LED_TRA Anode"
+        }
+      ]
+    },
+    {
+      "type": "simide-resistor",
+      "id": "r_trb",
+      "label": "R2: 220\u03a9 Series Limiter (TRB)",
+      "top": 115,
+      "left": 610,
+      "w": 175,
+      "h": 72,
+      "schemPageId": "page_2",
+      "attrs": {
+        "value": "220",
+        "schemPageId": "page_2",
+        "schemTop": "320",
+        "schemLeft": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 36,
+          "desc": "From Terminal 34_TRB"
+        },
+        {
+          "name": "OUT",
+          "side": "right",
+          "offset": 36,
+          "desc": "To LED_TRB Anode"
+        }
+      ]
+    },
+    {
+      "type": "simide-resistor",
+      "id": "r_sub",
+      "label": "R3: 220\u03a9 Series Limiter (SUB)",
+      "top": 205,
+      "left": 610,
+      "w": 175,
+      "h": 72,
+      "schemPageId": "page_2",
+      "attrs": {
+        "value": "220",
+        "schemPageId": "page_2",
+        "schemTop": "608",
+        "schemLeft": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 36,
+          "desc": "From Terminal 32_SUB"
+        },
+        {
+          "name": "OUT",
+          "side": "right",
+          "offset": 36,
+          "desc": "To LED_SUB Anode"
+        }
+      ]
+    },
+    {
+      "type": "simide-resistor",
+      "id": "r_err",
+      "label": "R4: 220\u03a9 Series Limiter (ERR)",
+      "top": 295,
+      "left": 610,
+      "w": 175,
+      "h": 72,
+      "schemPageId": "page_2",
+      "attrs": {
+        "value": "220",
+        "schemPageId": "page_2",
+        "schemTop": "896",
+        "schemLeft": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 36,
+          "desc": "From Terminal 38_ERR"
+        },
+        {
+          "name": "OUT",
+          "side": "right",
+          "offset": 36,
+          "desc": "To LED_ERR Anode"
+        }
+      ]
+    },
+    {
+      "type": "simide-resistor",
+      "id": "r_ovr",
+      "label": "R5: 220\u03a9 Series Limiter (OVR)",
+      "top": 385,
+      "left": 610,
+      "w": 175,
+      "h": 72,
+      "schemPageId": "page_2",
+      "attrs": {
+        "value": "220",
+        "schemPageId": "page_2",
+        "schemTop": "1184",
+        "schemLeft": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "IN",
+          "side": "left",
+          "offset": 36,
+          "desc": "From Terminal 48_OVR"
+        },
+        {
+          "name": "OUT",
+          "side": "right",
+          "offset": 36,
+          "desc": "To LED_OVR Anode"
+        }
+      ]
+    },
+    {
+      "type": "simide-led",
+      "id": "led_tra",
+      "label": "LED_TRA: Pump A Pilot Lamp (Green)",
+      "top": 20,
+      "left": 850,
+      "w": 205,
+      "h": 80,
+      "schemPageId": "page_2",
+      "attrs": {
+        "color": "green",
+        "ledRole": "tra",
+        "schemPageId": "page_2",
+        "schemLeft": "576",
+        "schemTop": "32",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A",
+          "side": "left",
+          "offset": 40,
+          "desc": "Anode (+)"
+        },
+        {
+          "name": "C",
+          "side": "right",
+          "offset": 40,
+          "desc": "Cathode (- / GND)"
+        }
+      ]
+    },
+    {
+      "type": "simide-led",
+      "id": "led_trb",
+      "label": "LED_TRB: Pump B Pilot Lamp (Green)",
+      "top": 110,
+      "left": 850,
+      "w": 205,
+      "h": 80,
+      "schemPageId": "page_2",
+      "attrs": {
+        "color": "green",
+        "ledRole": "trb",
+        "schemPageId": "page_2",
+        "schemTop": "320",
+        "schemLeft": "576",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A",
+          "side": "left",
+          "offset": 40,
+          "desc": "Anode (+)"
+        },
+        {
+          "name": "C",
+          "side": "right",
+          "offset": 40,
+          "desc": "Cathode (- / GND)"
+        }
+      ]
+    },
+    {
+      "type": "simide-led",
+      "id": "led_sub",
+      "label": "LED_SUB: Submersible Pilot Lamp (Cyan)",
+      "top": 200,
+      "left": 850,
+      "w": 205,
+      "h": 80,
+      "schemPageId": "page_2",
+      "attrs": {
+        "color": "cyan",
+        "ledRole": "sub",
+        "schemPageId": "page_2",
+        "schemTop": "608",
+        "schemLeft": "576",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A",
+          "side": "left",
+          "offset": 40,
+          "desc": "Anode (+)"
+        },
+        {
+          "name": "C",
+          "side": "right",
+          "offset": 40,
+          "desc": "Cathode (- / GND)"
+        }
+      ]
+    },
+    {
+      "type": "simide-led",
+      "id": "led_err",
+      "label": "LED_ERR: Fault Alarm Pilot (Red)",
+      "top": 290,
+      "left": 850,
+      "w": 205,
+      "h": 80,
+      "schemPageId": "page_2",
+      "attrs": {
+        "color": "red",
+        "ledRole": "err",
+        "schemPageId": "page_2",
+        "schemTop": "896",
+        "schemLeft": "576",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A",
+          "side": "left",
+          "offset": 40,
+          "desc": "Anode (+)"
+        },
+        {
+          "name": "C",
+          "side": "right",
+          "offset": 40,
+          "desc": "Cathode (- / GND)"
+        }
+      ]
+    },
+    {
+      "type": "simide-led",
+      "id": "led_ovr",
+      "label": "LED_OVR: Override Active Pilot (Purple)",
+      "top": 380,
+      "left": 850,
+      "w": 205,
+      "h": 80,
+      "schemPageId": "page_2",
+      "attrs": {
+        "color": "purple",
+        "ledRole": "ovr",
+        "schemPageId": "page_2",
+        "schemTop": "1184",
+        "schemLeft": "576",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "A",
+          "side": "left",
+          "offset": 40,
+          "desc": "Anode (+)"
+        },
+        {
+          "name": "C",
+          "side": "right",
+          "offset": 40,
+          "desc": "Cathode (- / GND)"
+        }
+      ]
+    },
+    {
+      "type": "simide-buzzer",
+      "id": "bz_alarm",
+      "label": "BZ_ALARM: Panel Audible Horn (Pin 47)",
+      "top": 475,
+      "left": 610,
+      "w": 235,
+      "h": 90,
+      "schemPageId": "page_2",
+      "attrs": {
+        "bzRole": "alarm_horn",
+        "schemPageId": "page_2",
+        "schemTop": "32",
+        "schemLeft": "1120",
+        "schemLocked": "1"
+      },
+      "pins": [
+        {
+          "name": "VCC",
+          "side": "left",
+          "offset": 45,
+          "desc": "Drive Input (+5V Pin 47)"
+        },
+        {
+          "name": "GND",
+          "side": "right",
+          "offset": 45,
+          "desc": "Common Ground (0V)"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    [
+      "tb_door:A0",
+      "pb_oled:IN",
+      "#60a5fa",
+      [],
+      {
+        "id": "sub_w_a0",
+        "label": "Harness A0 -> PB_OLED Input",
+        "role": "sub_btn_oled",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:A1",
+      "pb_mode:IN",
+      "#fbbf24",
+      [],
+      {
+        "id": "sub_w_a1",
+        "label": "Harness A1 -> PB_MODE Input",
+        "role": "sub_btn_mode",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:A2",
+      "pb_pump_a:IN",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_a2",
+        "label": "Harness A2 -> PB_PUMP_A Input",
+        "role": "sub_btn_tra",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:A3",
+      "pb_pump_b:IN",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_a3",
+        "label": "Harness A3 -> PB_PUMP_B Input",
+        "role": "sub_btn_trb",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:A4",
+      "pb_sub:IN",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_w_a4",
+        "label": "Harness A4 -> PB_SUB Input",
+        "role": "sub_btn_sub",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:GND_PB",
+      "pb_oled:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_pb_gnd0",
+        "label": "PB Common GND Feed",
+        "role": "sub_btn_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "pb_oled:GND",
+      "pb_mode:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_pb_gnd1",
+        "label": "PB Daisy-Chain GND (PB1-PB2)",
+        "role": "sub_btn_gnd_1",
+        "cut": false
+      }
+    ],
+    [
+      "pb_mode:GND",
+      "pb_pump_a:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_pb_gnd2",
+        "label": "PB Daisy-Chain GND (PB2-PB3)",
+        "role": "sub_btn_gnd_2",
+        "cut": false
+      }
+    ],
+    [
+      "pb_pump_a:GND",
+      "pb_pump_b:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_pb_gnd3",
+        "label": "PB Daisy-Chain GND (PB3-PB4)",
+        "role": "sub_btn_gnd_3",
+        "cut": false
+      }
+    ],
+    [
+      "pb_pump_b:GND",
+      "pb_sub:GND",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_pb_gnd4",
+        "label": "PB Daisy-Chain GND (PB4-PB5)",
+        "role": "sub_btn_gnd_4",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:33_TRA",
+      "r_tra:IN",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_r_tra",
+        "label": "Pin 33 -> R1 (220\u03a9)",
+        "role": "sub_led_tra",
+        "cut": false
+      }
+    ],
+    [
+      "r_tra:OUT",
+      "led_tra:A",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_led_tra",
+        "label": "R1 -> LED_TRA Anode",
+        "role": "sub_led_tra_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:34_TRB",
+      "r_trb:IN",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_r_trb",
+        "label": "Pin 34 -> R2 (220\u03a9)",
+        "role": "sub_led_trb",
+        "cut": false
+      }
+    ],
+    [
+      "r_trb:OUT",
+      "led_trb:A",
+      "#34d399",
+      [],
+      {
+        "id": "sub_w_led_trb",
+        "label": "R2 -> LED_TRB Anode",
+        "role": "sub_led_trb_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:32_SUB",
+      "r_sub:IN",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_w_r_sub",
+        "label": "Pin 32 -> R3 (220\u03a9)",
+        "role": "sub_led_sub",
+        "cut": false
+      }
+    ],
+    [
+      "r_sub:OUT",
+      "led_sub:A",
+      "#22d3ee",
+      [],
+      {
+        "id": "sub_w_led_sub",
+        "label": "R3 -> LED_SUB Anode",
+        "role": "sub_led_sub_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:38_ERR",
+      "r_err:IN",
+      "#f43f5e",
+      [],
+      {
+        "id": "sub_w_r_err",
+        "label": "Pin 38 -> R4 (220\u03a9)",
+        "role": "sub_led_err",
+        "cut": false
+      }
+    ],
+    [
+      "r_err:OUT",
+      "led_err:A",
+      "#f43f5e",
+      [],
+      {
+        "id": "sub_w_led_err",
+        "label": "R4 -> LED_ERR Anode",
+        "role": "sub_led_err_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:48_OVR",
+      "r_ovr:IN",
+      "#c084fc",
+      [],
+      {
+        "id": "sub_w_r_ovr",
+        "label": "Pin 48 -> R5 (220\u03a9)",
+        "role": "sub_led_ovr",
+        "cut": false
+      }
+    ],
+    [
+      "r_ovr:OUT",
+      "led_ovr:A",
+      "#c084fc",
+      [],
+      {
+        "id": "sub_w_led_ovr",
+        "label": "R5 -> LED_OVR Anode",
+        "role": "sub_led_ovr_a",
+        "cut": false
+      }
+    ],
+    [
+      "tb_door:47_BZR",
+      "bz_alarm:VCC",
+      "#f59e0b",
+      [],
+      {
+        "id": "sub_w_bz_vcc",
+        "label": "Pin 47 -> BZ_ALARM (+)",
+        "role": "sub_buzzer",
+        "cut": false
+      }
+    ],
+    [
+      "bz_alarm:GND",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_bz_gnd",
+        "label": "BZ_ALARM (-) -> Common GND",
+        "role": "sub_buzzer_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "led_tra:C",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_ltra_gnd",
+        "label": "LED_TRA Cathode -> GND",
+        "role": "sub_led_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "led_trb:C",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_ltrb_gnd",
+        "label": "LED_TRB Cathode -> GND",
+        "role": "sub_led_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "led_sub:C",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_lsub_gnd",
+        "label": "LED_SUB Cathode -> GND",
+        "role": "sub_led_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "led_err:C",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_lerr_gnd",
+        "label": "LED_ERR Cathode -> GND",
+        "role": "sub_led_gnd",
+        "cut": false
+      }
+    ],
+    [
+      "led_ovr:C",
+      "tb_door:GND_LED",
+      "#64748b",
+      [],
+      {
+        "id": "sub_w_lovr_gnd",
+        "label": "LED_OVR Cathode -> GND",
+        "role": "sub_led_gnd",
+        "cut": false
+      }
+    ]
+  ]
+}

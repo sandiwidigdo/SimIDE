@@ -1,0 +1,143 @@
+{
+  "id": "groundtank_mega2_timeout",
+  "name": "Mega-2 timeout: UART/RS485 link to the roof tank lost",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 32,
+  "description": "Mega 1 <-> ESP32-C3 UART conductors (TX2/RX2) open at t=3 s, restored at t=20 s. Expected: roof-tank data invalid, heartbeat mode, failover state FAIL_PASS, recovery to NORMAL.",
+  "requires": {
+    "parts": [
+      "mcu1",
+      "esp_bridge"
+    ]
+  },
+  "steps": [
+    {
+      "at": 3,
+      "action": "cut",
+      "conductor": {
+        "role": "uart_tx"
+      }
+    },
+    {
+      "at": 3,
+      "action": "cut",
+      "conductor": {
+        "role": "uart_rx"
+      }
+    },
+    {
+      "at": 20,
+      "action": "restore",
+      "conductor": {
+        "role": "uart_tx"
+      }
+    },
+    {
+      "at": 20,
+      "action": "restore",
+      "conductor": {
+        "role": "uart_rx"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "id": "invalid",
+      "text": "Roof tank L5 data marked invalid",
+      "within": [
+        4,
+        6
+      ],
+      "when": "eventually",
+      "lane": "mega1.toren_lt5_valid",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "id": "heartbeat",
+      "text": "ESP32 bridge falls back to heartbeat data",
+      "within": [
+        4,
+        6
+      ],
+      "when": "eventually",
+      "lane": "mega1.data_src",
+      "op": "eq",
+      "value": "HEARTBEAT"
+    },
+    {
+      "id": "age",
+      "text": "Data age keeps growing while the link is down",
+      "within": [
+        10,
+        20
+      ],
+      "when": "eventually",
+      "lane": "mega1.mega_data_age_s",
+      "op": "gt",
+      "value": 5
+    },
+    {
+      "id": "failpass",
+      "text": "Failover state machine enters FAIL_PASS",
+      "within": [
+        4,
+        8
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "to": "FAIL_PASS"
+      }
+    },
+    {
+      "id": "no-collision",
+      "text": "Transfer pumps A and B never run together",
+      "within": [
+        0,
+        32
+      ],
+      "when": "never",
+      "all": [
+        {
+          "lane": "mega1.pump_tr_a",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "lane": "mega1.pump_tr_b",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "valid-again",
+      "text": "Roof tank data valid again after restore",
+      "within": [
+        21,
+        24
+      ],
+      "when": "eventually",
+      "lane": "mega1.toren_lt5_valid",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "id": "normal-again",
+      "text": "Failover state returns to NORMAL",
+      "within": [
+        21,
+        26
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "from": "FAIL_PASS",
+        "to": "NORMAL"
+      }
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

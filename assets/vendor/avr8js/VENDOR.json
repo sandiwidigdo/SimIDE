@@ -1,0 +1,12 @@
+{
+  "name": "avr8js",
+  "version": "0.21.1",
+  "license": "MIT",
+  "source": "https://registry.npmjs.org/avr8js/-/avr8js-0.21.1.tgz",
+  "repository": "https://github.com/wokwi/avr8js",
+  "tarball_sha1": "26995bcd13d85cf54fa348297c258e7555165617",
+  "files": {
+    "avr8js.js": "46db36b45631d28f17dfefa06da068e5a4494e32790b3b2ad0308a907cc05b8e"
+  },
+  "note": "dist/cjs wrapped in simideAvr8jsFactory() (no code changes); assembler & test utils left out"
+}

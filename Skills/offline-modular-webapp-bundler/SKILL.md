@@ -1,0 +1,65 @@
+---
+name: offline-modular-webapp-bundler
+description: Build deterministic zero-CDN single-file HTML bundlers from modular JS/CSS sources with SHA-256 drift detection (--check), uniform cache-buster enforcement, offline CSS subsetting, and automated CODE_INDEX.md symbol indexing. Use whenever maintaining a modular browser app that also ships as a single offline HTML file, preventing drift between modular sources and compiled bundles, validating JS syntax across modules, or auto-generating a codebase symbol index.
+---
+# Offline Modular WebApp Bundler & Code Indexer
+
+Maintain a clean multi-module JS/CSS source tree for development while compiling a 100% deterministic, zero-CDN single-file HTML bundle verified by SHA-256 (`--check`) and paired with an auto-generated `CODE_INDEX.md` symbol map.
+
+## When to Use
+
+- Developing a large frontend app split across ordered JS/CSS modules (`src/00_*.js`, `src/01_*.css`, ...) that must also run offline as a single standalone `.html` file.
+- Enforcing that the single-file bundle never drifts out of sync with modular source files (e.g., via CI or pre-release `--check`).
+- Guaranteeing uniform `?v=<tag>` cache-busters across all `<script>` and `<link>` tags in the modular entry HTML.
+- Auto-generating a compact `docs/CODE_INDEX.md` listing every module, exported symbol, Python function, and test suite so engineers and AI agents can navigate large codebases quickly.
+
+## Core Architecture
+
+1. **Single Source of Truth (Modular-First):** Edit only the modular HTML shell and `src/*` files; treat the compiled single-file HTML bundle and `docs/CODE_INDEX.md` strictly as generated artifacts.
+2. **Deterministic Inliner & Hash Stamp:** Parse `<link rel="stylesheet" href="src/...">` and `<script src="src/..."></script>` tags in load order (`collect_sources`), validate JS syntax (`node --check`), compute a truncated SHA-256 hash over the ordered source contents (`sources_hash`), inline CSS into `<style>` and JS into `<script>` (escaping `</script>` sequences safely), and stamp a build metadata comment (`v=<tag> | sha256=<hash>`).
+3. **Drift Gate (`--check`):** Recompute the bundle in memory and compare its source hash (and cache-buster uniformity) against the committed bundle; exit non-zero on any mismatch.
+4. **Automated Symbol Indexer (`build_code_index.js`):** Parse module load order from the modular HTML, extract top-level headers and function/class symbols from JS, Python, and HTML files, and write `docs/CODE_INDEX.md` with its own `--check` drift gate.
+
+## Steps
+
+### 1. Enforce Uniform Cache-Busters and Load Order
+
+1. Keep all modular `<link>` and `<script>` references in the modular HTML pointing to relative `src/...` paths with an identical `?v=<version_tag>` query parameter.
+2. Have the bundler assert that every local `src/` reference uses the exact same `cache_buster` tag and fail loudly if any tag was missed during a bump.
+
+### 2. Implement Safe Inlining and `--check` Verification
+
+1. Before bundling, run `node --check` on every JS module (`validate_js`) so syntax errors fail fast.
+2. When inlining `<script src="src/...">`, escape any literal `</script` inside JS strings as `<\/script` so the HTML parser never prematurely closes the script block.
+3. Strip `?v=...` query strings when resolving local disk paths.
+4. Embed a single-line build header comment in the output bundle recording version tag, module count, line count, and `sha256` hash.
+5. Support `--check`: exit `0` only if the existing bundle matches the current modular sources byte-for-byte (ignoring volatile timestamps if included, or comparing normalized content/hash).
+
+### 3. Generate and Verify `docs/CODE_INDEX.md`
+
+1. Read the module load order directly from the modular HTML (`loadedModules`) so the index always matches runtime execution order.
+2. Extract file line counts, header comments, exported `window.*` / `function` declarations (`jsSymbols`), Python `def`/`class` symbols (`pySymbols`), and test suite IDs.
+3. Support `--check` in `build_code_index.js` so stale documentation is caught automatically before release.
+
+### 4. Keep Offline CSS Complete Without CDNs
+
+1. Bundle all required utility classes in a local `01_offline_tailwind.css` file with zero external `@import` or CDN links.
+2. Whenever adding a new utility class in HTML (such as `.sr-only` or arbitrary spacing/colors), verify it exists in the offline stylesheet or use explicit inline styles for critical layout/accessibility rules.
+
+## Verification
+
+Run this exact validation chain after every source edit:
+
+```bash
+node --check src/*.js
+python3 build_simide_bundle.py && python3 build_simide_bundle.py --check
+node tools/build_code_index.js && node tools/build_code_index.js --check
+```
+
+Confirm all commands exit `0`, module counts match expected load order, and zero external `http://` or `https://` `<script>`/`<link>` CDN references exist in the compiled HTML.
+
+## Gotchas
+
+- **Hand-editing the compiled bundle:** Direct edits to the single-file HTML are wiped out on the next build and break `--check`. Always edit modular sources first.
+- **Unescaped `</script>` inside inlined JS:** A string literal containing `"</script>"` inside any JS module will break the entire compiled HTML page unless escaped during inlining.
+- **Missing utility class in offline CSS:** Offline Tailwind subsets do not include every Tailwind v3 utility (for example `.sr-only` or new arbitrary values); always verify visually in headless Chromium after adding new classes.

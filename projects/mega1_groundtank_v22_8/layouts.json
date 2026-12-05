@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "editor": "simide",
+  "node_id": "node_mega1",
+  "node_name": "mega1_groundtank_v22_8",
+  "active_layout_id": "layout_1",
+  "layouts": [
+    {
+      "drawingTitle": "MEGA 1 GROUND TANK \u2014 MAIN CONTROLLER SCHEMATIC",
+      "drawnBy": "Sandi Widigdo",
+      "id": "layout_1",
+      "name": "Layout 1 (Main A3)",
+      "orientation": "landscape",
+      "paperSize": "A3",
+      "plotStyle": "blueprint",
+      "projectTitle": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+      "revision": "Rev 4.0",
+      "showTitleBlock": true,
+      "viewports": [
+        {
+          "customScale": 1,
+          "h": 810,
+          "id": "vp_main_1",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:main",
+          "title": "VP-1: Main Assembly Schematic (diagram.json)",
+          "w": 1330,
+          "x": 18,
+          "y": 18
+        }
+      ]
+    },
+    {
+      "drawingTitle": "MEGA 1 COMPLETE HIERARCHY (MAIN + SUB-ASSEMBLIES)",
+      "drawnBy": "Sandi Widigdo",
+      "id": "layout_2",
+      "name": "Layout 2 (All Sheets A2)",
+      "orientation": "landscape",
+      "paperSize": "A2",
+      "plotStyle": "blueprint",
+      "projectTitle": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+      "revision": "Rev 4.0",
+      "showTitleBlock": true,
+      "viewports": [
+        {
+          "customScale": 1,
+          "h": 545,
+          "id": "vp_q1",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:main",
+          "title": "VP-1: Main Assembly (diagram.json)",
+          "w": 800,
+          "x": 18,
+          "y": 18
+        },
+        {
+          "customScale": 1,
+          "h": 545,
+          "id": "vp_q2",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:btn_panel",
+          "title": "VP-2: Operator Station (sub_operator_panel.json)",
+          "w": 795,
+          "x": 834,
+          "y": 18
+        },
+        {
+          "customScale": 1,
+          "h": 550,
+          "id": "vp_q3",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:relay_pumps",
+          "title": "VP-3: MCC Pump Contactors (sub_relay_pumps.json)",
+          "w": 800,
+          "x": 18,
+          "y": 578
+        },
+        {
+          "customScale": 1,
+          "h": 415,
+          "id": "vp_q4",
+          "scaleMode": "fit",
+          "showGrid": true,
+          "showHeader": true,
+          "sourceKey": "active:sub:relay_failover",
+          "title": "VP-4: 3x Failover Matrix (sub_relay_failover.json)",
+          "w": 795,
+          "x": 834,
+          "y": 578
+        }
+      ]
+    },
+    {
+      "drawingTitle": "MEGA 1 ISO CLEAN PRINT SCHEMATIC SHEET",
+      "drawnBy": "Sandi Widigdo",
+      "id": "layout_3",
+      "name": "Layout 3 (White Print A3)",
+      "orientation": "landscape",
+      "paperSize": "A3",
+      "plotStyle": "white",
+      "projectTitle": "SMART FACTORY WATER & PUMP MONITORING SYSTEM",
+      "revision": "Rev 4.0",
+      "showTitleBlock": true,
+      "viewports": [
+        {
+          "customScale": 1,
+          "h": 810,
+          "id": "vp_w1",
+          "scaleMode": "fit",
+          "showGrid": false,
+          "showHeader": true,
+          "sourceKey": "active:main",
+          "title": "VP-1: Main Schematic Print View",
+          "w": 660,
+          "x": 18,
+          "y": 18
+        },
+        {
+          "customScale": 1,
+          "h": 810,
+          "id": "vp_w2",
+          "scaleMode": "fit",
+          "showGrid": false,
+          "showHeader": true,
+          "sourceKey": "active:sub:btn_panel",
+          "title": "VP-2: Operator Station Internal Wiring",
+          "w": 655,
+          "x": 692,
+          "y": 18
+        }
+      ]
+    }
+  ]
+}

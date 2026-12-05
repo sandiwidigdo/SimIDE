@@ -1,0 +1,1582 @@
+/* SimIDE Studio v3.0 — Module 01: Offline Tailwind CSS & Print Styles */
+/* SimIDE Offline Tailwind v3 & Base Reset Engine (Zero External CDN) */
+*, ::before, ::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #1e293b;
+}
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+body {
+  margin: 0;
+  line-height: inherit;
+}
+h1, h2, h3, h4, h5, h6, p, pre {
+  margin: 0;
+}
+button, input, optgroup, select, textarea {
+  font-family: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+button, [type='button'], [type='reset'], [type='submit'] {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+svg, canvas, img {
+  display: block;
+  vertical-align: middle;
+}
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+}
+@keyframes tw-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+@keyframes tw-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes tw-bounce {
+  0%, 100% { transform: translateY(-18%); animation-timing-function: cubic-bezier(0.8,0,1,1); }
+  50% { transform: none; animation-timing-function: cubic-bezier(0,0,0.2,1); }
+}
+
+.-ml-\[1px\] { margin-left: -1px; }
+.absolute { position: absolute; }
+.accent-amber-400 { accent-color: #fbbf24; }
+.accent-amber-500 { accent-color: #f59e0b; }
+.accent-cyan-400 { accent-color: #22d3ee; }
+.accent-emerald-400 { accent-color: #34d399; }
+.accent-rose-400 { accent-color: #fb7185; }
+.accent-rose-500 { accent-color: #f43f5e; }
+.active\:cursor-grabbing:active { cursor: grabbing; }
+.active\:scale-95:active { transform: scale(0.95); }
+.animate-bounce { animation: tw-bounce 1s infinite; }
+.animate-pulse { animation: tw-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.animate-spin { animation: tw-spin 1s linear infinite; }
+.backdrop-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.bg-\[\#030712\] { background-color: #030712; }
+.bg-\[\#071936\] { background-color: #071936; }
+.bg-\[\#092247\] { background-color: #092247; }
+.bg-\[\#0b1320\] { background-color: #0b1320; }
+.bg-\[\#0c1938\] { background-color: #0c1938; }
+.bg-\[\#0c2d5e\] { background-color: #0c2d5e; }
+.bg-\[\#10b981\] { background-color: #10b981; }
+.bg-\[\#14532d\] { background-color: #14532d; }
+.bg-\[\#172554\] { background-color: #172554; }
+.bg-\[\#1a73e8\] { background-color: #1a73e8; }
+.bg-\[\#1b1c1e\] { background-color: #1b1c1e; }
+.bg-\[\#232528\] { background-color: #232528; }
+.bg-\[\#2b2d30\] { background-color: #2b2d30; }
+.bg-\[\#374151\] { background-color: #374151; }
+.bg-\[\#65a30d\] { background-color: #65a30d; }
+.bg-\[\#6b7280\]\/85 { background-color: rgba(107, 114, 128, 0.85); }
+.bg-amber-400 { background-color: var(--warn); }
+.bg-amber-500 { background-color: var(--warn); }
+.bg-amber-500\/15 { background-color: color-mix(in srgb, var(--warn) 15%, transparent); }
+.bg-amber-500\/20 { background-color: color-mix(in srgb, var(--warn) 20%, transparent); }
+.bg-amber-500\/30 { background-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+.bg-blue-500\/20 { background-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.bg-blue-600\/25 { background-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.bg-cyan-400 { background-color: var(--accent); }
+.bg-cyan-500 { background-color: var(--accent); }
+.bg-cyan-500\/10 { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bg-cyan-500\/15 { background-color: color-mix(in srgb, var(--accent) 15%, transparent); }
+.bg-cyan-500\/20 { background-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.bg-cyan-950 { background-color: color-mix(in srgb, var(--accent) 16%, var(--bg-panel)); }
+.bg-emerald-400 { background-color: var(--ok); }
+.bg-emerald-500 { background-color: var(--ok); }
+.bg-emerald-500\/15 { background-color: color-mix(in srgb, var(--ok) 15%, transparent); }
+.bg-emerald-500\/20 { background-color: color-mix(in srgb, var(--ok) 20%, transparent); }
+.bg-emerald-500\/25 { background-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+.bg-emerald-950 { background-color: color-mix(in srgb, var(--ok) 16%, var(--bg-panel)); }
+.bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)); }
+.bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-gradient-stops)); }
+.bg-indigo-500\/20 { background-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.bg-purple-400 { background-color: var(--accent); }
+.bg-purple-500\/15 { background-color: color-mix(in srgb, var(--accent) 15%, transparent); }
+.bg-purple-500\/20 { background-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.bg-purple-950 { background-color: color-mix(in srgb, var(--accent) 16%, var(--bg-panel)); }
+.bg-rose-500 { background-color: var(--err); }
+.bg-rose-500\/15 { background-color: color-mix(in srgb, var(--err) 15%, transparent); }
+.bg-rose-500\/20 { background-color: color-mix(in srgb, var(--err) 20%, transparent); }
+.bg-rose-500\/25 { background-color: color-mix(in srgb, var(--err) 25%, transparent); }
+.bg-rose-950 { background-color: color-mix(in srgb, var(--err) 16%, var(--bg-panel)); }
+.bg-rose-950\/25 { background-color: color-mix(in srgb, color-mix(in srgb, var(--err) 16%, var(--bg-panel)) 25%, transparent); }
+.bg-rose-950\/30 { background-color: color-mix(in srgb, color-mix(in srgb, var(--err) 16%, var(--bg-panel)) 30%, transparent); }
+.bg-rose-950\/40 { background-color: color-mix(in srgb, color-mix(in srgb, var(--err) 16%, var(--bg-panel)) 40%, transparent); }
+.bg-rose-950\/60 { background-color: color-mix(in srgb, color-mix(in srgb, var(--err) 16%, var(--bg-panel)) 60%, transparent); }
+.bg-slate-400 { background-color: var(--bg-hover); }
+.bg-slate-600 { background-color: var(--bg-hover); }
+.bg-slate-800 { background-color: var(--bg-raised); }
+.bg-slate-900 { background-color: var(--bg-panel); }
+.bg-slate-900\/70 { background-color: color-mix(in srgb, var(--bg-panel) 70%, transparent); }
+.bg-slate-900\/90 { background-color: color-mix(in srgb, var(--bg-panel) 90%, transparent); }
+.bg-slate-900\/95 { background-color: color-mix(in srgb, var(--bg-panel) 95%, transparent); }
+.bg-slate-950 { background-color: var(--bg-alt); }
+.bg-slate-950\/60 { background-color: color-mix(in srgb, var(--bg-alt) 60%, transparent); }
+.bg-slate-950\/70 { background-color: color-mix(in srgb, var(--bg-alt) 70%, transparent); }
+.bg-slate-950\/80 { background-color: color-mix(in srgb, var(--bg-alt) 80%, transparent); }
+.bg-slate-950\/90 { background-color: color-mix(in srgb, var(--bg-alt) 90%, transparent); }
+.bg-slate-950\/95 { background-color: color-mix(in srgb, var(--bg-alt) 95%, transparent); }
+.bg-transparent { background-color: transparent; }
+.block { display: block; }
+.border-2 { border-width: 2px; }
+.border-\[\#10b981\] { border-color: #10b981; }
+.border-\[\#3f4246\] { border-color: #3f4246; }
+.border-\[\#60a5fa\] { border-color: #60a5fa; }
+.border-amber-400 { border-color: color-mix(in srgb, var(--warn) 60%, var(--border)); }
+.border-amber-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 30%, transparent); }
+.border-amber-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 40%, transparent); }
+.border-amber-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 50%, transparent); }
+.border-amber-500\/70 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 70%, transparent); }
+.border-b { border-bottom-width: 1px; }
+.border-b-2 { border-bottom-width: 2px; }
+.border-blue-400\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 40%, transparent); }
+.border-blue-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 40%, transparent); }
+.border-blue-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 50%, transparent); }
+.border-blue-700\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 60%, transparent); }
+.border-blue-800\/70 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 70%, transparent); }
+.border-blue-900 { border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+.border-blue-900\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 60%, transparent); }
+.border-blue-900\/80 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 80%, transparent); }
+.border-cyan-200 { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.border-cyan-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 30%, transparent); }
+.border-cyan-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 40%, transparent); }
+.border-cyan-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 50%, transparent); }
+.border-cyan-500\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 60%, transparent); }
+.border-cyan-500\/70 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 70%, transparent); }
+.border-cyan-800\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 60%, transparent); }
+.border-emerald-200 { border-color: color-mix(in srgb, var(--ok) 60%, var(--border)); }
+.border-emerald-400 { border-color: color-mix(in srgb, var(--ok) 60%, var(--border)); }
+.border-emerald-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--ok) 60%, var(--border)) 30%, transparent); }
+.border-emerald-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--ok) 60%, var(--border)) 40%, transparent); }
+.border-emerald-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--ok) 60%, var(--border)) 50%, transparent); }
+.border-emerald-500\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--ok) 60%, var(--border)) 60%, transparent); }
+.border-emerald-800\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--ok) 30%, var(--border)) 60%, transparent); }
+.border-indigo-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 40%, transparent); }
+.border-indigo-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 50%, transparent); }
+.border-indigo-900\/80 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 80%, transparent); }
+.border-l { border-left-width: 1px; }
+.border-l-2 { border-left-width: 2px; }
+.border-purple-200 { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.border-purple-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 30%, transparent); }
+.border-purple-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 40%, transparent); }
+.border-purple-800\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 30%, var(--border)) 60%, transparent); }
+.border-rose-200 { border-color: color-mix(in srgb, var(--err) 60%, var(--border)); }
+.border-rose-400 { border-color: color-mix(in srgb, var(--err) 60%, var(--border)); }
+.border-rose-500 { border-color: color-mix(in srgb, var(--err) 60%, var(--border)); }
+.border-rose-500\/20 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 20%, transparent); }
+.border-rose-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 30%, transparent); }
+.border-rose-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 40%, transparent); }
+.border-rose-500\/50 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 50%, transparent); }
+.border-rose-500\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 60%, transparent); }
+.border-rose-500\/70 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 60%, var(--border)) 70%, transparent); }
+.border-rose-800\/60 { border-color: color-mix(in srgb, color-mix(in srgb, var(--err) 30%, var(--border)) 60%, transparent); }
+.border-slate-200 { border-color: var(--border); }
+.border-slate-300 { border-color: var(--border); }
+.border-slate-600 { border-color: var(--border); }
+.border-slate-700 { border-color: var(--border); }
+.border-slate-700\/90 { border-color: color-mix(in srgb, var(--border) 90%, transparent); }
+.border-slate-800 { border-color: var(--border); }
+.border-slate-800\/50 { border-color: color-mix(in srgb, var(--border) 50%, transparent); }
+.border-slate-800\/60 { border-color: color-mix(in srgb, var(--border) 60%, transparent); }
+.border-slate-800\/70 { border-color: color-mix(in srgb, var(--border) 70%, transparent); }
+.border-slate-800\/80 { border-color: color-mix(in srgb, var(--border) 80%, transparent); }
+.border-slate-800\/90 { border-color: color-mix(in srgb, var(--border) 90%, transparent); }
+.border-slate-900 { border-color: var(--border); }
+.border-t { border-top-width: 1px; }
+.bottom-1\.5 { bottom: 0.375rem; }
+.bottom-4 { bottom: 1rem; }
+.col-span-2 { grid-column: span 2 / span 2; }
+.cursor-grab { cursor: grab; }
+.cursor-move { cursor: move; }
+.cursor-pointer { cursor: pointer; }
+.divide-\[\#383a3e\]\/50 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(56, 58, 62, 0.5); }
+.divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(30, 41, 59, 0.6); }
+.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+.fixed { position: fixed; }
+.flex { display: flex; }
+.flex-1 { flex: 1 1 0%; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.focus\:border-amber-400:focus { border-color: #fbbf24; }
+.focus\:border-cyan-400:focus { border-color: #22d3ee; }
+.focus\:border-cyan-500:focus { border-color: #06b6d4; }
+.focus\:border-emerald-400:focus { border-color: #34d399; }
+.focus\:border-indigo-400:focus { border-color: #818cf8; }
+.focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+.font-bold { font-weight: 700; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.from-amber-300 { --tw-gradient-from: #fcd34d; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-amber-700 { --tw-gradient-from: #b45309; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-blue-400 { --tw-gradient-from: #60a5fa; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-cyan-300 { --tw-gradient-from: #67e8f9; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-emerald-400 { --tw-gradient-from: #34d399; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-emerald-500 { --tw-gradient-from: #10b981; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.from-slate-900 { --tw-gradient-from: #0f172a; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.gap-0\.5 { gap: 0.125rem; }
+.gap-1 { gap: 0.25rem; }
+.gap-1\.5 { gap: 0.375rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-2\.5 { gap: 0.625rem; }
+.gap-3 { gap: 0.75rem; }
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.h-10 { height: 2.5rem; }
+.h-11 { height: 2.75rem; }
+.h-2 { height: 0.5rem; }
+.h-2\.5 { height: 0.625rem; }
+.h-3\.5 { height: 0.875rem; }
+.h-4 { height: 1rem; }
+.h-44 { height: 11rem; }
+.h-5 { height: 1.25rem; }
+.h-6 { height: 1.5rem; }
+.h-7 { height: 1.75rem; }
+.h-8 { height: 2rem; }
+.h-9 { height: 2.25rem; }
+.h-\[112px\] { height: 112px; }
+.h-\[124px\] { height: 124px; }
+.h-\[148px\] { height: 148px; }
+.h-\[168px\] { height: 168px; }
+.h-\[2400px\] { height: 2400px; }
+.h-\[30px\] { height: 30px; }
+.h-\[64px\] { height: 64px; }
+.h-\[670px\] { height: 670px; }
+.h-full { height: 100%; }
+.h-screen { height: 100vh; }
+.hidden { display: none; }
+.hover\:bg-\[\#059669\]:hover { background-color: #059669; }
+.hover\:bg-\[\#287ae6\]:hover { background-color: #287ae6; }
+.hover\:bg-\[\#383b40\]:hover { background-color: #383b40; }
+.hover\:bg-\[\#3a3d41\]:hover { background-color: #3a3d41; }
+.hover\:bg-\[\#9ca3af\]\/80:hover { background-color: rgba(156, 163, 175, 0.8); }
+.hover\:bg-\[\#dc2626\]:hover { background-color: #dc2626; }
+.hover\:bg-amber-400:hover { background-color: var(--warn); }
+.hover\:bg-amber-500\/25:hover { background-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.hover\:bg-amber-500\/30:hover { background-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.hover\:bg-amber-500\/35:hover { background-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.hover\:bg-blue-500\/30:hover { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.hover\:bg-blue-600\/40:hover { background-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.hover\:bg-cyan-400:hover { background-color: var(--accent); }
+.hover\:bg-cyan-500\/25:hover { background-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.hover\:bg-cyan-500\/30:hover { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.hover\:bg-cyan-500\/35:hover { background-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.hover\:bg-emerald-400:hover { background-color: var(--ok); }
+.hover\:bg-emerald-500\/25:hover { background-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+.hover\:bg-emerald-500\/30:hover { background-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.hover\:bg-emerald-500\/35:hover { background-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.hover\:bg-indigo-500\/30:hover { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.hover\:bg-purple-500\/25:hover { background-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.hover\:bg-rose-400:hover { background-color: var(--err); }
+.hover\:bg-rose-500\/25:hover { background-color: color-mix(in srgb, var(--err) 25%, transparent); }
+.hover\:bg-rose-500\/30:hover { background-color: color-mix(in srgb, var(--err) 30%, transparent); }
+.hover\:bg-rose-500\/35:hover { background-color: color-mix(in srgb, var(--err) 35%, transparent); }
+.hover\:bg-rose-600\/80:hover { background-color: color-mix(in srgb, var(--err) 80%, transparent); }
+.hover\:bg-rose-900\/50:hover { background-color: color-mix(in srgb, color-mix(in srgb, var(--err) 16%, var(--bg-panel)) 50%, transparent); }
+.hover\:bg-rose-950:hover { background-color: color-mix(in srgb, var(--err) 16%, var(--bg-panel)); }
+.hover\:bg-slate-700:hover { background-color: var(--bg-raised); }
+.hover\:bg-slate-800:hover { background-color: var(--bg-raised); }
+.hover\:bg-slate-800\/60:hover { background-color: color-mix(in srgb, var(--bg-raised) 60%, transparent); }
+.hover\:bg-slate-800\/90:hover { background-color: color-mix(in srgb, var(--bg-raised) 90%, transparent); }
+.hover\:bg-slate-900:hover { background-color: var(--bg-panel); }
+.hover\:bg-slate-900\/60:hover { background-color: color-mix(in srgb, var(--bg-panel) 60%, transparent); }
+.hover\:border-cyan-500\/50:hover { border-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--border)) 50%, transparent); }
+.hover\:border-slate-700:hover { border-color: var(--border); }
+.hover\:from-emerald-400:hover { --tw-gradient-from: #34d399; --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.hover\:text-purple-200:hover { color: var(--accent-text); }
+.hover\:text-rose-300:hover { color: var(--err); }
+.hover\:text-slate-200:hover { color: var(--text); }
+.hover\:text-white:hover { color: var(--text-strong); }
+.hover\:to-cyan-400:hover { --tw-gradient-to: #22d3ee; }
+.inset-0 { top: 0px; right: 0px; bottom: 0px; left: 0px; }
+.italic { font-style: italic; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.items-stretch { align-items: stretch; }
+.justify-around { justify-content: space-around; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.last\:border-0:last-child { border-width: 0px; }
+.leading-relaxed { line-height: 1.625; }
+.leading-tight { line-height: 1.25; }
+.left-3\.5 { left: 0.875rem; }
+.left-\[108px\] { left: 108px; }
+.left-\[54px\] { left: 54px; }
+.line-through { text-decoration-line: line-through; }
+.max-h-28 { max-height: 7rem; }
+.max-h-36 { max-height: 9rem; }
+.max-h-56 { max-height: 14rem; }
+.max-h-60 { max-height: 15rem; }
+.max-w-\[1920px\] { max-width: 1920px; }
+.max-w-lg { max-width: 32rem; }
+.max-w-md { max-width: 28rem; }
+.mb-0\.5 { margin-bottom: 0.125rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-1\.5 { margin-bottom: 0.375rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.min-h-0 { min-height: 0px; }
+.min-h-\[220px\] { min-height: 220px; }
+.min-w-0 { min-width: 0px; }
+.ml-0\.5 { margin-left: 0.125rem; }
+.ml-2 { margin-left: 0.5rem; }
+.mr-1 { margin-right: 0.25rem; }
+.mt-0\.5 { margin-top: 0.125rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mx-1 { margin-left: 0.25rem; margin-right: 0.25rem; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.my-0\.5 { margin-top: 0.125rem; margin-bottom: 0.125rem; }
+.my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+.my-auto { margin-top: auto; margin-bottom: auto; }
+.opacity-40 { opacity: 0.4; }
+.opacity-55 { opacity: 0.55; }
+.opacity-60 { opacity: 0.6; }
+.opacity-80 { opacity: 0.8; }
+.outline-none { outline: 2px solid transparent; outline-offset: 2px; }
+.overflow-auto { overflow: auto; }
+.overflow-hidden { overflow: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.p-1\.5 { padding: 0.375rem; }
+.p-2 { padding: 0.5rem; }
+.p-2\.5 { padding: 0.625rem; }
+.p-3 { padding: 0.75rem; }
+.p-3\.5 { padding: 0.875rem; }
+.p-4 { padding: 1rem; }
+.p-5 { padding: 1.25rem; }
+.p-6 { padding: 1.5rem; }
+.pb-1 { padding-bottom: 0.25rem; }
+.pb-1\.5 { padding-bottom: 0.375rem; }
+.pb-2 { padding-bottom: 0.5rem; }
+.pb-3 { padding-bottom: 0.75rem; }
+.pl-2 { padding-left: 0.5rem; }
+.pl-3 { padding-left: 0.75rem; }
+.pointer-events-auto { pointer-events: auto; }
+.pointer-events-none { pointer-events: none; }
+.pr-1 { padding-right: 0.25rem; }
+.pr-2 { padding-right: 0.5rem; }
+.pr-7 { padding-right: 1.75rem; }
+.pr-8 { padding-right: 2rem; }
+.pt-0\.5 { padding-top: 0.125rem; }
+.pt-1 { padding-top: 0.25rem; }
+.pt-1\.5 { padding-top: 0.375rem; }
+.pt-2 { padding-top: 0.5rem; }
+.pt-2\.5 { padding-top: 0.625rem; }
+.pt-3 { padding-top: 0.75rem; }
+.pt-4 { padding-top: 1rem; }
+.pt-5 { padding-top: 1.25rem; }
+.px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+.px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+.px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.py-0\.2 { padding-top: 0.05rem; padding-bottom: 0.05rem; }
+.py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.relative { position: relative; }
+.right-1 { right: 0.25rem; }
+.right-2\.5 { right: 0.625rem; }
+.right-4 { right: 1rem; }
+.rounded { border-radius: var(--radius); }
+.rounded-2xl { border-radius: var(--radius); }
+.rounded-b { border-bottom-right-radius: var(--radius); border-bottom-left-radius: var(--radius); }
+.rounded-full { border-radius: 9999px; }
+.rounded-lg { border-radius: var(--radius); }
+.rounded-none { border-radius: 0px; }
+.rounded-xl { border-radius: var(--radius); }
+.select-none { -webkit-user-select: none; user-select: none; }
+.selection\:bg-cyan-500 *::selection, .selection\:bg-cyan-500::selection { background-color: #06b6d4; }
+.selection\:text-slate-950 *::selection, .selection\:text-slate-950::selection { color: #020617; }
+.shadow { box-shadow: var(--shadow); }
+.shadow-2xl { box-shadow: var(--shadow); }
+.shadow-\[0_0_10px_\#22d3ee\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_10px_\#34d399\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_10px_\#c084fc\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_12px_\#34d399\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_12px_\#f43f5e\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_12px_\#f59e0b\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_6px_\#22d3ee\] { box-shadow: var(--shadow); }
+.shadow-\[0_0_6px_\#34d399\] { box-shadow: var(--shadow); }
+.shadow-inner { box-shadow: var(--shadow); }
+.shadow-lg { box-shadow: var(--shadow); }
+.shadow-md { box-shadow: var(--shadow); }
+.shrink-0 { flex-shrink: 0; }
+.space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.sticky { position: sticky; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.text-\[\#0f172a\] { color: #0f172a; }
+.text-\[10px\] { font-size: 11px; }
+.text-\[11px\] { font-size: 12px; }
+.text-\[7px\] { font-size: 7px; }
+.text-\[8px\] { font-size: 10px; }
+.text-\[9px\] { font-size: 10px; }
+.text-amber-200 { color: var(--warn); }
+.text-amber-300 { color: var(--warn); }
+.text-amber-300\/80 { color: var(--warn); }
+.text-amber-300\/90 { color: var(--warn); }
+.text-amber-400 { color: var(--warn); }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-blue-300 { color: var(--accent-text); }
+.text-center { text-align: center; }
+.text-cyan-200 { color: var(--accent-text); }
+.text-cyan-300 { color: var(--accent-text); }
+.text-cyan-400 { color: var(--accent-text); }
+.text-cyan-500 { color: var(--accent-text); }
+.text-emerald-200 { color: var(--ok); }
+.text-emerald-300 { color: var(--ok); }
+.text-emerald-400 { color: var(--ok); }
+.text-emerald-500 { color: var(--ok); }
+.text-indigo-300 { color: var(--accent-text); }
+.text-left { text-align: left; }
+.text-purple-300 { color: var(--accent-text); }
+.text-right { text-align: right; }
+.text-rose-200 { color: var(--err); }
+.text-rose-300 { color: var(--err); }
+.text-rose-400 { color: var(--err); }
+.text-rose-400\/80 { color: var(--err); }
+.text-sky-400 { color: var(--accent-text); }
+.text-slate-100 { color: var(--text); }
+.text-slate-200 { color: var(--text); }
+.text-slate-300 { color: var(--text); }
+.text-slate-400 { color: var(--muted); }
+.text-slate-500 { color: var(--muted); }
+.text-slate-600 { color: var(--muted); }
+.text-slate-950 { color: var(--on-accent); }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-white { color: var(--text-strong); }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.to-amber-500 { --tw-gradient-to: #f59e0b; }
+.to-amber-700 { --tw-gradient-to: #b45309; }
+.to-blue-600 { --tw-gradient-to: #2563eb; }
+.to-cyan-500 { --tw-gradient-to: #06b6d4; }
+.to-emerald-600 { --tw-gradient-to: #059669; }
+.to-slate-900 { --tw-gradient-to: #0f172a; }
+.top-0 { top: 0px; }
+.top-1\.5 { top: 0.375rem; }
+.top-12 { top: 3rem; }
+.top-\[52px\] { top: 52px; }
+.tracking-wide { letter-spacing: 0.025em; }
+.tracking-wider { letter-spacing: 0.05em; }
+.transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uppercase { text-transform: uppercase; }
+.via-amber-500 { --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), #f59e0b, var(--tw-gradient-to); }
+.via-slate-950 { --tw-gradient-to: rgba(0,0,0,0); --tw-gradient-stops: var(--tw-gradient-from), #020617, var(--tw-gradient-to); }
+.w-10 { width: 2.5rem; }
+.w-11 { width: 2.75rem; }
+.w-12 { width: 3rem; }
+.w-14 { width: 3.5rem; }
+.w-2 { width: 0.5rem; }
+.w-2\.5 { width: 0.625rem; }
+.w-24 { width: 6rem; }
+.w-28 { width: 7rem; }
+.w-3\.5 { width: 0.875rem; }
+.w-32 { width: 8rem; }
+.w-4 { width: 1rem; }
+.w-5 { width: 1.25rem; }
+.w-6 { width: 1.5rem; }
+.w-64 { width: 16rem; }
+.w-7 { width: 1.75rem; }
+.w-8 { width: 2rem; }
+.w-80 { width: 20rem; }
+.w-9 { width: 2.25rem; }
+.w-\[156px\] { width: 156px; }
+.w-\[1px\] { width: 1px; }
+.w-\[240px\] { width: 240px; }
+.w-\[248px\] { width: 248px; }
+.w-\[255px\] { width: 255px; }
+.w-\[3400px\] { width: 3400px; }
+.w-\[348px\] { width: 348px; }
+.w-\[365px\] { width: 365px; }
+.w-\[56px\] { width: 56px; }
+.w-full { width: 100%; }
+.w-screen { width: 100vw; }
+.whitespace-pre-wrap { white-space: pre-wrap; }
+.z-10 { z-index: 10; }
+.z-20 { z-index: 20; }
+.z-30 { z-index: 30; }
+.z-40 { z-index: 40; }
+.z-50 { z-index: 50; }
+@media (min-width: 640px) {
+  .sm\:block { display: block; }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .lg\:col-span-5 { grid-column: span 5 / span 5; }
+  .lg\:col-span-7 { grid-column: span 7 / span 7; }
+  .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.border-collapse { border-collapse: collapse; }
+.border-l-0 { border-left-width: 0px; }
+.drop-shadow { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.focus\:ring-0:focus { box-shadow: none; outline: none; }
+.bg-orange-500\/15 { background-color: color-mix(in srgb, var(--warn) 15%, transparent); }
+.bg-orange-500\/20 { background-color: color-mix(in srgb, var(--warn) 20%, transparent); }
+.hover\:bg-orange-500\/25:hover { background-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.border-orange-500\/30 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 30%, transparent); }
+.border-orange-500\/40 { border-color: color-mix(in srgb, color-mix(in srgb, var(--warn) 60%, var(--border)) 40%, transparent); }
+.text-orange-300 { color: var(--warn); }
+.text-orange-400 { color: var(--warn); }
+
+/* AutoCAD Paper Space & Floating Layout Tab Utilities */
+.left-1\/2 { left: 50%; }
+.-translate-x-1\/2 { transform: translateX(-50%); }
+.pb-20 { padding-bottom: 5rem; }
+.bottom-3 { bottom: 0.75rem; }
+.bottom-6 { bottom: 1.5rem; }
+.right-6 { right: 1.5rem; }
+.inset-4 { top: 1rem; right: 1rem; bottom: 1rem; left: 1rem; }
+.w-\[440px\] { width: 440px; }
+.w-\[450px\] { width: 450px; }
+.max-w-\[96\%\] { max-width: 96%; }
+.max-w-\[290px\] { max-width: 290px; }
+.h-\[30px\] { height: 30px; }
+.bg-\[\#181b20\] { background-color: #181b20; }
+.bg-\[\#f8fafc\] { background-color: #f8fafc; }
+.cursor-se-resize { cursor: se-resize; }
+.rounded-tl { border-top-left-radius: var(--radius); }
+.transition-shadow { transition-property: box-shadow; transition-duration: 150ms; }
+.opacity-70 { opacity: 0.7; }
+@media print {
+  header, aside, #layoutBottomFloatingBar, #tab-layout > div:first-child, #toastArea {
+    display: none !important;
+  }
+  body, main, #tab-layout, #layoutPaperDeskViewport {
+    background: #ffffff !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+  }
+  #layoutPaperSheet {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.origin-top-left { transform-origin: 0px 0px !important; }
+.origin-center { transform-origin: 50% 50% !important; }
+.origin-top { transform-origin: 50% 0px !important; }
+
+.left-3 { left: 0.75rem; }
+.max-w-\[calc\(100\%-24px\)\] { max-width: calc(100% - 24px); }
+.bg-\[\#141821\] { background-color: #141821; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-alt);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .canvas-grid {
+      background-color: #0d131f;
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 41, 59, 0.38) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.38) 1px, transparent 1px);
+      background-size: 20px 20px, 100px 100px, 100px 100px;
+    }
+    .oled-screen {
+      background-color: #05080c;
+      border: 3px solid #1e293b;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.2), inset 0 0 8px rgba(0,0,0,0.9);
+      image-rendering: pixelated;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .lamp-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+    .lamp-on-cyan {
+      background: #06b6d4;
+      box-shadow: 0 0 10px #22d3ee;
+    }
+    .lamp-on-green {
+      background: #10b981;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .lamp-off {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    .schem-part {
+      position: absolute;
+      -webkit-user-select: none; user-select: none;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(71, 85, 105, 0.75);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .schem-part:hover {
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+    .schem-part.selected-part {
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35), 0 12px 24px rgba(0, 0, 0, 0.6);
+      z-index: 25;
+    }
+    .schem-part.fault-part {
+      border-color: #f43f5e;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+    }
+    /* Sizes / widths come from window.SIMIDE_WIRE_STYLE (src/03) via CSS custom properties. */
+    .pin-terminal {
+      width: var(--simide-pin-size, 11px);
+      height: var(--simide-pin-size, 11px);
+      border-radius: 9999px;
+      background: #0f172a;
+      border: var(--simide-pin-border, 2px) solid #94a3b8;
+      cursor: crosshair;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .pin-terminal:hover, .pin-terminal.pin-active {
+      transform: scale(1.35);
+      background: #22d3ee;
+      border-color: #ffffff;
+      box-shadow: 0 0 8px #22d3ee;
+    }
+    .pin-terminal.pin-cut {
+      background: #f43f5e;
+      border-color: #fecdd3;
+      box-shadow: 0 0 8px #f43f5e;
+    }
+    .wire-path {
+      fill: none;
+      stroke-width: var(--simide-wire-stroke-width, 3.2);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: stroke-width 0.15s ease, filter 0.15s ease;
+    }
+    .wire-path:hover {
+      stroke-width: var(--simide-wire-hover-stroke-width, 5.2);
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+    }
+    .wire-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: var(--simide-wire-hit-stroke-width, 14);
+      cursor: pointer;
+    }
+    @keyframes signalDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .wire-signal-active {
+      stroke-dasharray: var(--simide-wire-signal-dash, 8 4);
+      animation: signalDash 0.8s linear infinite;
+    }
+    .wire-cut-dash {
+      stroke-dasharray: var(--simide-wire-cut-dash, 5 6);
+      opacity: var(--simide-wire-cut-opacity, 0.78);
+    }
+    .wire-seg-handle {
+      cursor: pointer;
+      pointer-events: all;
+    }
+    .wire-seg-handle .wire-seg-dot {
+      fill: #a855f7;
+      stroke: rgba(255, 255, 255, 0.35);
+      stroke-width: 1px;
+      transition: r 0.1s ease, fill 0.1s ease, filter 0.1s ease;
+    }
+    .wire-seg-handle:hover .wire-seg-dot,
+    .wire-seg-handle.dragging-seg .wire-seg-dot {
+      r: 7px;
+      fill: #c084fc;
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.9));
+    }
+    .sidebar-vtab {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 0.04em;
+      padding: 14px 7px;
+      border-radius: 6px 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      -webkit-user-select: none; user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #1e293b;
+      border-right: none;
+    }
+    .sidebar-vtab-active {
+      background: #0f172a;
+      color: #38bdf8;
+      border-color: #0284c7;
+      box-shadow: 2px 0 12px rgba(56, 189, 248, 0.15);
+    }
+    .sidebar-vtab-inactive {
+      background: #090d16;
+      color: #94a3b8;
+      border-color: #1e293b;
+    }
+    .sidebar-vtab-inactive:hover {
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+
+
+.bg-amber-400.text-white { color: var(--on-accent); }
+.bg-amber-500.text-white { color: var(--on-accent); }
+.bg-cyan-400.text-white { color: var(--on-accent); }
+.bg-cyan-500.text-white { color: var(--on-accent); }
+.bg-emerald-400.text-white { color: var(--on-accent); }
+.bg-emerald-500.text-white { color: var(--on-accent); }
+.bg-purple-400.text-white { color: var(--on-accent); }
+.bg-rose-500.text-white { color: var(--on-accent); }
+
+/* ==========================================================================
+   SIMIDE PRO CAD THEME SYSTEM
+   One token set per theme. The Tailwind colour utilities above (bg-slate-*, text-cyan-*, ...)
+   resolve to these tokens, so switching data-theme on <html> restyles everything without
+   attribute-selector overrides or !important. Themes: multicolor (= "Classic CAD"), dark, light.
+   ========================================================================== */
+:root, html[data-theme="multicolor"] { /* Classic CAD: black model space, grey panels */
+  --bg-alt:#22262b; --bg-panel:#2b2f35; --bg-raised:#353a41; --bg-hover:#3d434b; --bg-input:#101215; --bg-sunken:#0f1113;
+  --border:#444b54; --border-soft:#363c44; --text:#dde3ea; --text-strong:#f2f5f8; --muted:#98a3af;
+  --accent:#4a9de0; --accent-bg:#27415c; --accent-text:#6db4f0; --on-accent:#ffffff;
+  --ok:#52c48a; --warn:#e0b050; --err:#ef6b64;
+  --canvas:#0c0e10; --grid-minor:rgba(255,255,255,.05); --grid-major:rgba(255,255,255,.11);
+  --code-bg:#101215; --code-text:#dcd8c8; --logo-sim:#ffffff;
+  --radius:2px; --shadow:none;
+  --font-ui:'Segoe UI',Inter,-apple-system,system-ui,sans-serif;
+}
+html[data-theme="dark"] { /* Dark Pro: gunmetal, SolidWorks/Inventor dark */
+  --bg-alt:#1b1d21; --bg-panel:#25282d; --bg-raised:#2f343b; --bg-hover:#363c45; --bg-input:#17191c; --bg-sunken:#121417;
+  --border:#3a4048; --border-soft:#2f343b; --text:#d6dce3; --text-strong:#eef2f6; --muted:#8d97a3;
+  --accent:#3b82ce; --accent-bg:#2b425b; --accent-text:#6fb1ee; --on-accent:#ffffff;
+  --ok:#4caf82; --warn:#d9a441; --err:#e0605a;
+  --canvas:#202328; --grid-minor:rgba(255,255,255,.045); --grid-major:rgba(255,255,255,.09);
+  --code-bg:#16181c; --code-text:#dcd8c8; --logo-sim:#ffffff;
+}
+html[data-theme="light"] { /* Light Pro: anti-glare grey, EPLAN/SolidWorks light */
+  --bg-alt:#d3d9e0; --bg-panel:#e4e8ed; --bg-raised:#eef1f4; --bg-hover:#cdd5de; --bg-input:#f4f6f8; --bg-sunken:#c2cbd6;
+  --border:#aab3be; --border-soft:#c0cad6; --text:#1f252c; --text-strong:#0f141a; --muted:#5c6672;
+  --accent:#286090; --accent-bg:#c3d5e8; --accent-text:#1d5a8c; --on-accent:#ffffff;
+  --ok:#1e7a4f; --warn:#9a6a0a; --err:#c0392b;
+  --canvas:#eef1f4; --grid-minor:rgba(0,0,0,.06); --grid-major:rgba(0,0,0,.12);
+  --code-bg:#eef1f5; --code-text:#1e242b; --logo-sim:#071515;
+}
+/* Hardware modules on the canvas stay dark in Light Pro: re-scope the tokens inside them */
+html[data-theme="light"] .schem-part {
+  --bg-alt:#1b1f24; --bg-panel:#242a31; --bg-raised:#2d343c; --bg-hover:#38414a; --bg-input:#15181c;
+  --border:#525c68; --text:#dce2e8; --text-strong:#f4f6f8; --muted:#a3adb9;
+  --accent:#3b82ce; --accent-bg:#2b425b; --accent-text:#6fb1ee; --ok:#4caf82; --warn:#d9a441; --err:#e0605a;
+  background-color: var(--bg-panel); color: var(--text);
+}
+
+body { font-family: var(--font-ui); font-size: 12px; background-color: var(--bg-alt); color: var(--text); }
+select option, select optgroup { background-color: var(--bg-panel); color: var(--text); }
+select, input[type="text"], input[type="number"], textarea, pre { background-color: var(--bg-input); border-color: var(--border); color: var(--text); }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+input[type="checkbox"] { accent-color: var(--accent); }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius); accent-color: var(--accent); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 14px; background: var(--accent); border: 1px solid var(--text-strong); border-radius: var(--radius); cursor: pointer; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-alt); }
+::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid var(--bg-alt); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Document tabs (SolidWorks / EPLAN): flat, accent underline on the active one */
+.tab-btn { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 7px 16px; font-weight: 500; font-size: 12px; }
+.tab-btn:hover { background: var(--bg-hover); color: var(--text); }
+.tab-btn.bg-cyan-500\/20 { background: var(--bg-alt); color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.sidebar-vtab-active { background: var(--accent-bg); border-color: var(--accent); color: var(--text); }
+.sidebar-vtab-inactive { background: var(--bg-alt); border-color: var(--border); color: var(--muted); }
+html[data-theme="dark"] #btnThemeDark, html[data-theme="light"] #btnThemeLight, html[data-theme="multicolor"] #btnThemeMultiColor { background: var(--accent-bg); border-color: var(--accent); color: var(--text); }
+
+/* Canvas (model space) */
+.canvas-grid { background-color: var(--canvas);
+  background-image: linear-gradient(to right,var(--grid-minor) 1px,transparent 1px), linear-gradient(to bottom,var(--grid-minor) 1px,transparent 1px),
+                    linear-gradient(to right,var(--grid-major) 1px,transparent 1px), linear-gradient(to bottom,var(--grid-major) 1px,transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px; }
+.schem-part { box-shadow: none; border: 1px solid var(--border); }
+.schem-part.selected-part { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#simideHeaderLogo .simide-logo-word-sim { fill: var(--logo-sim); }
+
+/* Batch 19: Slim Horizontal Header Logo & Theme Adaptation */
+.h-\[34px\] { height: 34px; }
+.pr-1\.5 { padding-right: 0.375rem; }
+#simideHeaderLogo .simide-logo-word-ide {
+  fill: #008184 !important;
+}
+
+/* ============================================================================
+   BATCH 20: CAD/ECAD BENCHMARK PROJECT TREE PALETTE, CLEAN DIVIDER LINES,
+   FLOATING 4-CORNER EXPAND BUTTONS, LINE NUMBERS GUTTER & ERROR HIGHLIGHTING
+   ============================================================================ */
+
+/* 1. Recessed Tree Well (#projectTreeNodesList) — Clear Separation Between Nodes */
+#projectTreeNodesList {
+  padding: 8px !important;
+  border-radius: var(--radius) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+/* 2. Elevated Node Cards (SolidWorks FeatureManager / Autodesk Inventor Assembly Blocks) */
+.tree-node-card {
+  position: relative;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+/* Multi-Color Mode Node Cards */
+.tree-node-active {
+}
+.tree-node-inactive {
+}
+.tree-node-active .tree-node-header {
+}
+.tree-node-inactive .tree-node-header {
+}
+.tree-node-body {
+  background-color: transparent !important;
+}
+
+/* 3. Clean Divider Lines & Tree Guide Lines Inside Node Cards (Zero Nested Box Clutter) */
+.tree-section-row {
+  border-bottom: 1px solid #1e293b;
+}
+
+.tree-branch-guide {
+  border-left: 1.5px solid #334155;
+}
+
+.tree-clean-divide > * + * {
+  border-top: 1px dashed rgba(148, 163, 184, 0.18);
+}
+
+.tree-item-row {
+  border-radius: 4px;
+}
+.tree-item-row:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.tree-item-row-selected {
+}
+
+/* Tree Typography & Compact Action Buttons */
+.tree-node-title { color: #f1f5f9; }
+.tree-section-label { color: #94a3b8; }
+.tree-file-primary { color: #e2e8f0; }
+.tree-muted-text { color: #64748b; }
+
+.tree-active-pill,
+.tree-status-badge-active {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.tree-status-badge-inactive,
+.tree-chip-tag {
+  background-color: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  border: 1px solid #334155;
+}
+
+.tree-action-btn,
+.tree-inline-select {
+  background-color: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  transition: all 0.12s ease;
+}
+.tree-action-btn:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+/* Simplify Nested Cards in Other Sidebar Tabs (Draw / Verify / Adjust) into Clean PropertyManager Dividers */
+#leftSidebarPanel #sideTabContent-verify .rounded-lg,
+#leftSidebarPanel #sideTabContent-adjust .rounded-lg {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* ============================================================================
+   4. LINE NUMBERS GUTTER, SOFT CODE TYPOGRAPHY (MUTED WARM IVORY / SLATE INK),
+      COMPILE ERROR LINE HIGHLIGHTING, COMPACT MULTI-CARD SINGLE-PAGE HEIGHTS
+      & FLOATING 4-CORNER FULLSCREEN EXPAND BUTTONS
+   ============================================================================ */
+@media (min-width: 640px) {
+  .sm\:grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  .lg\:col-span-12 {
+    grid-column: span 12 / span 12 !important;
+  }
+}
+
+.simide-code-box {
+  position: relative !important;
+  padding-left: 44px !important;
+  overflow: hidden !important;
+}
+
+/* Compact Multi-Card Single-Page Heights (Prevents 2,300+ Line Gutter from Stretching Page) */
+#fwWin-ino .simide-code-box {
+  height: 360px !important;
+  min-height: 360px !important;
+  max-height: 360px !important;
+}
+#compilerOutputBox {
+  max-height: 110px !important;
+}
+#fwWin-json .simide-code-box {
+  height: 135px !important;
+  min-height: 135px !important;
+  max-height: 135px !important;
+}
+#fwWin-toml .simide-code-box,
+#fwWin-ini .simide-code-box {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+}
+#fwWin-part .simide-code-box {
+  height: 105px !important;
+  min-height: 105px !important;
+  max-height: 105px !important;
+}
+#serialMonitorOutput {
+  height: 96px !important;
+  max-height: 96px !important;
+}
+
+/* Absolute-Positioned Line Gutter: Zero Intrinsic Height Impact on Flex/Grid Parent */
+.simide-line-gutter {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 100% !important;
+  padding: 8px 6px 8px 4px;
+  text-align: right;
+  font-size: 11px !important;
+  line-height: 20px !important;
+  overflow: hidden !important;
+  -webkit-user-select: none; user-select: none;
+  z-index: 10;
+}
+
+.simide-gutter-row {
+  height: 20px;
+  line-height: 20px;
+  padding-right: 2px;
+  white-space: nowrap;
+}
+.simide-gutter-row-error {
+  font-weight: 700 !important;
+  padding-left: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.simide-err-dot {
+  font-size: 8px;
+  line-height: 1;
+}
+
+/* Soft Code Text Colors: Muted Warm Ivory (#DCD8C8) in Dark/MultiColor & Slate Ink (#1E242B) in Light */
+.simide-code-textarea {
+  background: transparent !important;
+  border: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+  line-height: 20px !important;
+  font-size: 11.5px !important;
+  padding: 8px 42px 8px 10px !important;
+  caret-color: #38bdf8;
+  tab-size: 2;
+  resize: none !important;
+}
+
+/* Compile Error Line Band Overlay Inside .ino Editor */
+.simide-error-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 5;
+  pointer-events: none;
+}
+.simide-error-line-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-color: rgba(239, 68, 68, 0.16);
+  border-top: 1px solid rgba(239, 68, 68, 0.28);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 46px;
+}
+.simide-error-inline-msg {
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: rgba(127, 29, 29, 0.85);
+  padding: 0 6px;
+  border-radius: 4px;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Floating 4-Corner Expand / Restore Button in Each Firmware Window (ino, json, toml, ini, part) */
+.fw-floating-expand-btn {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  z-index: 25;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.fw-floating-expand-btn:hover,
+.fw-floating-expand-btn-active {
+  transform: scale(1.06);
+}
+
+/* Maximized State for Any of the 5 Firmware Windows (Full-Page Single Card Mode) */
+#fwWin-ino.fw-window-is-maximized .simide-code-box {
+  height: calc(100vh - 280px) !important;
+  min-height: 440px !important;
+  max-height: calc(100vh - 280px) !important;
+}
+#fwWin-json.fw-window-is-maximized .simide-code-box,
+#fwWin-toml.fw-window-is-maximized .simide-code-box,
+#fwWin-ini.fw-window-is-maximized .simide-code-box,
+#fwWin-part.fw-window-is-maximized .simide-code-box {
+  height: calc(100vh - 165px) !important;
+  min-height: 480px !important;
+  max-height: calc(100vh - 165px) !important;
+}
+#fwWin-part.fw-window-is-maximized,
+#fwTomlIniGrid.fw-grid-is-maximized {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* ==========================================================================
+   PROJECT TREE, CODE EDITOR & FLOATING BUTTONS — token driven (all 3 themes)
+   ========================================================================== */
+#projectTreeNodesList { background-color: var(--bg-sunken); border: 1px solid var(--border); box-shadow: none; }
+.tree-node-active { background-color: var(--bg-raised); border: 1px solid var(--accent); border-left: 3px solid var(--accent); box-shadow: none; }
+.tree-node-inactive { background-color: var(--bg-alt); border: 1px solid var(--border); border-left: 3px solid var(--muted); box-shadow: none; }
+.tree-node-active .tree-node-header { background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-raised)); border-bottom: 1px solid var(--border); }
+.tree-node-inactive .tree-node-header { background-color: var(--bg-panel); border-bottom: 1px solid var(--border); }
+.tree-section-row { border-bottom: 1px solid var(--border-soft); }
+.tree-branch-guide { border-left: 1px solid var(--border); }
+.tree-clean-divide > * + * { border-top: 1px dashed var(--border-soft); }
+.tree-item-row:hover { background-color: var(--bg-hover); }
+.tree-item-row-selected { background-color: color-mix(in srgb, var(--accent) 18%, transparent); border-left: 2px solid var(--accent); }
+.tree-node-title { color: var(--text-strong); }
+.tree-section-label, .tree-muted-text { color: var(--muted); }
+.tree-file-primary { color: var(--text); }
+.tree-active-pill, .tree-status-badge-active { background-color: var(--accent-bg); color: var(--text); border: 1px solid var(--accent); }
+.tree-status-badge-inactive, .tree-chip-tag { background-color: var(--bg-raised); color: var(--muted); border: 1px solid var(--border); }
+.tree-action-btn, .tree-inline-select { background-color: var(--bg-raised); color: var(--text); border: 1px solid var(--border); }
+.tree-action-btn:hover { background-color: var(--bg-hover); border-color: var(--accent); color: var(--text-strong); }
+.simide-code-box { background-color: var(--code-bg); border: 1px solid var(--border); }
+.simide-line-gutter { background-color: var(--bg-sunken); border-right: 1px solid var(--border); color: var(--muted); }
+.simide-gutter-row-error { background-color: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); border-left: 3px solid var(--err); }
+.simide-code-textarea { background: transparent; color: var(--code-text); caret-color: var(--accent); }
+.simide-error-line-band { background-color: color-mix(in srgb, var(--err) 12%, transparent); border-top: 1px solid color-mix(in srgb, var(--err) 30%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--err) 30%, transparent); }
+.simide-error-inline-msg { color: var(--err); background-color: color-mix(in srgb, var(--err) 10%, var(--bg-panel)); border: 1px solid color-mix(in srgb, var(--err) 35%, transparent); }
+.fw-floating-expand-btn { background-color: var(--bg-raised); border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+.fw-floating-expand-btn:hover, .fw-floating-expand-btn-active { background-color: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Pro icons: monochrome SVG replacing emoji (see SimIdeProIcons in module 06) */
+.pro-ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.3em; flex: none; text-indent: 0; }
+.pro-ico-lead { display: inline-block; padding-left: 1.45em; text-indent: -1.45em; } .hidden.pro-ico-lead { display: none !important; }
+.pro-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pro-ico-fill svg { fill: currentColor; stroke: none; }
+.pro-ico-ok { color: var(--ok); } .pro-ico-warn { color: var(--warn); } .pro-ico-err { color: var(--err); } .pro-ico-muted { color: var(--muted); }
+
+/* ==========================================================================
+   WOKWI-GRADE 100% VECTOR-SHARP CANVAS RENDERING (ZERO GPU TEXTURE BLUR)
+   ========================================================================== */
+#schematicPlane,
+#layoutPaperPlane,
+.schem-part,
+.schem-part * {
+  will-change: auto !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform-style: flat;
+  backface-visibility: visible;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+#schematicPlane svg,
+#layoutPaperPlane svg,
+.schem-part svg,
+#schematicSvgLayer {
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+
+/* Explicit SVG hardware component dimensions (Batch 31 fix) */
+.w-\[354px\]{width:354px !important;}
+.h-\[172px\]{height:172px !important;}
+.w-\[162px\]{width:162px !important;}
+.h-\[66px\]{height:66px !important;}
+.h-\[52px\]{height:52px !important;}
+.w-\[242px\]{width:242px !important;}
+.w-\[258px\]{width:258px !important;}
+.h-\[150px\]{height:150px !important;}
+.w-\[56px\]{width:56px !important;}
+.h-\[30px\]{height:30px !important;}
+.pin-label-badge{
+  background: rgba(9, 13, 22, 0.90);
+  border: 1px solid rgba(51, 65, 85, 0.75);
+  padding: 0px 3.5px;
+  border-radius: 3px;
+  font-size: 8.5px;
+  line-height: 1.2;
+  color: #cbd5e1;
+  white-space: nowrap;
+  z-index: 25;
+}
+html[data-theme="light"] .pin-label-badge {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(148, 163, 184, 0.85);
+  color: #0f172a;
+}
+
+
+/* Wokwi-style Infinite Scrollbar-Free Canvas & Toolbar Swatches (Batch 32) */
+.w-\[24000px\]{width:24000px !important;}
+.h-\[18000px\]{height:18000px !important;}
+#schematicViewport,
+#layoutPaperDeskViewport {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#schematicViewport::-webkit-scrollbar,
+#layoutPaperDeskViewport::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.wokwi-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: #f8fafc;
+  background: transparent;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+.wokwi-toolbar-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.wokwi-toolbar-btn:active {
+  transform: scale(0.94);
+}
+.wokwi-color-swatch {
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  flex-shrink: 0;
+}
+.wokwi-color-swatch:hover {
+  transform: scale(1.14);
+  border-color: #ffffff;
+  z-index: 2;
+}
+.wokwi-color-swatch.active-swatch {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px #0ea5e9;
+  transform: scale(1.1);
+  z-index: 3;
+}
+
+/* Batch 62: Wokwi Direct Pin-on-Part Mode (No Outer Bounding Box) vs Bounding Box Mode */
+.schem-part.wokwi-direct-board {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.schem-part.wokwi-direct-board:hover {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+}
+.schem-part.wokwi-direct-board.selected-part {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.75));
+}
+.pin-terminal.pin-wokwi-direct {
+  width: var(--simide-pin-direct-size, 9px);
+  height: var(--simide-pin-direct-size, 9px);
+  border-radius: 2px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  box-shadow: none;
+  opacity: 0;
+  transition: opacity 0.1s ease, transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
+}
+.pin-terminal.pin-wokwi-direct:hover,
+.pin-terminal.pin-wokwi-direct.pin-active {
+  opacity: 1 !important;
+  transform: scale(1.3);
+  background: rgba(34, 197, 94, 0.9) !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.95) !important;
+}
+.pin-label-badge.pin-label-wokwi-hover {
+  opacity: 0 !important;
+  transition: opacity 0.1s ease;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.95) !important;
+  color: #f8fafc !important;
+  border: 1px solid #38bdf8 !important;
+  padding: 1px 5px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  border-radius: 3px !important;
+  z-index: 60 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.pin-terminal.pin-wokwi-direct:hover + .pin-label-badge.pin-label-wokwi-hover,
+.pin-terminal.pin-wokwi-direct.pin-active + .pin-label-badge.pin-label-wokwi-hover {
+  opacity: 1 !important;
+}
+
+/* Shared Stacking Context so Wires (z:25) render ABOVE Part Visuals (z:10) and BELOW Pin Terminals (z:40) */
+#schematicPartsLayer {
+  z-index: auto !important;
+}
+#schematicSvgLayer {
+  z-index: 25 !important;
+  pointer-events: none !important;
+}
+#schematicSvgLayer .wire-group {
+  pointer-events: none !important;
+}
+#schematicSvgLayer .wire-hit,
+#schematicSvgLayer .wire-path {
+  fill: none !important;
+  pointer-events: stroke !important;
+}
+#schematicSvgLayer .wire-seg-handle,
+#schematicSvgLayer .wire-seg-handle * {
+  pointer-events: all !important;
+}
+.schem-part,
+.schem-part.selected-part,
+.schem-part.wokwi-direct-board,
+.schem-part.wokwi-direct-board:hover,
+.schem-part.wokwi-direct-board.selected-part {
+  z-index: auto !important;
+  filter: none !important;
+}
+.schem-part .part-visual-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+.schem-part.wokwi-direct-board:hover .part-visual-body {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+}
+.schem-part.wokwi-direct-board.selected-part .part-visual-body {
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.75));
+}
+.pin-terminal,
+.pin-terminal.pin-wokwi-direct {
+  z-index: 40 !important;
+}
+.pin-label-badge,
+.pin-label-badge.pin-label-wokwi-hover {
+  z-index: 60 !important;
+}
+
+/* Analyzer tab (src/04b, src/04c) — utilities added 20 Nov 2026 */
+.align-top { vertical-align: top; }
+.gap-x-3 { column-gap: 0.75rem; }
+.max-h-48 { max-height: 12rem; }
+.max-h-\[420px\] { max-height: 420px; }
+.mt-2 { margin-top: 0.5rem; }
+.overflow-x-auto { overflow-x: auto; }
+@media (min-width: 1024px) {
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+/* Page sheets printed straight from a schematic page (src/06 simidePrintPages, Permintaan 30) */
+#simidePrintSheets { display: none; }
+@media print {
+  body.simide-printing-sheets > *:not(#simidePrintSheets) { display: none !important; }
+  body.simide-printing-sheets { background: #ffffff !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; }
+  body.simide-printing-sheets #simidePrintSheets { display: block !important; }
+  .simide-print-sheet { position: relative; overflow: hidden; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .simide-print-sheet:last-child { page-break-after: auto; break-after: auto; }
+}
+
+/* ERC Focus Highlight (Permintaan 42): severity-coded part glow + dim unrelated parts without breaking .schem-part stacking context */
+.schem-part.erc-focus-dim .part-visual-body,
+.schem-part.erc-focus-dim .pin-terminal,
+.schem-part.erc-focus-dim .pin-label-badge {
+  opacity: 0.22 !important;
+  transition: opacity 0.16s ease;
+}
+.schem-part.erc-focus-part .part-visual-body {
+  opacity: 1 !important;
+  transition: filter 0.16s ease, box-shadow 0.16s ease;
+}
+.schem-part.erc-focus-error .part-visual-body {
+  filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.92)) drop-shadow(0 0 3px rgba(251, 113, 133, 0.95));
+}
+.schem-part.erc-focus-warning .part-visual-body {
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.92)) drop-shadow(0 0 3px rgba(251, 191, 36, 0.95));
+}
+.schem-part.erc-focus-info .part-visual-body {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.92)) drop-shadow(0 0 3px rgba(125, 211, 252, 0.95));
+}
+.schem-part.erc-focus-error:not(.wokwi-direct-board) {
+  border-color: #f43f5e !important;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.45), 0 0 18px rgba(244, 63, 94, 0.4) !important;
+}
+.schem-part.erc-focus-warning:not(.wokwi-direct-board) {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 18px rgba(245, 158, 11, 0.4) !important;
+}
+.schem-part.erc-focus-info:not(.wokwi-direct-board) {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 18px rgba(56, 189, 248, 0.4) !important;
+}
+@keyframes ercPinPulse {
+  0%, 100% { stroke-opacity: 0.98; stroke-width: 2.6; }
+  50% { stroke-opacity: 0.35; stroke-width: 4.4; }
+}
+.erc-pin-pulse {
+  animation: ercPinPulse 1.15s ease-in-out infinite;
+}
+.erc-msg-active {
+  background-color: rgba(30, 41, 59, 0.98) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 10px rgba(15, 23, 42, 0.65);
+}
+
+
+
+/* Permintaan 66: WebKit (macOS SimIDE.app / Safari) only honours -webkit-user-select. Without it a drag on the canvas
+   selected the whole drawing like "Select All" and stayed until the canvas was re-rendered. */
+#schematicViewport, #schematicViewport * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+#schematicViewport input, #schematicViewport textarea, #schematicViewport select, #schematicViewport [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+
+/* UX-2: Title Block hover affordance on Schematic canvas */
+svg g[data-simide-layer="title-block"] {
+  cursor: pointer;
+  transition: filter 0.12s ease;
+}
+svg g[data-simide-layer="title-block"]:hover {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+svg g[data-simide-layer="title-block"]:hover > rect:first-of-type {
+  stroke: #38bdf8;
+}
+
+/* P91: EPLAN-style dialogs & popovers (one look for every modal / popover) */
+.simide-dlg-overlay { background: rgba(2, 6, 23, 0.55) !important; backdrop-filter: none !important; }
+.simide-dlg { border-radius: 4px !important; border: 1px solid #64748b !important; background: #1b2230 !important; box-shadow: 0 18px 48px rgba(0,0,0,.55) !important; font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important; font-size: 12px !important; color: #e2e8f0; }
+.simide-dlg-title { background: #2b3442 !important; color: #f1f5f9 !important; font: 600 12.5px "Segoe UI", system-ui, -apple-system, Arial, sans-serif !important; padding: 8px 12px !important; margin: 0 !important; border-bottom: 1px solid #475569 !important; letter-spacing: 0 !important; }
+.simide-dlg button, .simide-pop button { border-radius: 3px !important; font-family: inherit; }
+.simide-dlg input, .simide-dlg select, .simide-dlg textarea { border-radius: 2px !important; }
+.simide-pop { border-radius: 4px !important; border: 1px solid #64748b !important; background-color: #1b2230 !important; box-shadow: 0 10px 30px rgba(0,0,0,.5) !important; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif !important; }
+.settings-cat { color: #cbd5e1; } .settings-cat:hover { background: #273041; } .settings-cat.is-active { background: #0369a1; color: #fff; }
+#btnHeaderHelp.tab-btn, #btnHeaderHelp.tab-btn:hover { border: 1px solid transparent !important; border-radius: 0.25rem !important; background: transparent !important; }
+#btnHeaderHelp.tab-btn:hover { background: #1e293b !important; } /* P92: icon only, no blue frame */
+
+/* P91: menu bar Row 1 — every button 28 px high, 8 px gap everywhere, icon buttons 32 px wide (P62 values; docs/UI_STYLE_RULES.md §1) */
+#simideQuickAccessBar, #simideMenuBarRight { gap: 8px !important; }
+#simideQuickAccessBar > button, #btnHeaderSettings, #btnHeaderHelp.tab-btn, #btnHeaderHelp.tab-btn:hover { height: 28px !important; width: 32px !important; margin: 0 !important; padding: 0 !important; }
+#simideMenuBarRow1 .mb-sep { width: 1px; height: 16px; background: #334155; margin: 0 !important; flex: 0 0 1px; }
+#simideMenuBarRight > button { height: 28px !important; margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* UI-CSS-1 (Permintaan 127): arbitrary classes used by the UI that were missing from this offline subset.
+   Type scale follows docs/UI_UX_RULES.md §3 (legibility floor 9 px, dense CAD body 10.5–11.5 px).
+   Guarded by QA S2.13 (tools/css_class_audit.js): every arbitrary class used must be defined here. */
+.bg-\[\#1e293b\] { background-color: #1e293b; }
+.bg-\[\#3a3d41\] { background-color: #3a3d41; }
+.border-\[\#06b6d4\] { border-color: #06b6d4; }
+.border-\[\#34d399\] { border-color: #34d399; }
+.border-\[\#383a3e\] { border-color: #383a3e; }
+.border-\[\#ef4444\] { border-color: #ef4444; }
+.border-\[\#fbbf24\] { border-color: #fbbf24; }
+.h-\[11px\] { height: 11px; }
+.h-\[26px\] { height: 26px; }
+.h-\[28px\] { height: 28px; }
+.h-\[38px\] { height: 38px; }
+.h-\[5px\] { height: 5px; }
+.h-\[calc\(100vh-120px\)\] { height: calc(100vh-120px); }
+.hover\:bg-\[\#334155\]:hover { background-color: #334155; }
+.hover\:bg-\[\#c42b1c\]:hover { background-color: #c42b1c; }
+.max-h-\[88vh\] { max-height: 88vh; }
+.max-w-\[120px\] { max-width: 120px; }
+.max-w-\[175px\] { max-width: 175px; }
+.max-w-\[220px\] { max-width: 220px; }
+.max-w-\[300px\] { max-width: 300px; }
+.max-w-\[420px\] { max-width: 420px; }
+.max-w-\[460px\] { max-width: 460px; }
+.min-h-\[115px\] { min-height: 115px; }
+.min-h-\[130px\] { min-height: 130px; }
+.min-h-\[16px\] { min-height: 16px; }
+.min-h-\[175px\] { min-height: 175px; }
+.min-h-\[320px\] { min-height: 320px; }
+.min-h-\[380px\] { min-height: 380px; }
+.min-w-\[180px\] { min-width: 180px; }
+.min-w-\[220px\] { min-width: 220px; }
+.min-w-\[260px\] { min-width: 260px; }
+.min-w-\[90px\] { min-width: 90px; }
+.py-\[3px\] { padding-top: 3px; padding-bottom: 3px; }
+.right-\[2px\] { right: 2px; }
+.shadow-\[0_0_4px_\#34d399\] { box-shadow: var(--shadow); /* glow suppressed: flat CAD theme (UI_UX_RULES §4) */ }
+.shadow-\[0_0_5px_\#34d399\] { box-shadow: var(--shadow); /* glow suppressed: flat CAD theme (UI_UX_RULES §4) */ }
+.shadow-\[0_0_6px_\#38bdf8\] { box-shadow: var(--shadow); /* glow suppressed: flat CAD theme (UI_UX_RULES §4) */ }
+.shadow-\[0_0_8px_\#34d399\] { box-shadow: var(--shadow); /* glow suppressed: flat CAD theme (UI_UX_RULES §4) */ }
+.text-\[10\.5px\] { font-size: 11.5px; }
+.text-\[12px\] { font-size: 12px; }
+.text-\[13px\] { font-size: 13px; }
+.text-\[7\.5px\] { font-size: 9px; }
+.text-\[8\.5px\] { font-size: 10px; }
+.text-\[9\.5px\] { font-size: 10.5px; }
+.top-\[2px\] { top: 2px; }
+.w-\[11px\] { width: 11px; }
+.w-\[32px\] { width: 32px; }
+.w-\[5px\] { width: 5px; }
+.w-\[68px\] { width: 68px; }
+
+/* P127: project tree sidebar while the active project loads (no stale / built-in cards) */
+#projectTreeSidebar.simide-tree-loading { position: relative; }
+#projectTreeSidebar.simide-tree-loading > * { visibility: hidden; }
+#projectTreeSidebar.simide-tree-loading::after { content: "Loading project\2026"; position: absolute; top: 48px; left: 0; right: 0; text-align: center; color: var(--muted, #94a3b8); font-size: 11px; }
+
+/* P131: Start Simulation progress (compiling firmware) — EPLAN-style flat panel next to the ▶ button */
+.simide-sim-progress { position: absolute; top: 52px; left: 0; z-index: 45; min-width: 260px; max-width: 340px; padding: 6px 10px 7px; background: #1b2230; border: 1px solid #64748b; border-radius: 4px; color: #e2e8f0; font: 11px/1.35 var(--font-ui, 'Segoe UI', sans-serif); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+.simide-sim-progress.hidden { display: none; }
+.simide-sim-progress .ssp-title { font-weight: 600; font-size: 11.5px; }
+.simide-sim-progress .ssp-step { color: #94a3b8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simide-sim-progress .ssp-bar { position: relative; height: 4px; margin: 5px 0 3px; background: #0f172a; border-radius: 2px; overflow: hidden; }
+.simide-sim-progress .ssp-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #10b981; transition: width .25s linear; }
+.simide-sim-progress.ssp-indeterminate .ssp-bar i { width: 35% !important; animation: simide-ssp-slide 1.2s ease-in-out infinite; }
+@keyframes simide-ssp-slide { 0% { left: -35%; } 100% { left: 100%; } }
+.simide-sim-progress .ssp-time { color: #94a3b8; font-size: 10.5px; }
+#btnPlayPause.simide-sim-busy { cursor: progress; opacity: .85; animation: simide-ssp-pulse 1s ease-in-out infinite; }
+@keyframes simide-ssp-pulse { 50% { box-shadow: 0 0 0 4px rgba(16,185,129,.35); } }
+
+/* P133 — live circuit effects (src/04e): conductor colour by voltage, moving current dots, live pin labels.
+   Colours: supply ≥ 5 V red, 3.3 V orange, logic HIGH amber, LOW / switched-to-0 V blue, 0 V slate, data violet. */
+#simideLiveFx .simide-fx-wire { fill: none; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; }
+#simideLiveFx .simide-fx-vhi { stroke: #ef4444; }
+#simideLiveFx .simide-fx-v3 { stroke: #f97316; }
+#simideLiveFx .simide-fx-hi { stroke: #f59e0b; }
+#simideLiveFx .simide-fx-lo { stroke: #3b82f6; }
+#simideLiveFx .simide-fx-gnd { stroke: #64748b; opacity: 0.32; }
+#simideLiveFx .simide-fx-data { stroke: #a78bfa; }
+#simideLiveFx .simide-fx-idle { stroke: transparent; }
+#simideLiveFx .simide-fx-flow { fill: none; stroke: #fef9c3; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0.1 15.9; opacity: 0.95;
+  animation: simide-fx-flow 0.4s linear infinite; } /* P138: one dot spacing (16) per 0.4 s = 40 px/s steady drift */
+#simideLiveFx .simide-fx-flow-gnd, #simideLiveFx .simide-fx-flow-lo { stroke: #dbeafe; }
+#simideLiveFx .simide-fx-rev { animation-direction: reverse; }
+@keyframes simide-fx-flow { to { stroke-dashoffset: -16; } }
+#simideLiveFx .simide-fx-label rect { stroke-width: 0.8; }
+#simideLiveFx .simide-fx-label text { font: bold 6.4px monospace; text-anchor: middle; }
+#simideLiveFx .simide-fx-lbl-hi rect { fill: #451a03; stroke: #f59e0b; } #simideLiveFx .simide-fx-lbl-hi text { fill: #fde68a; }
+#simideLiveFx .simide-fx-lbl-lo rect { fill: #0c1e3d; stroke: #3b82f6; } #simideLiveFx .simide-fx-lbl-lo text { fill: #bfdbfe; }
+#simideLiveFx .simide-fx-lbl-vhi rect, #simideLiveFx .simide-fx-lbl-v3 rect { fill: #450a0a; stroke: #ef4444; }
+#simideLiveFx .simide-fx-lbl-vhi text, #simideLiveFx .simide-fx-lbl-v3 text { fill: #fecaca; }
+#simideLiveFx .simide-fx-lbl-data rect { fill: #2e1065; stroke: #a78bfa; } #simideLiveFx .simide-fx-lbl-data text { fill: #ede9fe; }
+.schem-part.simide-fx-active { box-shadow: 0 0 0 1.5px rgba(52, 211, 153, 0.85), 0 0 14px rgba(52, 211, 153, 0.45); border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { #simideLiveFx .simide-fx-flow { animation-duration: 3s; } }

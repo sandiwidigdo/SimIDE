@@ -1,0 +1,1107 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>💧 Water Pump</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh;padding:20px}
+.container{max-width:1600px;margin:0 auto}
+.header{text-align:center;padding:20px;background:rgba(255,255,255,.05);border-radius:20px;margin-bottom:30px}
+.header h1{font-size:2em;background:linear-gradient(135deg,#00d4ff,#e94560);-webkit-background-clip:text;background-clip:text;color:transparent}
+.summary{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:15px}
+.badge{background:rgba(0,0,0,.5);padding:8px 16px;border-radius:25px;font-size:.85em}
+.badge.online{color:#0f0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;margin-bottom:30px}
+.card{background:rgba(15,25,45,.85);border-radius:20px;padding:20px;border:1px solid rgba(0,212,255,.25);transition:transform .3s,filter .4s,opacity .4s;position:relative}
+.card.fatal-blink{animation:fatalBlink 1s infinite;border:2px solid #f44}
+@keyframes fatalBlink{0%,100%{background:rgba(15,25,45,.85);box-shadow:0 0 25px 5px rgba(255,68,68,.8)}50%{background:rgba(120,10,10,.85);box-shadow:0 0 45px 12px rgba(255,68,68,1)}}
+.card.offline-card{filter:grayscale(1) brightness(.55);opacity:.7;border:1px solid rgba(150,150,150,.35)}
+.card:hover{transform:translateY(-5px)}
+.card-title{font-size:1.1em;color:#00d4ff;border-left:4px solid #00d4ff;padding-left:12px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center}
+.status-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.status-dot.online{background:#0f0}
+.status-dot.offline{background:#f44;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.wifi-badge{display:inline-block;font-size:0.7em;font-weight:600;margin-left:8px;padding:2px 7px;border-radius:9px;vertical-align:middle}
+.wifi-badge.wifi-good{color:#0f0;background:rgba(0,255,0,0.12)}
+.wifi-badge.wifi-warn{color:#ffcc00;background:rgba(255,204,0,0.12)}
+.wifi-badge.wifi-bad{color:#f44;background:rgba(255,68,68,0.12)}
+.tank-container{display:flex;align-items:center;justify-content:center;gap:25px;margin-bottom:15px;flex-wrap:wrap}
+.tank{width:110px;height:180px;background:rgba(0,0,0,.4);border:2px solid #00d4ff;border-radius:10px;position:relative;overflow:hidden;flex-shrink:0}
+.tank-water{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(0,212,255,.3),#00d4ff);transition:height .8s ease;border-radius:0 0 8px 8px}
+.tank-water.danger{background:linear-gradient(180deg,rgba(255,68,68,.3),#f44)}
+.tank-water.warning{background:linear-gradient(180deg,rgba(255,170,0,.3),#fa0)}
+.tank-water.full{background:linear-gradient(180deg,rgba(0,255,136,.3),#0f8)}
+.tank-label{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:.5em;color:#8899aa;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:10px;z-index:2;white-space:nowrap}
+.tank-level-text{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:.65em;font-weight:700;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.9);z-index:2;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:8px}
+.tank-extra{margin:0 0 12px 0;padding:8px 12px;background:rgba(0,0,0,.2);border-radius:10px}
+.tank-extra .status{font-size:.8em;margin-top:4px}
+.tank-extra .status:first-child{margin-top:0}
+.tank-info .level{font-size:2.9em;font-weight:700;color:#00d4ff;line-height:1.1;margin-bottom:4px}
+.tank-info .status{font-size:.8em;margin-top:4px}
+.toren-empty{color:#fa0;font-weight:700}
+.toren-full{color:#0f8}
+.pump-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.pump-status-item{background:rgba(0,0,0,.3);border-radius:10px;padding:8px;text-align:center;border-left:3px solid #888}
+.pump-status-item .pump-name{font-size:.6em;color:#8899aa;text-transform:uppercase}
+.pump-status-item .pump-state{font-size:.9em;font-weight:700;margin-top:2px}
+.pump-state.on{color:#0f8}
+.pump-state.off{color:#f44}
+.pump-state.error{color:#fa0;animation:blink .5s infinite}
+.pump-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.pump-indicator.on{background:#0f8;box-shadow:0 0 8px #0f8}
+.pump-indicator.off{background:#f44}
+.pump-indicator.error{background:#fa0;box-shadow:0 0 8px #fa0;animation:blink .5s infinite}
+.flow-row{display:flex;justify-content:center;gap:15px;margin:6px 0;font-size:.8em}
+.flow-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.flow-dot.on{background:#0f8}
+.flow-dot.off{background:#f44}
+.error-box{background:rgba(233,69,96,.15);border:1px solid #e94560;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:.75em;display:flex;justify-content:space-between;align-items:center}
+.no-error{background:rgba(0,255,0,.08);border-color:#0f0}
+.reset-btn{background:#fa0;color:#0a0e17;border:none;border-radius:8px;padding:6px 14px;font-size:.7em;font-weight:700;cursor:pointer;transition:all .3s}
+.reset-btn:hover{transform:scale(1.05);opacity:.9}
+.reset-all-btn{background:#e94560;color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.8em;font-weight:700;cursor:pointer;transition:all .3s}
+.reset-all-btn:hover{transform:scale(1.05);opacity:.9}
+.chart-container{background:rgba(15,25,45,.85);border-radius:20px;padding:20px;margin-bottom:30px}
+.chart-container h3{color:#00d4ff;margin-bottom:15px}
+.history-section{background:rgba(15,25,45,.85);border-radius:20px;padding:20px}
+.history-table{width:100%;font-size:.7em;border-collapse:collapse}
+.history-table th,.history-table td{padding:6px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}
+.history-table th{background:rgba(0,212,255,.2);color:#00d4ff}
+.scrollable{max-height:250px;overflow-y:auto}
+.user-info{position:fixed;top:15px;right:15px;background:rgba(0,0,0,.6);padding:8px 15px;border-radius:25px;font-size:.75em;z-index:100;display:flex;gap:10px;align-items:center}
+.user-info button{background:0 0;border:none;color:#e94560;cursor:pointer}
+.footer{text-align:center;margin-top:30px;color:#666;font-size:.75em}
+.refresh{text-align:center;color:#888;font-size:.7em;margin-top:10px}
+.toast{position:fixed;bottom:20px;right:20px;background:#00d4ff;color:#0a0e17;padding:12px 20px;border-radius:12px;z-index:1001;font-weight:700;animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.pump-status-grid{grid-template-columns:1fr}.tank-container{flex-direction:column}.tank{width:90px;height:140px}}
+</style></head>
+<body>
+
+<div class="user-info"><span>👤 operator</span><button onclick="location.href='/settings'" style="margin-right:8px;">⚙️ Settings</button><button onclick="logout()">🚪 Logout</button></div>
+<div class="container">
+<div class="header">
+<h1>💧 SMART FACTORY DASHBOARD</h1>
+<p style="color:#8899aa;">Water Supply Monitoring System</p>
+<div class="summary" id="summaryStats"></div>
+<div class="refresh" id="refreshInfo">Last update: --:--:--</div>
+<div style="margin-top:10px;"><button class="reset-all-btn" onclick="resetAll()">🔄 Reset All Errors</button></div>
+</div>
+
+<div class="grid" id="nodeGrid"></div>
+
+<div class="chart-container">
+<h3>📊 GROUND LEVEL COMPARISON <span style="font-size:0.6em;font-weight:400;color:#8899aa;">(1 titik per 5 menit, 24 jam terakhir)</span></h3>
+<div style="position:relative;width:100%;height:460px;"><canvas id="comparisonChart"></canvas></div>
+</div>
+
+<div class="history-section">
+<h3>📋 Event History</h3>
+<div class="scrollable"><table class="history-table"><thead><tr><th>Waktu</th><th>Tipe</th><th>Pesan</th></tr></thead><tbody id="historyBody"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+</div>
+<div class="footer">Water Pump Monitoring System | 5 ESP32-C3 + 5 MEGA + 1 ESP32 DevKit (Toren Toilet)</div>
+</div>
+<div id="toastContainer"></div>
+
+<div id="downloadLogModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:2000;align-items:center;justify-content:center;">
+  <div style="background:#141a2e;border:1px solid rgba(0,212,255,.3);border-radius:16px;padding:24px;max-width:380px;width:90%;">
+    <input type="hidden" id="dlModalNodeId">
+    <h3 id="dlModalTitle" style="color:#00d4ff;margin-bottom:16px;font-size:1em;">📥 Download Log</h3>
+    <div style="font-size:.75em;color:#8899aa;margin-bottom:14px;">Log tersimpan di server. Kosongkan tanggal untuk download SEMUA log, atau isi rentang untuk log spesifik.</div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:.75em;color:#aabbcc;display:block;margin-bottom:4px;">Dari tanggal</label>
+      <input type="date" id="dlFrom" style="width:100%;padding:8px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:.75em;color:#aabbcc;display:block;margin-bottom:4px;">Sampai tanggal</label>
+      <input type="date" id="dlTo" style="width:100%;padding:8px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="confirmDownloadRange()" style="flex:1 1 auto;padding:9px 12px;background:linear-gradient(135deg,#00d4ff,#0099cc);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:.8em;">📅 Download Rentang</button>
+      <button onclick="confirmDownloadAll()" style="flex:1 1 auto;padding:9px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;cursor:pointer;font-size:.8em;">📦 Download Semua</button>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,170,0,.3);">
+      <div style="font-size:.7em;color:#fa0;margin-bottom:8px;">⚠️ Jalur darurat — blocking device 16+ detik. Pakai hanya kalau log server rusak/hilang.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="confirmDownloadDevice()" style="flex:1 1 auto;padding:8px 12px;background:rgba(255,170,0,.15);border:1px solid #fa0;border-radius:8px;color:#fa0;cursor:pointer;font-size:.75em;">🆘 Download dari SD Device</button>
+        <button onclick="confirmImportDevice()" style="flex:1 1 auto;padding:8px 12px;background:rgba(0,255,136,.15);border:1px solid #0f8;border-radius:8px;color:#0f8;cursor:pointer;font-size:.75em;">🔄 Sync dari SD ke Server</button>
+      </div>
+    </div>
+    <button onclick="closeDownloadModal()" style="width:100%;margin-top:12px;padding:8px;background:transparent;border:none;color:#8899aa;cursor:pointer;font-size:.75em;">Batal</button>
+  </div>
+</div>
+
+<script>
+let comparisonChart;
+const NODE_NAMES={'mega1':'GROUND TANK','mega2':'TOREN LANTAI 5','dk1':'TOREN TOILET LT 5','mega3':'TOREN SUPPLY COATING','mega4':'TOREN SOFTENER','mega5':'TOREN RO','mega6':'TOREN DMIN'};
+
+// [V13_16 Fix] Badge chip per node untuk judul kartu dashboard
+const CHIP_BADGE = {
+    'mega1': 'C3',
+    'mega2': 'DEVKIT',
+    'mega3': 'DEVKIT',
+    'mega4': 'S3',
+    'mega5': 'DEVKIT',
+    'mega6': 'S3',
+    'dk1': 'DEVKIT',
+    'ext_flow': 'DEVKIT'
+};
+function chipBadgeHTML(id){
+    const b = CHIP_BADGE[id];
+    if(!b) return '';
+    return ` <span style="display:inline-block;font-size:0.55em;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(0,212,255,0.15);color:#00d4ff;border:1px solid rgba(0,212,255,0.35);vertical-align:middle;margin-left:6px;letter-spacing:0.5px;">${b}</span>`;
+}
+const NODE_LIST=['mega1','mega2','dk1','mega3','mega4','mega5','mega6'];
+const CHART_LIST=['mega1','mega2','dk1','mega3','mega4','mega5','mega6'];
+// v13_20: TANK_MAX per node (sesuai tinggi fisik toren)
+const TANK_MAX_PER_NODE = {
+    'mega1': 260,   // Ground Tank — sesuaikan tinggi fisik
+    'mega2': 230,   // Toren Lt 5 — sesuaikan
+    'mega3': 145,   // Toren Supply Coating — 145 cm (sinkron TANK_HEIGHT_CM di firmware DevKit)
+    'mega4': 100,   // Toren Softener — 100 cm
+    'mega5': 120,   // Toren RO — sesuaikan
+    'mega6': 120,   // Toren DMIN — sesuaikan
+    'dk1': 100,      // Toren Toilet — sesuaikan
+};
+
+function getTankMax(nodeId){
+    return TANK_MAX_PER_NODE[nodeId] || 100;
+}
+
+// [V13_16] Master list error untuk dashboard (bahasa ramah teknisi)
+const ERROR_REFERENCE = {
+    'RADAR_STUCK_OFF': {kat:'RADAR', icon:'🔴', judul:'RADAR TOREN LT.5 MACET (TIDAK MENYALAKAN POMPA)', desc:'Toren Lt.5 rendah, tidak ada pompa jalan > 10 menit. Backup mengambil alih.', saran:'Periksa/ganti radar. Setelah normal, sistem otomatis kembali ke radar.'},
+    'RADAR_STUCK_ON': {kat:'RADAR', icon:'🔴', judul:'RADAR TOREN LT.5 MACET (POMPA TIDAK BERHENTI)', desc:'Toren penuh tetapi pompa tetap jalan > 60 detik. Jalur radar diputus relay seri.', saran:'Periksa/ganti radar. Setelah normal, sistem otomatis kembali ke radar.'},
+    'PUMP_A_PERMANENT_FAIL': {kat:'POMPA', icon:'🔴', judul:'BACKUP: POMPA A TIDAK MENGALIR', desc:'Pompa A tidak mengalir saat backup aktif.', saran:'Cek pompa A, valve, flow switch A.'},
+    'PUMP_B_PERMANENT_FAIL': {kat:'POMPA', icon:'🔴', judul:'BACKUP: POMPA B TIDAK MENGALIR', desc:'Pompa B tidak mengalir saat backup aktif.', saran:'Cek pompa B, valve, flow switch B.'},
+    'BOTH_PUMPS_FAIL': {kat:'POMPA', icon:'🔴', judul:'BACKUP GAGAL: KEDUA POMPA TIDAK MENGALIR', desc:'Radar bermasalah dan kedua pompa tidak mengalir. Kontrol kembali ke radar; backup coba lagi tiap 15 menit.', saran:'SEGERA cek radar, pompa A/B, valve, dan suplai ground tank.'},
+    'PUMP_COLLISION': {kat:'POMPA', icon:'🔴', judul:'POMPA A DAN B JALAN BERSAMAAN', desc:'Flow A dan B aktif bersamaan.', saran:'Cek relay (mungkin lengket) dan wiring A/B.'},
+    'FLOW_SWITCH_A_SUSPECT': {kat:'SENSOR', icon:'🟡', judul:'FLOW SWITCH A DICURIGAI', desc:'Relay A tertutup tapi flow A tidak terbaca > 60 detik.', saran:'Cek flow switch A dan pompa A.'},
+    'FLOW_SWITCH_B_SUSPECT': {kat:'SENSOR', icon:'🟡', judul:'FLOW SWITCH B DICURIGAI', desc:'Relay B tertutup tapi flow B tidak terbaca > 60 detik.', saran:'Cek flow switch B dan pompa B.'},
+    'SENSOR1 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 1 RUSAK', desc:'Sensor ultrasonic 1 tidak respon 3× berturut-turut.', saran:'Cek kabel & jarak objek sensor ultrasonic 1.'},
+    'SENSOR2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 2 RUSAK', desc:'Sensor ultrasonic 2 tidak respon 3× berturut-turut.', saran:'Cek kabel & jarak objek sensor ultrasonic 2.'},
+    'SENSOR1&2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR 1 & 2 RUSAK', desc:'Kedua sensor ultrasonic tidak respon.', saran:'Cek kabel kedua sensor & koneksi ke board.'},
+    'BOTH SENSOR FAIL': {kat:'SENSOR', icon:'🔴', judul:'SENSOR MATI', desc:'Kedua sensor ultrasonic gagal baca.', saran:'Cek kabel & power sensor, restart jika perlu.'},
+    'T2 SENSOR1 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2-1 RUSAK', desc:'Sensor Toren-2 (1) tidak respon.', saran:'Cek kabel & jarak objek sensor T2-1.'},
+    'T2 SENSOR2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2-2 RUSAK', desc:'Sensor Toren-2 (2) tidak respon.', saran:'Cek kabel & jarak objek sensor T2-2.'},
+    'T2 SENSOR1&2 ERR': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2 1 & 2 RUSAK', desc:'Kedua sensor Toren-2 tidak respon.', saran:'Cek kabel kedua sensor T2.'},
+    'T2 BOTH SENSOR FAIL': {kat:'SENSOR', icon:'🔴', judul:'SENSOR T2 MATI', desc:'Kedua sensor Toren-2 gagal baca.', saran:'Cek kabel kedua sensor T2.'},
+    'TR_LAB_A PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA A GAGAL TOTAL', desc:'Flow A tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa A, valve, dan flow switch A.'},
+    'TR_LAB_B PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA B GAGAL TOTAL', desc:'Flow B tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa B, valve, dan flow switch B.'},
+    'SOFT_A PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER A GAGAL TOTAL', desc:'Flow A tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa A, valve, dan flow switch A.'},
+    'SOFT_B PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER B GAGAL TOTAL', desc:'Flow B tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa B, valve, dan flow switch B.'},
+    'SOFT_C PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER C GAGAL TOTAL', desc:'Flow C tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa C, valve, dan flow switch C.'},
+    'SOFT_D PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'POMPA SOFTENER D GAGAL TOTAL', desc:'Flow D tidak deteksi air 20 detik, retry 3× habis.', saran:'Cek fisik pompa D, valve, dan flow switch D.'},
+    'LEVEL KRITIS': {kat:'LEVEL', icon:'🟡', judul:'AIR KRITIS', desc:'Level air mendekati ambang kritis.', saran:'Cek Ground Tank & pompa transfer utama.'},
+    'GL2 LOW CRITICAL': {kat:'LEVEL', icon:'🟡', judul:'TOREN-2 AIR KRITIS', desc:'Level Toren-2 di bawah 50 cm (ambang kritis).', saran:'Cek suplai ke Toren-2 & valve inlet.'},
+    'EXT_LOCKOUT': {kat:'POMPA', icon:'🟡', judul:'CUTOFF AKTIF', desc:'Pompa output dikunci karena cutoff volume dari Ext Flow LT4.', saran:'Tekan tombol EXT_RESET fisik di LT4, atau via dashboard.'},
+    'OVERHEAT ESP32': {kat:'PANEL', icon:'🔴', judul:'PANEL PANAS', desc:'Suhu chip ESP32 melewati ambang aman.', saran:'Cek kipas panel & ventilasi box panel.'},
+    'OVERHEAT ESP32-C3': {kat:'PANEL', icon:'🔴', judul:'PANEL PANAS', desc:'Suhu chip ESP32-C3 melewati ambang aman.', saran:'Cek kipas panel & ventilasi box panel.'}
+};
+Object.assign(ERROR_REFERENCE, {
+  'FLOW_A ERR': {kat:'POMPA', icon:'🔴', judul:'FLOW A GAGAL', desc:'Flow switch A tidak mendeteksi aliran.', saran:'Cek flow switch A dan pompa A.'},
+  'FLOW_B ERR': {kat:'POMPA', icon:'🔴', judul:'FLOW B GAGAL', desc:'Flow switch B tidak mendeteksi aliran.', saran:'Cek flow switch B dan pompa B.'},
+  'FLOW_C ERR': {kat:'POMPA', icon:'🔴', judul:'FLOW C GAGAL (Satelite)', desc:'Pompa Satelite tidak mengalir.', saran:'Cek pompa Satelite dan flow switch C.'},
+  'TRANSFER_A PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'TRANSFER A GAGAL TOTAL', desc:'Pompa A gagal setelah retry habis.', saran:'Cek fisik pompa A, valve, dan flow switch A.'},
+  'TRANSFER_B PERMANENT FAIL': {kat:'POMPA', icon:'🔴', judul:'TRANSFER B GAGAL TOTAL', desc:'Pompa B gagal setelah retry habis.', saran:'Cek fisik pompa B, valve, dan flow switch B.'}
+});
+
+function parseMegaErrors(raw){
+  if(!raw) return [];
+  let s = ' ' + raw + ' ';
+  const found = [];
+  Object.keys(ERROR_REFERENCE).sort((a,b)=>b.length-a.length).forEach(k=>{
+    const re = new RegExp('(?<![A-Z0-9_&])' + k + '(?![A-Z0-9_&])');
+    if(re.test(s)){ found.push(k); s = s.replace(re,' '); }
+  });
+  return found;
+}
+
+function errorBlockHTML(errorList, node){
+  const katColors = {SENSOR:'#f44', POMPA:'#f44', LEVEL:'#fa0', PANEL:'#f44', SISTEM:'#fa0', RADAR:'#f44'};
+  if(!errorList.length) return `<div class="error-box no-error" style="margin-top:10px;"><span>✅ Tidak ada error</span></div>`;
+  return `
+  <div style="margin-top:10px;padding:10px 12px;background:rgba(230,35,26,0.08);border:1px solid rgba(230,35,26,0.4);border-radius:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="color:#f44;font-weight:700;font-size:.85em;">⚠️ ${errorList.length} ERROR AKTIF</span>
+      <div style="display:flex; gap:5px;">
+    <button class="reset-btn" onclick="resetNode('${node.location}')">🔄 Soft Reset</button>
+    <button class="reset-btn" style="background:#e94560;" onclick="hardResetNode('${node.location}')">⚡ Hard Reset</button>
+</div>
+    </div>
+    ${errorList.map(raw=>{
+      const e = ERROR_REFERENCE[raw] || {icon:'🔴',kat:'SISTEM',judul:raw,desc:'Error terdeteksi.',saran:'Hubungi tim IT.'};
+      const c = katColors[e.kat] || '#fa0';
+      return `<div style="margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,0.25);border-left:3px solid ${c};border-radius:6px;">
+        <div style="font-size:.8em;font-weight:700;color:#fff;">${e.icon} ${e.judul} <span style="font-size:.85em;color:#8899aa;font-weight:400;">[${e.kat}]</span></div>
+        <div style="font-size:.72em;color:#ccc;margin-top:3px;">${e.desc}</div>
+        <div style="font-size:.72em;color:#0af;margin-top:3px;">→ ${e.saran}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function showToast(msg,err=false){const c=document.getElementById('toastContainer');const t=document.createElement('div');t.className='toast';t.style.background=err?'#e94560':'#00d4ff';t.innerHTML=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+function initChart(){const ctx=document.getElementById('comparisonChart').getContext('2d');comparisonChart=new Chart(ctx,{type:'line',data:{labels:[],datasets:CHART_LIST.map((n,i)=>({label:NODE_NAMES[n],data:[],borderColor:['#00d4ff','#e94560','#a78bfa','#f97316','#ffaa00','#00ff88','#ff66ff'][i],backgroundColor:'rgba(255,255,255,0.05)',borderWidth:2,fill:false,tension:0.2,spanGaps:false,pointRadius:2,pointHoverRadius:4}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'white'}}},scales:{y:{title:{display:true,text:'Level (cm)',color:'white'},grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'white'},min:0,suggestedMax:200},x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'white',maxRotation:45,autoSkip:true,maxTicksLimit:13}}}}});}
+
+function subCtrlInfo(node){const m=node.sub_ctrl||'';const map={RADAR:{txt:'RADAR',short:'radar',color:'#0f8',desc:'dikontrol radar'},BACKUP:{txt:'BACKUP',short:'backup',color:'#fa0',desc:'backup Mega aktif'},CUT:{txt:'RADAR DIPUTUS',short:'diputus',color:'#f44',desc:'radar macet ON, diputus Mega'},FAIL:{txt:'BACKUP GAGAL',short:'gagal',color:'#f44',desc:'pompa C tidak mengalir'},MANUAL:{txt:'MANUAL',short:'manual',color:'#0af',desc:'kontrol manual Mega'}};return map[m]||null;}
+function subCtrlLine(node){const ci=subCtrlInfo(node);if(!ci)return '';return '<div class="status"><span style="color:#8899aa;">Kontrol Pompa C:</span> <strong style="color:'+ci.color+';">'+ci.txt+'</strong> <span style="color:#8899aa;font-size:0.8em;">['+ci.desc+']</span>'+(node.sub_radar_fault?' <span style="color:#f44;font-size:0.8em;">⚠ alarm radar C aktif</span>':'')+'</div>';}
+function tileBox(label,bigHtml,capHtml,tone,bigSize){
+    const T={on:['rgba(0,255,136,0.35)','rgba(0,255,136,0.06)','#00ff88'],off:['rgba(0,170,255,0.25)','rgba(0,170,255,0.06)','#8899aa'],warn:['rgba(255,170,0,0.4)','rgba(255,170,0,0.08)','#ffaa00'],err:['rgba(255,68,68,0.45)','rgba(255,68,68,0.08)','#ff4444']}[tone]||['rgba(0,170,255,0.25)','rgba(0,170,255,0.06)','#8899aa'];
+    return '<div style="flex:1;min-width:0;padding:6px 8px;background:'+T[1]+';border:1px solid '+T[0]+';border-radius:8px;">'
+        +'<div style="font-size:0.6em;color:#8899aa;">'+label+'</div>'
+        +'<div style="font-size:'+(bigSize||'0.95em')+';line-height:1.3;font-weight:800;letter-spacing:0.5px;color:'+T[2]+';'+(tone==='on'?'text-shadow:0 0 8px rgba(0,255,136,.45);':'')+'">'+bigHtml+'</div>'
+        +'<div style="font-size:0.55em;color:#8899aa;">'+capHtml+'</div></div>';
+}
+function flowOkHtml(flow){return 'Flow '+(flow?'<b style="color:#00ff88;text-shadow:0 0 8px rgba(0,255,136,.6);">OK</b>':'-');}
+function pumpTile(label,st,capHtml,words){
+    const on=st.cls==='on';
+    const isErr=st.cls==='error';
+    const hard=isErr&&/ERROR/.test(st.text);
+    const w=words||{};
+    const big=on?(w.on||'RUN'):(st.cls==='off'?(w.off||'STANDBY'):st.text.split(' ').slice(1).join(' '));
+    return tileBox(label,big,capHtml,on?'on':(hard?'err':(isErr?'warn':'off')));
+}
+function flowTile(label,lpm,capHtml,tone){
+    const v=Number(lpm||0);
+    return tileBox(label,v.toFixed(1)+' <span style="font-size:0.55em;color:#8899aa;">L/mnt</span>',capHtml,tone||(v>0?'on':'off'),'1.3em');
+}
+function tileRow(tiles){return '<div style="display:flex;gap:6px;margin:8px 0 4px 0;">'+tiles.join('')+'</div>';}
+function pumpTilesGround(node,ci,sub,tra,trb){
+    const ctl=node.override_state||'';
+    const eff=(st,flow)=>(ctl&&flow&&st.cls==='off')?{cls:'on',text:'ON'}:st;
+    const abCtl=(own)=>{
+        if(!ctl)return null;
+        if(ctl==='TRY_'+own||ctl===own+'_RUN')return {txt:'BACKUP',color:'#fa0'};
+        if(ctl==='FORCE_OFF')return {txt:'RADAR DIPUTUS',color:'#f44'};
+        if(ctl==='FAIL_ALARM')return {txt:'BACKUP GAGAL',color:'#f44'};
+        return {txt:'RADAR',color:'#0f8'};
+    };
+    const cap=(c,flow)=>(c?'<b style="color:'+c.color+';">'+c.txt+'</b> | ':'')+flowOkHtml(flow);
+    return tileRow([
+        pumpTile('💧 Satelite (C)',sub,cap(ci,node.flow_c)),
+        pumpTile('🔄 Transfer A',eff(tra,node.flow_a),cap(abCtl('A'),node.flow_a)),
+        pumpTile('🔄 Transfer B',eff(trb,node.flow_b),cap(abCtl('B'),node.flow_b))
+    ])
+    +'<div style="font-size:0.6em;color:#8899aa;margin-bottom:4px;">Retry A/B: '+(node.retry_a||0)+'/'+(node.retry_b||0)+'</div>';
+}
+function getPumpState(pump,isPermanentError,flowState){if(isPermanentError)return{text:'❌ ERROR',cls:'error'};if(flowState==='COOL')return{text:'🟡 COOLDOWN',cls:'error'};if(flowState==='TEST')return{text:'🔵 TESTING',cls:'error'};if(pump)return{text:'🟢 ON',cls:'on'};return{text:'⚪ OFF',cls:'off'};}
+function getFlowStateText(s){if(s==='NORM')return'NORMAL';if(s==='COOL')return'COOLDOWN';if(s==='TEST')return'TESTING';return s;}
+function getTankColor(l, maxCm){
+    const max = maxCm || 100;
+    const p = (l / max) * 100;
+    if(p<20)return'danger';
+    if(p<40)return'warning';
+    if(p>90)return'full';
+    return '';
+}
+
+function wifiBadge(connected, rssi){
+  if(!connected || rssi===undefined || rssi===null) return '';
+  let cls;
+  if(rssi <= -80) cls='wifi-bad';
+  else if(rssi <= -70) cls='wifi-warn';
+  else cls='wifi-good';
+  return `<span class="wifi-badge ${cls}">📶 ${rssi} dBm</span>`;
+}
+
+// ============================================================
+//  [V13_11] Helper bersama: render kotak suhu chip ESP32-C3 + kipas +
+//  alarm + tombol ACK + tombol mode. Dipakai oleh mega1 (generateCard)
+//  DAN mega2 (generateCardTorenLt5). Parameter nodeKey dipakai untuk
+//  dispatch tombol ke endpoint yang benar ('mega1' atau 'mega2').
+// ============================================================
+
+function esp32FanBlock(node, nodeKey){
+    const CHIP_TYPE_BY_NODE = {
+        'mega1': 'ESP32-C3',
+        'mega2': 'ESP32',
+        'mega3': 'ESP32',
+        'mega4': 'ESP32-S3',
+        'mega5': 'ESP32',
+        'mega6': 'ESP32-S3',
+        'dk1': 'ESP32',
+        'ext_flow': 'ESP32',
+    };
+    const chipType = CHIP_TYPE_BY_NODE[nodeKey] || 'ESP32';
+    const tempLabel = (nodeKey === 'mega2') ? 'Suhu DevKit (DS18B20)' : (nodeKey === 'mega3' ? (node.temp_source === 'DS18B20' ? 'Suhu Panel (DS18B20)' : 'Chip ' + chipType + ' (DS18B20 tidak terbaca)') : ('Chip ' + chipType));
+    const alarm = !!node.esp32_temp_alarm;
+    const alarmAck = !!node.esp32_temp_alarm_ack;
+    let bg = 'rgba(0,212,255,0.04)';
+    let borderColor = node.esp32_temp_ok ? (node.esp32_fan_on ? 'rgba(0,255,136,0.3)' : 'rgba(0,212,255,0.2)') : 'rgba(255,68,68,0.4)';
+    let anim = '';
+    let tempColor = '#0af';
+    if (!node.esp32_temp_ok) { tempColor = '#f44'; }
+    else if (alarm && !alarmAck) { tempColor = '#f44'; bg = 'rgba(255,68,68,0.15)'; borderColor = '#f44'; anim = 'animation: fatalBlink 0.8s infinite;'; }
+    else if (alarm && alarmAck) { tempColor = '#fa0'; bg = 'rgba(255,170,0,0.12)'; borderColor = '#fa0'; }
+    else if ((node.esp32_temp||0) >= (node.esp32_fan_threshold||55)) { tempColor = '#fa0'; }
+    // [V13_25] Tombol ACK & tombol AUTO/ON/OFF DIHAPUS dari dashboard.
+    // Kontrol kipas hanya di halaman Settings (/settings).
+    return `
+<div style="font-size:0.75em;margin-top:6px;padding:6px 8px;border-radius:8px;background:${bg};border:1px solid ${borderColor};${anim}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span>🖥️ ${tempLabel}:
+            <strong style="color:${tempColor};">
+                ${node.esp32_temp_ok?(node.esp32_temp||0).toFixed(1)+'°C':'SENSOR ERR'}
+            </strong>
+            <span style="color:#8899aa;">(thr ${(node.esp32_fan_threshold||55).toFixed(0)}°C, alarm ${(node.esp32_temp_alarm_th||60).toFixed(0)}°C)</span>
+        </span>
+        <span>🌀 Kipas:
+            <strong style="color:${node.esp32_fan_on?'#0f8':'#8899aa'};">${node.esp32_fan_on?'ON':'OFF'}</strong>
+            <span style="color:#8899aa;font-size:0.9em;">[${node.esp32_fan_mode||'AUTO'}]</span>
+        </span>
+    </div>
+    ${alarm && !alarmAck ? `
+    <div style="margin-top:4px;padding:4px 6px;background:rgba(255,68,68,0.25);border-radius:4px;color:#fff;font-weight:700;font-size:0.95em;">
+        <div style="text-align:center;">🚨 OVERHEAT! Cek kipas panel ${chipType}!</div>
+        <div style="text-align:center;font-size:0.8em;color:#fdd;margin-top:2px;">ACK alarm via halaman Settings</div>
+    </div>` : ''}
+    ${alarm && alarmAck ? `
+    <div style="margin-top:4px;padding:4px 6px;background:rgba(255,170,0,0.2);border-radius:4px;color:#fa0;font-weight:700;font-size:0.9em;text-align:center;">
+        ⏳ Alarm di-ACK - menunggu suhu turun ke ${((node.esp32_temp_alarm_th||60) - 2).toFixed(0)}°C
+    </div>` : ''}
+</div>`;
+}
+
+
+function generateCard(id,node,name,extNode){
+    const isOnline=node.connected;
+    const gl=node.gl||0;
+    const maxCm = getTankMax(id);
+    const percent = Math.min(100, (gl / maxCm) * 100);
+    const tankColor = getTankColor(gl, maxCm);
+    const hasError = node.error_active || node.error_flow_c ||
+                     node.perm_a || node.perm_b || node.both_fail ||
+                     node.error_sensor1 || node.error_sensor2;
+    let errorMessages = [];
+    if (node.error_sensor1) errorMessages.push('Sensor1 ERR');
+    if (node.error_sensor2) errorMessages.push('Sensor2 ERR');
+    if (node.error_flow_c) errorMessages.push('Flow C ERR (Satelite)');
+    if (node.perm_a) errorMessages.push('Transfer A PERMANENT FAIL');
+    if (node.perm_b) errorMessages.push('Transfer B PERMANENT FAIL');
+    if (node.both_fail) errorMessages.push('Both Sensors FAIL');
+    const hasRealError = errorMessages.length > 0 || node.error_active;
+    // [V13_19] Kode failover Mega 1 -> teks singkat yang mudah dipahami operator
+    const FAILOVER_SHORT = {
+        'RADAR_STUCK_OFF':'RADAR LT.5 MACET (pompa tidak nyala) - BACKUP AKTIF',
+        'RADAR_STUCK_ON':'RADAR LT.5 MACET (pompa tidak mati) - RADAR DIPUTUS',
+        'PUMP_A_PERMANENT_FAIL':'Backup: pompa A tidak mengalir',
+        'PUMP_B_PERMANENT_FAIL':'Backup: pompa B tidak mengalir',
+        'BOTH_PUMPS_FAIL':'BACKUP GAGAL: kedua pompa tidak mengalir',
+        'PUMP_COLLISION':'Pompa A & B jalan bersamaan',
+        'FLOW_SWITCH_A_SUSPECT':'Flow switch A dicurigai',
+        'FLOW_SWITCH_B_SUSPECT':'Flow switch B dicurigai'
+    };
+    const rawErr = errorMessages.length > 0 ? errorMessages.join(', ') : (node.error_messages || 'Error');
+    let errorText = rawErr.replace(/[A-Z][A-Z_]{8,}/g, m => FAILOVER_SHORT[m] || m);
+    if (node.override_state && node.override_state !== 'NORMAL') {
+        errorText += ' [backup: ' + node.override_state + (node.active_pump && node.active_pump !== 'NONE' ? ' pompa ' + node.active_pump : '') + ']';
+    }
+    const isFatal = (gl < (node.low_level||70)) || node.error_flow_c ||
+                     (node.perm_a && node.perm_b) ||
+                     (node.error_sensor1 && node.error_sensor2);
+    const subError = node.error_flow_c || node.error_sensor1 || node.error_sensor2;
+    const ci=subCtrlInfo(node);
+    const sub=getPumpState((node.pump_sub||(ci&&node.flow_c))?1:0, subError, null);
+    if(ci&&sub.cls==='on'){sub.text='🟢 ON ('+ci.short+')';}
+    const tra = node.relay_paralel_a_closed
+    ? {text:'🟢 ON (backup)', cls:'on'}
+    : getPumpState(node.pump_tr_a, node.perm_a, node.state_a);
+    const trb = node.relay_paralel_b_closed
+    ? {text:'🟢 ON (backup)', cls:'on'}
+    : getPumpState(node.pump_tr_b, node.perm_b, node.state_b);
+    const torenText=node.toren_kosong?'🔴 KOSONG (butuh air)':'🟢 FULL';
+    const torenClass=node.toren_kosong?'toren-empty':'toren-full';
+    return `
+    <div class="card ${!isOnline?'offline-card':(isFatal?'fatal-blink':'')}">
+        <div class="card-title"><span>🏢 ${name}${chipBadgeHTML(id)}</span><span><span class="status-dot ${isOnline?'online':'offline'}"></span>${isOnline?'ONLINE':'OFFLINE'}${wifiBadge(isOnline,node.wifi_rssi)}</span></div>
+        <div class="tank-container">
+            <div class="tank"><div class="tank-label">${node.type==='ground'?'GROUND TANK':''}</div><div class="tank-water ${tankColor}" style="height:${percent}%;"></div></div>
+            <div class="tank-info">
+                <div class="level">${gl.toFixed(0)} <span style="font-size:0.4em;color:#8899aa;">cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Sensor Aktif</span> : <span style="color:#0af;font-weight:700;">US ${node.sensor_active||'-'}</span></div>
+            </div>
+        </div>
+        <div class="tank-extra">
+                <div class="status"><span style="color:#8899aa;">Threshold</span> : <span style="color:#0f8;">HIGH ${node.high_level||200}cm</span> <span style="color:#fa0;">LOW ${node.low_level||70}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ambang Kritis</span> : <span style="color:#f44;font-weight:700;">${node.safe_level||50}cm</span> <span style="color:#8899aa;">(level air)</span></div>
+                <div class="status"><span style="color:#8899aa;">Toren:</span><span class="${torenClass}">${torenText}</span></div>
+                ${id==='mega1' ? (() => {
+                    // [V13_19] Info backup radar Toren Lt.5 (firmware Mega 1 v22.x)
+                    if (!node.fw_version) {
+                        return '<div class="status" style="color:#8899aa;font-size:0.85em;">Toren Lt.5: <span style="color:#fa0;">firmware Mega 1 belum v22 (tidak ada data backup)</span></div>';
+                    }
+                    const lt5ok = !!node.toren_lt5_valid;
+                    const lt5Txt = lt5ok ? Number(node.toren_lt5_level||0).toFixed(1)+' cm' : '<span style="color:#fa0;">tidak ada data</span>';
+                    const st = node.override_state || 'NORMAL';
+                    const stNormal = (st === 'NORMAL');
+                    const stColor = stNormal ? '#0f8' : ((st === 'FAIL_PASS') ? '#fa0' : '#f44');
+                    const stLabel = stNormal ? 'NORMAL (Control by Radar)' : st + (node.active_pump && node.active_pump !== 'NONE' ? ' - pompa ' + node.active_pump : '');
+                    return '<div class="status"><span style="color:#8899aa;">Toren Lt.5 (backup):</span> <strong style="color:#0af;">'+lt5Txt+'</strong></div>'
+                         + '<div class="status"><span style="color:#8899aa;">Kontrol Pompa A/B:</span> <strong style="color:'+stColor+';">'+stLabel+'</strong>'
+                         + ' <span style="color:#8899aa;font-size:0.8em;">[radar '+(node.relay_seri_open?'DIPUTUS':'tersambung')+']</span></div>'
+                         + subCtrlLine(node);
+                })() : ''}
+        </div>
+        ${pumpTilesGround(node,ci,sub,tra,trb)}
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🎮 Mode: <strong>${node.mode||'AUTO'}</strong></span>
+        </div>
+        ${node.type==='ground' ? `
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🌡️ Panel Mega: <strong style="color:${(node.box_temp||0)>=(node.fan_threshold||35)?'#f44':'#0af'};">${(node.box_temp||0).toFixed(1)}°C</strong> <span style="color:#8899aa;">(batas ${node.fan_threshold||35}°C)</span></span>
+            <span>🌀 Kipas Mega: <strong style="color:${node.fan_on?'#0f8':'#8899aa'};">${node.fan_on?'ON':'OFF'}</strong></span>
+        </div>
+        ${esp32FanBlock(node, 'mega1')}` : ''}
+${errorBlockHTML(parseMegaErrors(node.error_messages), node)}
+        <div style="margin-top:8px;text-align:right;">
+            <button class="reset-btn" style="background:#00d4ff;" onclick="downloadLog('${node.location}')">📥 Download Log</button>
+        </div>
+    </div>`;
+}
+
+// ============================================================
+//  [V13_11] generateCardTorenLt5 - sekarang render kotak suhu chip
+//  ESP32-C3 (esp32_temp) + kipas panel ESP32-C3 + alarm overheat + ACK
+//  + tombol mode AUTO/ON/OFF. Persis seperti mega1 punya.
+//  Suhu panel Mega (box_temp/fan_on dari DS3231) juga ditampilkan.
+// ============================================================
+function generateCardTorenLt5(id,node,name){
+    const isOnline=node.connected;
+    const gl=node.gl||0;
+    const maxCm = getTankMax(id);
+    const percent = Math.min(100, (gl / maxCm) * 100);
+    const tankColor = getTankColor(gl, maxCm);
+
+    // [V13_16] Bangun list error dengan kode internal (untuk lookup ERROR_REFERENCE)
+    let errorList = [];
+    if (node.error_sensor1) errorList.push('SENSOR1 ERR');
+    if (node.error_sensor2) errorList.push('SENSOR2 ERR');
+    if (node.perm_tr_lab_a) errorList.push('TR_LAB_A PERMANENT FAIL');
+    if (node.perm_tr_lab_b) errorList.push('TR_LAB_B PERMANENT FAIL');
+    if (node.both_fail) errorList.push('BOTH SENSOR FAIL');
+    if (node.gl > 0 && node.gl <= (node.safe_level || 20)) errorList.push('LEVEL KRITIS');
+
+    const hasRealError = errorList.length > 0 || node.error_active;
+
+    const trA=getPumpState(node.pump_tr_lab_a, node.perm_tr_lab_a, node.state_tr_lab_a);
+    const trB=getPumpState(node.pump_tr_lab_b, node.perm_tr_lab_b, node.state_tr_lab_b);
+
+    const groundText=(node.ground_level!==undefined && node.ground_level>=0)?node.ground_level.toFixed(0)+' cm':'--';
+
+    return `
+    <div class="card ${!isOnline?'offline-card':''}">
+        <div class="card-title"><span>🏢 ${name}${chipBadgeHTML(id)}</span><span><span class="status-dot ${isOnline?'online':'offline'}"></span>${isOnline?'ONLINE':'OFFLINE'}${wifiBadge(isOnline,node.wifi_rssi)}</span></div>
+        <div class="tank-container">
+            <div class="tank"><div class="tank-label"></div><div class="tank-water ${tankColor}" style="height:${percent}%;"></div></div>
+            <div class="tank-info">
+                <div class="level">${gl.toFixed(0)} <span style="font-size:0.4em;color:#8899aa;">cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Sensor Aktif</span> : <span style="color:#0af;font-weight:700;">US ${node.sensor_active||'-'}</span></div>
+            </div>
+        </div>
+        <div class="tank-extra">
+                <div class="status"><span style="color:#8899aa;">Threshold</span> : <span style="color:#fa0;">LOW ${node.low_level||30}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ambang Kritis</span> : <span style="color:#f44;font-weight:700;">${node.safe_level||20}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ground Tank:</span><span style="color:#0af;"> ${groundText}</span></div>
+        </div>
+        ${tileRow([
+            pumpTile('🔄 TR Lab A',trA,(getFlowStateText(node.state_tr_lab_a)||'-')+' | '+flowOkHtml(node.flow_tr_lab_a)),
+            pumpTile('🔄 TR Lab B',trB,(getFlowStateText(node.state_tr_lab_b)||'-')+' | '+flowOkHtml(node.flow_tr_lab_b))
+        ])}
+        <div class="flow-row">
+            <span style="color:#8899aa;font-size:0.7em;">Flow:</span>
+            <span><span class="flow-dot ${(node.flow_tr_lab_a||node.flow_tr_lab_b)?'on':'off'}"></span> <strong style="color:${(node.flow_lpm||0)>0?'#0f8':'#8899aa'};">${(node.flow_lpm||0).toFixed(1)} L/mnt</strong></span>
+            <span style="color:#8899aa;font-size:0.7em;">Retry: ${node.retry_tr_lab_a||0}/${node.retry_tr_lab_b||0}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>📊 Hari ini: <strong style="color:#00d4ff;">${(node.volume_today_l||0).toFixed(0)} L</strong></span>
+            <span>Rata-rata/hari${node.volume_avg_days?' ('+node.volume_avg_days+' hr)':''}: <strong style="color:#00d4ff;">${node.volume_avg_daily_l!=null?node.volume_avg_daily_l.toFixed(0)+' L':'--'}</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🎮 Mode: <strong>${node.mode||'AUTO'}</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🌡️ Panel Mega: <strong style="color:${(node.box_temp||0)>=(node.fan_threshold||35)?'#f44':'#0af'};">${(node.box_temp||0).toFixed(1)}°C</strong> <span style="color:#8899aa;">(batas ${node.fan_threshold||35}°C)</span></span>
+            <span>🌀 Kipas Mega: <strong style="color:${node.fan_on?'#0f8':'#8899aa'};">${node.fan_on?'ON':'OFF'}</strong></span>
+        </div>
+        ${esp32FanBlock(node, 'mega2')}
+        ${hasRealError ? `
+        <div style="margin-top:10px;padding:10px 12px;background:rgba(230,35,26,0.08);border:1px solid rgba(230,35,26,0.4);border-radius:10px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="color:#f44;font-weight:700;font-size:.85em;">⚠️ ${errorList.length} ERROR AKTIF</span>
+                <div style="display:flex; gap:5px;">
+                    <button class="reset-btn" onclick="resetNode('${node.location}')">🔄 Soft Reset</button>
+                    <button class="reset-btn" style="background:#e94560;" onclick="hardResetNode('${node.location}')">⚡ Hard Reset</button>
+                </div>
+            </div>
+            ${errorList.map(raw => {
+                const e = (typeof ERROR_REFERENCE !== 'undefined' && ERROR_REFERENCE[raw]) ? ERROR_REFERENCE[raw] : {
+                    icon: '🔴', kat: 'SISTEM', judul: raw, desc: 'Error terdeteksi.', saran: 'Hubungi tim IT.'
+                };
+                const katColors = {SENSOR:'#f44', POMPA:'#f44', LEVEL:'#fa0', PANEL:'#f44', SISTEM:'#fa0'};
+                const katColor = katColors[e.kat] || '#fa0';
+                return `
+                <div style="margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,0.25);border-left:3px solid ${katColor};border-radius:6px;">
+                    <div style="font-size:.8em;font-weight:700;color:#fff;">${e.icon} ${e.judul} <span style="font-size:.85em;color:#8899aa;font-weight:400;">[${e.kat}]</span></div>
+                    <div style="font-size:.72em;color:#ccc;margin-top:3px;">${e.desc}</div>
+                    <div style="font-size:.72em;color:#0af;margin-top:3px;">→ ${e.saran}</div>
+                </div>`;
+            }).join('')}
+        </div>
+        ` : `
+        <div class="error-box no-error" style="margin-top:10px;">
+            <span>✅ Tidak ada error</span>
+        </div>
+        `}
+        <div style="margin-top:8px;text-align:right;">
+            <button class="reset-btn" style="background:#00d4ff;" onclick="downloadLog('${node.location}')">📥 Download Log</button>
+        </div>
+    </div>`;
+}
+
+function flowmeterBlockDmin(node){
+    const fmt=(v,d)=>Number(v||0).toFixed(d);
+    const side=(label,lpm,today,avg)=>`<div style="flex:1;padding:6px 8px;background:rgba(0,170,255,0.06);border:1px solid rgba(0,170,255,0.25);border-radius:8px;">
+        <div style="font-size:0.6em;color:#8899aa;">${label}</div>
+        <div style="font-size:1.9em;line-height:1.15;font-weight:800;color:${(lpm||0)>0?'#00ff88':'#8899aa'};${(lpm||0)>0?'text-shadow:0 0 10px rgba(0,255,136,.45);':''}">${fmt(lpm,1)} <span style="font-size:0.55em;color:#8899aa;">L/mnt</span></div>
+        <div style="font-size:0.55em;color:#8899aa;">Hari ini <b style="color:#cde;">${fmt(today,0)} L</b> | Rata2 <b style="color:#cde;">${avg!=null?fmt(avg,0)+' L':'--'}</b></div></div>`;
+    return `<div style="display:flex;gap:8px;margin:8px 0 4px 0;">${side('💧 Flowmeter Input (A/B)',node.flow_in_lpm,node.vol_in_today_l,node.vol_in_avg_daily_l)}${side('🏭 Flowmeter Output (C/D)',node.flow_out_lpm,node.vol_out_today_l,node.vol_out_avg_daily_l)}</div>`;
+}
+function generateCardSoftener(id,node,name,extNode){
+    const isOnline=node.connected;
+    const gl=node.gl||0;
+const maxCm = getTankMax(id);
+const percent = Math.min(100, (gl / maxCm) * 100);
+const tankColor = getTankColor(gl, maxCm);
+
+// [V13_16 Softener] Bangun errorList dari field node (gaya Mega 2)
+let errorList = [];
+if (node.error_sensor1) errorList.push('SENSOR1 ERR');
+if (node.error_sensor2) errorList.push('SENSOR2 ERR');
+if (node.perm_soft_a) errorList.push('SOFT_A PERMANENT FAIL');
+if (node.perm_soft_b) errorList.push('SOFT_B PERMANENT FAIL');
+if (node.perm_soft_c) errorList.push('SOFT_C PERMANENT FAIL');
+if (node.perm_soft_d) errorList.push('SOFT_D PERMANENT FAIL');
+if (node.both_fail) errorList.push('BOTH SENSOR FAIL');
+if (node.safety_lockout) errorList.push('LEVEL KRITIS');
+if (node.ext_lockout_active) errorList.push('EXT_LOCKOUT');
+if (node.esp32_temp_alarm) errorList.push('OVERHEAT ESP32');
+const hasRealError = errorList.length > 0 || node.error_active;
+const softA=getPumpState(node.pump_soft_a, node.perm_soft_a, node.state_soft_a);
+    const softB=getPumpState(node.pump_soft_b, node.perm_soft_b, node.state_soft_b);
+    const softC=getPumpState(node.pump_soft_c, node.perm_soft_c, node.state_soft_c);
+    const softD=getPumpState(node.pump_soft_d, node.perm_soft_d, node.state_soft_d);
+    return `
+    <div class="card ${!isOnline?'offline-card':''}">
+        <div class="card-title"><span>🏢 ${name}${chipBadgeHTML(id)}</span><span><span class="status-dot ${isOnline?'online':'offline'}"></span>${isOnline?'ONLINE':'OFFLINE'}${wifiBadge(isOnline,node.wifi_rssi)}</span></div>
+        <div class="tank-container">
+            <div class="tank"><div class="tank-label"></div><div class="tank-water ${tankColor}" style="height:${percent}%;"></div></div>
+            <div class="tank-info">
+                <div class="level">${gl.toFixed(0)} <span style="font-size:0.4em;color:#8899aa;">cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Sensor Aktif</span> : <span style="color:#0af;font-weight:700;">US ${node.sensor_active||'-'}</span></div>
+            </div>
+        </div>
+        <div class="tank-extra">
+                <div class="status"><span style="color:#8899aa;">Threshold</span> : <span style="color:#0f8;">HIGH ${node.high_level||100}cm</span> <span style="color:#fa0;">LOW ${node.low_level||50}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ambang Kritis</span> : <span style="color:#f44;font-weight:700;">${node.level_safety||40}cm</span> <span style="color:#8899aa;">(level air)</span> ${node.safety_lockout?'<span class="toren-empty">🔒 LOCKOUT</span>':''}</div>
+        </div>
+        ${tileRow([
+            pumpTile('💧 Pompa A',softA,(getFlowStateText(node.state_soft_a)||'-')+' | '+flowOkHtml(node.flow_soft_a)),
+            pumpTile('💧 Pompa B',softB,(getFlowStateText(node.state_soft_b)||'-')+' | '+flowOkHtml(node.flow_soft_b))
+        ])}
+        <div style="font-size:0.65em;color:#8899aa;margin-top:6px;margin-bottom:2px;">🏭 Output ke ${id==='mega4'?'Mesin Dipping':'Proses'} ${node.dipping_demand?'<span style="color:#0f8;">● MINTA AIR</span>':'<span style="color:#556;">○ standby</span>'}</div>
+        ${tileRow([
+            pumpTile('🏭 Pompa C',softC,(getFlowStateText(node.state_soft_c)||'-')+' | '+flowOkHtml(node.flow_soft_c)),
+            pumpTile('🏭 Pompa D',softD,(getFlowStateText(node.state_soft_d)||'-')+' | '+flowOkHtml(node.flow_soft_d))
+        ])}
+        ${id==='mega6' ? flowmeterBlockDmin(node) : ''}
+        ${id==='mega6' ? '' : `
+        <div class="flow-row">
+            <span style="color:#8899aa;font-size:0.7em;">Flow:</span>
+            <span><span class="flow-dot ${node.flow_soft_a?'on':'off'}"></span> A</span>
+            <span><span class="flow-dot ${node.flow_soft_b?'on':'off'}"></span> B</span>
+            <span><span class="flow-dot ${node.flow_soft_c?'on':'off'}"></span> C</span>
+            <span><span class="flow-dot ${node.flow_soft_d?'on':'off'}"></span> D</span>
+            <span style="color:#8899aa;font-size:0.7em;">Retry: ${node.retry_soft_a||0}/${node.retry_soft_b||0}/${node.retry_soft_c||0}/${node.retry_soft_d||0}</span>
+        </div>
+        `}
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🎮 Mode: <strong>${node.mode||'AUTO'}</strong></span>
+        </div>
+                ${id==='mega6' ? generateROOutletBlock(extNode) : (id==='mega4' ? generateSoftOutletBlock(extNode) : '')}
+        ${(id==='mega4'||id==='mega6'||id==='mega5') ? esp32FanBlock(node, id) : ''}
+
+
+        ${hasRealError ? `
+<div style="margin-top:10px;padding:10px 12px;background:rgba(230,35,26,0.08);border:1px solid rgba(230,35,26,0.4);border-radius:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="color:#f44;font-weight:700;font-size:.85em;">⚠️ ${errorList.length} ERROR AKTIF</span>
+        <div style="display:flex; gap:5px;">
+            <button class="reset-btn" onclick="resetNode('${node.location}')">🔄 Reset</button>
+            ${id==='mega6' ? `<button class="reset-btn" style="background:#e94560;" onclick="hardResetNode('${node.location}')">⚡ Hard Reset</button>` : ''}
+        </div>
+    </div>
+    ${errorList.map(raw => {
+        const e = (typeof ERROR_REFERENCE !== 'undefined' && ERROR_REFERENCE[raw]) ? ERROR_REFERENCE[raw] : {
+            icon: '🔴', kat: 'SISTEM', judul: raw, desc: 'Error terdeteksi.', saran: 'Hubungi tim IT.'
+        };
+        const katColors = {SENSOR:'#f44', POMPA:'#f44', LEVEL:'#fa0', PANEL:'#f44', SISTEM:'#fa0'};
+        const katColor = katColors[e.kat] || '#fa0';
+        return `
+        <div style="margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,0.25);border-left:3px solid ${katColor};border-radius:6px;">
+            <div style="font-size:.8em;font-weight:700;color:#fff;">${e.icon} ${e.judul} <span style="font-size:.85em;color:#8899aa;font-weight:400;">[${e.kat}]</span></div>
+            <div style="font-size:.72em;color:#ccc;margin-top:3px;">${e.desc}</div>
+            <div style="font-size:.72em;color:#0af;margin-top:3px;">→ ${e.saran}</div>
+        </div>`;
+    }).join('')}
+</div>
+` : `
+<div class="error-box no-error">
+    <span>✅ Tidak ada error</span>
+</div>
+`}
+        <div style="margin-top:8px;text-align:right;">
+            <button class="reset-btn" style="background:#00d4ff;" onclick="downloadLog('${node.location}')">📥 Download Log</button>
+        </div>
+    </div>`;
+}
+
+function generateSoftOutletBlock(ext){
+    if(!ext) return '';
+    const on=ext.connected;
+    const flow=(ext.flow_soft_out||0).toFixed(1);
+    const today=(ext.volume_soft_today_l||0).toFixed(1);
+    const week=(ext.volume_soft_week_l||0).toFixed(1);
+    const thresh=(ext.threshold_soft_l||0).toFixed(0);
+    const alarm=ext.alarm_soft_active;
+    const err=ext.error_flow_soft_out || !ext.sensor_soft_ok;
+    return `
+        <div style="margin-top:8px;padding:6px 8px;border:1px solid ${alarm?'#f44':'#223'};border-radius:6px;background:${alarm?'rgba(255,68,68,0.08)':'rgba(0,212,255,0.04)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7em;color:#8899aa;margin-bottom:4px;">
+                <span>🚰 Outlet ke Proses (DevKit)</span>
+                <span><span class="status-dot ${on?'online':'offline'}"></span>${on?'ONLINE':'OFFLINE'}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75em;">
+                <span>Flow: <strong style="color:${err?'#f44':'#0f8'};">${flow} L/min</strong></span>
+                <span>Hari ini: <strong style="color:${alarm?'#f44':'#00d4ff'};">${today} L</strong></span>
+                <span>Minggu ini: <strong style="color:#00d4ff;">${week} L</strong></span>
+            </div>
+            <div style="font-size:0.65em;color:#556;margin-top:2px;">Threshold: ${thresh} L/hari</div>
+            ${alarm?'<div style="font-size:0.7em;color:#f44;margin-top:2px;font-weight:bold;">🚨 ALARM: pemakaian melewati threshold harian!</div>':''}
+            ${err?'<div style="font-size:0.65em;color:#f44;margin-top:2px;">⚠️ Sensor/flow bermasalah</div>':''}
+            ${ext.connected ? esp32FanBlock(ext, 'ext_flow') : ''}
+        </div>`;
+}
+
+function generateROOutletBlock(ext){
+    if(!ext) return '';
+    const on=ext.connected;
+    const flow=(ext.flow_ro_out||0).toFixed(1);
+    const today=(ext.volume_ro_today_l||0).toFixed(1);
+    const week=(ext.volume_ro_week_l||0).toFixed(1);
+    const thresh=(ext.threshold_ro_l||0).toFixed(0);
+    const alarm=ext.alarm_ro_active;
+    const err=ext.error_flow_ro_out || !ext.sensor_ro_ok;
+    return `
+        <div style="margin-top:8px;padding:6px 8px;border:1px solid ${alarm?'#f44':'#223'};border-radius:6px;background:${alarm?'rgba(255,68,68,0.08)':'rgba(0,212,255,0.04)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7em;color:#8899aa;margin-bottom:4px;">
+                <span>🚰 Outlet ke Proses (DevKit)</span>
+                <span><span class="status-dot ${on?'online':'offline'}"></span>${on?'ONLINE':'OFFLINE'}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75em;">
+                <span>Flow: <strong style="color:${err?'#f44':'#0f8'};">${flow} L/min</strong></span>
+                <span>Hari ini: <strong style="color:${alarm?'#f44':'#00d4ff'};">${today} L</strong></span>
+                <span>Minggu ini: <strong style="color:#00d4ff;">${week} L</strong></span>
+            </div>
+            <div style="font-size:0.65em;color:#556;margin-top:2px;">Threshold: ${thresh} L/hari</div>
+            ${alarm?'<div style="font-size:0.7em;color:#f44;margin-top:2px;font-weight:bold;">🚨 ALARM: pemakaian melewati threshold harian!</div>':''}
+            ${err?'<div style="font-size:0.65em;color:#f44;margin-top:2px;">⚠️ Sensor/flow bermasalah</div>':''}
+            ${ext.connected ? esp32FanBlock(ext, 'ext_flow') : ''}
+        </div>`;
+}
+
+function generateCardSupplyCoating(node){
+    const id = 'mega3';
+    const isOnline = node.connected;
+    const gl = node.gl||0;
+    const maxCm = getTankMax(id);
+    const percent = Math.min(100, (gl / maxCm) * 100);
+    const tankColor = getTankColor(gl, maxCm);
+    const hi = node.high_level||100, lo = node.low_level||60, crit = node.safe_level||50;
+    const bothFail = !!node.both_fail;
+    const critical = !!node.safety_lockout;
+    const sol = !!node.solenoid_on;
+
+    let errorList = [];
+    if (bothFail) errorList.push('BOTH SENSOR FAIL');
+    else {
+        if (node.error_sensor1) errorList.push('SENSOR1 ERR');
+        if (node.error_sensor2) errorList.push('SENSOR2 ERR');
+    }
+    if (critical) errorList.push('LEVEL KRITIS');
+    if (node.esp32_temp_alarm) errorList.push('OVERHEAT ESP32');
+    const hasRealError = errorList.length > 0;
+    const isFatal = isOnline && (bothFail || critical);
+
+    // Teks khusus node ini (ERROR_REFERENCE bawaan menyebut Ground Tank)
+    const OVERRIDE = {
+        'LEVEL KRITIS': {judul:'AIR KRITIS', desc:'Level Toren Supply Coating di bawah ambang kritis ('+crit.toFixed(0)+' cm).', saran:'Cek solenoid suplai input & sumber air ke toren ini.'},
+        'BOTH SENSOR FAIL': {judul:'SENSOR MATI', desc:'Kedua sensor ultrasonic gagal baca. Solenoid ditutup otomatis (fail-safe).', saran:'Cek kabel & power kedua sensor, lalu Soft Reset.'}
+    };
+
+    const steps = [50,60,70,80,90,100,110];
+    const stepDots = steps.map(t => {
+        const on = !bothFail && gl >= t;
+        return '<span style="display:inline-block;min-width:26px;text-align:center;margin:0 2px;padding:1px 0;border-radius:6px;font-size:0.8em;font-weight:700;'
+             + 'background:' + (on ? 'rgba(0,255,136,0.2)' : 'rgba(255,255,255,0.05)') + ';'
+             + 'color:' + (on ? '#0f8' : '#556') + ';border:1px solid ' + (on ? 'rgba(0,255,136,0.5)' : 'rgba(255,255,255,0.1)') + ';">' + t + '</span>';
+    }).join('');
+
+    const solCls = sol ? 'on' : 'off';
+    const solText = sol ? '🟢 BUKA (mengisi)' : '⚪ TUTUP';
+
+    return `
+    <div class="card ${!isOnline?'offline-card':(isFatal?'fatal-blink':'')}">
+        <div class="card-title"><span>🛢️ Toren Supply Coating${chipBadgeHTML(id)}</span><span><span class="status-dot ${isOnline?'online':'offline'}"></span>${isOnline?'ONLINE':'OFFLINE'}${wifiBadge(isOnline,node.wifi_rssi)}</span></div>
+        <div class="tank-container">
+            <div class="tank"><div class="tank-label"></div><div class="tank-water ${tankColor}" style="height:${percent}%;"></div></div>
+            <div class="tank-info">
+                <div class="level">${gl.toFixed(0)} <span style="font-size:0.4em;color:#8899aa;">cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Sensor Aktif</span> : <span style="color:#0af;font-weight:700;">US ${node.sensor_active||'-'}</span></div>
+            </div>
+        </div>
+        <div class="tank-extra">
+                <div class="status"><span style="color:#8899aa;">Threshold</span> : <span style="color:#0f8;">HIGH ${hi.toFixed(0)}cm</span> <span style="color:#fa0;">LOW ${lo.toFixed(0)}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ambang Kritis</span> : <span style="color:#f44;font-weight:700;">${crit.toFixed(0)}cm</span> <span style="color:#8899aa;">(level air)</span> ${critical?'<span class="toren-empty">🚨 KRITIS</span>':''}</div>
+        </div>
+        <div style="text-align:center;margin:4px 0 8px 0;">${stepDots}</div>
+        ${tileRow([
+            pumpTile('🚰 Solenoid Input',{cls:solCls,text:solText},'Buka ≤ '+lo.toFixed(0)+'cm | Tutup ≥ '+hi.toFixed(0)+'cm',{on:'BUKA',off:'TUTUP'}),
+            tileBox('📡 Sensor US1 / US2','<span style="color:'+(node.error_sensor1?'#f44':'#0f8')+';">S1:'+(node.error_sensor1?'ERR':'OK')+'</span> <span style="color:'+(node.error_sensor2?'#f44':'#0f8')+';">S2:'+(node.error_sensor2?'ERR':'OK')+'</span>','Level LED: '+(node.level_step||0)+'/7',bothFail?'err':((node.error_sensor1||node.error_sensor2)?'warn':'on'))
+        ])}
+        <div style="display:flex;justify-content:space-between;font-size:0.75em;margin-top:4px;">
+            <span>🎮 Mode: <strong>${node.mode||'AUTO'}</strong></span>
+            <span>Firmware: <strong>${node.fw_version||'-'}</strong></span>
+        </div>
+        ${bothFail ? '<div style="text-align:center;font-size:0.75em;color:#f44;margin-top:4px;">⚠️ Kedua sensor gagal — solenoid ditutup otomatis (fail-safe)</div>' : ''}
+        ${esp32FanBlock(node, id)}
+        ${hasRealError ? `
+        <div style="margin-top:10px;padding:10px 12px;background:rgba(230,35,26,0.08);border:1px solid rgba(230,35,26,0.4);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="color:#f44;font-weight:700;font-size:.85em;">⚠️ ${errorList.length} ERROR AKTIF</span>
+                <div style="display:flex; gap:5px;">
+                    <button class="reset-btn" onclick="resetNode('${node.location}')">🔄 Soft Reset</button>
+                    <button class="reset-btn" style="background:#e94560;" onclick="hardResetNode('${node.location}')">⚡ Hard Reset</button>
+                </div>
+            </div>
+            ${errorList.map(raw => {
+                const base = (typeof ERROR_REFERENCE !== 'undefined' && ERROR_REFERENCE[raw]) ? ERROR_REFERENCE[raw] : {
+                    icon: '🔴', kat: 'SISTEM', judul: raw, desc: 'Error terdeteksi.', saran: 'Hubungi tim IT.'
+                };
+                const e = Object.assign({}, base, OVERRIDE[raw] || {});
+                const katColors = {SENSOR:'#f44', POMPA:'#f44', LEVEL:'#fa0', PANEL:'#f44', SISTEM:'#fa0'};
+                const katColor = katColors[e.kat] || '#fa0';
+                return `
+                <div style="margin-bottom:8px;padding:6px 8px;background:rgba(0,0,0,0.25);border-left:3px solid ${katColor};border-radius:6px;">
+                    <div style="font-size:.8em;font-weight:700;color:#fff;">${e.icon} ${e.judul} <span style="font-size:.85em;color:#8899aa;font-weight:400;">[${e.kat}]</span></div>
+                    <div style="font-size:.72em;color:#ccc;margin-top:3px;">${e.desc}</div>
+                    <div style="font-size:.72em;color:#0af;margin-top:3px;">→ ${e.saran}</div>
+                </div>`;
+            }).join('')}
+        </div>
+        ` : `
+        <div class="error-box no-error" style="margin-top:10px;">
+            <span>✅ Tidak ada error</span>
+        </div>
+        `}
+        <div style="margin-top:8px;text-align:right;">
+            <button class="reset-btn" style="background:#00d4ff;" onclick="downloadLog('${node.location}')">📥 Download Log</button>
+        </div>
+    </div>`;
+}
+
+function dkPumpCap(st,weak,state,thr){
+    const word=st.cls==='on'?'RUN':(st.cls==='off'?'STANDBY':st.text.split(' ').slice(1).join(' '));
+    const col=st.cls==='on'?'#00ff88':(st.cls==='error'?'#ffaa00':'#8899aa');
+    return '<b style="color:'+col+';">'+word+'</b>'+(weak?' <b style="color:#ffaa00;">⚠ LEMAH</b>':'')+' | '+(getFlowStateText(state)||'-')+' | Thr '+(thr||20).toFixed(0)+'L';
+}
+function dkPumpTone(st,weak,flow){
+    if(st.cls==='error')return /ERROR/.test(st.text)?'err':'warn';
+    if(weak)return 'warn';
+    return (Number(flow||0)>0)?'on':'off';
+}
+function generateCardToiletDK(id,node,name){
+    const isOnline=node.connected;
+    const waterCm=node.water_level_cm!==undefined?node.water_level_cm:-1;
+    const waterKnown=waterCm>=0;
+    const percentFull=waterKnown?Math.min(100,Math.max(0,node.water_level_pct||0)):0;
+    const highLvl=node.high_level_dk||90, lowLvl=node.low_level_dk||40, criticalLvl=node.critical_level_dk||25;
+    const tankColorDK=(waterKnown&&waterCm<=criticalLvl)?'danger':(waterKnown&&waterCm<=lowLvl)?'warning':(percentFull>90?'full':'');
+    const activeSensorText=node.us_active_sensor===1?'1':node.us_active_sensor===2?'2':'--';
+    const hasError = node.dk_alarm_active || node.us_both_fail ||
+                     node.perm_pompa_a || node.perm_pompa_b ||
+                     node.flow_alarm3 || node.flow_alarm4 || (!node.us1_ok && !node.us2_ok);
+    let errorMessages = [];
+    if (!node.us1_ok) errorMessages.push('Sensor US1 ERR');
+    if (!node.us2_ok) errorMessages.push('Sensor US2 ERR');
+    if (node.us_both_fail) errorMessages.push('KEDUA sensor US gagal (fail-safe: pompa tidak akan nyala)');
+    if (node.perm_pompa_a) errorMessages.push('Pompa Toren A PERMANENT FAIL');
+    if (node.perm_pompa_b) errorMessages.push('Pompa Toren B PERMANENT FAIL');
+    if (node.flow_alarm3) errorMessages.push('Flow Toilet A berlebih (> threshold)');
+    if (node.flow_alarm4) errorMessages.push('Flow Toilet B berlebih (> threshold)');
+    const hasRealError = errorMessages.length > 0;
+    const errorText = errorMessages.length > 0 ? errorMessages.join(', ') : 'Error';
+    let warnMessages = [];
+    if (node.weak_pompa_a) warnMessages.push('Pompa Toren A lemah (flow di bawah Thr)');
+    if (node.weak_pompa_b) warnMessages.push('Pompa Toren B lemah (flow di bawah Thr)');
+    const hasWarning = warnMessages.length > 0;
+    const pompaA = getPumpState(node.pump_pompa_a, node.perm_pompa_a, node.state_pompa_a);
+    const pompaB = getPumpState(node.pump_pompa_b, node.perm_pompa_b, node.state_pompa_b);
+    const borderA = pompaA.cls==='error'?'#f44':(node.weak_pompa_a?'#fa0':(pompaA.cls==='on'?'#0f8':'#f44'));
+    const borderB = pompaB.cls==='error'?'#f44':(node.weak_pompa_b?'#fa0':(pompaB.cls==='on'?'#0f8':'#f44'));
+    const toiletA = node.flow_alarm3 ? {text:'⚠️ ALARM',cls:'off'} : {text:'🟢 NORMAL',cls:'on'};
+    const toiletB = node.flow_alarm4 ? {text:'⚠️ ALARM',cls:'off'} : {text:'🟢 NORMAL',cls:'on'};
+    const flowTotal = (node.flow1||0) + (node.flow2||0);
+    return `
+    <div class="card ${!isOnline?'offline-card':''}">
+        <div class="card-title"><span>🚽 ${name}${chipBadgeHTML(id)}</span><span><span class="status-dot ${isOnline?'online':'offline'}"></span>${isOnline?'ONLINE':'OFFLINE'}${wifiBadge(isOnline,node.wifi_rssi)}</span></div>
+        <div class="tank-container">
+            <div class="tank"><div class="tank-label">TOREN TOILET</div><div class="tank-water ${tankColorDK}" style="height:${percentFull}%;"></div></div>
+            <div class="tank-info">
+                <div class="level">${waterKnown?waterCm.toFixed(0):'--'} <span style="font-size:0.4em;color:#8899aa;">cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Sensor Aktif</span> : <span style="color:#0af;font-weight:700;">US ${activeSensorText}</span></div>
+            </div>
+        </div>
+        <div class="tank-extra">
+                <div class="status"><span style="color:#8899aa;">Threshold</span> : <span style="color:#0f8;">High ${highLvl.toFixed(0)}cm</span> <span style="color:#fa0;">Low ${lowLvl.toFixed(0)}cm</span></div>
+                <div class="status"><span style="color:#8899aa;">Ambang Kritis</span> : <span style="color:#f44;font-weight:700;">${criticalLvl.toFixed(0)}cm</span> <span style="color:#8899aa;">(alarm, terpisah dari LOW)</span></div>
+                <div class="status"><span style="color:#8899aa;">Flow Toren Total.</span> : <span style="color:#0f8;font-weight:700;">${flowTotal.toFixed(0)} L /mnt</span></div>
+        </div>
+        ${tileRow([
+            flowTile('💧 Flow Toren Pompa A',node.flow1,dkPumpCap(pompaA,node.weak_pompa_a,node.state_pompa_a,node.thr1_dk),dkPumpTone(pompaA,node.weak_pompa_a,node.flow1)),
+            flowTile('💧 Flow Toren Pompa B',node.flow2,dkPumpCap(pompaB,node.weak_pompa_b,node.state_pompa_b,node.thr2_dk),dkPumpTone(pompaB,node.weak_pompa_b,node.flow2))
+        ])}
+        ${tileRow([
+            flowTile('🚽 Flow Toilet A',node.flow3,(node.flow_alarm3?'<b style="color:#ff4444;">ALARM</b>':'Normal')+' | Thr '+(node.thr3_dk||20).toFixed(0)+'L',node.flow_alarm3?'err':null),
+            flowTile('🚽 Flow Toilet B',node.flow4,(node.flow_alarm4?'<b style="color:#ff4444;">ALARM</b>':'Normal')+' | Thr '+(node.thr4_dk||20).toFixed(0)+'L',node.flow_alarm4?'err':null)
+        ])}
+        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:10px;padding:8px 14px;margin-top:10px;">
+            <span style="font-size:0.85em;font-weight:700;"><span class="pump-indicator" style="background:#a78bfa;"></span>Mode: <b>AUTO</b></span>
+            <span style="font-size:1.1em;font-weight:700;color:${node.us1_ok?'#0f8':'#f44'};">S1:${node.us1_ok?'OK':'ERR'}</span>
+            <span style="font-size:1.1em;font-weight:700;color:${node.us2_ok?'#0f8':'#f44'};">S2:${node.us2_ok?'OK':'ERR'}</span>
+        </div>
+        ${node.us_both_fail?'<div style="text-align:center;font-size:0.75em;color:#f44;margin-top:4px;">⚠️ Kedua sensor gagal (fail-safe: pompa tidak akan nyala)</div>':''}
+        ${esp32FanBlock(node, 'dk1')}
+        <div class="${hasRealError?'error-box':'error-box no-error'}">
+            <span>${hasRealError?'⚠️ '+errorText:'✅ No errors'}</span>
+        </div>
+        ${hasWarning?`<div style="text-align:center;font-size:0.75em;color:#fa0;margin-top:4px;">⚠️ ${warnMessages.join(', ')} (pompa tetap jalan normal)</div>`:''}
+        <div style="font-size:0.6em;color:#556;margin-top:8px;text-align:center;">ℹ️ Pompa Toren A/B dikontrol otomatis (ON &le;${lowLvl.toFixed(0)}cm, OFF &ge;${highLvl.toFixed(0)}cm). Flow Toilet A/B murni monitor pemakaian.</div>
+        <div style="margin-top:8px;text-align:right;">
+            ${hasRealError ? `<button class="reset-btn" onclick="resetNode('${node.location}')">🔄 Reset</button>` : ''}
+            <button class="reset-btn" style="background:#00d4ff;" onclick="downloadLog('${node.location}')">📥 Download Log</button>
+        </div>
+    </div>`;
+}
+
+function downloadLog(nodeId){
+    document.getElementById('dlModalNodeId').value = nodeId;
+    document.getElementById('dlModalTitle').textContent = '📥 Download Log - ' + nodeId;
+    document.getElementById('dlFrom').value = '';
+    document.getElementById('dlTo').value = '';
+    document.getElementById('downloadLogModal').style.display = 'flex';
+}
+function closeDownloadModal(){
+    document.getElementById('downloadLogModal').style.display = 'none';
+}
+function confirmDownloadAll(){
+    const nodeId = document.getElementById('dlModalNodeId').value;
+    showToast('⏳ Mengambil semua log dari '+nodeId+'... (bisa 5-15 detik)');
+    window.location.href = '/api/download_log/' + encodeURIComponent(nodeId);
+    closeDownloadModal();
+}
+// [V13_14 FIX] confirmDownloadRange() sempat terhapus - dikembalikan
+function confirmDownloadRange(){
+    const nodeId = document.getElementById('dlModalNodeId').value;
+    const from = document.getElementById('dlFrom').value;
+    const to = document.getElementById('dlTo').value;
+    if(!from || !to){ showToast('❌ Isi tanggal dari & sampai dulu', true); return; }
+    if(from > to){ showToast('❌ Tanggal "dari" harus sebelum "sampai"', true); return; }
+    showToast('⏳ Mengambil log '+from+' s/d '+to+'...');
+    window.location.href = '/api/download_log/' + encodeURIComponent(nodeId) + '?from=' + from + '&to=' + to;
+    closeDownloadModal();
+}
+// [V13_14] Fungsi DARURAT baru - jalur dari SD device
+function confirmDownloadDevice(){
+    const nodeId = document.getElementById('dlModalNodeId').value;
+    if(!confirm('⚠️ Download dari SD device = BLOCKING device 16+ detik.\nSelama itu sensor & kontrol pompa TERTUNDA.\n\nYakin lanjutkan?')) return;
+    showToast('🆘 Download dari SD device '+nodeId+'...');
+    window.location.href = '/api/download_log_device/' + encodeURIComponent(nodeId);
+    closeDownloadModal();
+}
+async function confirmImportDevice(){
+    const nodeId = document.getElementById('dlModalNodeId').value;
+    if(!confirm('Sync log dari SD device ke server?\nBaris duplikat (timestamp sama) akan dilewati.')) return;
+    showToast('⏳ Sync log '+nodeId+' dari SD device... (bisa 30+ detik)');
+    try{
+        const res = await fetch('/api/import_device_log/' + encodeURIComponent(nodeId), {method:'POST'});
+        const j = await res.json();
+        if(res.status===200){
+            showToast(`✅ Sync selesai: ${j.merged} baris baru, ${j.skipped_duplicates} duplikat dilewati`);
+        } else {
+            showToast('❌ '+(j.message||'Gagal sync'), true);
+        }
+    }catch(e){ showToast('Error: '+e.message, true); }
+    closeDownloadModal();
+}
+
+// ============================================================
+//  [V13_11] Fungsi generik untuk ACK overheat ESP32-C3 & set mode kipas.
+//  nodeKey menentukan node mana ('mega1' atau 'mega2'). Menggantikan
+//  ackEsp32Overheat() & setEsp32FanMode() lama yang hardcoded 'mega1'.
+// ============================================================
+async function ackEsp32Overheat(nodeKey){
+  if(!confirm('ACK alarm overheat ESP32-C3? Alarm dibisukan (Telegram + kedip), tapi kotak tetap oranye sampai suhu turun di bawah threshold.')) return;
+  try{
+    const res = await fetch('/api/settings/esp32-fan-ack',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({node_key:nodeKey})
+    });
+    const j = await res.json();
+    if(res.status===200){ showToast('✅ Alarm di-ACK - pantau sampai suhu turun'); fetchData(); }
+    else { showToast('❌ '+(j.message||'Gagal ACK'), true); }
+  }catch(e){ showToast('Error koneksi: '+e.message, true); }
+}
+
+async function setEsp32FanMode(nodeKey, mode){
+  try{
+    const res = await fetch('/api/settings/esp32-fan-mode',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({node_key:nodeKey, mode:mode})
+    });
+    const j = await res.json();
+    if(res.status===200){
+      showToast('🌀 Kipas mode '+mode);
+      fetchData();
+    } else {
+      showToast('❌ '+(j.message||'Gagal set mode'), true);
+    }
+  }catch(e){ showToast('Error koneksi: '+e.message, true); }
+}
+
+// Wrapper nama lama untuk backward-compat (kalau ada referensi lain yang
+// masih pakai nama ini, mis. dari template lain).
+async function ackEsp32OverheatMega2(){ return ackEsp32Overheat('mega2'); }
+async function setEsp32FanModeMega2(mode){ return setEsp32FanMode('mega2', mode); }
+async function hardResetNode(nodeId){
+  if(!confirm(`⚠️ HARD RESET (Restart Mikrokontroler) ${nodeId}?
+
+Sama seperti mencabut colokan listrik. Sistem akan restart dan butuh waktu beberapa detik untuk kembali online.
+
+Lanjutkan?`)) return;
+
+  try{
+    const res=await fetch('/api/hard_reset',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({node_id:nodeId})
+    });
+    const data=await res.json();
+    if(res.status===200){
+      showToast('🔄 '+nodeId+' sedang restart (Hard Reset)...');
+    } else {
+      showToast('❌ Gagal Hard Reset: '+data.message,true);
+    }
+  }catch(e){
+    showToast('❌ Error: '+e.message,true);
+  }
+}
+
+async function resetAll(){try{const res=await fetch('/api/reset_all',{method:'POST'});res.status===200?showToast('✅ All nodes reset successful'):showToast('❌ Reset all failed',true);}catch(e){showToast('❌ Error: '+e.message,true);}}
+
+function updateSummary(data){let online=0;NODE_LIST.forEach(id=>{if(data.nodes[id]?.connected)online++;});document.getElementById('summaryStats').innerHTML='<span class="badge online">✅ Online: '+online+'/'+NODE_LIST.length+'</span>'+NODE_LIST.map(id=>{const n=data.nodes[id];if(id==='dk1'){const d=n&&n.water_level_cm>=0?n.water_level_cm.toFixed(1)+' cm':'--';return'<span class="badge">'+NODE_NAMES[id]+': '+d+'</span>';}return'<span class="badge">'+NODE_NAMES[id]+': '+(n?n.gl.toFixed(1):'--')+' cm</span>';}).join('');}
+let _wifiStatsCache = {mega1: null, mega2: null, lastFetch: 0};
+async function renderWifiStatsCard(nodeKey, nodeName){
+  try {
+    const now = Date.now();
+    // [V13_26] Cache 60 detik - biar tidak baca CSV tiap 3 detik
+    if (_wifiStatsCache[nodeKey] && (now - _wifiStatsCache.lastFetch) < 60000) {
+      return _wifiStatsCache[nodeKey];
+    }
+    const res = await fetch(`/api/wifi_stats/${encodeURIComponent(nodeKey)}`);
+    if (!res.ok) return '';
+    const j = await res.json();
+    const healthColor = j.health === 'good' ? '#0f8' : (j.health === 'warn' ? '#fa0' : '#f44');
+    const healthLabel = j.health === 'good' ? 'STABIL' : (j.health === 'warn' ? 'PERLU DIPANTAU' : 'TIDAK STABIL');
+    const html = `
+    <div class="card" style="border-color:${healthColor};grid-column:1/-1;">
+        <div class="card-title">
+            <span>📶 Statistik WiFi — ${nodeName}</span>
+            <span style="color:${healthColor};font-size:0.85em;">● ${healthLabel}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:0.85em;">
+            <div>Putus hari ini: <strong style="color:${j.disc_today>10?'#f44':'#0f8'};">${j.disc_today}×</strong></div>
+            <div>Putus 7 hari: <strong>${j.disc_week}×</strong></div>
+            <div>Putus total: <strong>${j.disc_total}×</strong></div>
+            <div>Downtime hari ini: <strong>${j.down_today_min} menit</strong></div>
+            <div>RSSI min: <strong>${j.rssi_min} dBm</strong></div>
+            <div>RSSI rata-rata: <strong>${j.rssi_avg} dBm</strong></div>
+            <div>Node offline hari ini: <strong style="color:${j.offline_today_count>0?'#fa0':'#0f8'};">${j.offline_today_count}×</strong></div>
+            <div>Total offline hari ini: <strong>${j.offline_today_min} menit</strong>${j.offline_now?' <span style="color:#f44;">(sedang offline)</span>':''}</div>
+        </div>
+        ${j.disc_today > 10 ? '<div style="color:#f44;font-size:0.8em;margin-top:8px;">⚠️ WiFi tidak stabil — cek router/AP atau posisi antena</div>' : ''}
+        ${j.rssi_min <= -85 ? '<div style="color:#f44;font-size:0.8em;margin-top:4px;">⚠️ Sinyal sangat lemah — pertimbangkan tambah repeater/AP</div>' : ''}
+    </div>`;
+    _wifiStatsCache[nodeKey] = html;
+    _wifiStatsCache.lastFetch = Date.now();
+    return html;
+  } catch(e) { return ''; }
+}
+
+async function updateGrid(data){
+  const grid=document.getElementById('nodeGrid');
+  grid.innerHTML='';
+  NODE_LIST.forEach(id=>{
+    const node=data.nodes[id];
+    if(!node)return;
+    let html;
+    if(id==='mega3')html=generateCardSupplyCoating(node);
+    else if(node.type==='toren_lt5')html=generateCardTorenLt5(id,node,NODE_NAMES[id]);
+    else if(node.type==='toren_softener')html=generateCardSoftener(id,node,NODE_NAMES[id],data.nodes['ext_flow']);
+    else if(node.type==='toilet_dk')html=generateCardToiletDK(id,node,NODE_NAMES[id]);
+    else html=generateCard(id,node,NODE_NAMES[id],id==='mega5'?data.nodes['ext_flow']:undefined);
+    grid.innerHTML+=html;
+  });
+  // [FASE 2] Tambah kartu WiFi stats untuk mega1 & mega2
+  if(data.nodes['mega1']) {
+    grid.innerHTML += await renderWifiStatsCard('mega1', 'GROUND TANK');
+  }
+  if(data.nodes['mega2']) {
+    grid.innerHTML += await renderWifiStatsCard('mega2', 'TOREN LANTAI 5');
+  }
+}
+
+function updateHistory(history){const tbody=document.getElementById('historyBody');tbody.innerHTML='';const entries=history.slice().reverse().slice(0,30);if(entries.length===0){tbody.innerHTML='<tr><td colspan="3">No events</td></tr>';return;}entries.forEach(e=>{const row=tbody.insertRow();row.insertCell(0).textContent=e.timestamp.substring(11,19);const m={'ALARM':'🔔 ALARM','ERROR':'❌ ERROR','WARNING':'⚠️ WARNING','PUMP':'🔄 PUMP','MODE':'🎮 MODE','RESET':'🔄 RESET','SETTING':'⚙️ SETTING','ACK':'✅ ACK','DOWNLOAD':'⬇️ DOWNLOAD','TELEGRAM_FAIL':'📵 TELEGRAM GAGAL','TELEGRAM_SUPPRESSED':'🔕 TELEGRAM DITAHAN (cooldown)','INFO':'ℹ️ INFO'};const cell=row.insertCell(1);cell.textContent=m[e.type]||('ℹ️ '+e.type);if(e.type==='ALARM'||e.type==='TELEGRAM_FAIL')cell.style.color='#f44';row.insertCell(2).textContent=e.message;});}
+async function loadChartHistory(){try{const res=await fetch('/api/chart_history');if(!res.ok)return;const j=await res.json();const pts=j.points||[];const today=new Date().toDateString();let lastDay='';comparisonChart.data.labels=pts.map(p=>{const d=new Date(p.t);const hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===today?hm:(d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit'})+' '+hm);});CHART_LIST.forEach((id,i)=>{comparisonChart.data.datasets[i].data=pts.map(p=>{const v=p.v?p.v[id]:null;return(v===undefined||v===null)?null:v;});});comparisonChart.update();}catch(e){console.error(e);}}
+let _isFetching = false;
+async function fetchData(){
+  if(_isFetching) return;
+  _isFetching = true;
+  try{
+    const res=await fetch('/api/data');
+    if(res.status===401){window.location.href='/';return;}
+    const data=await res.json();
+    updateSummary(data);
+    await updateGrid(data);
+    if(data.history)updateHistory(data.history);
+    document.getElementById('refreshInfo').textContent='Last update: '+(data.last_update||'--:--:--');
+  }catch(e){console.error(e);}
+  finally{_isFetching=false;}
+}
+async function logout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/';}
+initChart();loadChartHistory();setInterval(loadChartHistory,60000);setInterval(fetchData,3000);fetchData();showToast('📡 Monitoring started');
+</script></body></html>

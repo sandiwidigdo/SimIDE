@@ -1,0 +1,119 @@
+{
+  "id": "groundtank_flow_collision",
+  "name": "Flow collision: flow A and B detected together",
+  "tier": "approved",
+  "target": "mega1",
+  "duration": 55,
+  "description": "Flow switches A and B are forced ON together at t=3 s (manual flow mode) and released at t=15 s. Expected: EMERGENCY, both transfer pumps / backups OFF, and back to NORMAL after EMERGENCY_CLEAR_MS (30 s) without collision.",
+  "requires": {
+    "parts": [
+      "mcu1",
+      "sw_flow_a",
+      "sw_flow_b"
+    ]
+  },
+  "steps": [
+    {
+      "at": 0,
+      "action": "sim",
+      "key": "autoFlow",
+      "value": false
+    },
+    {
+      "at": 3,
+      "action": "state",
+      "path": "mega1.flow_a",
+      "value": 1
+    },
+    {
+      "at": 3,
+      "action": "state",
+      "path": "mega1.flow_b",
+      "value": 1
+    },
+    {
+      "at": 15,
+      "action": "state",
+      "path": "mega1.flow_a",
+      "value": 0
+    },
+    {
+      "at": 15,
+      "action": "state",
+      "path": "mega1.flow_b",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "id": "emergency",
+      "text": "Failover state machine enters EMERGENCY",
+      "within": [
+        4,
+        6
+      ],
+      "when": "eventually",
+      "lane": "mega1.override_state",
+      "op": "eq",
+      "value": "EMERGENCY"
+    },
+    {
+      "id": "log",
+      "text": "Serial Monitor reports the pump collision",
+      "within": [
+        4,
+        6
+      ],
+      "serial": "Collision"
+    },
+    {
+      "id": "pumps-off",
+      "text": "Both transfer pumps are OFF while in EMERGENCY",
+      "within": [
+        5,
+        15
+      ],
+      "when": "always",
+      "all": [
+        {
+          "lane": "mega1.pump_tr_a",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "lane": "mega1.pump_tr_b",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "series-open",
+      "text": "Series interlock relay is not energised",
+      "within": [
+        5,
+        15
+      ],
+      "when": "always",
+      "lane": "mega1.relay_seri_open",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "id": "clear",
+      "text": "EMERGENCY clears after EMERGENCY_CLEAR_MS without collision",
+      "within": [
+        44,
+        50
+      ],
+      "transition": {
+        "lane": "mega1.override_state",
+        "from": "EMERGENCY",
+        "to": "NORMAL"
+      }
+    },
+    {
+      "generic": "noErrors"
+    }
+  ]
+}

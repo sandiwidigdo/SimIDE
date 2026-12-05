@@ -1,0 +1,50 @@
+{
+  "settings_password_hash": "<SET_ME>",
+  "telegram_nodes": {
+    "mega1": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "mega2": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "dk1": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "mega3": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "mega4": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "mega5": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "mega6": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "ext_flow": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    },
+    "system": {
+      "enabled": true,
+      "bot_token": "<TELEGRAM_BOT_TOKEN>",
+      "chat_id": "<TELEGRAM_CHAT_ID>"
+    }
+  }
+}
