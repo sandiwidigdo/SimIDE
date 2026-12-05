@@ -30,6 +30,10 @@ jobs:
         run: python3 tools/setup_devtools.py
       - name: Secret scan
         run: python3 tools/secret_scan.py
+      - name: Python unit tests (full output on failure)
+        run: python3 -m unittest discover -s tests
+      - name: Node unit tests
+        run: for t in tests_js/*.js; do node "$t" || exit 1; done
       - name: Static QA gate (lint, types, format, coverage, docs, unit tests)
         # exit 2 = all static checks green, runtime suites not run (expected here)
         run: |
