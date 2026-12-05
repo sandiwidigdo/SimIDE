@@ -1,4 +1,5 @@
 """P124 (Toolchain-A): arduino-cli is the only compiler; every catalog board maps to a real FQBN; one-click setup."""
+
 import os
 import re
 import sys
@@ -12,8 +13,8 @@ import simide_bridge as b  # noqa: E402
 
 def catalog_board_ids():
     src = open(os.path.join(HERE, "..", "src", "02_boards_and_subassembly_presets.js"), encoding="utf-8").read()
-    blk = src[src.index("const WOKWI_BOARDS = ["):]
-    blk = blk[:blk.index("];")]
+    blk = src[src.index("const WOKWI_BOARDS = [") :]
+    blk = blk[: blk.index("];")]
     return re.findall(r'id:\s*"([^"]+)"', blk)
 
 
@@ -42,8 +43,10 @@ class ToolchainTests(unittest.TestCase):
         with mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value=""):
             st = b.toolchain_status("board-pi-pico-w")
             self.assertEqual((st["ready"], st["action"], st["cli"]), (False, "setup", False))
-        with mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"), \
-             mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value={"arduino:avr"}):
+        with (
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+            mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value={"arduino:avr"}),
+        ):
             self.assertTrue(b.toolchain_status("simide-arduino-uno")["ready"])
             st = b.toolchain_status("board-stm32-bluepill")
             self.assertEqual((st["ready"], st["action"], st["core"]), (False, "setup", "STMicroelectronics:stm32"))
@@ -58,18 +61,28 @@ class ToolchainTests(unittest.TestCase):
         self.assertEqual(out["status"], "error")
 
     def test_release_asset_names(self):
-        for plat, mach, want in [("darwin", "arm64", "macOS_ARM64.tar.gz"), ("darwin", "x86_64", "macOS_64bit.tar.gz"),
-                                 ("win32", "AMD64", "Windows_64bit.zip"), ("linux", "x86_64", "Linux_64bit.tar.gz")]:
+        for plat, mach, want in [
+            ("darwin", "arm64", "macOS_ARM64.tar.gz"),
+            ("darwin", "x86_64", "macOS_64bit.tar.gz"),
+            ("win32", "AMD64", "Windows_64bit.zip"),
+            ("linux", "x86_64", "Linux_64bit.tar.gz"),
+        ]:
             with mock.patch.object(b.sys, "platform", plat), mock.patch("platform.machine", return_value=mach):
                 self.assertEqual(b._cli_release_asset_name("1.6.0"), "arduino-cli_1.6.0_" + want)
 
     def test_worker_stops_on_low_disk(self):
         job = {"lines": [], "state": "running", "ok": False, "step": ""}
-        with mock.patch.object(b.owner_module("toolchain_status"), "toolchain_status", return_value={"action": "setup", "core": "rp2040:rp2040", "ready": False}), \
-             mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"), \
-             mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value=set()), \
-             mock.patch.object(b.shutil, "disk_usage", return_value=mock.Mock(free=1e9)), \
-             mock.patch.object(b.owner_module("_run_cli_streaming"), "_run_cli_streaming") as run:
+        with (
+            mock.patch.object(
+                b.owner_module("toolchain_status"),
+                "toolchain_status",
+                return_value={"action": "setup", "core": "rp2040:rp2040", "ready": False},
+            ),
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+            mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value=set()),
+            mock.patch.object(b.shutil, "disk_usage", return_value=mock.Mock(free=1e9)),
+            mock.patch.object(b.owner_module("_run_cli_streaming"), "_run_cli_streaming") as run,
+        ):
             b._toolchain_setup_worker(job, "board-pi-pico-w")
         run.assert_not_called()
         self.assertFalse(job["ok"])
@@ -79,11 +92,15 @@ class ToolchainTests(unittest.TestCase):
         job = {"lines": [], "state": "running", "ok": False, "step": ""}
         calls = []
         states = iter([{"action": "setup", "core": "rp2040:rp2040", "ready": False}, {"ready": True}])
-        with mock.patch.object(b.owner_module("toolchain_status"), "toolchain_status", side_effect=lambda _b: next(states)), \
-             mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"), \
-             mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value=set()), \
-             mock.patch.object(b.shutil, "disk_usage", return_value=mock.Mock(free=50e9)), \
-             mock.patch.object(b.owner_module("_run_cli_streaming"), "_run_cli_streaming", side_effect=lambda a, log, timeout=0: calls.append(a) or True):
+        with (
+            mock.patch.object(b.owner_module("toolchain_status"), "toolchain_status", side_effect=lambda _b: next(states)),
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+            mock.patch.object(b.owner_module("_installed_cores"), "_installed_cores", return_value=set()),
+            mock.patch.object(b.shutil, "disk_usage", return_value=mock.Mock(free=50e9)),
+            mock.patch.object(
+                b.owner_module("_run_cli_streaming"), "_run_cli_streaming", side_effect=lambda a, log, timeout=0: calls.append(a) or True
+            ),
+        ):
             b._toolchain_setup_worker(job, "board-pi-pico-w")
         self.assertTrue(job["ok"], job)
         self.assertEqual(calls[0][:3], ["/x/cli", "core", "update-index"])

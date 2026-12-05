@@ -1,0 +1,11 @@
+{
+  "name": "simide-devtools",
+  "private": true,
+  "description": "Pinned developer tools for SimIDE (installed outside the repo by tools/setup_devtools.py). Bump versions here, then re-run setup to refresh package-lock.json.",
+  "dependencies": {
+    "eslint": "9.39.5",
+    "globals": "15.15.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}

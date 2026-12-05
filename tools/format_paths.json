@@ -1,0 +1,5 @@
+{
+  "_comment": "P161 FND-4 format ratchet: every path/glob here must stay formatted (Prettier for JS, ruff format for Python). The list only grows; legacy src/*.js joins at the esbuild cutover (ADR-0002). Check: node tools/format.js  Fix: node tools/format.js --write",
+  "js": ["tools/*.js", "tools/refactor/*.js", "tools/refactor/*.mjs", "tests_js/*.js", "run_full_simide_qa.js", ".github/workflows/*.yml"],
+  "py": ["tools/*.py", "tests/*.py"]
+}

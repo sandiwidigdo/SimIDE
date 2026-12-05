@@ -1,4 +1,5 @@
 {
+ "@py_platform": "darwin",
  "js:src/modules/design_export.mjs": {
   "lines": 99.6,
   "branches": 67.3
@@ -87,7 +88,15 @@
   "lines": 84.9,
   "branches": 73.5
  },
+ "py:tools/secret_scan.py": {
+  "lines": 40.7,
+  "branches": 10
+ },
  "py:tools/setup_devtools.py": {
+  "lines": 0,
+  "branches": 0
+ },
+ "py:tools/sync_drive.py": {
   "lines": 0,
   "branches": 0
  }

@@ -1,4 +1,5 @@
 """P136 (EMU-AVR8JS): /sim/avr/hex compiles AVR sketches with arduino-cli and returns the Intel HEX (cached)."""
+
 import os
 import sys
 import unittest

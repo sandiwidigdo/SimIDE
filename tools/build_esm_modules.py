@@ -18,6 +18,7 @@ Supported subset (anything else is rejected, so the output is always faithful):
 Usage:  python3 tools/build_esm_modules.py           (write)
         python3 tools/build_esm_modules.py --check   (exit 1 if the generated file is stale; QA S5.23)
 """
+
 import os
 import re
 import sys
@@ -27,15 +28,15 @@ MOD_DIR = os.path.join(ROOT, "src", "modules")
 OUT = os.path.join(ROOT, "src", "00b_esm_modules.gen.js")
 
 IMPORT_RE = re.compile(r'^import\s*\{([^}]*)\}\s*from\s*["\']\./([A-Za-z0-9_]+)\.mjs["\'];?\s*$')
-EXPORT_DECL_RE = re.compile(r'^export\s+((?:async\s+)?function\*?|class|const|let)\s+([A-Za-z_$][\w$]*)')
-EXPORT_LIST_RE = re.compile(r'^export\s*\{([^}]*)\};?\s*$')
-FORBIDDEN_RE = re.compile(r'^\s*(import\s|import\(|export\s+default|export\s+\*|export\s+var\s)')
+EXPORT_DECL_RE = re.compile(r"^export\s+((?:async\s+)?function\*?|class|const|let)\s+([A-Za-z_$][\w$]*)")
+EXPORT_LIST_RE = re.compile(r"^export\s*\{([^}]*)\};?\s*$")
+FORBIDDEN_RE = re.compile(r"^\s*(import\s|import\(|export\s+default|export\s+\*|export\s+var\s)")
 
 
 def _pairs(spec, name):
     out = []
     for part in [p.strip() for p in spec.split(",") if p.strip()]:
-        m = re.fullmatch(r'([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?', part)
+        m = re.fullmatch(r"([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?", part)
         if not m:
             raise SystemExit(f"{name}: unsupported import/export specifier: {part!r}")
         out.append((m.group(1), m.group(2) or m.group(1)))
@@ -58,7 +59,7 @@ def parse_module(name, text):
         m = EXPORT_DECL_RE.match(line)
         if m:
             exports.append((m.group(2), m.group(2)))
-            body.append(line[len("export "):])
+            body.append(line[len("export ") :])
             continue
         if FORBIDDEN_RE.match(line):
             raise SystemExit(f"{name}.mjs:{i}: outside the supported ES module subset: {line.strip()}")
@@ -113,7 +114,7 @@ def render(mods):
     for n in topo(mods):
         m = mods[n]
         for local, _ in m["exports"]:
-            if not any(re.search(r'\b' + re.escape(local) + r'\b', l) for l in m["body"]):
+            if not any(re.search(r"\b" + re.escape(local) + r"\b", l) for l in m["body"]):
                 raise SystemExit(f"{n}.mjs: exported name {local!r} is not defined in the module")
         out.append(f"  // ---- module ./{n}.mjs")
         out.append(f'  __m["{n}"] = (function () {{')

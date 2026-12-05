@@ -11,6 +11,7 @@
 - [x] CLEAN-1 kode: `tools/lint.js` + baseline 46 (hanya no-unused-vars), S5.21; bug nyata diperbaiki (toast→showToast 4x, pinNames, syncCodeEditorDropdownFromTree mati), ruff bersih; docs+QA penutup menyusul bersama CLEAN-2  - [x] CLEAN-2 `tools/typecheck.js` + `types/` + S5.22 (baseline 812)  - [x] CLEAN-3 tahap 1: src/03d2, src/03c2, src/02f, src/06b; identik (popover, router, PDF hash, skematik contoh); lint max-lines-per-function 300 (baseline 19); QA 191/191; tag 20261205e
 
 ## Riwayat (ringkas)
+- **5 Des 2026 — P161 Fase 1 DONE:** FND-5 (versi alat terkunci), FND-4 (format S5.26 + pre-commit), FND-2 (GitHub Actions CI), FND-1 (`main` dilindungi, aturan branch/PR); secret scan S5.27. PR #1 CI hijau. Berikutnya DOC-EN (`APPROVED`).
 - **5 Des 2026 — P160 DONE:** FND-0 — `docs/adr/` (0001 git/GitHub, 0002 esbuild sekaligus, 0003 strict seluruh kode, 0004 migrasi data) + `docs/FOUNDATION_CHECKLIST.md`.
 - **5 Des 2026 — P159:** FND-A4 disetujui (migrasi wajib selama pra-final); semua keputusan A1–A4 final. Berikutnya FND-0 (ADR) lalu FND-1..17 — perlu persetujuan mulai.
 - **5 Des 2026 — P158 DONE:** repo GitHub privat `sandiwidigdo/SimIDE` (commit awal 619f665, riwayat baru tanpa secret), salinan kerja `~/Developer/SimIDE`; QA statis lulus di repo; Drive = cermin (tag 20261205u).

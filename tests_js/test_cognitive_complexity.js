@@ -1,14 +1,32 @@
 // P149 CLEAN-6: the offline Cognitive Complexity rule scores the SonarSource white-paper examples exactly.
 "use strict";
-const path = require("path"), os = require("os"), { createRequire } = require("module");
-const DEV = process.env.SIMIDE_DEVTOOLS || (process.platform === "darwin" ? path.join(os.homedir(), "Library/Application Support/SimIDE/devtools")
-  : process.platform === "win32" ? path.join(process.env.APPDATA || os.homedir(), "SimIDE/devtools") : path.join(os.homedir(), ".simide/devtools"));
+const path = require("path"),
+  os = require("os"),
+  { createRequire } = require("module");
+const DEV =
+  process.env.SIMIDE_DEVTOOLS ||
+  (process.platform === "darwin"
+    ? path.join(os.homedir(), "Library/Application Support/SimIDE/devtools")
+    : process.platform === "win32"
+      ? path.join(process.env.APPDATA || os.homedir(), "SimIDE/devtools")
+      : path.join(os.homedir(), ".simide/devtools"));
 let Linter;
-try { Linter = createRequire(path.join(DEV, "package.json"))("eslint").Linter; } catch (e) { console.log("SKIP cognitive complexity: devtools missing"); process.exit(0); }
+try {
+  Linter = createRequire(path.join(DEV, "package.json"))("eslint").Linter;
+} catch (e) {
+  console.log("SKIP cognitive complexity: devtools missing");
+  process.exit(0);
+}
 const rule = require("../tools/eslint_rules/cognitive_complexity.js");
 const linter = new Linter({ configType: "flat" });
 const scoreOf = (code) => {
-  const msgs = linter.verify(code, [{ plugins: { s: { rules: { cc: rule } } }, languageOptions: { ecmaVersion: 2022, sourceType: "script" }, rules: { "s/cc": ["error", { max: 0 }] } }]);
+  const msgs = linter.verify(code, [
+    {
+      plugins: { s: { rules: { cc: rule } } },
+      languageOptions: { ecmaVersion: 2022, sourceType: "script" },
+      rules: { "s/cc": ["error", { max: 0 }] },
+    },
+  ]);
   const m = msgs.find((x) => x.ruleId === "s/cc");
   return m ? +m.message.match(/of (\d+)/)[1] : 0;
 };
@@ -23,6 +41,12 @@ const cases = [
   ["function g(arr){arr.forEach(x=>{if(x){}});}", 2],
 ];
 let bad = 0;
-for (const [code, want] of cases) { const got = scoreOf(code); if (got !== want) { bad++; console.log("FAIL", want, got, code); } }
+for (const [code, want] of cases) {
+  const got = scoreOf(code);
+  if (got !== want) {
+    bad++;
+    console.log("FAIL", want, got, code);
+  }
+}
 if (bad) process.exit(1);
 console.log("cognitive complexity rule OK (" + cases.length + " cases)");

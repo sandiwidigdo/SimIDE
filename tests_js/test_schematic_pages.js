@@ -11,21 +11,32 @@ const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
 const SRC = fs.readFileSync(path.join(ROOT, "src/03g_schematic_pages_eplan.js"), "utf8");
-const a = SRC.indexOf("// @@SIMIDE_PAGES_BEGIN"), b = SRC.indexOf("// @@SIMIDE_PAGES_END");
+const a = SRC.indexOf("// @@SIMIDE_PAGES_BEGIN"),
+  b = SRC.indexOf("// @@SIMIDE_PAGES_END");
 if (a < 0 || b < 0) throw new Error("markers not found");
 const W = { console, TextEncoder };
 W.window = W;
 W.globalThis = W;
 vm.createContext(W);
-vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, { filename: "src00b_esm_modules.gen.js" }); // CLEAN-4b: ES modules (published by the slices below)
+vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, {
+  filename: "src00b_esm_modules.gen.js",
+}); // CLEAN-4b: ES modules (published by the slices below)
 vm.runInContext(SRC.slice(a, b), W, { filename: "src03g_pure.js" });
-const plain = x => JSON.parse(JSON.stringify(x));
-const PAD_X = 10000, PAD_Y = 7500;
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const PAD_X = 10000,
+  PAD_Y = 7500;
 
-let passed = 0, failed = 0;
+let passed = 0,
+  failed = 0;
 function test(name, fn) {
-  try { fn(); passed++; console.log(`  ok   ${name}`); }
-  catch (e) { failed++; console.log(`  FAIL ${name}\n       ${(e && e.message) || e}`); }
+  try {
+    fn();
+    passed++;
+    console.log(`  ok   ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`  FAIL ${name}\n       ${(e && e.message) || e}`);
+  }
 }
 console.log("SimIDE schematic pages (EPLAN Phase 1) tests");
 
@@ -38,7 +49,7 @@ test("frame defaults (A3, 10 x 6) and sanitised overrides", () => {
 
 test("columns and rows of plane coordinates (edges, clamping outside the frame)", () => {
   const f = W.simidePageFrameOf({ pageFrame: { originX: 0, originY: 0 } });
-  const x = c => PAD_X + (c - 1) * 336 + 1;
+  const x = (c) => PAD_X + (c - 1) * 336 + 1;
   assert.strictEqual(W.simidePageColumnAt(f, x(1), PAD_X), 1);
   assert.strictEqual(W.simidePageColumnAt(f, x(4), PAD_X), 4);
   assert.strictEqual(W.simidePageColumnAt(f, PAD_X + 3359, PAD_X), 10);
@@ -53,7 +64,14 @@ test("columns and rows of plane coordinates (edges, clamping outside the frame)"
 
 test("frame SVG: border, every column number twice, every row letter twice, escaped page label", () => {
   const f = W.simidePageFrameOf({});
-  const svg = W.simidePageFrameSvg(f, { padX: PAD_X, padY: PAD_Y, plotStyle: "white", pageNum: 2, pageCount: 5, pageTitle: "Pump <A> & B" });
+  const svg = W.simidePageFrameSvg(f, {
+    padX: PAD_X,
+    padY: PAD_Y,
+    plotStyle: "white",
+    pageNum: 2,
+    pageCount: 5,
+    pageTitle: "Pump <A> & B",
+  });
   assert.ok(/data-simide-layer="page-frame"/.test(svg));
   for (let c = 1; c <= 10; c++) assert.strictEqual((svg.match(new RegExp(`>${c}</text>`, "g")) || []).length, 2, `column ${c}`);
   for (const r of "ABCDEF") assert.strictEqual((svg.match(new RegExp(`>${r}</text>`, "g")) || []).length, 2, `row ${r}`);
@@ -74,16 +92,16 @@ test("duplicate page plan: copies devices + internal conductors, new ids, no man
       { id: "k1", schemPageId: "page_2", attrs: { deviceTag: "-K7", schemPageId: "page_2" }, label: "Relay" },
       { id: "s1", schemPageId: "page_2", attrs: { schemPageId: "page_2" } },
       { id: "k1_p2", schemPageId: "page_1", attrs: {} },
-      { id: "mcu", schemPageId: "page_1", attrs: {} }
+      { id: "mcu", schemPageId: "page_1", attrs: {} },
     ],
     connections: [
       ["s1:1", "k1:A1", "#fff", [], { id: "w1", cut: true }],
-      ["mcu:7", "k1:A2", "#fff", [], { id: "w2" }]
-    ]
+      ["mcu:7", "k1:A2", "#fff", [], { id: "w2" }],
+    ],
   };
-  const plan = W.simidePlanDuplicatePage(schem, "page_2", "page_3", p => p.schemPageId);
-  assert.deepStrictEqual(plain(plan.parts.map(p => p.id)), ["k1_p3", "s1_p2"], "k1_p2 already taken -> k1_p3");
-  assert.ok(plan.parts.every(p => p.schemPageId === "page_3" && p.attrs.schemPageId === "page_3"));
+  const plan = W.simidePlanDuplicatePage(schem, "page_2", "page_3", (p) => p.schemPageId);
+  assert.deepStrictEqual(plain(plan.parts.map((p) => p.id)), ["k1_p3", "s1_p2"], "k1_p2 already taken -> k1_p3");
+  assert.ok(plan.parts.every((p) => p.schemPageId === "page_3" && p.attrs.schemPageId === "page_3"));
   assert.strictEqual(plan.parts[0].attrs.deviceTag, undefined, "manual device tag dropped");
   assert.strictEqual(plan.parts[0].label, "Relay (k1_p3)");
   assert.strictEqual(plan.connections.length, 1, "only the conductor with both ends on the page");
@@ -115,13 +133,18 @@ test("PDF assembler: one page, valid xref, no outline when disabled", () => {
 });
 
 test("PDF assembler: three pages with bookmarks (UTF-16 titles) pointing at each page", () => {
-  const pages = [1, 2, 3].map(n => ({ content: `BT /F1 12 Tf 10 10 Td (PAGE ${n}/3) Tj ET\n`, ptW: 1190.55, ptH: 841.89, title: `P.${n} Pompa — ${n}` }));
+  const pages = [1, 2, 3].map((n) => ({
+    content: `BT /F1 12 Tf 10 10 Td (PAGE ${n}/3) Tj ET\n`,
+    ptW: 1190.55,
+    ptH: 841.89,
+    title: `P.${n} Pompa — ${n}`,
+  }));
   const txt = checkPdf(W.simidePdfAssemble(pages, { outline: true }));
   assert.ok(/\/Kids \[7 0 R 9 0 R 11 0 R\] \/Count 3/.test(txt));
   assert.ok(/\/PageMode \/UseOutlines/.test(txt));
   assert.strictEqual((txt.match(/\/Dest \[(7|9|11) 0 R \/Fit\]/g) || []).length, 3);
   assert.ok(txt.includes("/Title <FEFF0050002E003100200050006F006D007000610020201400200031>"), "UTF-16BE title with em dash");
-  ["PAGE 1/3", "PAGE 2/3", "PAGE 3/3"].forEach(t => assert.ok(txt.includes(t), t));
+  ["PAGE 1/3", "PAGE 2/3", "PAGE 3/3"].forEach((t) => assert.ok(txt.includes(t), t));
   assert.throws(() => W.simidePdfAssemble([], {}), /no pages/);
 });
 
@@ -135,28 +158,84 @@ test("title block: project fields normalised like the bridge (known keys, no con
 });
 
 test("title block cells: page sheet vs layout sheet, format size, empty fields shown as '-'", () => {
-  const cells = W.simideTitleBlockCells({ project: { project: "Pump house", drawn_by: "", revision: "B" }, drawing: "Main circuit", description: "I2C bus", node: "Mega 1", format: "a3", pageNum: 3, pageTotal: 7, date: "2026-11-21" });
-  const by = Object.fromEntries(cells.map(c => [c.key, c]));
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(cells.map(c => c.key))), ["project", "date", "drawing", "node", "drawn_by", "revision", "format", "page"]);
-  assert.deepStrictEqual([by.project.value, by.drawn_by.value, by.revision.value, by.format.value, by.page.value, by.page.label, by.drawing.label, by.drawing.detail], ["Pump house", "-", "B", "A3 420x297 mm", "3 / 7", "PAGE", "PAGE TITLE", "I2C bus"]);
+  const cells = W.simideTitleBlockCells({
+    project: { project: "Pump house", drawn_by: "", revision: "B" },
+    drawing: "Main circuit",
+    description: "I2C bus",
+    node: "Mega 1",
+    format: "a3",
+    pageNum: 3,
+    pageTotal: 7,
+    date: "2026-11-21",
+  });
+  const by = Object.fromEntries(cells.map((c) => [c.key, c]));
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(cells.map((c) => c.key))), [
+    "project",
+    "date",
+    "drawing",
+    "node",
+    "drawn_by",
+    "revision",
+    "format",
+    "page",
+  ]);
+  assert.deepStrictEqual(
+    [
+      by.project.value,
+      by.drawn_by.value,
+      by.revision.value,
+      by.format.value,
+      by.page.value,
+      by.page.label,
+      by.drawing.label,
+      by.drawing.detail,
+    ],
+    ["Pump house", "-", "B", "A3 420x297 mm", "3 / 7", "PAGE", "PAGE TITLE", "I2C bus"],
+  );
   // every row of the 4-column grid is filled exactly once
-  for (let row = 0; row < 3; row++) assert.strictEqual(cells.filter(c => c.row === row).reduce((s, c) => s + c.span, 0), 4, "row " + row);
-  const lay = Object.fromEntries(W.simideTitleBlockCells({ project: {}, drawing: "Layout 2", format: "A2", widthMm: 420, heightMm: 594, sheet: "2 / 3" }).map(c => [c.key, c]));
-  assert.deepStrictEqual([lay.page.label, lay.page.value, lay.drawing.label, lay.format.value, lay.project.value], ["SHEET", "2 / 3", "DRAWING", "A2 420x594 mm", "-"]);
+  for (let row = 0; row < 3; row++)
+    assert.strictEqual(
+      cells.filter((c) => c.row === row).reduce((s, c) => s + c.span, 0),
+      4,
+      "row " + row,
+    );
+  const lay = Object.fromEntries(
+    W.simideTitleBlockCells({ project: {}, drawing: "Layout 2", format: "A2", widthMm: 420, heightMm: 594, sheet: "2 / 3" }).map((c) => [
+      c.key,
+      c,
+    ]),
+  );
+  assert.deepStrictEqual(
+    [lay.page.label, lay.page.value, lay.drawing.label, lay.format.value, lay.project.value],
+    ["SHEET", "2 / 3", "DRAWING", "A2 420x594 mm", "-"],
+  );
 });
 
 test("title block SVG: one drawing for frame / screen / PDF — escaped text, long values shrink before they are shortened", () => {
-  const cells = W.simideTitleBlockCells({ project: { project: "A & B <plant>" }, drawing: "X".repeat(30), node: "N".repeat(300), format: "A3", pageNum: 1, pageTotal: 1, date: "2026-11-21" });
+  const cells = W.simideTitleBlockCells({
+    project: { project: "A & B <plant>" },
+    drawing: "X".repeat(30),
+    node: "N".repeat(300),
+    format: "A3",
+    pageNum: 1,
+    pageTotal: 1,
+    date: "2026-11-21",
+  });
   const svg = W.simideTitleBlockSvg(cells, { w: 450, h: 108, plotStyle: "white" });
-  assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" data-simide-title-block="1" width="450" height="108" viewBox="0 0 450 108">'));
+  assert.ok(
+    svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" data-simide-title-block="1" width="450" height="108" viewBox="0 0 450 108">'),
+  );
   assert.ok(svg.includes(">A &amp; B plant<"), "control chars / <> stripped, & escaped");
-  const sizeOf = key => parseFloat(svg.match(new RegExp(`font-size="([0-9.]+)"[^>]*data-tb-key="${key}"`))[1]);
-  const textOf = key => svg.match(new RegExp(`data-tb-key="${key}">([^<]*)<`))[1];
+  const sizeOf = (key) => parseFloat(svg.match(new RegExp(`font-size="([0-9.]+)"[^>]*data-tb-key="${key}"`))[1]);
+  const textOf = (key) => svg.match(new RegExp(`data-tb-key="${key}">([^<]*)<`))[1];
   assert.ok(sizeOf("drawing") < sizeOf("revision") * 1.1, "30-char page title shrinks");
   assert.strictEqual(textOf("drawing"), "X".repeat(30), "and still fits completely");
   assert.ok(textOf("node").endsWith("...") && textOf("node").length < 300, "a 300-char node name is shortened");
   assert.ok(Math.abs(sizeOf("node") - sizeOf("revision") * 0.62) < 0.02, "after shrinking to the 62 % floor");
-  assert.ok(svg.includes('fill="#ffffff"') && W.simideTitleBlockSvg(cells, { w: 450, h: 108, plotStyle: "blueprint" }).includes('fill="#0b1220"'), "paper colour follows the plot style");
+  assert.ok(
+    svg.includes('fill="#ffffff"') && W.simideTitleBlockSvg(cells, { w: 450, h: 108, plotStyle: "blueprint" }).includes('fill="#0b1220"'),
+    "paper colour follows the plot style",
+  );
 });
 
 test("page frame: title block replaces the one-line label, bottom-right inside the zone strips (180 x 30 mm on A3)", () => {
@@ -166,7 +245,15 @@ test("page frame: title block replaces the one-line label, bottom-right inside t
   assert.deepStrictEqual([r.w, r.h], [1440, 240], "8 units per mm");
   assert.strictEqual(r.x + r.w, fr.x + fr.w - frame.zone);
   assert.strictEqual(r.y + r.h, fr.y + fr.h - frame.zone);
-  const cells = W.simideTitleBlockCells({ project: { project: "P" }, drawing: "Main", node: "N1", format: "A3", pageNum: 2, pageTotal: 5, date: "2026-11-21" });
+  const cells = W.simideTitleBlockCells({
+    project: { project: "P" },
+    drawing: "Main",
+    node: "N1",
+    format: "A3",
+    pageNum: 2,
+    pageTotal: 5,
+    date: "2026-11-21",
+  });
   const withTb = W.simidePageFrameSvg(frame, { padX: 10000, padY: 7500, pageNum: 2, pageCount: 5, pageTitle: "Main", titleBlock: cells });
   assert.ok(withTb.includes('data-simide-layer="title-block"') && withTb.includes('data-tb-key="page">2 / 5<'));
   assert.ok(!withTb.includes("A3 · P.2"), "no second page label");

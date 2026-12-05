@@ -1,4 +1,5 @@
 """PROJ-FILE-1 (P129): single project file <Project>.sim — format, open by file, index refresh, OS open request."""
+
 import json
 import os
 import sys
@@ -74,7 +75,11 @@ class ProjectFileTests(unittest.TestCase):
 
     def test_switch_by_file_records_project_file_in_recents(self):
         f = b.ensure_project_file(self.proj, "Plant A")
-        with mock.patch.object(b.owner_module("load_cluster_profile"), "load_cluster_profile", return_value={"node_port_map": {}, "pin_macro_to_role": {}, "name": ""}):
+        with mock.patch.object(
+            b.owner_module("load_cluster_profile"),
+            "load_cluster_profile",
+            return_value={"node_port_map": {}, "pin_macro_to_role": {}, "name": ""},
+        ):
             old = b.SIMIDE_ACTIVE_PROJECT_DIR
             try:
                 res, err = b.switch_active_project(f)
@@ -88,7 +93,7 @@ class ProjectFileTests(unittest.TestCase):
         f = b.ensure_project_file(self.proj, "Plant A")
         self.assertTrue(d.queue_open_project_request(f))
         self.assertEqual(b.take_open_request(), f)
-        self.assertEqual(b.take_open_request(), "")            # consumed once
+        self.assertEqual(b.take_open_request(), "")  # consumed once
         self.assertFalse(d.queue_open_project_request(os.path.join(self.proj, "workspace_tree.json")))
 
     def test_windows_command_passes_file_as_quoted_argument(self):
@@ -98,8 +103,11 @@ class ProjectFileTests(unittest.TestCase):
 
     def test_native_file_dialog_is_limited_to_sim(self):
         import subprocess
-        with mock.patch.object(b.sys, "platform", "darwin"), \
-             mock.patch.object(b.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "User canceled. (-128)")) as run:
+
+        with (
+            mock.patch.object(b.sys, "platform", "darwin"),
+            mock.patch.object(b.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "User canceled. (-128)")) as run,
+        ):
             self.assertEqual(b.pick_native_file(self.proj), {"status": "cancelled"})
         self.assertIn('of type {"sim"}', " ".join(run.call_args[0][0]))
 

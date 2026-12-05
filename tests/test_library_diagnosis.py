@@ -1,4 +1,5 @@
 """LIB-1 (P122): compile library diagnosis — blocked folders, missing headers, no caching of failures."""
+
 import os
 import sys
 import tempfile
@@ -11,9 +12,11 @@ import simide_bridge as b  # noqa: E402
 
 class LibraryDiagnosisTests(unittest.TestCase):
     def test_missing_headers_clang_and_gcc(self):
-        txt = ("x.ino:42:10: fatal error: 'OneWire.h' file not found\n"
-               "y.ino:3:10: fatal error: DallasTemperature.h: No such file or directory\n"
-               "z: fatal error: 'OneWire.h' file not found")
+        txt = (
+            "x.ino:42:10: fatal error: 'OneWire.h' file not found\n"
+            "y.ino:3:10: fatal error: DallasTemperature.h: No such file or directory\n"
+            "z: fatal error: 'OneWire.h' file not found"
+        )
         self.assertEqual(b._missing_headers_from_output(txt), ["OneWire.h", "DallasTemperature.h"])
 
     def test_no_missing_headers(self):
@@ -34,6 +37,7 @@ class LibraryDiagnosisTests(unittest.TestCase):
                 if p == docs:
                     raise PermissionError(1, "Operation not permitted")
                 return real(p)
+
             with mock.patch.object(b.os, "listdir", side_effect=fake):
                 rep = b._library_dir_access_report(home)
             self.assertEqual([r["path"] for r in rep], [docs])
@@ -45,16 +49,15 @@ class LibraryDiagnosisTests(unittest.TestCase):
     def test_missing_header_does_not_fall_back_to_gpp(self):
         src = b.bridge_source_text()
         start = src.index("missing_env_dep = (")
-        block = src[start:src.index(")", src.index("core is not installed", start)) + 1]
+        block = src[start : src.index(")", src.index("core is not installed", start)) + 1]
         self.assertNotIn("No such file or directory", block)
-
 
 
 class LibraryResolveInstallTests(unittest.TestCase):
     """LIB-1 B (P123)."""
 
     def test_includes_and_missing_detection(self):
-        code = "// #include <Commented.h>\n#include <OneWire.h>\n#include \"local.h\"\n#include <Adafruit_NeoPixel.h>\n#include <BLEDevice.h>\n#include <string.h>\n#include <esp_task_wdt.h>\n#include <freertos/task.h>\n"
+        code = '// #include <Commented.h>\n#include <OneWire.h>\n#include "local.h"\n#include <Adafruit_NeoPixel.h>\n#include <BLEDevice.h>\n#include <string.h>\n#include <esp_task_wdt.h>\n#include <freertos/task.h>\n'
         self.assertNotIn("Commented.h", b._sketch_includes(code))
         miss = b._detect_missing_library_headers(code, ["Reported.h"], available={"OneWire.h"})
         self.assertEqual(miss, ["Adafruit_NeoPixel.h", "Reported.h"])  # core/C/SDK/lowercase/path headers skipped
@@ -86,8 +89,10 @@ class LibraryResolveInstallTests(unittest.TestCase):
         self.assertNotIn("bad;rm -rf", [c["name"] for c in r])
 
     def test_install_rejects_names_not_offered(self):
-        with mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/bin/false"), \
-             mock.patch.object(b.subprocess, "run") as run:
+        with (
+            mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/bin/false"),
+            mock.patch.object(b.subprocess, "run") as run,
+        ):
             out = b.install_libraries([{"name": "NeverOffered", "header": "X.h"}])
         run.assert_not_called()
         self.assertFalse(out["results"][0]["ok"])
@@ -97,9 +102,11 @@ class LibraryResolveInstallTests(unittest.TestCase):
             b._LIB_OFFERED.add("QaLib")
             b._COMPILE_CACHE[("x", "y", 1)] = {}
             done = mock.Mock(returncode=0, stdout="Installed QaLib", stderr="")
-            with mock.patch.object(b.owner_module("_simide_local_store"), "_simide_local_store", return_value=store), \
-                 mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/arduino-cli"), \
-                 mock.patch.object(b.subprocess, "run", return_value=done) as run:
+            with (
+                mock.patch.object(b.owner_module("_simide_local_store"), "_simide_local_store", return_value=store),
+                mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/arduino-cli"),
+                mock.patch.object(b.subprocess, "run", return_value=done) as run,
+            ):
                 out = b.install_libraries([{"name": "QaLib", "header": "QaLib.h"}])
                 self.assertEqual(run.call_args[0][0], ["/x/arduino-cli", "lib", "install", "QaLib"])
                 self.assertTrue(out["results"][0]["ok"])

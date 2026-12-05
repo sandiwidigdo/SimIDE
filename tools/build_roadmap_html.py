@@ -11,6 +11,7 @@ user and other developers.
 The sha256 of the .md is stored in <meta name="simide-source-sha256">, so the QA runner
 (run_full_simide_qa.js, check S5.10) can tell whether the .html is current. Output is deterministic.
 """
+
 import hashlib
 import html
 import os
@@ -20,13 +21,25 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "SIMIDE_ROADMAP_RESUME.md")
 DST = os.path.join(ROOT, "SIMIDE_ROADMAP_RESUME.html")
-STATUS = {"DONE": "ok", "PARTIAL": "part", "PENDING APPROVAL": "wait", "PROPOSED": "prop", "PLANNED": "plan",
-          "PERLU UJI USER": "test", "PANTAU": "test", "BLOCKED": "block"}
+STATUS = {
+    "DONE": "ok",
+    "PARTIAL": "part",
+    "PENDING APPROVAL": "wait",
+    "PROPOSED": "prop",
+    "PLANNED": "plan",
+    "PERLU UJI USER": "test",
+    "PANTAU": "test",
+    "BLOCKED": "block",
+}
 
 
 def inline(t):
     t = html.escape(t, quote=False).replace("\\|", "|")
-    t = re.sub(r"`([^`]+)`", lambda m: f'<span class="st {STATUS[m.group(1)]}">{m.group(1)}</span>' if m.group(1) in STATUS else f"<code>{m.group(1)}</code>", t)
+    t = re.sub(
+        r"`([^`]+)`",
+        lambda m: f'<span class="st {STATUS[m.group(1)]}">{m.group(1)}</span>' if m.group(1) in STATUS else f"<code>{m.group(1)}</code>",
+        t,
+    )
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
     return t
@@ -56,7 +69,8 @@ def convert(md):
             close_list()
             block = []
             while i < len(lines) and lines[i].startswith("|"):
-                block.append(lines[i]); i += 1
+                block.append(lines[i])
+                i += 1
             rows = [[c.strip() for c in re.split(r"(?<!\\)\|", r.strip().strip("|"))] for r in block if not re.match(r"^\|\s*:?-{2,}", r)]
             if rows:
                 head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
@@ -73,21 +87,28 @@ def convert(md):
             out.append(f'<h{lvl} id="{sid}">{inline(txt)}</h{lvl}>')
         elif re.match(r"^\s*[-*]\s+", ln):
             if in_list != "ul":
-                close_list(); out.append("<ul>"); in_list = "ul"
+                close_list()
+                out.append("<ul>")
+                in_list = "ul"
             item = re.sub(r"^\s*[-*]\s+", "", ln)
             item = re.sub(r"^\[([ xX])\]\s*", lambda k: "☑ " if k.group(1).lower() == "x" else "☐ ", item)
             out.append(f"<li>{inline(item)}</li>")
         elif re.match(r"^\s*\d+\.\s+", ln):
             if in_list != "ol":
-                close_list(); out.append("<ol>"); in_list = "ol"
+                close_list()
+                out.append("<ol>")
+                in_list = "ol"
             item = re.sub(r"^\s*\d+\.\s+", "", ln)
             out.append("<li>" + inline(item) + "</li>")
         elif ln.startswith(">"):
-            close_list(); out.append("<blockquote>" + inline(ln.lstrip("> ").strip()) + "</blockquote>")
+            close_list()
+            out.append("<blockquote>" + inline(ln.lstrip("> ").strip()) + "</blockquote>")
         elif ln.strip() in ("---", "***"):
-            close_list(); out.append("<hr>")
+            close_list()
+            out.append("<hr>")
         elif ln.strip():
-            close_list(); out.append(f"<p>{inline(ln.strip())}</p>")
+            close_list()
+            out.append(f"<p>{inline(ln.strip())}</p>")
         else:
             close_list()
         i += 1

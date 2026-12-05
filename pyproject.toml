@@ -1,0 +1,9 @@
+# SimIDE — tool configuration only (SimIDE is not a pip package). Tool versions: tools/devtools/requirements.txt.
+[project]
+name = "simide-devtools-config"
+version = "0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
