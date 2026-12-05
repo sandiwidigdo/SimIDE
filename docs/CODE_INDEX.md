@@ -1719,7 +1719,7 @@ src/03k_iec_annotations.js:1597                  window  window.simideOpenCoverP
 src/03k_iec_annotations.js:1629                  window  window.simideRenderCoverSettings
 ```
 
-### `src/04_json_sync_and_firmware_sim.js` — 5,065 lines
+### `src/04_json_sync_and_firmware_sim.js` — 5,075 lines
 
 > SimIDE Studio v3.0 — Module 04: 2-Way JSON Sync, Firmware Simulator, OLED & HIL Telemetry
 > 8B. FIRMWARE PIN-USAGE EXTRACTOR, BOARD PIN CATALOGUE & FIRMWARE CHECK RUN
@@ -1773,104 +1773,105 @@ src/04_json_sync_and_firmware_sim.js:491         window  window.syncTerminalBloc
 src/04_json_sync_and_firmware_sim.js:616         fn      refreshJsonSheetSelectDropdown
 src/04_json_sync_and_firmware_sim.js:636         fn      syncDiagramJsonTextFromSchematic
 src/04_json_sync_and_firmware_sim.js:689         window  window.downloadSchematicJsonFile
-src/04_json_sync_and_firmware_sim.js:770         window  window.simidePostDiagramSave
-src/04_json_sync_and_firmware_sim.js:806         window  window.simideShowSaveProblem
-src/04_json_sync_and_firmware_sim.js:859         window  window.saveAllNodeJsonFiles
-src/04_json_sync_and_firmware_sim.js:907         window  window.openCreateSubAssemblyModal
-src/04_json_sync_and_firmware_sim.js:934         window  window.closeCreateSubAssemblyModal
-src/04_json_sync_and_firmware_sim.js:942         window  window.createNewCustomSubAssembly
-src/04_json_sync_and_firmware_sim.js:1021        fn      applyDiagramJsonStringToSchematic
-src/04_json_sync_and_firmware_sim.js:1130        section 10. EMULASI LOGIKA FIRMWARE (.INO) DENGAN EFEK REAL-TIME CABUT KABEL
-src/04_json_sync_and_firmware_sim.js:1133        section 9B. OFFLINE AVR8JS EMULATOR CORE (ATmega2560 / ATmega328P .hex Executor)
-src/04_json_sync_and_firmware_sim.js:1135        window  window.SimIdeAvr8Engine
-src/04_json_sync_and_firmware_sim.js:1136        const   FLASH_WORDS
-src/04_json_sync_and_firmware_sim.js:1137        const   DATA_BYTES
-src/04_json_sync_and_firmware_sim.js:1146        const   REG_SPL
-src/04_json_sync_and_firmware_sim.js:1150        const   AVR_MEGA_PIN_PORTS
-src/04_json_sync_and_firmware_sim.js:1151        const   AVR_PORT_BASE
-src/04_json_sync_and_firmware_sim.js:1152        fn·     avrPinRef
-src/04_json_sync_and_firmware_sim.js:1161        const   AVR_INPUT_SIGNALS
-src/04_json_sync_and_firmware_sim.js:1167        const   AVR_RELAY_SIGNALS
-src/04_json_sync_and_firmware_sim.js:1175        fn·     avrSignalPin
-src/04_json_sync_and_firmware_sim.js:1180        const   SRAM_GL_CM
-src/04_json_sync_and_firmware_sim.js:1181        const   SRAM_LOW_TH
-src/04_json_sync_and_firmware_sim.js:1182        const   SRAM_SAFE_TH
-src/04_json_sync_and_firmware_sim.js:1183        const   SRAM_HIGH_TH
-src/04_json_sync_and_firmware_sim.js:1184        const   SRAM_LT5_CM
-src/04_json_sync_and_firmware_sim.js:1185        const   SRAM_LT5_LOW_TH
-src/04_json_sync_and_firmware_sim.js:1186        const   SRAM_LT5_HIGH_TH
-src/04_json_sync_and_firmware_sim.js:1187        const   SRAM_FLAGS_IN
-src/04_json_sync_and_firmware_sim.js:1205        fn·     resetCpu
-src/04_json_sync_and_firmware_sim.js:1220        fn·     formatIntelHexRecord
-src/04_json_sync_and_firmware_sim.js:1237        fn·     buildSynthesizedAvr8Program
-src/04_json_sync_and_firmware_sim.js:1298        fn·     loadHexFirmware
-src/04_json_sync_and_firmware_sim.js:1347        fn·     avrInstruction
-src/04_json_sync_and_firmware_sim.js:1493        fn·     stepAvr8CycleBatch
-src/04_json_sync_and_firmware_sim.js:1551        fn·     setEsp32QemuImageInfo
-src/04_json_sync_and_firmware_sim.js:1563        fn·     updateAvr8TelemetryUi
-src/04_json_sync_and_firmware_sim.js:1602        section 10A. ESP32 GPIO MATRIX (`SignalRouter`), UNIFIED `PinManager` FACADE,
-src/04_json_sync_and_firmware_sim.js:1605        const   ESP32_SIGNAL_IDS
-src/04_json_sync_and_firmware_sim.js:1641        window  window.ESP32_SIGNAL_IDS
-src/04_json_sync_and_firmware_sim.js:1643        fn      ledcSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1647        window  window.ledcSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1649        fn      rmtSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1653        window  window.rmtSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1655        fn      signalNameFromId
-src/04_json_sync_and_firmware_sim.js:1665        window  window.signalNameFromId
-src/04_json_sync_and_firmware_sim.js:1667        class   SimIdeSignalRouter
-src/04_json_sync_and_firmware_sim.js:1863        window  window.SimIdeSignalRouter
-src/04_json_sync_and_firmware_sim.js:1864        window  window.signalRouterMap
-src/04_json_sync_and_firmware_sim.js:1868        window  window.esp32SignalRouter
-src/04_json_sync_and_firmware_sim.js:1870        class   SimIdePinManager
-src/04_json_sync_and_firmware_sim.js:2118        window  window.SimIdePinManager
-src/04_json_sync_and_firmware_sim.js:2119        window  window.pinManager
-src/04_json_sync_and_firmware_sim.js:2165        window  window.PartSimulationRegistry
-src/04_json_sync_and_firmware_sim.js:2913        fn      checkPartPowerContinuity
-src/04_json_sync_and_firmware_sim.js:2985        window  window.checkPartPowerContinuity
-src/04_json_sync_and_firmware_sim.js:2987        fn      findConnectedMcuPinsForPart
-src/04_json_sync_and_firmware_sim.js:3001        window  window.findConnectedMcuPinsForPart
-src/04_json_sync_and_firmware_sim.js:3003        fn      evaluateCanvasHardwarePeripherals
-src/04_json_sync_and_firmware_sim.js:3226        window  window.evaluateCanvasHardwarePeripherals
-src/04_json_sync_and_firmware_sim.js:3228        fn      stepFirmwareSimulation
-src/04_json_sync_and_firmware_sim.js:3868        section 11. RENDER PIXEL-ACCURATE SH1106 128x64 OLED CANVAS
-src/04_json_sync_and_firmware_sim.js:3873        fn      simideOledMcuPartId
-src/04_json_sync_and_firmware_sim.js:3881        fn      simideOledPinStateText
-src/04_json_sync_and_firmware_sim.js:3893        fn      drawGenericOledPages
-src/04_json_sync_and_firmware_sim.js:3927        fn      drawOledScreen
-src/04_json_sync_and_firmware_sim.js:4082        section 12. SINKRONISASI ELEMEN UI, DROPDOWN & WOKWI WEB COMPONENTS
-src/04_json_sync_and_firmware_sim.js:4084        fn      initBoardsDropdown
-src/04_json_sync_and_firmware_sim.js:4137        window  window.syncFwTargetBoardUi
-src/04_json_sync_and_firmware_sim.js:4163        window  window.autoDetectAndApplyInoBoard
-src/04_json_sync_and_firmware_sim.js:4183        window  window.handleManualFwBoardSelect
-src/04_json_sync_and_firmware_sim.js:4202        fn      renderWokwiBoardElement
-src/04_json_sync_and_firmware_sim.js:4219        fn      renderMega2LampBanks
-src/04_json_sync_and_firmware_sim.js:4247        fn      updateHardwareUI
-src/04_json_sync_and_firmware_sim.js:4310        fn      simideSetUiText
-src/04_json_sync_and_firmware_sim.js:4315        fn      simideSetUiShown
-src/04_json_sync_and_firmware_sim.js:4320        fn      syncFirmwareDrivenStatusPanel
-src/04_json_sync_and_firmware_sim.js:4401        section 13. RENDER CLUSTER 7-NODE TAB & CODE EDITORS
-src/04_json_sync_and_firmware_sim.js:4403        fn      isNodeTargetOnlineInTree
-src/04_json_sync_and_firmware_sim.js:4408        fn      renderClusterCards
-src/04_json_sync_and_firmware_sim.js:4409        window  window.renderClusterCards
-src/04_json_sync_and_firmware_sim.js:4479        fn      updateCodeAndConfigEditors
-src/04_json_sync_and_firmware_sim.js:4576        section 13B. LINE NUMBERS GUTTER, ERROR LINE HIGHLIGHT & FLOATING MAXIMIZE ENGINE
-src/04_json_sync_and_firmware_sim.js:4578        const   FW_EDITOR_IDS
-src/04_json_sync_and_firmware_sim.js:4587        window  window.syncCodeEditorGutter
-src/04_json_sync_and_firmware_sim.js:4620        window  window.syncCodeErrorOverlayScroll
-src/04_json_sync_and_firmware_sim.js:4643        window  window.syncAllFirmwareGutters
-src/04_json_sync_and_firmware_sim.js:4647        window  window.jumpToCodeEditorLine
-src/04_json_sync_and_firmware_sim.js:4667        window  window.syncPartLibraryJsonEditor
-src/04_json_sync_and_firmware_sim.js:4681        window  window.applyPartLibraryJsonFromEditor
-src/04_json_sync_and_firmware_sim.js:4711        window  window.copyPartLibraryJsonFromEditor
-src/04_json_sync_and_firmware_sim.js:4716        window  window.toggleFirmwareWindowMaximize
-src/04_json_sync_and_firmware_sim.js:4820        section 14. KOMUNIKASI KE DASHBOARD_V13_36.PY & LOCAL_WOKWI_BRIDGE.PY
-src/04_json_sync_and_firmware_sim.js:4822        fn      updateDashLinkUi
-src/04_json_sync_and_firmware_sim.js:4832        fn      pushTelemetryToLocalDashboard
-src/04_json_sync_and_firmware_sim.js:4895        section 15. SERIAL COMMAND PARSER
-src/04_json_sync_and_firmware_sim.js:4899        const   SIMIDE_SERIAL_COMMANDS
-src/04_json_sync_and_firmware_sim.js:5010        window  window.SIMIDE_SERIAL_COMMANDS
-src/04_json_sync_and_firmware_sim.js:5012        fn      executeSerialCommand
-src/04_json_sync_and_firmware_sim.js:5055        fn      syncFaultCheckboxes
+src/04_json_sync_and_firmware_sim.js:773         window  window.simidePostDiagramSave
+src/04_json_sync_and_firmware_sim.js:780         fn      simidePostDiagramSaveNow
+src/04_json_sync_and_firmware_sim.js:816         window  window.simideShowSaveProblem
+src/04_json_sync_and_firmware_sim.js:869         window  window.saveAllNodeJsonFiles
+src/04_json_sync_and_firmware_sim.js:917         window  window.openCreateSubAssemblyModal
+src/04_json_sync_and_firmware_sim.js:944         window  window.closeCreateSubAssemblyModal
+src/04_json_sync_and_firmware_sim.js:952         window  window.createNewCustomSubAssembly
+src/04_json_sync_and_firmware_sim.js:1031        fn      applyDiagramJsonStringToSchematic
+src/04_json_sync_and_firmware_sim.js:1140        section 10. EMULASI LOGIKA FIRMWARE (.INO) DENGAN EFEK REAL-TIME CABUT KABEL
+src/04_json_sync_and_firmware_sim.js:1143        section 9B. OFFLINE AVR8JS EMULATOR CORE (ATmega2560 / ATmega328P .hex Executor)
+src/04_json_sync_and_firmware_sim.js:1145        window  window.SimIdeAvr8Engine
+src/04_json_sync_and_firmware_sim.js:1146        const   FLASH_WORDS
+src/04_json_sync_and_firmware_sim.js:1147        const   DATA_BYTES
+src/04_json_sync_and_firmware_sim.js:1156        const   REG_SPL
+src/04_json_sync_and_firmware_sim.js:1160        const   AVR_MEGA_PIN_PORTS
+src/04_json_sync_and_firmware_sim.js:1161        const   AVR_PORT_BASE
+src/04_json_sync_and_firmware_sim.js:1162        fn·     avrPinRef
+src/04_json_sync_and_firmware_sim.js:1171        const   AVR_INPUT_SIGNALS
+src/04_json_sync_and_firmware_sim.js:1177        const   AVR_RELAY_SIGNALS
+src/04_json_sync_and_firmware_sim.js:1185        fn·     avrSignalPin
+src/04_json_sync_and_firmware_sim.js:1190        const   SRAM_GL_CM
+src/04_json_sync_and_firmware_sim.js:1191        const   SRAM_LOW_TH
+src/04_json_sync_and_firmware_sim.js:1192        const   SRAM_SAFE_TH
+src/04_json_sync_and_firmware_sim.js:1193        const   SRAM_HIGH_TH
+src/04_json_sync_and_firmware_sim.js:1194        const   SRAM_LT5_CM
+src/04_json_sync_and_firmware_sim.js:1195        const   SRAM_LT5_LOW_TH
+src/04_json_sync_and_firmware_sim.js:1196        const   SRAM_LT5_HIGH_TH
+src/04_json_sync_and_firmware_sim.js:1197        const   SRAM_FLAGS_IN
+src/04_json_sync_and_firmware_sim.js:1215        fn·     resetCpu
+src/04_json_sync_and_firmware_sim.js:1230        fn·     formatIntelHexRecord
+src/04_json_sync_and_firmware_sim.js:1247        fn·     buildSynthesizedAvr8Program
+src/04_json_sync_and_firmware_sim.js:1308        fn·     loadHexFirmware
+src/04_json_sync_and_firmware_sim.js:1357        fn·     avrInstruction
+src/04_json_sync_and_firmware_sim.js:1503        fn·     stepAvr8CycleBatch
+src/04_json_sync_and_firmware_sim.js:1561        fn·     setEsp32QemuImageInfo
+src/04_json_sync_and_firmware_sim.js:1573        fn·     updateAvr8TelemetryUi
+src/04_json_sync_and_firmware_sim.js:1612        section 10A. ESP32 GPIO MATRIX (`SignalRouter`), UNIFIED `PinManager` FACADE,
+src/04_json_sync_and_firmware_sim.js:1615        const   ESP32_SIGNAL_IDS
+src/04_json_sync_and_firmware_sim.js:1651        window  window.ESP32_SIGNAL_IDS
+src/04_json_sync_and_firmware_sim.js:1653        fn      ledcSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1657        window  window.ledcSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1659        fn      rmtSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1663        window  window.rmtSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1665        fn      signalNameFromId
+src/04_json_sync_and_firmware_sim.js:1675        window  window.signalNameFromId
+src/04_json_sync_and_firmware_sim.js:1677        class   SimIdeSignalRouter
+src/04_json_sync_and_firmware_sim.js:1873        window  window.SimIdeSignalRouter
+src/04_json_sync_and_firmware_sim.js:1874        window  window.signalRouterMap
+src/04_json_sync_and_firmware_sim.js:1878        window  window.esp32SignalRouter
+src/04_json_sync_and_firmware_sim.js:1880        class   SimIdePinManager
+src/04_json_sync_and_firmware_sim.js:2128        window  window.SimIdePinManager
+src/04_json_sync_and_firmware_sim.js:2129        window  window.pinManager
+src/04_json_sync_and_firmware_sim.js:2175        window  window.PartSimulationRegistry
+src/04_json_sync_and_firmware_sim.js:2923        fn      checkPartPowerContinuity
+src/04_json_sync_and_firmware_sim.js:2995        window  window.checkPartPowerContinuity
+src/04_json_sync_and_firmware_sim.js:2997        fn      findConnectedMcuPinsForPart
+src/04_json_sync_and_firmware_sim.js:3011        window  window.findConnectedMcuPinsForPart
+src/04_json_sync_and_firmware_sim.js:3013        fn      evaluateCanvasHardwarePeripherals
+src/04_json_sync_and_firmware_sim.js:3236        window  window.evaluateCanvasHardwarePeripherals
+src/04_json_sync_and_firmware_sim.js:3238        fn      stepFirmwareSimulation
+src/04_json_sync_and_firmware_sim.js:3878        section 11. RENDER PIXEL-ACCURATE SH1106 128x64 OLED CANVAS
+src/04_json_sync_and_firmware_sim.js:3883        fn      simideOledMcuPartId
+src/04_json_sync_and_firmware_sim.js:3891        fn      simideOledPinStateText
+src/04_json_sync_and_firmware_sim.js:3903        fn      drawGenericOledPages
+src/04_json_sync_and_firmware_sim.js:3937        fn      drawOledScreen
+src/04_json_sync_and_firmware_sim.js:4092        section 12. SINKRONISASI ELEMEN UI, DROPDOWN & WOKWI WEB COMPONENTS
+src/04_json_sync_and_firmware_sim.js:4094        fn      initBoardsDropdown
+src/04_json_sync_and_firmware_sim.js:4147        window  window.syncFwTargetBoardUi
+src/04_json_sync_and_firmware_sim.js:4173        window  window.autoDetectAndApplyInoBoard
+src/04_json_sync_and_firmware_sim.js:4193        window  window.handleManualFwBoardSelect
+src/04_json_sync_and_firmware_sim.js:4212        fn      renderWokwiBoardElement
+src/04_json_sync_and_firmware_sim.js:4229        fn      renderMega2LampBanks
+src/04_json_sync_and_firmware_sim.js:4257        fn      updateHardwareUI
+src/04_json_sync_and_firmware_sim.js:4320        fn      simideSetUiText
+src/04_json_sync_and_firmware_sim.js:4325        fn      simideSetUiShown
+src/04_json_sync_and_firmware_sim.js:4330        fn      syncFirmwareDrivenStatusPanel
+src/04_json_sync_and_firmware_sim.js:4411        section 13. RENDER CLUSTER 7-NODE TAB & CODE EDITORS
+src/04_json_sync_and_firmware_sim.js:4413        fn      isNodeTargetOnlineInTree
+src/04_json_sync_and_firmware_sim.js:4418        fn      renderClusterCards
+src/04_json_sync_and_firmware_sim.js:4419        window  window.renderClusterCards
+src/04_json_sync_and_firmware_sim.js:4489        fn      updateCodeAndConfigEditors
+src/04_json_sync_and_firmware_sim.js:4586        section 13B. LINE NUMBERS GUTTER, ERROR LINE HIGHLIGHT & FLOATING MAXIMIZE ENGINE
+src/04_json_sync_and_firmware_sim.js:4588        const   FW_EDITOR_IDS
+src/04_json_sync_and_firmware_sim.js:4597        window  window.syncCodeEditorGutter
+src/04_json_sync_and_firmware_sim.js:4630        window  window.syncCodeErrorOverlayScroll
+src/04_json_sync_and_firmware_sim.js:4653        window  window.syncAllFirmwareGutters
+src/04_json_sync_and_firmware_sim.js:4657        window  window.jumpToCodeEditorLine
+src/04_json_sync_and_firmware_sim.js:4677        window  window.syncPartLibraryJsonEditor
+src/04_json_sync_and_firmware_sim.js:4691        window  window.applyPartLibraryJsonFromEditor
+src/04_json_sync_and_firmware_sim.js:4721        window  window.copyPartLibraryJsonFromEditor
+src/04_json_sync_and_firmware_sim.js:4726        window  window.toggleFirmwareWindowMaximize
+src/04_json_sync_and_firmware_sim.js:4830        section 14. KOMUNIKASI KE DASHBOARD_V13_36.PY & LOCAL_WOKWI_BRIDGE.PY
+src/04_json_sync_and_firmware_sim.js:4832        fn      updateDashLinkUi
+src/04_json_sync_and_firmware_sim.js:4842        fn      pushTelemetryToLocalDashboard
+src/04_json_sync_and_firmware_sim.js:4905        section 15. SERIAL COMMAND PARSER
+src/04_json_sync_and_firmware_sim.js:4909        const   SIMIDE_SERIAL_COMMANDS
+src/04_json_sync_and_firmware_sim.js:5020        window  window.SIMIDE_SERIAL_COMMANDS
+src/04_json_sync_and_firmware_sim.js:5022        fn      executeSerialCommand
+src/04_json_sync_and_firmware_sim.js:5065        fn      syncFaultCheckboxes
 ```
 
 ### `src/04b_signal_trace_and_bus_timing.js` — 360 lines
@@ -3052,57 +3053,67 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,660 lines
+### `run_full_simide_qa.js` — 1,842 lines
 
 ```text
-run_full_simide_qa.js:33                         const   ROOT
-run_full_simide_qa.js:34                         const   ARGS
-run_full_simide_qa.js:46                         fn      record
-run_full_simide_qa.js:53                         fn      check
-run_full_simide_qa.js:65                         const   BRIDGE_PARTS
-run_full_simide_qa.js:75                         const   SRC03B_PARTS
-run_full_simide_qa.js:82                         const   SRC05_PARTS
-run_full_simide_qa.js:95                         fn      htmlModules
-run_full_simide_qa.js:103                        fn      stripJsComments
-run_full_simide_qa.js:128                        fn      staticSuites
-run_full_simide_qa.js:876                        const   ID_MONTHS
-run_full_simide_qa.js:976                        const   SIZE_BUDGET
-run_full_simide_qa.js:977                        const   SIZE_CAPS
-run_full_simide_qa.js:1388                       fn      unitSuites
-run_full_simide_qa.js:1432                       fn      freePort
-run_full_simide_qa.js:1445                       fn      copyProject
-run_full_simide_qa.js:1475                       fn      findChromium
-run_full_simide_qa.js:1501                       fn      httpJson
-run_full_simide_qa.js:1511                       fn      runtimeSuites
+run_full_simide_qa.js:40                         const   ROOT
+run_full_simide_qa.js:41                         const   ARGS
+run_full_simide_qa.js:53                         fn      record
+run_full_simide_qa.js:60                         const   STATIC_FILTER
+run_full_simide_qa.js:61                         fn      check
+run_full_simide_qa.js:74                         const   BRIDGE_PARTS
+run_full_simide_qa.js:84                         const   SRC03B_PARTS
+run_full_simide_qa.js:91                         const   SRC05_PARTS
+run_full_simide_qa.js:104                        fn      htmlModules
+run_full_simide_qa.js:112                        fn      stripJsComments
+run_full_simide_qa.js:137                        fn      staticSuites
+run_full_simide_qa.js:885                        const   ID_MONTHS
+run_full_simide_qa.js:985                        const   SIZE_BUDGET
+run_full_simide_qa.js:986                        const   SIZE_CAPS
+run_full_simide_qa.js:1408                       fn      unitSuites
+run_full_simide_qa.js:1452                       fn      freePort
+run_full_simide_qa.js:1465                       fn      copyProject
+run_full_simide_qa.js:1495                       fn      findChromium
+run_full_simide_qa.js:1524                       fn      playwrightChromiums
+run_full_simide_qa.js:1544                       fn      headlessFlags
+run_full_simide_qa.js:1560                       fn      httpJson
+run_full_simide_qa.js:1576                       const   BANNER_CHECKS
+run_full_simide_qa.js:1577                       fn      writeTrackerBanners
+run_full_simide_qa.js:1646                       const   PERF_BASELINE
+run_full_simide_qa.js:1647                       fn      median
+run_full_simide_qa.js:1651                       fn      perfCheck
+run_full_simide_qa.js:1693                       fn      runtimeSuites
 ```
 
-### `qa/simide_runtime_suites.js` — 3,426 lines
+### `qa/simide_runtime_suites.js` — 3,461 lines
 
 ```text
 qa/simide_runtime_suites.js:16                   const   ONLY
 qa/simide_runtime_suites.js:23                   fn      rec
-qa/simide_runtime_suites.js:26                   fn      suite
-qa/simide_runtime_suites.js:38                   fn      save
-qa/simide_runtime_suites.js:39                   fn      errorsSince
-qa/simide_runtime_suites.js:40                   fn      clickByText
-qa/simide_runtime_suites.js:45                   fn      dupIds
-qa/simide_runtime_suites.js:52                   fn      schematic
-qa/simide_runtime_suites.js:53                   fn      median
-qa/simide_runtime_suites.js:54                   fn      waitFor
-qa/simide_runtime_suites.js:59                   fn      overlay
-qa/simide_runtime_suites.js:69                   fn      bridgeWs
-qa/simide_runtime_suites.js:74                   fn      phase1
-qa/simide_runtime_suites.js:117                  fn      phase2
-qa/simide_runtime_suites.js:320                  fn      parensBalanced
-qa/simide_runtime_suites.js:329                  fn      rootPage
-qa/simide_runtime_suites.js:330                  fn      badPage
-qa/simide_runtime_suites.js:773                  window  window.prompt
-qa/simide_runtime_suites.js:1185                 window  window.confirm
-qa/simide_runtime_suites.js:2785                 fn·     drag
-qa/simide_runtime_suites.js:3003                 window  window.fetch
-qa/simide_runtime_suites.js:3013                 window  window.verifyActiveInoCode
-qa/simide_runtime_suites.js:3406                 fn      finish
-qa/simide_runtime_suites.js:3414                 fn      main
+qa/simide_runtime_suites.js:29                   fn      scopedRunPrelude
+qa/simide_runtime_suites.js:35                   fn      suite
+qa/simide_runtime_suites.js:48                   fn      save
+qa/simide_runtime_suites.js:49                   fn      errorsSince
+qa/simide_runtime_suites.js:50                   fn      clickByText
+qa/simide_runtime_suites.js:55                   fn      dupIds
+qa/simide_runtime_suites.js:62                   fn      schematic
+qa/simide_runtime_suites.js:64                   fn      perfCalibrationMs
+qa/simide_runtime_suites.js:72                   fn      median
+qa/simide_runtime_suites.js:73                   fn      waitFor
+qa/simide_runtime_suites.js:78                   fn      overlay
+qa/simide_runtime_suites.js:88                   fn      bridgeWs
+qa/simide_runtime_suites.js:93                   fn      phase1
+qa/simide_runtime_suites.js:136                  fn      phase2
+qa/simide_runtime_suites.js:339                  fn      parensBalanced
+qa/simide_runtime_suites.js:348                  fn      rootPage
+qa/simide_runtime_suites.js:349                  fn      badPage
+qa/simide_runtime_suites.js:792                  window  window.prompt
+qa/simide_runtime_suites.js:1204                 window  window.confirm
+qa/simide_runtime_suites.js:2820                 fn·     drag
+qa/simide_runtime_suites.js:3038                 window  window.fetch
+qa/simide_runtime_suites.js:3048                 window  window.verifyActiveInoCode
+qa/simide_runtime_suites.js:3441                 fn      finish
+qa/simide_runtime_suites.js:3449                 fn      main
 ```
 
 ### `tools/build_code_index.js` — 250 lines

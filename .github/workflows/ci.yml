@@ -1,5 +1,5 @@
 # SimIDE CI (P161 FND-2): static QA gate + Node/Python unit tests on every push and pull request.
-# Runtime (browser) suites run locally until FND-3 makes them headless.
+# FND-3: the runtime (browser) suites run headless in their own job (google-chrome on the runner, no manual navigation).
 name: CI
 on:
   push:
@@ -41,3 +41,32 @@ jobs:
           node run_full_simide_qa.js --static-only
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+
+  runtime-qa:
+    # Full gate incl. the runtime suites in headless Chrome. Timing budgets (R11.1) are reported by the
+    # separate performance check (FND-8), never failed on a shared CI machine.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Devtools location (outside the checkout)
+        run: echo "SIMIDE_DEVTOOLS=$RUNNER_TEMP/devtools" >> "$GITHUB_ENV"
+      - name: Install pinned developer tools
+        run: python3 tools/setup_devtools.py
+      - name: Full QA gate (static + unit + runtime, headless)
+        run: node run_full_simide_qa.js --timeout=600 --json="$RUNNER_TEMP/qa_report.json"
+      - name: Keep the QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: ${{ runner.temp }}/qa_report.json
+          if-no-files-found: ignore

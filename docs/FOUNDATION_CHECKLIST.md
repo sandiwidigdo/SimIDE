@@ -16,10 +16,10 @@ Once everything is checked, the remaining CLEAN items (5b/6b/9b) are done on top
 - [x] Tool versions pinned in the repo: devtools lockfile, `.nvmrc`/`engines`, `pyproject.toml`, Python & esbuild versions (FND-5).
 
 ## Phase 2 — Tests that can be trusted
-- [ ] The runtime suite runs headless without manual navigation by the agent, locally and in CI (FND-3).
+- [x] The runtime suite runs headless without manual navigation by the agent, locally and in CI (FND-3, P163).
 - [ ] Python gate on par with JS: broad ruff rules (C901, B, UP) + format + type check, with a ratchet (FND-6).
 - [ ] Integration tests for the `b50`–`b80` bridge endpoints; coverage goes up and is guarded by S5.25 (FND-7).
-- [ ] Stable performance tests (relative to a baseline / repeated) and separated from the main gate; bundle size + startup budget (FND-8).
+- [x] Stable performance tests (relative to a baseline / repeated) and separated from the main gate; bundle size + startup budget (FND-8, P163).
 - [ ] Project data fixtures per `schema_version` opened + upgraded in every QA run (ADR-0004).
 
 ## Phase 3 — Architecture, security, release, documents
@@ -33,4 +33,4 @@ Once everything is checked, the remaining CLEAN items (5b/6b/9b) are done on top
 - [ ] Local structured logs + bridge/desktop crash handling (FND-14).
 - [ ] A single source of agent rules (`AGENTS.md`); current rules separated from history (ADR/CHANGELOG) (FND-15).
 - [ ] `CONTRIBUTING`, a concise architecture diagram (C4), large documents slimmed down (FND-16).
-- [ ] QA reports & banners generated automatically from QA results (FND-17).
+- [x] QA reports & banners generated automatically from QA results (FND-17, P163).

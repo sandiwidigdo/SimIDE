@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 5 Dec 2026
-* **Implementation Baseline:** Request 155 / Batch 158 (`?v=20261205q_coretypes`)
-* **QA Gate v2 Status:** **197 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js` exit 0, 117 Python tests, verified 5 Dec 2026)
+* **Implementation Baseline:** Request 163 / Batch 159 (`?v=20261205v_fnd3`)
+* **QA Gate v2 Status:** **198 PASS · 0 FAIL · 1 WARN · 1 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -28,7 +28,7 @@ This order is a **proposal** to keep the work directed; no phase has been approv
 | **F6** | Package C — architecture consolidation & regression guards | §2-G: C1–C5 | ~3–5 days | mixed (`APPROVED (concept)` / `PENDING APPROVAL`) |
 | **F7** | Simulation & tooling | §2-H: S1–S3, A-EXT | ~2–3 days | `PLANNED` |
 | **F8** | UI/UX design system standard | §2-D: UI-1..UI-3 | ~5–8 hours | `PENDING APPROVAL` (deferred) |
-| **F9** | Code foundation (FOUNDATION) — recommended before the remaining CLEAN | §2-N: FND-0, FND-A1..A4, FND-1..17 | ~6–10 sessions | `PENDING APPROVAL` |
+| **F9** | Code foundation (FOUNDATION) — recommended before the remaining CLEAN | §2-N: FND-0, FND-A1..A4, FND-1..17 | ~6–10 sessions | `IN PROGRESS` (chosen first, P163; Phase 1 + FND-3/8/17 done; remaining items need approval) |
 
 ## 2. List of Plans & Ideas Not Yet Implemented
 
@@ -204,12 +204,12 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-A4** | Decision: project data format — schema version rules, migration, validation (JSON Schema) and old-file compatibility tests. | P0 | 3 | discussion | `DECIDED` (P159: approved by the user) | Proposal: during pre-final, every feature that changes data **must** bump `schema_version` + a vN→vN+1 migration function in a single owner + a sample old-version file as a test fixture + an automatic backup before migration; versions newer than the app are rejected (not overwritten). When the format is finalized: JSON Schema "format 1.0", pre-1.0 migrations merged into a single converter, then semver-style compatibility rules. |
 | **FND-1** | A real git repo per FND-A1 (branch per agent/task, release tags, permanent history). | P1 | 4 | 1 session | `DONE` (P161) | Private repo `github.com/sandiwidigdo/SimIDE`, working copy `~/Developer/SimIDE`, Drive = mirror. P161: branch rule `<agent>/<roadmap-id>-<short>` + PR (`docs/GIT_WORKFLOW.md`); `main` is protected (CI `static-qa` green required, no force-push/delete). Release tags follow FND-12. |
 | **FND-2** | CI: static QA + automatic Node/Python tests on every commit (locally via hook and/or remote). | P1 | 5 | 1 session | `DONE` (P161) | `.github/workflows/ci.yml`: secret scan, `tests/`, `tests_js/`, static QA on every push/PR; merge is blocked on failure. Two Linux-specific findings fixed: the `unix` macro in the RTClib shim, Python coverage is only ratcheted on the baseline platform (`@py_platform`). |
-| **FND-3** | Headless runtime QA (a browser without the agent navigating manually), offline. | P1 | 6 | 1–2 sessions | `PENDING APPROVAL` | Currently the agent has to open the `qa_run` URL in a browser. |
+| **FND-3** | Headless runtime QA (a browser without the agent navigating manually), offline. | P1 | 6 | 1–2 sessions | `DONE` (P163) | Done: headless browser found without a person (PATH / Playwright Chromium / `SIMIDE_QA_BROWSER`, Linux root flags), CI job `runtime-qa` runs the full gate, scoped runs self-contained; found and fixed a false save conflict (R22.5). |
 | **FND-4** | Formatter (JS + Python) + `.editorconfig` + pre-commit hook. | P2 | 3 | ½ session | `DONE` (P161) | Prettier + ruff format (`tools/format.js`, S5.26, the path list only grows), `.editorconfig`, pre-commit hook `tools/git-hooks` (secret scan + format + lint). |
 | **FND-5** | Tool version pinning: devtools lockfile in the repo, `.nvmrc`/`engines`, `pyproject.toml`, Python version. | P1 | 2 | ½ session | `DONE` (P161) | `tools/devtools/package.json` + lock, `requirements.txt`, `.nvmrc`, `.python-version`, `pyproject.toml`; `setup_devtools.py` installs the locked versions. The esbuild version follows FND-A2. |
 | **FND-6** | Python gate equal to JS: broader ruff rules (C901 complexity, B, UP), format, type check (mypy/pyright) with a ratchet. | P2 | 4 | 1 session | `PENDING APPROVAL` | Currently ruff only has the `F` rules. |
 | **FND-7** | Integration tests for HTTP bridge endpoints (`b50`–`b80`). | P2 | 5 | 1–2 sessions | `PENDING APPROVAL` | Line coverage of `b50`–`b80` < 6% (S5.25). |
-| **FND-8** | Stable performance tests: R11.1 relative to a baseline/repeated, separated from the main gate; bundle size budget (3.7 MB) and startup time. | P1 | 4 | ½–1 session | `PENDING APPROVAL` | R11.1 fails when the machine is busy (P155: 17–19 ms, old 28.1 vs new 18.3 ms). |
+| **FND-8** | Stable performance tests: R11.1 relative to a baseline/repeated, separated from the main gate; bundle size budget (3.7 MB) and startup time. | P1 | 4 | ½–1 session | `DONE` (P163) | Done: `node run_full_simide_qa.js --perf` (3 rounds, tick/startup ratio vs a JS calibration, `tools/perf_baseline.json` × 1.3, negative control fails); R11.1 is WARN in the main gate; S5.28 bundle budget 4,000,000 bytes (3.7 MB was already exceeded: 3.83 MB — raising it is a reviewed change). |
 | **FND-9** | Dead code detection (unused exports/files) and duplicate code, with a ratchet. | P3 | 3 | ½ session | `PENDING APPROVAL` |  |
 | **FND-10** | Security: secret scanning, dependency audit (npm devtools, vendor JS, `vendor_packages`), SAST, localhost bridge threat model. | P1 | 4 | 1 session | `PENDING APPROVAL` | Related to §3: the real Telegram bot token in `dashboard_config.json` (not yet rotated). |
 | **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `PENDING APPROVAL` | No `LICENSE` yet (checked P156); the avr8js vendor license is already recorded. |
@@ -218,7 +218,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `PENDING APPROVAL` | Not yet audited in depth. |
 | **FND-15** | A single source of agent rules: `AGENTS.md` is the source, `CLAUDE.md`/`GEMINI.md` only reference it; current rules separated from history (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 session | `PENDING APPROVAL` | Reduces onboarding burden and duplication. |
 | **FND-16** | Documents for humans: `CONTRIBUTING`, a concise architecture diagram (C4), Definition of Done in one place; the large log/ARCHITECTURE trimmed. | P2 | 3 | 1 session | `PENDING APPROVAL` |  |
-| **FND-17** | QA reports & banners generated automatically from QA results (not retyped in 3–4 files). | P1 | 3 | ½ session | `PENDING APPROVAL` | Currently the first run always fails S5.7/S5.15 until the banner is edited manually. |
+| **FND-17** | QA reports & banners generated automatically from QA results (not retyped in 3–4 files). | P1 | 3 | ½ session | `DONE` (P163) | Done: `node run_full_simide_qa.js --write-banners --request=N` writes the QA report banner + Result, progress status and roadmap §1 from the run and re-checks S5.7/S5.15/S5.10. |
 | **DOC-EN** | The entire repo content to English in a developer style: all markdown (±1.36 MB including history ±0.75 MB), code comments, QA/tool messages; Indonesian QA keywords ("LULUS", "Permintaan", "Batch", "Hasil") replaced with English equivalents along with their checkers; new entries from then on are written in English. Conversation with the user remains in Indonesian. | P1 | 6 | several sessions | `DONE` (P162) | All Markdown (≈880 KB across 29 files, history included) translated to developer English via 62 chunks; QA keywords switched (PASSED, Result, Request N, Last Updated, Chapter, In progress / History) together with their checks; `Permintaan N` → `Request N` in code comments/test names. Left as is: end-user UI text of the example dashboard (`assets/examples/groundtank/dashboard`) and project data under `projects/`. |
 
 ## 3. Open Decisions (Awaiting User Approval)
@@ -229,7 +229,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 - [ ] **Decisions `O2` & `O3`**: Retention period of `layouts.json.migrated.bak` (proposal: 2 releases) and the status of the Python `step_simulation` (`C1`: *test harness* / remove from the UI path / leave as is).
 - [ ] **User security action**: Rotate the real Telegram bot token in `dashboard_config.json` via BotFather (noted since P21).
 - [ ] **BENCH-3 =/+ values**: function (=) and location (+) codes for each system/page (e.g. mega1 `=GT`, panel `+CP1`) — only the user can decide.
-- [ ] **Foundation decisions (§2-N)**: A1 GitHub, A2 esbuild all at once, A3 strict across all code are decided (P157); A4 approved (P159). GitHub setup is awaiting: account/owner, repo name, local location, access method (`gh`).
+- [x] **Foundation decisions (§2-N)**: A1–A4 decided (P157/P159); GitHub repo `sandiwidigdo/SimIDE` set up in P158. **Order chosen in P163: option A — foundation first** (FND-3, FND-17, FND-8 done; next the remaining FND items: FND-6, FND-7, FND-10, FND-15, FND-9, FND-11..14, FND-16 — each still needs approval to start).
 - [ ] **Python ARM64 in the Windows VM** (P60): remove the unused installation or leave it?
 
 ## 4. Cancelled / Rejected Ideas (Do Not Propose Again)
@@ -243,6 +243,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **5 Dec 2026 (Rev 128)** — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 `DONE`; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).
 * **5 Dec 2026 (Rev 114)** — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → `PARTIAL`.
 * **5 Dec 2026 (Rev 115)** — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays `PARTIAL` (remainder: old `src/` files); the personal skill is synced automatically too.
 * **5 Dec 2026 (Rev 116)** — Request 152: clean code audit → 6 gaps recorded (CLEAN-6b remainder detailed, CLEAN-7/8/9/10 new `PENDING APPROVAL`, CLEAN-5b stays `PENDING APPROVAL`); shared skill `clean-code` created.

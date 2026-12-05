@@ -6,11 +6,10 @@
 
 ## In progress
 
-**P147 CLEAN-1..4 — IN PROGRESS** (started 5 Dec 2026; order: 1 → 2 → 3 → 4, QA green per step)
-- [x] devtools installed outside Drive: `tools/setup_devtools.py` (eslint@9, globals, typescript@5, ruff)
-- [x] CLEAN-1 code: `tools/lint.js` + baseline 46 (only no-unused-vars), S5.21; real bugs fixed (toast→showToast 4x, pinNames, dead syncCodeEditorDropdownFromTree), ruff clean; closing docs+QA follow together with CLEAN-2  - [x] CLEAN-2 `tools/typecheck.js` + `types/` + S5.22 (baseline 812)  - [x] CLEAN-3 stage 1: src/03d2, src/03c2, src/02f, src/06b; identical (popover, router, PDF hash, example schematics); lint max-lines-per-function 300 (baseline 19); QA 191/191; tag 20261205e
+(none — P163 DONE; next: remaining FND items, each needs the user's approval)
 
 ## History (summary)
+- **5 Dec 2026 — P163 FOUNDATION Phase 2a DONE:** FND-3 (headless runtime QA locally + CI job `runtime-qa`), FND-8 (`--perf` ratio check + S5.28 bundle budget; R11.1 WARN in the main gate), FND-17 (`--write-banners`); real bug fixed: false save conflict for two saves in flight (R22.5). Resume re-check: the stale "P147 IN PROGRESS" block was verified as done (P147–P162 in History, lint/typecheck/format green) and cleared. Branch `claude/fnd-phase2a`.
 - **5 Dec 2026 — P162 DOC-EN DONE:** all Markdown translated to English; QA keywords and checks switched to English. Branch `claude/doc-en-1`.
 - **5 Dec 2026 — P161 Phase 1 DONE:** FND-5 (tool versions pinned), FND-4 (format S5.26 + pre-commit), FND-2 (GitHub Actions CI), FND-1 (`main` protected, branch/PR rules); secret scan S5.27. PR #1 CI green. Next DOC-EN (`APPROVED`).
 - **5 Dec 2026 — P160 DONE:** FND-0 — `docs/adr/` (0001 git/GitHub, 0002 esbuild all at once, 0003 strict across all code, 0004 data migration) + `docs/FOUNDATION_CHECKLIST.md`.

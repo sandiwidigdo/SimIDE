@@ -23,8 +23,18 @@
   function rec(id, name, status, details) {
     state.suites.push({ id: id, name: name, status: status, details: details ? String(details).slice(0, 600) : "" });
   }
+  // FND-3: a scoped run (--only) skips the early suites that leave the Canvas tab open; suites that measure
+  // DOM geometry then see a hidden 0 px canvas (P111). Open it once, before the first selected suite.
+  var scopedPreludeDone = false;
+  async function scopedRunPrelude() {
+    if (!ONLY.length || scopedPreludeDone) return;
+    scopedPreludeDone = true;
+    var tab = document.querySelector('[data-tab="circuit"]');
+    if (tab) { tab.click(); await sleep(300); }
+  }
   async function suite(id, name, fn) {
     if (ONLY.length && !ONLY.some(function (p) { return id === p || id.indexOf(p + ".") === 0 || (p.indexOf(".") === -1 && id.indexOf(p) === 0); })) return;
+    await scopedRunPrelude();
     try { window.__simideQaCurrentSuite = id; overlay("SimIDE QA " + RUN + " — phase " + state.phase + " — " + id + " " + name); } catch (e) { /* progress display only */ }
     try {
       var out = await fn();
@@ -32,7 +42,7 @@
       else if (out && out.status) rec(id, name, out.status, out.details);
       else rec(id, name, "FAIL", typeof out === "string" ? out : JSON.stringify(out));
     } catch (e) {
-      rec(id, name, "FAIL", (e && (e.stack || e.message)) || String(e));
+      rec(id, name, "FAIL", String((e && (e.stack || e.message)) || e).replace(/\n\s*/g, " | ")); // one line: the CLI log shows the stack
     }
   }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -50,6 +60,15 @@
     return dups;
   }
   function schematic() { return window.currentSchematic || (typeof currentSchematic !== "undefined" ? currentSchematic : null); }
+  // FND-8: a fixed pure-JS workload; the tick time divided by this is comparable between machines.
+  function perfCalibrationMs() {
+    var t = performance.now(), a = [], x = 12345;
+    for (var i = 0; i < 20000; i++) { x = (x * 1103515245 + 12345) % 2147483648; a.push(x); }
+    a.sort(function (p, q) { return p - q; });
+    var o = {};
+    for (var j = 0; j < 5000; j++) o["k" + (a[j] % 997)] = (o["k" + (a[j] % 997)] || 0) + 1;
+    return performance.now() - t + (Object.keys(o).length ? 0 : 1);
+  }
   function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
   async function waitFor(fn, ms) {
     var t0 = Date.now();
@@ -1396,6 +1415,11 @@
       await sleep(200);
       var r = await window.saveAllNodeJsonFiles(null, false, true);
       if (document.getElementById("simideSaveProblem")) { problems.push("false conflict after undo"); document.getElementById("simideSaveProblem").remove(); }
+      // FND-3: two saves started at the same time (auto-save + manual save) must not refuse each other
+      var revPar = simState.diagramRevs[id];
+      var par = await Promise.all([window.saveAllNodeJsonFiles(null, false, true), window.saveAllNodeJsonFiles(null, false, true)]);
+      if (document.getElementById("simideSaveProblem")) { problems.push("false conflict for two parallel saves"); document.getElementById("simideSaveProblem").remove(); }
+      if (simState.diagramRevs[id] !== revPar + 2) problems.push("parallel saves rev " + revPar + " -> " + simState.diagramRevs[id] + " " + JSON.stringify(par && par.map(function (x) { return x && x.status; })));
       simState.diagramRevs[id] = 0;
       r = await window.saveAllNodeJsonFiles(null, false, true);
       var dlg = document.getElementById("simideSaveProblem");
@@ -1551,17 +1575,28 @@
     });
     await suite("R11.1", "simulation tick (stepFirmwareSimulation) median < 16 ms", async function () {
       if (typeof window.stepFirmwareSimulation !== "function") return "stepFirmwareSimulation missing";
-      var runs = [];
-      for (var i = 0; i < 12; i++) {
+      var runs = [], calib = [];
+      for (var i = 0; i < 24; i++) {
         var t = performance.now();
         window.stepFirmwareSimulation(1.0);
         runs.push(performance.now() - t);
+        calib.push(perfCalibrationMs());
         await sleep(30);
       }
-      var med = median(runs.slice(2));
+      var med = median(runs.slice(4)), cal = median(calib.slice(4));
       state.metrics.tickMedianMs = Math.round(med * 10) / 10;
-      state.metrics.tickMaxMs = Math.round(Math.max.apply(null, runs.slice(2)) * 10) / 10;
-      return med < 16 ? true : "median " + med.toFixed(1) + " ms";
+      state.metrics.tickMaxMs = Math.round(Math.max.apply(null, runs.slice(4)) * 10) / 10;
+      state.metrics.calibMs = Math.round(cal * 100) / 100; // FND-8: same fixed JS workload on this machine
+      state.metrics.tickRatio = Math.round((med / cal) * 100) / 100; // machine-independent tick cost
+      var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+      if (nav && nav.loadEventEnd > 0) {
+        state.metrics.startupMs = Math.round(nav.loadEventEnd);
+        state.metrics.startupRatio = Math.round(nav.loadEventEnd / cal);
+      }
+      if (med < 16) return true;
+      var msg = "median " + med.toFixed(1) + " ms (calibration " + cal.toFixed(2) + " ms, ratio " + state.metrics.tickRatio + ")";
+      // FND-8: a slow or busy machine must not fail the main gate; `node run_full_simide_qa.js --perf` judges the ratio.
+      return { status: "WARN", details: msg + " — machine-dependent, check with --perf" };
     });
     await suite("R11.3", "steady-state ticks do not rebuild part markup (live signature stable)", function () {
       var stats = window.simideCanvasRenderStats;
