@@ -2,6 +2,8 @@
 
 > Instruksi lengkap ada di **`CLAUDE.md`** (folder yang sama). Ikuti urutan baca **3-Tier** di bawah agar onboarding cepat, akurat, dan tidak boros token.
 
+> **Repo git (P158, FND-1):** sumber kerja = `~/Developer/SimIDE` (git, remote privat `github.com/sandiwidigdo/SimIDE`). Edit dan commit di sana; folder Google Drive hanya **cermin rilis** (sinkron dengan arsip `_prev_`). Jangan pernah commit `projects/server_workspace/dashboard_config.json` asli (token bot) — lihat `.gitignore`.
+
 ## 1. Indeks Master File Instruksi (3-Tier Onboarding)
 
 ### Tier 1 — Wajib Baca Saat Onboarding (±35 KB total)

@@ -3,6 +3,8 @@
 > File ini dimuat otomatis oleh Claude Code. Agen lain (Codex, Cursor, Gemini, Windsurf) membaca `AGENTS.md` atau `GEMINI.md`, yang merujuk ke struktur 3-Tier yang sama.
 > English summary: follow the 3-Tier onboarding index below (do NOT read the 185 KB context log (docs/) or 192 KB code index in full up front); when resuming after any interruption, re-verify the last task in `SIMIDE_WORK_CHECKPOINT.md`; update `SIMIDE_ROADMAP_RESUME.md` whenever any idea, concept, priority, or status changes.
 
+> **Repo git (P158, FND-1):** sumber kerja = `~/Developer/SimIDE` (git, remote privat `github.com/sandiwidigdo/SimIDE`). Edit dan commit di sana; folder Google Drive hanya **cermin rilis** (sinkron dengan arsip `_prev_`). Jangan pernah commit `projects/server_workspace/dashboard_config.json` asli (token bot) — lihat `.gitignore`.
+
 ## 1. Indeks Master File Instruksi & Dokumen (3-Tier Onboarding)
 
 ### Tier 1 — Wajib Baca Saat Onboarding (±102 KB total)
