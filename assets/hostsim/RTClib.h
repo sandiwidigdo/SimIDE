@@ -17,10 +17,10 @@ class TimeSpan {
 };
 class DateTime {
  public:
-  DateTime(uint32_t t = 946684800UL) : unix(t) { split(); }   // 2000-01-01
+  DateTime(uint32_t t = 946684800UL) : unix_s(t) { split(); }   // 2000-01-01
   DateTime(uint16_t y, uint8_t mo, uint8_t d, uint8_t h = 0, uint8_t mi = 0, uint8_t s = 0) {
     struct tm tmv = {}; tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d; tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = s;
-    unix = (uint32_t)timegm(&tmv); split();
+    unix_s = (uint32_t)timegm(&tmv); split();
   }
   DateTime(const char* date, const char* time) {  // __DATE__ "Mmm dd yyyy", __TIME__ "hh:mm:ss"
     static const char* M = "JanFebMarAprMayJunJulAugSepOctNovDec";
@@ -36,21 +36,21 @@ class DateTime {
   uint8_t minute() const { return mi; }
   uint8_t second() const { return ss; }
   uint8_t dayOfTheWeek() const { return dow; }
-  uint32_t unixtime() const { return unix; }
-  uint32_t secondstime() const { return unix - 946684800UL; }
+  uint32_t unixtime() const { return unix_s; }
+  uint32_t secondstime() const { return unix_s - 946684800UL; }
   bool isValid() const { return true; }
-  DateTime operator+(const TimeSpan& t) const { return DateTime(unix + t.totalseconds()); }
-  DateTime operator-(const TimeSpan& t) const { return DateTime(unix - t.totalseconds()); }
-  TimeSpan operator-(const DateTime& o) const { return TimeSpan((int32_t)(unix - o.unix)); }
-  bool operator<(const DateTime& o) const { return unix < o.unix; }
-  bool operator>(const DateTime& o) const { return unix > o.unix; }
-  bool operator==(const DateTime& o) const { return unix == o.unix; }
-  bool operator!=(const DateTime& o) const { return unix != o.unix; }
+  DateTime operator+(const TimeSpan& t) const { return DateTime(unix_s + t.totalseconds()); }
+  DateTime operator-(const TimeSpan& t) const { return DateTime(unix_s - t.totalseconds()); }
+  TimeSpan operator-(const DateTime& o) const { return TimeSpan((int32_t)(unix_s - o.unix_s)); }
+  bool operator<(const DateTime& o) const { return unix_s < o.unix_s; }
+  bool operator>(const DateTime& o) const { return unix_s > o.unix_s; }
+  bool operator==(const DateTime& o) const { return unix_s == o.unix_s; }
+  bool operator!=(const DateTime& o) const { return unix_s != o.unix_s; }
   char* toString(char* buf) const { snprintf(buf, 20, "%04u-%02u-%02u %02u:%02u:%02u", yy, mo, dd, hh, mi, ss); return buf; }
   String timestamp() const { char b[24]; toString(b); b[10] = 'T'; return String(b); }
  private:
-  uint32_t unix; uint16_t yy; uint8_t mo, dd, hh, mi, ss, dow;
-  void split() { time_t t = (time_t)unix; struct tm g; gmtime_r(&t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
+  uint32_t unix_s; uint16_t yy; uint8_t mo, dd, hh, mi, ss, dow;
+  void split() { time_t t = (time_t)unix_s; struct tm g; gmtime_r(&t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
 };
 class RTC_Base {
  public:
