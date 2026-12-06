@@ -36,6 +36,15 @@ class DriveDupCheckTests(unittest.TestCase):
                 open(os.path.join(t, p), "w").close()
             self.assertEqual(c.find_duplicates(t), ["projects/p/d.json 2.bak2", "src (1)"])
 
+    def test_forbidden_root_files(self):
+        with tempfile.TemporaryDirectory() as t:
+            for n in ["Dashboard_V13_36.py", "dashboard_config.json", "sudo xattr -c x", "simide_bridge.py"]:
+                open(os.path.join(t, n), "w").close()
+            os.makedirs(os.path.join(t, "projects"))
+            open(os.path.join(t, "projects", "dashboard_config.json"), "w").close()
+            self.assertEqual(c.find_forbidden(t), ["Dashboard_V13_36.py", "dashboard_config.json", "sudo xattr -c x"])
+            self.assertEqual(c.main([t]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
