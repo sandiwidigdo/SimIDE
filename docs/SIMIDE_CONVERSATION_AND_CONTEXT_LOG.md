@@ -1414,6 +1414,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Findings:** 29 copies outside `logs_sim_archive/`: Drive conflict copies `X (1..5)` of root scripts, `src (1)`, `assets (1)`, `vendor_packages (1)`, `projects (1)`, `__pycache__ (1)`; time-stamped copies `X 01.08.31` / `01.59.xx`; Finder copies `sub_*.json 2.bak2`. Every copy was identical to or older than its base, except `projects (1)/…/mega_1_Groundtank_v22_8.ino`, which exists nowhere else (archived, not deleted). Also stale root `SIMIDE_TASK_PROGRESS.md` (moved to `docs/` in P99) and `SimIDE_Skills_Bundle_25.zip`.
 **Solution:** old copies moved to the Trash; `tools/drive_dup_check.py` (tests `tests/test_drive_dup_check.py`) runs at the end of `tools/sync_drive.py` and fails on any duplicate pattern; rule in guardrails §4 and `docs/GIT_WORKFLOW.md`. Left for the user: root files named like shell commands (`sudo xattr …`, `chmod +x …`) — not duplicates.
 
+### Request 171 — deleted root files came back (7 Dec 2026)
+**User:** "Why did Dashboard_V13_36.py and dashboard_config.json come back? I deleted them before." Then: "Yes, delete + guard".
+**Cause:** both were the original Drive items (IDs unchanged, created 2 / 7 Nov, content unchanged); their Drive metadata changed on 5 Dec 2026 07:47:24–25 UTC, one second apart — a Google Drive restore (Trash restore or another device with an offline copy), not SimIDE: no code writes them at the root and `sync_drive.py` only copies git-tracked changes.
+**Solution:** moved to the Trash again; `tools/drive_dup_check.py` gained `FORBIDDEN_ROOT` (these two, root `SIMIDE_TASK_PROGRESS.md`, `__pycache__`, `Request`, files named `sudo …` / `chmod …`), so every Drive sync fails and lists them if they return. Root `dashboard_config.json` may hold a bot token — rotation still pending (user).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
