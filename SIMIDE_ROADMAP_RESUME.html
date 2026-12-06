@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="simide-source-sha256" content="e07f9401bcb7fb39369936ba6cb4ae5b2f756b6b476a02e6d8de789ad674fecf">
+<meta name="simide-source-sha256" content="d95e5e6f1fb5a70907a3604159e1cadf76979b7e20a0a44c3da9c839b80faf81">
 <title>SimIDE Roadmap</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dee5;--acc:#1d4ed8;--th:#eef2f8;--code:#eef1f5}
 @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a1f29;--tx:#e5e7eb;--mut:#9aa3b2;--bd:#2f3745;--acc:#7aa2ff;--th:#222a36;--code:#252c38}}
@@ -40,7 +40,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <h2 id="1-active-baseline">1. Active Baseline</h2>
 <ul>
 <li><strong>Last Updated:</strong> 7 Dec 2026</li>
-<li><strong>Implementation Baseline:</strong> Request 171 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
+<li><strong>Implementation Baseline:</strong> Request 172 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
 <li><strong>QA Gate v2 Status:</strong> <strong>203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
 </ul>
 <h2 id="1a-phase-map-proposed-order-awaiting-user-approv">1A. Phase Map (Proposed Order — Awaiting User Approval)</h2>
@@ -100,6 +100,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 </ul>
 <h2 id="5-roadmap-update-history">5. Roadmap Update History</h2>
 <ul>
+<li><strong>7 Dec 2026 (Rev 137)</strong> — Request 172: strict rule Drive folder = GitHub <code>main</code> (<code>tools/drive_mirror_check.py</code>, run by every sync); stale root <code>server_workspace/</code>, <code>logs_sim/</code>, <code>exports_pdf/</code>, <code>part_library.json</code>, <code>__pycache__</code> cleaned; <code>cacert.pem</code> and the social-preview image added to git.</li>
 <li><strong>7 Dec 2026 (Rev 136)</strong> — Request 171: root <code>Dashboard_V13_36.py</code> / <code>dashboard_config.json</code> (restored by Google Drive on 5 Dec) trashed again; <code>drive_dup_check.py</code> now also fails when deleted root files return.</li>
 <li><strong>7 Dec 2026 (Rev 135)</strong> — Request 170: Drive duplicates cleaned (29 copies + 2 stale root files to Trash, 1 unique firmware archived); rule + <code>tools/drive_dup_check.py</code> run by every Drive sync.</li>
 <li><strong>7 Dec 2026 (Rev 134)</strong> — Request 169: QA leaves no browser data behind (no default-browser fallback, stale temp copies purged, cleanup on interrupt); 108 duplicate <code>SimIDE (N).app</code> moved to Trash.</li>

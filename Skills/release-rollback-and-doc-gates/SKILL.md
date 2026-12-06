@@ -112,3 +112,4 @@ Verified in SimIDE P147 (popover 1,792→244 lines, router 1,309→615, PDF writ
 ## Duplicate-copy gate for a cloud-synced mirror (verified, SimIDE P170)
 - Google Drive and Finder leave copies named `name (2).ext`, `name 2.ext`, `name.json 2.bak2` and `name 01.08.31.ext`. Scan the mirror for these patterns after every sync (skip archive/vendor folders, report a duplicated folder once) and fail the sync step if any exist.
 - Cleanup procedure: compare each copy with its base by hash and date, keep the newest, archive any content found nowhere else (search the whole tree by sha256 first), move the rest to the Trash.
+- Stronger form (verified, SimIDE P172): make the mirror equal `git ls-files` exactly — compare the file sets and bytes after every sync and fail on EXTRA / MISSING / DIFFERENT, with an explicit allow-list of local-only data that must match `.gitignore`. Watch for blanket ignores hiding needed files (`*.pem` hid a vendored `certifi/cacert.pem`).
