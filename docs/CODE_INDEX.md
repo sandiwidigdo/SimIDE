@@ -2963,54 +2963,54 @@ bridge_parts/b80_runner.py:505                   def·    _sim_loop
 > - Localhost Server   : Always starts and connects to http://localhost:5055 (simide_bridge.py)
 
 ```text
-simide_desktop.py:40                             const   BASE_DIR
-simide_desktop.py:41                             const   VENDOR_DIR
-simide_desktop.py:42                             const   WHEELS_DIR
-simide_desktop.py:43                             const   SHIMS_DIR
-simide_desktop.py:44                             const   ASSETS_DIR
-simide_desktop.py:46                             const   APP_SHORT_NAME
-simide_desktop.py:47                             const   APP_WINDOW_TITLE
-simide_desktop.py:48                             const   APP_BUNDLE_ID
-simide_desktop.py:51                             const   EMBEDDED_PNG_B64
-simide_desktop.py:52                             const   EMBEDDED_ICO_B64
-simide_desktop.py:53                             const   EMBEDDED_ICNS_B64
-simide_desktop.py:74                             def     ensure_brand_icons_exist
-simide_desktop.py:105                            def     apply_windows_taskbar_branding
-simide_desktop.py:117                            def·    _set_win32_icon_loop
-simide_desktop.py:166                            def     apply_macos_inprocess_branding
-simide_desktop.py:231                            def     get_macos_native_titlebar_metrics
-simide_desktop.py:278                            def     _get_windows_version_info
-simide_desktop.py:286                            def     get_windows_native_titlebar_metrics
-simide_desktop.py:348                            def     _find_pywebview_hwnd
-simide_desktop.py:372                            def     _titlebar_log
-simide_desktop.py:453                            def     _install_windows_titlebar_hook
-simide_desktop.py:492                            def     _start_windows_maximize_watch
-simide_desktop.py:494                            def·    _watch
-simide_desktop.py:516                            def     apply_windows_native_titlebar
-simide_desktop.py:599                            def     update_macos_menubar_title_after_start
-simide_desktop.py:657                            const   REQUIRED_PACKAGES
-simide_desktop.py:665                            def     is_module_available
-simide_desktop.py:700                            def     try_install_from_local_wheels
-simide_desktop.py:721                            def     try_auto_pip_install_and_cache
-simide_desktop.py:745                            def     ensure_python_dependencies
-simide_desktop.py:786                            def     _desktop_safe_join
-simide_desktop.py:805                            class   SimIdeDesktopApi
-simide_desktop.py:808                            def·    __init__
-simide_desktop.py:811                            def·    get_os_titlebar_metrics
-simide_desktop.py:822                            def·    get_runtime_info
-simide_desktop.py:837                            def·    window_minimize
-simide_desktop.py:857                            def·    window_start_drag
-simide_desktop.py:874                            def·    window_toggle_maximize
-simide_desktop.py:921                            def·    window_close
-simide_desktop.py:941                            def·    select_workspace_folder
-simide_desktop.py:953                            def·    pick_project_folder
-simide_desktop.py:967                            def·    write_workspace_file
-simide_desktop.py:976                            def·    save_custom_library
-simide_desktop.py:982                            def·    list_serial_ports
-simide_desktop.py:993                            def     is_localhost_bridge_alive
-simide_desktop.py:1007                           def     start_bridge_in_background
-simide_desktop.py:1048                           def     build_and_launch_macos_simide_app_bundle
-simide_desktop.py:1060                           def·    _has_working_clang
+simide_desktop.py:41                             const   BASE_DIR
+simide_desktop.py:42                             const   VENDOR_DIR
+simide_desktop.py:43                             const   WHEELS_DIR
+simide_desktop.py:44                             const   SHIMS_DIR
+simide_desktop.py:45                             const   ASSETS_DIR
+simide_desktop.py:47                             const   APP_SHORT_NAME
+simide_desktop.py:48                             const   APP_WINDOW_TITLE
+simide_desktop.py:49                             const   APP_BUNDLE_ID
+simide_desktop.py:52                             const   EMBEDDED_PNG_B64
+simide_desktop.py:53                             const   EMBEDDED_ICO_B64
+simide_desktop.py:54                             const   EMBEDDED_ICNS_B64
+simide_desktop.py:75                             def     ensure_brand_icons_exist
+simide_desktop.py:106                            def     apply_windows_taskbar_branding
+simide_desktop.py:118                            def·    _set_win32_icon_loop
+simide_desktop.py:167                            def     apply_macos_inprocess_branding
+simide_desktop.py:232                            def     get_macos_native_titlebar_metrics
+simide_desktop.py:279                            def     _get_windows_version_info
+simide_desktop.py:287                            def     get_windows_native_titlebar_metrics
+simide_desktop.py:349                            def     _find_pywebview_hwnd
+simide_desktop.py:373                            def     _titlebar_log
+simide_desktop.py:454                            def     _install_windows_titlebar_hook
+simide_desktop.py:493                            def     _start_windows_maximize_watch
+simide_desktop.py:495                            def·    _watch
+simide_desktop.py:517                            def     apply_windows_native_titlebar
+simide_desktop.py:600                            def     update_macos_menubar_title_after_start
+simide_desktop.py:658                            const   REQUIRED_PACKAGES
+simide_desktop.py:666                            def     is_module_available
+simide_desktop.py:701                            def     try_install_from_local_wheels
+simide_desktop.py:722                            def     try_auto_pip_install_and_cache
+simide_desktop.py:746                            def     ensure_python_dependencies
+simide_desktop.py:787                            def     _desktop_safe_join
+simide_desktop.py:806                            class   SimIdeDesktopApi
+simide_desktop.py:809                            def·    __init__
+simide_desktop.py:812                            def·    get_os_titlebar_metrics
+simide_desktop.py:823                            def·    get_runtime_info
+simide_desktop.py:838                            def·    window_minimize
+simide_desktop.py:858                            def·    window_start_drag
+simide_desktop.py:875                            def·    window_toggle_maximize
+simide_desktop.py:922                            def·    window_close
+simide_desktop.py:942                            def·    select_workspace_folder
+simide_desktop.py:954                            def·    pick_project_folder
+simide_desktop.py:968                            def·    write_workspace_file
+simide_desktop.py:977                            def·    save_custom_library
+simide_desktop.py:983                            def·    list_serial_ports
+simide_desktop.py:994                            def     is_localhost_bridge_alive
+simide_desktop.py:1008                           def     start_bridge_in_background
+simide_desktop.py:1049                           def     build_and_launch_macos_simide_app_bundle
+simide_desktop.py:1061                           def·    _has_working_clang
 simide_desktop.py:1581                           def     _register_macos_app_bundle
 simide_desktop.py:1593                           const   SIMIDE_PROJECT_EXT
 simide_desktop.py:1594                           const   SIMIDE_PROGID
@@ -3053,7 +3053,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,880 lines
+### `run_full_simide_qa.js` — 1,892 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -3075,14 +3075,14 @@ run_full_simide_qa.js:1490                       fn      freePort
 run_full_simide_qa.js:1503                       fn      copyProject
 run_full_simide_qa.js:1533                       fn      findChromium
 run_full_simide_qa.js:1562                       fn      playwrightChromiums
-run_full_simide_qa.js:1582                       fn      headlessFlags
-run_full_simide_qa.js:1598                       fn      httpJson
-run_full_simide_qa.js:1614                       const   BANNER_CHECKS
-run_full_simide_qa.js:1615                       fn      writeTrackerBanners
-run_full_simide_qa.js:1684                       const   PERF_BASELINE
-run_full_simide_qa.js:1685                       fn      median
-run_full_simide_qa.js:1689                       fn      perfCheck
-run_full_simide_qa.js:1731                       fn      runtimeSuites
+run_full_simide_qa.js:1594                       fn      headlessFlags
+run_full_simide_qa.js:1610                       fn      httpJson
+run_full_simide_qa.js:1626                       const   BANNER_CHECKS
+run_full_simide_qa.js:1627                       fn      writeTrackerBanners
+run_full_simide_qa.js:1696                       const   PERF_BASELINE
+run_full_simide_qa.js:1697                       fn      median
+run_full_simide_qa.js:1701                       fn      perfCheck
+run_full_simide_qa.js:1743                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines
@@ -3251,6 +3251,15 @@ tests_js/test_trace_scenarios.js:35              const   MEGA2
 tests_js/test_trace_scenarios.js:36              const   ESP2
 tests_js/test_trace_scenarios.js:41              fn      test
 tests_js/test_trace_scenarios.js:246             const   EXAMPLES
+```
+
+### `tests/test_app_bundle_sync.py` — 41 lines
+
+```text
+tests/test_app_bundle_sync.py:10                 def     put
+tests/test_app_bundle_sync.py:16                 class   AppBundleSyncTests
+tests/test_app_bundle_sync.py:17                 def·    test_unchanged_bundle_is_not_touched
+tests/test_app_bundle_sync.py:27                 def·    test_changed_extra_and_removed_files
 ```
 
 ### `tests/test_avr_hex.py` — 33 lines
@@ -3483,6 +3492,18 @@ tests/test_native_folder_picker.py:47            def·    test_windows_uses_env_
 tests/test_native_folder_picker.py:56            def·    test_windows_cancel_and_other_platforms
 tests/test_native_folder_picker.py:62            def·    test_missing_start_dir_falls_back_to_home
 tests/test_native_folder_picker.py:67            def·    test_nonexistent_result_is_rejected
+```
+
+### `tests/test_pr_merge.py` — 32 lines
+
+```text
+tests/test_pr_merge.py:8                         const   OK_PR
+tests/test_pr_merge.py:9                         const   GREEN
+tests/test_pr_merge.py:12                        class   PrMergeTests
+tests/test_pr_merge.py:13                        def·    test_green_pr_is_mergeable
+tests/test_pr_merge.py:16                        def·    test_failing_pending_or_missing_checks_block
+tests/test_pr_merge.py:21                        def·    test_rerun_with_one_old_failure_still_blocks
+tests/test_pr_merge.py:24                        def·    test_wrong_base_conflict_or_closed_block
 ```
 
 ### `tests/test_project_file.py` — 117 lines

@@ -1541,7 +1541,7 @@ function findChromium() {
           "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
           "/Applications/Chromium.app/Contents/MacOS/Chromium",
           path.join(os.homedir(), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
-        ]
+        ].concat(playwrightChromiums())
       : process.platform === "win32"
         ? [
             "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
@@ -1560,7 +1560,12 @@ function findChromium() {
 
 // FND-3: Linux machines without Chrome (containers, cloud agents) often carry a Playwright Chromium.
 function playwrightChromiums() {
-  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, "/opt/pw-browsers", path.join(os.homedir(), ".cache/ms-playwright")];
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    "/opt/pw-browsers",
+    path.join(os.homedir(), ".cache/ms-playwright"),
+    path.join(os.homedir(), "Library/Caches/ms-playwright"), // macOS (P168)
+  ];
   const found = [];
   for (const root of roots.filter(Boolean)) {
     let dirs = [];
@@ -1573,7 +1578,14 @@ function playwrightChromiums() {
     } catch (e) {
       continue;
     }
-    for (const d of dirs) for (const sub of ["chrome-linux64/chrome", "chrome-linux/chrome"]) found.push(path.join(root, d, sub));
+    for (const d of dirs)
+      for (const sub of [
+        "chrome-linux64/chrome",
+        "chrome-linux/chrome",
+        "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+        "chrome-mac/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      ])
+        found.push(path.join(root, d, sub));
   }
   return found;
 }

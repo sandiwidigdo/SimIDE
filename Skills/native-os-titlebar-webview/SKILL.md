@@ -169,3 +169,6 @@ Run these checks before shipping:
 - **Immediate Windows drag eats double-clicks:** Never trigger `SC_DRAGMOVE` on `mousedown`; wait for a `4px` `mousemove` threshold so double-clicking Row 1 still toggles maximize cleanly.
 - **Wrong runtime target on macOS:** If `main()` compiles and runs an Objective-C `WKWebView` binary, `pywebview` APIs and `pywebview-drag-region` CSS classes are never active. Always wire `NSWindowStyleMaskFullSizeContentView` and `WKScriptMessageHandler` directly in the Objective-C shell.
 - **Full Screen traffic-light gap on macOS:** Subscribe to `NSWindowDidEnterFullScreenNotification` / `NSWindowDidExitFullScreenNotification` and hide the spacer when `fullscreen` is true.
+
+## Never recreate a generated .app bundle inside a cloud-synced folder (verified, SimIDE P168)
+- `rmtree` + `copytree` of `App.app` in a Google Drive folder on every launch leaves Drive conflict copies `App (N).app` (107 in a month). Sync the bundle in place: copy only files whose bytes differ, delete files missing from the source, and skip LaunchServices re-registration when nothing changed.

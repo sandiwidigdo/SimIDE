@@ -27,6 +27,7 @@ import json
 import os
 import platform
 import shutil
+from simide_app_bundle import sync_app_bundle as _sync_app_bundle  # P168
 import subprocess
 import traceback
 import sys
@@ -1561,12 +1562,11 @@ int main(int argc, const char * argv[]) {
                 dest_app = os.path.join(target_apps_dir, "SimIDE.app")
                 if os.path.abspath(dest_app) == os.path.abspath(app_bundle_dir):
                     continue
-                if os.path.exists(dest_app):
-                    shutil.rmtree(dest_app)
-                shutil.copytree(app_bundle_dir, dest_app)
+                if not _sync_app_bundle(app_bundle_dir, dest_app):
+                    continue  # P168: unchanged — leave it alone (no Drive conflict copies)
                 subprocess.run(["xattr", "-dr", "com.apple.quarantine", dest_app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 _register_macos_app_bundle(dest_app)  # P129: LaunchServices learns the .sim document type
-                print(f"  [macOS SimIDE.app] Installed permanent Quarantine-Free App Bundle -> {dest_app}")
+                print(f"  [macOS SimIDE.app] Updated permanent Quarantine-Free App Bundle -> {dest_app}")
             except Exception:
                 pass
 

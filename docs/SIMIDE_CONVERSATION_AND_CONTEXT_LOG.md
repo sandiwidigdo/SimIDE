@@ -1399,6 +1399,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Finding:** the GitHub repository had been PUBLIC since its creation (2026-12-05 06:46 UTC, GitHub PublicEvent) although P158 recorded it as private. Switched to PRIVATE in P167. Exposure check: 0 forks, 0 stars, traffic 0 views / 0 clones; full git history scanned — no bot tokens, keys or `dashboard_config.json`.
 **Solution:** advice recorded in `docs/LICENSING.md`; LIC-OSS `DEFERRED`; repository private.
 
+### Request 168 — local main guard; duplicate SimIDE.app copies in Drive (7 Dec 2026)
+**User:** "Use the local hook" (after branch protection stopped working on the private free repo); then "Please check the many duplicate SimIDE.app files in Google Drive".
+**Cause (duplicates):** every desktop launch ran `shutil.rmtree` + `copytree` on `<project>/SimIDE.app` inside the Drive folder; Drive kept each replaced bundle as a conflict copy `SimIDE (N).app` — 107 copies, 7 Nov – 5 Dec 2026.
+**Solution:** `simide_app_bundle.sync_app_bundle` updates the bundle in place and only when a file differs (unchanged launch = no write); tests `tests/test_app_bundle_sync.py`. Main guard: `tools/git-hooks/pre-push` blocks pushes to `main`; `tools/pr_merge.py` merges only with green `static-qa` + `runtime-qa` (tests `tests/test_pr_merge.py`).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

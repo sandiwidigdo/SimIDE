@@ -10,9 +10,9 @@
 
 ## 1. Active Baseline
 
-* **Last Updated:** 5 Dec 2026
-* **Implementation Baseline:** Request 166 / Batch 159 (`?v=0.1.0-97052df6`)
-* **QA Gate v2 Status:** **203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 5 Dec 2026)
+* **Last Updated:** 7 Dec 2026
+* **Implementation Baseline:** Request 168 / Batch 159 (`?v=0.1.0-97052df6`)
+* **QA Gate v2 Status:** **203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -202,7 +202,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-A2** | Decision: final module system (custom ESM linker vs a standard offline bundler e.g. esbuild vs hybrid). | P0 | 3 | discussion | `DECIDED` (P157: esbuild, all code at once) | The user chose migrating everything at once (not the recommended hybrid). Mitigation: done on a dedicated branch after FND-1, 36 global-script files → ES modules with explicit imports (which also completes CLEAN-7), a single cutover after full QA + a behavior comparator; the per-OS esbuild binary is installed offline in devtools. |
 | **FND-A3** | Decision: final type level (`tsc` is currently `strict: false`): strict for the core / gradual / stay loose / move to TypeScript. | P0 | 2 | discussion | `DECIDED` (P157: strict across all code) | The user chose strict across all code. Measured P157: `strict: true` = 10,523 errors (TS7006 implicit any 4,495, TS2339 2,015, TS7053 587, TS7005 445, TS18047 354; most in `04` 922, `06` 833, `03c` 722, `03k` 621, `05` 589, `firmware_pin_usage.mjs` 525). Execution: per-file strict ratchet (a file that is touched must be clean, the count only goes down); types written after A2 (esbuild opens up the `.ts` option). Replaces the CLEAN-8b target. |
 | **FND-A4** | Decision: project data format — schema version rules, migration, validation (JSON Schema) and old-file compatibility tests. | P0 | 3 | discussion | `DECIDED` (P159: approved by the user) | Proposal: during pre-final, every feature that changes data **must** bump `schema_version` + a vN→vN+1 migration function in a single owner + a sample old-version file as a test fixture + an automatic backup before migration; versions newer than the app are rejected (not overwritten). When the format is finalized: JSON Schema "format 1.0", pre-1.0 migrations merged into a single converter, then semver-style compatibility rules. |
-| **FND-1** | A real git repo per FND-A1 (branch per agent/task, release tags, permanent history). | P1 | 4 | 1 session | `DONE` (P161) | Private repo `github.com/sandiwidigdo/SimIDE`, working copy `~/Developer/SimIDE`, Drive = mirror. P161: branch rule `<agent>/<roadmap-id>-<short>` + PR (`docs/GIT_WORKFLOW.md`); `main` is protected (CI `static-qa` green required, no force-push/delete). Release tags follow FND-12. |
+| **FND-1** | A real git repo per FND-A1 (branch per agent/task, release tags, permanent history). | P1 | 4 | 1 session | `DONE` (P161) | Private repo `github.com/sandiwidigdo/SimIDE`, working copy `~/Developer/SimIDE`, Drive = mirror. P161: branch rule `<agent>/<roadmap-id>-<short>` + PR (`docs/GIT_WORKFLOW.md`); `main` is protected (CI `static-qa` green required, no force-push/delete). Release tags follow FND-12. P168: repo private on the free plan → no server-side protection; replaced by `tools/git-hooks/pre-push` (no push to `main`) + `tools/pr_merge.py` (merge only with green `static-qa` + `runtime-qa`). |
 | **FND-2** | CI: static QA + automatic Node/Python tests on every commit (locally via hook and/or remote). | P1 | 5 | 1 session | `DONE` (P161) | `.github/workflows/ci.yml`: secret scan, `tests/`, `tests_js/`, static QA on every push/PR; merge is blocked on failure. Two Linux-specific findings fixed: the `unix` macro in the RTClib shim, Python coverage is only ratcheted on the baseline platform (`@py_platform`). |
 | **FND-3** | Headless runtime QA (a browser without the agent navigating manually), offline. | P1 | 6 | 1–2 sessions | `DONE` (P163) | Done: headless browser found without a person (PATH / Playwright Chromium / `SIMIDE_QA_BROWSER`, Linux root flags), CI job `runtime-qa` runs the full gate, scoped runs self-contained; found and fixed a false save conflict (R22.5). |
 | **FND-4** | Formatter (JS + Python) + `.editorconfig` + pre-commit hook. | P2 | 3 | ½ session | `DONE` (P161) | Prettier + ruff format (`tools/format.js`, S5.26, the path list only grows), `.editorconfig`, pre-commit hook `tools/git-hooks` (secret scan + format + lint). |
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 133)** — Request 168: local `main` guard (pre-push hook + `tools/pr_merge.py`) replaces GitHub branch protection; fix for 107 Drive conflict copies `SimIDE (N).app` (bundle updated in place only when changed).
 * **5 Dec 2026 (Rev 132)** — Request 167: LIC-OSS `DEFERRED`; repository stays private, focus on foundation and features.
 * **5 Dec 2026 (Rev 131)** — Request 166: FND-11 `DONE` — open-core licensing like Wokwi (MIT: hostsim shims + pure core modules; rest proprietary, paid only). New LIC-OSS `PENDING APPROVAL`.
 * **5 Dec 2026 (Rev 130)** — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.

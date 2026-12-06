@@ -84,6 +84,10 @@
   "lines": 43.1,
   "branches": 36
  },
+ "py:tools/pr_merge.py": {
+  "lines": 52.4,
+  "branches": 59.1
+ },
  "py:tools/release_manifest.py": {
   "lines": 84.9,
   "branches": 73.5
@@ -99,5 +103,9 @@
  "py:tools/sync_drive.py": {
   "lines": 0,
   "branches": 0
+ },
+ "py:tools/version.py": {
+  "lines": 50,
+  "branches": 30
  }
 }

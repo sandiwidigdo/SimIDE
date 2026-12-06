@@ -126,3 +126,6 @@ After scaffolding a new project with this blueprint:
 ## Mirror folders when some agents run in the cloud (verified, SimIDE P165)
 - A cloud agent can push and merge but cannot reach a folder that only exists on the user's machine (e.g. a Google Drive mirror). A doc rule alone does not make it sync; the failure is that it is skipped silently.
 - Add a `## <Mirror> sync PENDING` section to the work checkpoint with machine-readable lines (`- `<base>..<head>` <date> <task>`); agents without access append a line, the resume protocol makes the next local session sync and clear it, and a QA check validates the section format.
+
+## Main-branch guard without paid branch protection (verified, SimIDE P168)
+- GitHub branch protection/rulesets need a paid plan for private repos (API: 403 "Upgrade to GitHub Pro"). Replace it with a versioned `pre-push` hook (via `core.hooksPath`) that rejects `refs/heads/main`, plus a merge script that reads `gh pr checks --json name,state` and refuses unless every required check is `SUCCESS` (and base = main, no conflicts). Agents merge only through the script.

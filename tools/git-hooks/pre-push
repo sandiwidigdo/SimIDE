@@ -1,0 +1,11 @@
+#!/bin/sh
+# SimIDE pre-push guard (P168): the repo is private on a free GitHub plan, so server-side branch protection is
+# unavailable. Never push to main directly — open a PR and merge with: python3 tools/pr_merge.py <PR number>
+# Tags (vX.Y.Z) are allowed.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: direct push to main is blocked — push a branch, open a PR, then: python3 tools/pr_merge.py <PR>" >&2
+    exit 1
+  fi
+done
+exit 0
