@@ -3410,6 +3410,16 @@ tests/test_drive_dup_check.py:32                 def·    test_walk_skips_archiv
 tests/test_drive_dup_check.py:39                 def·    test_forbidden_root_files
 ```
 
+### `tests/test_drive_mirror_check.py` — 61 lines
+
+```text
+tests/test_drive_mirror_check.py:11              def     put
+tests/test_drive_mirror_check.py:18              class   DriveMirrorCheckTests
+tests/test_drive_mirror_check.py:19              def·    test_local_data_patterns
+tests/test_drive_mirror_check.py:31              def·    test_compare_extra_missing_different
+tests/test_drive_mirror_check.py:47              def·    test_user_data_in_projects_warns_only
+```
+
 ### `tests/test_host_firmware_twin.py` — 176 lines
 
 > P132 (BLE-FW-1): the node firmware runs on the host as a 'firmware twin' so BLE commands hit the real logic.

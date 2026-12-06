@@ -11,7 +11,7 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 7 Dec 2026
-* **Implementation Baseline:** Request 171 / Batch 159 (`?v=0.1.0-97052df6`)
+* **Implementation Baseline:** Request 172 / Batch 159 (`?v=0.1.0-97052df6`)
 * **QA Gate v2 Status:** **203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 137)** — Request 172: strict rule Drive folder = GitHub `main` (`tools/drive_mirror_check.py`, run by every sync); stale root `server_workspace/`, `logs_sim/`, `exports_pdf/`, `part_library.json`, `__pycache__` cleaned; `cacert.pem` and the social-preview image added to git.
 * **7 Dec 2026 (Rev 136)** — Request 171: root `Dashboard_V13_36.py` / `dashboard_config.json` (restored by Google Drive on 5 Dec) trashed again; `drive_dup_check.py` now also fails when deleted root files return.
 * **7 Dec 2026 (Rev 135)** — Request 170: Drive duplicates cleaned (29 copies + 2 stale root files to Trash, 1 unique firmware archived); rule + `tools/drive_dup_check.py` run by every Drive sync.
 * **7 Dec 2026 (Rev 134)** — Request 169: QA leaves no browser data behind (no default-browser fallback, stale temp copies purged, cleanup on interrupt); 108 duplicate `SimIDE (N).app` moved to Trash.

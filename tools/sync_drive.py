@@ -29,7 +29,14 @@ arch = os.path.join(drive, "logs_sim_archive")
 for f in files:
     src, dst = os.path.join(work, f), os.path.join(drive, f)
     if not os.path.exists(src):
-        print("  skip deleted", f)
+        # P172: deleted/renamed in git → archive the Drive copy, then remove it (Drive = git)
+        if os.path.exists(dst):
+            if not apply:
+                print("  would remove", f)
+                continue
+            shutil.copy2(dst, os.path.join(arch, f"_prev_{tag}_" + f.replace("/", "__")))
+            os.remove(dst)
+            print("  removed", f)
         continue
     if not apply:
         print("  would copy", f)
@@ -49,5 +56,10 @@ print("Done: all files verified by sha256." if apply else "Dry run.")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drive_dup_check  # noqa: E402
 
-if drive_dup_check.main([drive]):
+import drive_mirror_check  # noqa: E402  P172: Drive = git, nothing more, nothing less
+
+dup_failed = drive_dup_check.main([drive])
+if apply and (drive_mirror_check.main([drive, "--repo", work]) or dup_failed):
+    sys.exit(1)
+if dup_failed:
     sys.exit(1)

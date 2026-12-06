@@ -4,11 +4,13 @@ projects/server_workspace/dashboard_config.json
 !assets/examples/**/dashboard_config.example.json
 .env
 *.pem
+!vendor_packages/certifi/cacert.pem
 # User run data and archives (history stays on Google Drive)
 projects/logs_sim/
 projects/exports_pdf/
 logs_sim_archive/
 *.bak
+projects/.simide/
 # Python / Node / OS
 __pycache__/
 *.pyc
