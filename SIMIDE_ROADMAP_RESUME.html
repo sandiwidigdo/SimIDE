@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="simide-source-sha256" content="e91e894db1132aae74c94d0ea4b41795088a1a075546cacada6254a800c20ef7">
+<meta name="simide-source-sha256" content="b5876dbed1e8faf3b93e4c09142a0db9c68517d23d034d16403c7136022d5e90">
 <title>SimIDE Roadmap</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dee5;--acc:#1d4ed8;--th:#eef2f8;--code:#eef1f5}
 @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a1f29;--tx:#e5e7eb;--mut:#9aa3b2;--bd:#2f3745;--acc:#7aa2ff;--th:#222a36;--code:#252c38}}
@@ -40,7 +40,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <h2 id="1-active-baseline">1. Active Baseline</h2>
 <ul>
 <li><strong>Last Updated:</strong> 7 Dec 2026</li>
-<li><strong>Implementation Baseline:</strong> Request 169 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
+<li><strong>Implementation Baseline:</strong> Request 170 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
 <li><strong>QA Gate v2 Status:</strong> <strong>203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
 </ul>
 <h2 id="1a-phase-map-proposed-order-awaiting-user-approv">1A. Phase Map (Proposed Order — Awaiting User Approval)</h2>
@@ -100,6 +100,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 </ul>
 <h2 id="5-roadmap-update-history">5. Roadmap Update History</h2>
 <ul>
+<li><strong>7 Dec 2026 (Rev 135)</strong> — Request 170: Drive duplicates cleaned (29 copies + 2 stale root files to Trash, 1 unique firmware archived); rule + <code>tools/drive_dup_check.py</code> run by every Drive sync.</li>
 <li><strong>7 Dec 2026 (Rev 134)</strong> — Request 169: QA leaves no browser data behind (no default-browser fallback, stale temp copies purged, cleanup on interrupt); 108 duplicate <code>SimIDE (N).app</code> moved to Trash.</li>
 <li><strong>7 Dec 2026 (Rev 133)</strong> — Request 168: local <code>main</code> guard (pre-push hook + <code>tools/pr_merge.py</code>) replaces GitHub branch protection; fix for 107 Drive conflict copies <code>SimIDE (N).app</code> (bundle updated in place only when changed).</li>
 <li><strong>5 Dec 2026 (Rev 132)</strong> — Request 167: LIC-OSS <code>DEFERRED</code>; repository stays private, focus on foundation and features.</li>

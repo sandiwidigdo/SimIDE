@@ -13,6 +13,7 @@
 (none) — format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
+- **7 Dec 2026 — P170:** Drive duplicates: 29 copies (`* (1)`, `* 01.08.31`, `* 2.bak2`, old `__pycache__`) + stale root `SIMIDE_TASK_PROGRESS.md` / `SimIDE_Skills_Bundle_25.zip` → `~/.Trash/SimIDE_dups_20261207b`; unique `mega_1_Groundtank_v22_8.ino` archived as `logs_sim_archive/_prev_20261207dup_…`. `tools/drive_dup_check.py` runs at the end of every `sync_drive.py`.
 - **7 Dec 2026 — P169:** QA runner: no silent fallback to Safari (one `127.0.0.1:<port>` site-data folder per run), purge of stale `simide_qa_*` temp folders (> 1 h), cleanup on SIGINT/SIGTERM/SIGHUP. Duplicate `SimIDE (N).app` moved to `~/.Trash/SimIDE_dup_apps_20261207`.
 - **7 Dec 2026 — P168:** pre-push hook + `tools/pr_merge.py` (no GitHub protection on a private free repo); `simide_app_bundle.sync_app_bundle` stops Drive conflict copies of `SimIDE.app` (107 found). Cleanup of the copies waits for the user's OK.
 - **5 Dec 2026 — P167:** LIC-OSS deferred; repo was PUBLIC since creation, switched to PRIVATE (0 forks/views/clones, history has no secrets); next: foundation + features (each FND item needs approval).

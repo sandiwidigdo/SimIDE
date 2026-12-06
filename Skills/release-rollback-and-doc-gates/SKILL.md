@@ -108,3 +108,7 @@ Verified in SimIDE P147 (popover 1,792→244 lines, router 1,309→615, PDF writ
    initialise state and make a second call differ.
 7. Add a `max-lines-per-function` ratchet so new giants cannot appear. Leave hot paths (per-frame tick) alone unless a
    timing test covers them — a per-call context object allocates.
+
+## Duplicate-copy gate for a cloud-synced mirror (verified, SimIDE P170)
+- Google Drive and Finder leave copies named `name (2).ext`, `name 2.ext`, `name.json 2.bak2` and `name 01.08.31.ext`. Scan the mirror for these patterns after every sync (skip archive/vendor folders, report a duplicated folder once) and fail the sync step if any exist.
+- Cleanup procedure: compare each copy with its base by hash and date, keep the newest, archive any content found nowhere else (search the whole tree by sha256 first), move the rest to the Trash.
