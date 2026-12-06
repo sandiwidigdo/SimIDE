@@ -1409,6 +1409,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Cause:** when no headless Chromium was found, `run_full_simide_qa.js` opened the runtime suites in the default browser (Safari) at `127.0.0.1:<random free port>`; WebKit keeps website data per origin (host + port), so every run left one more folder. Safari's container is protected by macOS privacy (TCC), so agents cannot read or delete it. A killed run also left a temp project copy (`$TMPDIR/simide_qa_*`, 11 MB from 4 Dec).
 **Solution:** no default-browser fallback unless `--browser=open` (R0 fails with an install hint); `purgeStaleQaTemp()` removes `simide_qa_*` / `simide_qa_profile_*` older than 1 h at start; cleanup on SIGINT/SIGTERM/SIGHUP. Headless Chromium profiles were already deleted after each run. Existing Safari folders: the user removes them in Safari (Settings → Privacy → Manage Website Data → "127.0.0.1" → Remove).
 
+### Request 170 — other duplicates in Drive (7 Dec 2026)
+**User:** "Please also check the other duplicate files in Drive. Decide which is up to date, then delete the old file. Add a rule so these duplicates do not happen."
+**Findings:** 29 copies outside `logs_sim_archive/`: Drive conflict copies `X (1..5)` of root scripts, `src (1)`, `assets (1)`, `vendor_packages (1)`, `projects (1)`, `__pycache__ (1)`; time-stamped copies `X 01.08.31` / `01.59.xx`; Finder copies `sub_*.json 2.bak2`. Every copy was identical to or older than its base, except `projects (1)/…/mega_1_Groundtank_v22_8.ino`, which exists nowhere else (archived, not deleted). Also stale root `SIMIDE_TASK_PROGRESS.md` (moved to `docs/` in P99) and `SimIDE_Skills_Bundle_25.zip`.
+**Solution:** old copies moved to the Trash; `tools/drive_dup_check.py` (tests `tests/test_drive_dup_check.py`) runs at the end of `tools/sync_drive.py` and fails on any duplicate pattern; rule in guardrails §4 and `docs/GIT_WORKFLOW.md`. Left for the user: root files named like shell commands (`sudo xattr …`, `chmod +x …`) — not duplicates.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

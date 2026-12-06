@@ -3401,6 +3401,14 @@ tests/test_compile_status.py:41                  def·    test_clear_removes_pro
 tests/test_compile_status.py:48                  def·    test_entries_are_capped
 ```
 
+### `tests/test_drive_dup_check.py` — 42 lines
+
+```text
+tests/test_drive_dup_check.py:10                 class   DriveDupCheckTests
+tests/test_drive_dup_check.py:11                 def·    test_names
+tests/test_drive_dup_check.py:32                 def·    test_walk_skips_archive_and_reports_folder_once
+```
+
 ### `tests/test_host_firmware_twin.py` — 176 lines
 
 > P132 (BLE-FW-1): the node firmware runs on the host as a 'firmware twin' so BLE commands hit the real logic.

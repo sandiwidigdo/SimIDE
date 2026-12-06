@@ -45,3 +45,9 @@ for f in files:
     if not ok:
         sys.exit(1)
 print("Done: all files verified by sha256." if apply else "Dry run.")
+# P170: the mirror must hold no duplicate copies ("name (2).ext", "name 2.ext", "name 01.08.31.ext")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drive_dup_check  # noqa: E402
+
+if drive_dup_check.main([drive]):
+    sys.exit(1)
