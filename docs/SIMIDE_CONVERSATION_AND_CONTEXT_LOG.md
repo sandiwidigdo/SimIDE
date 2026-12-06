@@ -1404,6 +1404,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Cause (duplicates):** every desktop launch ran `shutil.rmtree` + `copytree` on `<project>/SimIDE.app` inside the Drive folder; Drive kept each replaced bundle as a conflict copy `SimIDE (N).app` — 107 copies, 7 Nov – 5 Dec 2026.
 **Solution:** `simide_app_bundle.sync_app_bundle` updates the bundle in place and only when a file differs (unchanged launch = no write); tests `tests/test_app_bundle_sync.py`. Main guard: `tools/git-hooks/pre-push` blocks pushes to `main`; `tools/pr_merge.py` merges only with green `static-qa` + `runtime-qa` (tests `tests/test_pr_merge.py`).
 
+### Request 169 — Trash the duplicate apps; Safari 127.0.0.1 folders (7 Dec 2026)
+**User:** "Yes, move the 107 copies to the trash." Then: many `http://127.0.0.1` cache folders in Safari's WebKit container — check whether SimIDE development causes them and make the temporary data delete itself after testing.
+**Cause:** when no headless Chromium was found, `run_full_simide_qa.js` opened the runtime suites in the default browser (Safari) at `127.0.0.1:<random free port>`; WebKit keeps website data per origin (host + port), so every run left one more folder. Safari's container is protected by macOS privacy (TCC), so agents cannot read or delete it. A killed run also left a temp project copy (`$TMPDIR/simide_qa_*`, 11 MB from 4 Dec).
+**Solution:** no default-browser fallback unless `--browser=open` (R0 fails with an install hint); `purgeStaleQaTemp()` removes `simide_qa_*` / `simide_qa_profile_*` older than 1 h at start; cleanup on SIGINT/SIGTERM/SIGHUP. Headless Chromium profiles were already deleted after each run. Existing Safari folders: the user removes them in Safari (Settings → Privacy → Manage Website Data → "127.0.0.1" → Remove).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

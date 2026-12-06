@@ -3053,7 +3053,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,892 lines
+### `run_full_simide_qa.js` — 1,928 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -3073,16 +3073,17 @@ run_full_simide_qa.js:996                        const   SIZE_CAPS
 run_full_simide_qa.js:1446                       fn      unitSuites
 run_full_simide_qa.js:1490                       fn      freePort
 run_full_simide_qa.js:1503                       fn      copyProject
-run_full_simide_qa.js:1533                       fn      findChromium
-run_full_simide_qa.js:1562                       fn      playwrightChromiums
-run_full_simide_qa.js:1594                       fn      headlessFlags
-run_full_simide_qa.js:1610                       fn      httpJson
-run_full_simide_qa.js:1626                       const   BANNER_CHECKS
-run_full_simide_qa.js:1627                       fn      writeTrackerBanners
-run_full_simide_qa.js:1696                       const   PERF_BASELINE
-run_full_simide_qa.js:1697                       fn      median
-run_full_simide_qa.js:1701                       fn      perfCheck
-run_full_simide_qa.js:1743                       fn      runtimeSuites
+run_full_simide_qa.js:1535                       fn      purgeStaleQaTemp
+run_full_simide_qa.js:1552                       fn      findChromium
+run_full_simide_qa.js:1581                       fn      playwrightChromiums
+run_full_simide_qa.js:1613                       fn      headlessFlags
+run_full_simide_qa.js:1629                       fn      httpJson
+run_full_simide_qa.js:1645                       const   BANNER_CHECKS
+run_full_simide_qa.js:1646                       fn      writeTrackerBanners
+run_full_simide_qa.js:1715                       const   PERF_BASELINE
+run_full_simide_qa.js:1716                       fn      median
+run_full_simide_qa.js:1720                       fn      perfCheck
+run_full_simide_qa.js:1762                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines

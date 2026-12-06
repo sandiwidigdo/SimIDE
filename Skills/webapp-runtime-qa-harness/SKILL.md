@@ -73,3 +73,7 @@ Build a fast, deterministic in-browser regression test suite (`R1..Rn`) paired w
 - **Testing only DOM presence without computed visibility:** An element can exist in the DOM while visually broken (e.g., missing `.sr-only` class in offline CSS causing screen-reader text to overflow a button). Combine `getComputedStyle` / `getBoundingClientRect` assertions with visual screenshot checks.
 - **Flaky "conflict" on save under load:** two saves of the same document in flight (auto-save after undo + a manual save) send the same base revision, so the second is refused. Serialize saves per document with a promise chain and add a suite that fires two saves with `Promise.all` and expects rev + 2 and no conflict dialog.
 - **Forgetting to pass explicit boolean arguments to state mutators:** Verify function signatures (such as `markDirty(true)` vs `markDirty()`) so test helpers actually trigger the intended state transition.
+
+## Leave no browser data behind (verified, SimIDE P169)
+- Never fall back silently to the system default browser for automated runs: WebKit/Safari stores website data per origin (host + port), so a random-port local server leaves one `127.0.0.1:<port>` folder per run, inside a TCC-protected container that scripts cannot clean. Fail with an install hint instead; allow the default browser only by explicit opt-in.
+- Use a fresh temp profile for headless Chromium and delete it after the run; also delete on SIGINT/SIGTERM/SIGHUP, and purge leftovers of killed runs (temp dirs matching your prefix, older than ~1 h) at the next start.
