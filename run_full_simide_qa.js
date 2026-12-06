@@ -1530,6 +1530,25 @@ function copyProject(dst) {
   walk("");
 }
 
+// P169: remove temp project copies / browser profiles left by runs that were killed before cleanup (older than 1 h,
+// so a QA run in parallel is never touched).
+function purgeStaleQaTemp(maxAgeMs = 3600 * 1000) {
+  const now = Date.now();
+  let n = 0;
+  for (const name of fs.readdirSync(os.tmpdir())) {
+    if (!/^simide_qa_(profile_)?[A-Za-z0-9]{6}$/.test(name)) continue;
+    const p = path.join(os.tmpdir(), name);
+    try {
+      if (now - fs.statSync(p).mtimeMs > maxAgeMs) {
+        fs.rmSync(p, { recursive: true, force: true });
+        n++;
+      }
+    } catch (e) {}
+  }
+  if (n) console.log(`  ${C.d}removed ${n} stale QA temp folder(s) from earlier interrupted runs${C.x}`);
+  return n;
+}
+
 function findChromium() {
   if (ARGS.browser && ARGS.browser !== "auto" && ARGS.browser !== "open") return fs.existsSync(ARGS.browser) ? ARGS.browser : null;
   if (process.env.SIMIDE_QA_BROWSER && fs.existsSync(process.env.SIMIDE_QA_BROWSER)) return process.env.SIMIDE_QA_BROWSER;
@@ -1746,6 +1765,7 @@ async function runtimeSuites() {
     record("R0", "runtime suites", "SKIP", "--static-only: runtime suites were NOT run");
     return "skipped";
   }
+  purgeStaleQaTemp();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "simide_qa_"));
   const token = crypto.randomBytes(18).toString("hex");
   const runId = crypto.randomBytes(6).toString("hex");
@@ -1768,6 +1788,12 @@ async function runtimeSuites() {
       } catch (e) {}
     }
   };
+  // P169: an interrupted run (Ctrl+C, killed agent, closed terminal) must not leave the temp project copy behind
+  const onSignal = (sig) => {
+    cleanup();
+    process.exit(sig === "SIGINT" ? 130 : 143);
+  };
+  ["SIGINT", "SIGTERM", "SIGHUP"].forEach((sig) => process.once(sig, onSignal));
   try {
     copyProject(tmp);
     const port = await freePort();
@@ -1817,6 +1843,16 @@ async function runtimeSuites() {
     } else if (process.env.CI) {
       // FND-3: never wait for a person in CI — no headless browser is a clear failure, not a timeout
       record("R0", "headless browser found", "FAIL", "no Chrome/Edge/Chromium found (set SIMIDE_QA_BROWSER or --browser=/path)");
+      return "failed";
+    } else if (ARGS.browser !== "open") {
+      // P169: no silent fallback to the default browser — Safari kept one 127.0.0.1:<random port> website-data
+      // folder per run that nothing can clean up. Use a headless Chromium, or opt in with --browser=open.
+      record(
+        "R0",
+        "headless browser found",
+        "FAIL",
+        "no Chrome/Edge/Chromium found — install one (npx playwright install chromium), set SIMIDE_QA_BROWSER, or opt in with --browser=open (leaves site data in that browser)",
+      );
       return "failed";
     } else {
       const opener =
