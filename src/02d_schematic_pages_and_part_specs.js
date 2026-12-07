@@ -6,6 +6,19 @@ import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_si
 import { openComponentPopover } from "./03d_canvas_component_popovers.js";
 import { getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { SIMIDE_REPORT_PAGE_ORDER } from "./03k_iec_annotations.js";
+import { renderProjectSchematicSubTab, renderProjectTreeSidebar } from "./05b_project_tree_sidebar.js";
+import { isSchematicPartLocked } from "./03c_canvas_wire_router.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_IEC_SYMBOL;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_IEC_SYMBOL":
+      SIMIDE_IEC_SYMBOL = value;
+      break;
+  }
+  return value;
+}
 Object.assign(window, { ensureSchematicPagesInitialized, getSchematicPages, getActiveSchemPageId, getActiveSchemPageObj, getPartSchemPageId, getSchemPageObjById, getSchemPageNumber, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, setActiveSchemPageId, createNewSchematicPage, movePartToSchematicPage, renameSchematicPage, isWiringDerivedSchematicPart, getWiringDerivedPartsOnPage, canDeleteSchematicPage, deleteSchematicPage, simideCeilToSymbolGrid, resolveSchematicModePartOverlaps, ensureSchematicModePositionsInitialized, getIecSchematicEffectiveLayout, getEffectivePartLayout });
 Object.defineProperties(window, {
   PART_CATALOG_SPECS: { configurable: true, get: () => PART_CATALOG_SPECS, set: (v) => simideWindowValue("PART_CATALOG_SPECS", v) },
@@ -27,7 +40,7 @@ Object.defineProperties(window, {
       }
       // P102: report pages in IEC 61355 / EPLAN document order (front matter, circuit diagrams, back matter) — stable,
       // the user's order of circuit pages is kept. Ranks: window.SIMIDE_REPORT_PAGE_ORDER (src/03k).
-      const RK = window.SIMIDE_REPORT_PAGE_ORDER;
+      const RK = SIMIDE_REPORT_PAGE_ORDER;
       if (RK && schem.schemPages.some(pg => pg && pg.kind)) {
         const rk = pg => (pg && Object.prototype.hasOwnProperty.call(RK, pg.kind || "")) ? RK[pg.kind || ""] : RK[""];
         const sorted = schem.schemPages.map((pg, i) => ({ pg, i })).sort((a, b) => (rk(a.pg) - rk(b.pg)) || (a.i - b.i)).map(x => x.pg);
@@ -152,8 +165,8 @@ Object.defineProperties(window, {
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-      if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
-      if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+      if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
+      if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       return found.id;
     }
     window.setActiveSchemPageId = setActiveSchemPageId;
@@ -178,8 +191,8 @@ Object.defineProperties(window, {
       pages.push(newPage);
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-      if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
-      if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+      if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
+      if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       return newPage;
     }
     window.createNewSchematicPage = createNewSchematicPage;
@@ -228,8 +241,8 @@ Object.defineProperties(window, {
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-      if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
-      if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+      if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
+      if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
 
       if (!options.keepPopoverOpen && prevPageId !== targetPage.id && !options.followToPage) {
         const pop = (typeof document !== "undefined") ? document.getElementById("componentPopover") : null;
@@ -259,8 +272,8 @@ Object.defineProperties(window, {
       pg.title = clean;
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-      if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
-      if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+      if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
+      if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       return true;
     }
@@ -343,8 +356,8 @@ Object.defineProperties(window, {
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-      if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
-      if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+      if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
+      if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       if (typeof showToast === "function") {
         showToast(`🗑️ Deleted "${removed.title}"${vpCount ? ` (beserta ${vpCount} viewport)` : ""}.`, "info");
       }
@@ -354,7 +367,7 @@ Object.defineProperties(window, {
 
     // Request 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
     export function simideCeilToSymbolGrid(v) {
-      const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
+      const g = (SIMIDE_IEC_SYMBOL && SIMIDE_IEC_SYMBOL.grid) || 32;
       return Math.ceil(Math.round(v) / g) * g;
     }
     export function resolveSchematicModePartOverlaps(schemObj = null, minGapX = 96, minGapY = 84) {
@@ -363,7 +376,7 @@ Object.defineProperties(window, {
       ensureSchematicPagesInitialized(schem);
       const parts = schem.parts;
       // P87: never move a locked device (part lock 🔒 or an end of a locked conductor, Request 53) — move the other one
-      const locked = p => typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic");
+      const locked = p => typeof isSchematicPartLocked === "function" && isSchematicPartLocked(p, "schematic");
       for (let pass = 0; pass < 16; pass++) {
         let moved = false;
         for (let i = 0; i < parts.length; i++) {
@@ -426,17 +439,17 @@ Object.defineProperties(window, {
           }
         }
         // Automatically migrate legacy overlapping default coords (e.g., mcc_load_panel top=190 overlapping tb_pwr_dist bottom=220)
-        if (p.id === "mcc_load_panel" && !(typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 300) {
+        if (p.id === "mcc_load_panel" && !(typeof isSchematicPartLocked === "function" && isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 300) {
           p.schemLeft = DEFAULT_EPLAN_SCHEM_COORDS.mcc_load_panel.left;
           p.schemTop = DEFAULT_EPLAN_SCHEM_COORDS.mcc_load_panel.top;
           if (p.attrs) { p.attrs.schemLeft = String(p.schemLeft); p.attrs.schemTop = String(p.schemTop); }
         }
-        if (p.id === "relay_pumps" && !(typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 520) {
+        if (p.id === "relay_pumps" && !(typeof isSchematicPartLocked === "function" && isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 520) {
           p.schemLeft = DEFAULT_EPLAN_SCHEM_COORDS.relay_pumps.left;
           p.schemTop = DEFAULT_EPLAN_SCHEM_COORDS.relay_pumps.top;
           if (p.attrs) { p.attrs.schemLeft = String(p.schemLeft); p.attrs.schemTop = String(p.schemTop); }
         }
-        if (p.id === "mcu1" && !(typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 280) {
+        if (p.id === "mcu1" && !(typeof isSchematicPartLocked === "function" && isSchematicPartLocked(p, "schematic")) && Number(p.schemTop) < 280) {
           p.schemLeft = DEFAULT_EPLAN_SCHEM_COORDS.mcu1.left;
           p.schemTop = DEFAULT_EPLAN_SCHEM_COORDS.mcu1.top;
           if (p.attrs) { p.attrs.schemLeft = String(p.schemLeft); p.attrs.schemTop = String(p.schemTop); }
@@ -448,8 +461,8 @@ Object.defineProperties(window, {
 
     // IEC symbol standard (Request 49): plane units at 8 units per mm on a 1:1 page frame. ISO 3098 text height h is
     // the CAPITAL height (~0.72 of the font em), so em = h / 0.72: 2.5 mm -> 28 units, 3.5 mm -> 39, 1.8 mm minimum -> 20.
-    window.SIMIDE_IEC_SYMBOL = Object.freeze({ grid: 32, lead: 16, header: 56, charW: 16.8, centerGap: 160, minBodyW: 224, centerMinW: 160, centerMinH: 96,
-      textPin: 28, textTag: 39, textName: 28, textMin: 20, capRatio: 0.72 }); // 4 mm grid · 2 mm lead · h 2.5 / 3.5 mm · floor 1.8 mm
+    window.SIMIDE_IEC_SYMBOL = simideBind__("SIMIDE_IEC_SYMBOL", Object.freeze({ grid: 32, lead: 16, header: 56, charW: 16.8, centerGap: 160, minBodyW: 224, centerMinW: 160, centerMinH: 96,
+      textPin: 28, textTag: 39, textName: 28, textMin: 20, capRatio: 0.72 })); // 4 mm grid · 2 mm lead · h 2.5 / 3.5 mm · floor 1.8 mm
     export function getIecSchematicEffectiveLayout(part) {
       if (!part) return null;
       const pid = String(part.id || "");
@@ -480,7 +493,7 @@ Object.defineProperties(window, {
       // pin designations 2.5 mm (20 units), device tag 3.5 mm in a header row; the box grows with pin count and label
       // length so nothing overlaps. w / h from the caller are minimums only. Constants: window.SIMIDE_IEC_SYMBOL.
       function buildBoundarySpec(w, h, sideGroups) {
-        const K = window.SIMIDE_IEC_SYMBOL;
+        const K = SIMIDE_IEC_SYMBOL;
         const G = K.grid, LEAD = K.lead, HEAD = K.header, CH = K.charW;
         const L = sideGroups.left || [], R = sideGroups.right || [], T = sideGroups.top || [], B = sideGroups.bottom || [];
         const maxLen = list => list.reduce((m, p) => Math.max(m, String(p.name || "").length), 0);

@@ -568,7 +568,7 @@ function staticSuites() {
         html = read("simide_studio_modular.html"),
         py = read("simide_bridge.py");
       const need = [
-        [js, "window.simideTwin = {"],
+        [js, 'window.simideTwin = simideBind__("simideTwin", {'],
         [js, 'owner: "canvas"'],
         [js, "function computePartStates"],
         [js, "function wireModel"],
@@ -576,8 +576,8 @@ function staticSuites() {
         [js, "simide-fx-flow"],
         [js, "window.simideGenericPanelHtml"],
         [js, "restore: nothing the twin wrote is saved"],
-        [js4, "window.simideTwinApplyPartAttrs(schem)"],
-        [js3b, "window.simideGenericPanelHtml(part)"],
+        [js4, "simideTwinApplyPartAttrs(schem)"],
+        [js3b, "simideGenericPanelHtml(part)"],
         [js3b, 'part.attrs?.fwTwin === "1" ? part.attrs.running'],
         [css, "@keyframes simide-fx-flow"],
         [css, ".schem-part.simide-fx-active"],
@@ -731,7 +731,7 @@ function staticSuites() {
     const offenders = [];
     for (const m of jsMods) {
       const src = read(m.rel);
-      const setMainStart = src.search(/window\.serverSetMainPy\s*=\s*(?:async\s+)?function/);
+      const setMainStart = src.search(/window\.serverSetMainPy\s*=\s*(?:simideBind__\("serverSetMainPy",\s*)?(?:async\s+)?function/);
       let setMainEnd = -1;
       if (setMainStart >= 0) {
         let depth = 0,
@@ -1079,7 +1079,8 @@ function staticSuites() {
       [...allSrc.matchAll(/\{ order: \d+, key: "([^"]+)", family: "([^"]+)",\n {8}match:/g)]
         .filter((m) => m[2] !== "view")
         .forEach((m) => bad.push(m[1] + " has its own match() (put the rule in SIMIDE_PART_KEY_RULES)"));
-      if (!/window\.SIMIDE_PART_KEY_RULES = \{/.test(read0(files[0]))) bad.push("SIMIDE_PART_KEY_RULES missing");
+      if (!/window\.SIMIDE_PART_KEY_RULES = (?:simideBind__\("SIMIDE_PART_KEY_RULES", )?\{/.test(read0(files[0])))
+        bad.push("SIMIDE_PART_KEY_RULES missing");
       try {
         require("child_process").execFileSync(process.execPath, [path.join(ROOT, "tests_js/test_part_renderer_keys.js")], {
           stdio: "pipe",

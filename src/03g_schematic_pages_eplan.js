@@ -1,10 +1,71 @@
 import "./03f_design_export_and_checks.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates, showToast } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
 import { computeLiveErcSummary, isSchematicSymbolMode, simideClearErcHighlight, simideFocusErcMessage, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
 import { ensureSchematicPagesInitialized, getActiveSchemPageId, getPartSchemPageId, getSchemPageNumber, getSchematicPages, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderProjectSchematicSubTab, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { SIMIDE_REPORT_PAGE_ORDER, simideReportDocType } from "./03k_iec_annotations.js";
+import { simideDisplayPageInfo, simideDisplayPageNumber } from "./03h_schematic_tree.js";
+import { simidePageBackgroundOf, simidePaperLook } from "./03j_sheets_and_viewports.js";
+import { simideGetTitleBlockTemplate } from "./03i_title_block_editor.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideDuplicatePage, simideEditPageDescription, simideEditTitleBlock, simideGetProjectTitleBlock, simideGotoDevice, simideGotoXref, simideMovePage, simidePageCheckCounts, simidePageTitleBlockCells, simideRenderPageFrameSvg, simideReorderPage, simideSetProjectTitleBlock, simideTitleBlockDate, simideTitleBlockNodeName, simideWithSchemPage, simideXrefForPin;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideDuplicatePage":
+      simideDuplicatePage = value;
+      break;
+    case "simideEditPageDescription":
+      simideEditPageDescription = value;
+      break;
+    case "simideEditTitleBlock":
+      simideEditTitleBlock = value;
+      break;
+    case "simideGetProjectTitleBlock":
+      simideGetProjectTitleBlock = value;
+      break;
+    case "simideGotoDevice":
+      simideGotoDevice = value;
+      break;
+    case "simideGotoXref":
+      simideGotoXref = value;
+      break;
+    case "simideMovePage":
+      simideMovePage = value;
+      break;
+    case "simidePageCheckCounts":
+      simidePageCheckCounts = value;
+      break;
+    case "simidePageTitleBlockCells":
+      simidePageTitleBlockCells = value;
+      break;
+    case "simideRenderPageFrameSvg":
+      simideRenderPageFrameSvg = value;
+      break;
+    case "simideReorderPage":
+      simideReorderPage = value;
+      break;
+    case "simideSetProjectTitleBlock":
+      simideSetProjectTitleBlock = value;
+      break;
+    case "simideTitleBlockDate":
+      simideTitleBlockDate = value;
+      break;
+    case "simideTitleBlockNodeName":
+      simideTitleBlockNodeName = value;
+      break;
+    case "simideWithSchemPage":
+      simideWithSchemPage = value;
+      break;
+    case "simideXrefForPin":
+      simideXrefForPin = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 03g: EPLAN-style schematic pages (Phase 1)
 // ---------------------------------------------------------------------------------------------
 // Purpose: page frame with numbered columns / lettered rows drawn on every schematic (IEC) page, EPLAN cross-
@@ -43,7 +104,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
       const pageOfPart = (p, s) => (typeof getPartSchemPageId === "function") ? getPartSchemPageId(p, s) : "page_1";
 
       // Temporarily make pageId the active page of schem (Paper viewports locked to a page, "plot all pages").
-      window.simideWithSchemPage = function (schem, pageId, fn) {
+      window.simideWithSchemPage = simideBind__("simideWithSchemPage", function (schem, pageId, fn) {
         if (!schem || !pageId) return fn();
         const pages = pagesOf(schem);
         if (!pages.some(pg => pg.id === pageId)) return fn();
@@ -52,39 +113,39 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         schem.activeSchemPageId = pageId;
         simState.activeSchemPageId = pageId;
         try { return fn(); } finally { schem.activeSchemPageId = prevSchem; simState.activeSchemPageId = prevSim; }
-      };
+      });
 
       // ---- title block: project-level fields (projectTree.title_block) + page / node / format / date
       // Older projects kept project title / drawn by / revision on each Paper Layout: until the project title block
       // is saved once, the first layout that has values is used, so nothing changes visually.
-      window.simideGetProjectTitleBlock = function () {
+      window.simideGetProjectTitleBlock = simideBind__("simideGetProjectTitleBlock", function () {
         const t = simState.projectTree || {};
         if (t.title_block && typeof t.title_block === "object") return window.simideNormalizeTitleBlock(t.title_block);
         // Paper Layouts were converted into pages (schema v2): their old title block values live in legacy_layouts
         const legacy = (() => { try { const r = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic; return (r && r.legacy_layouts && Array.isArray(r.legacy_layouts.layouts)) ? r.legacy_layouts.layouts : []; } catch (e) { return []; } })();
         const lay = (Array.isArray(t.layouts) ? t.layouts : []).concat(legacy).find(l => l && (l.projectTitle || l.drawnBy || l.revision));
         return window.simideNormalizeTitleBlock(lay ? { project: lay.projectTitle, drawn_by: lay.drawnBy, revision: lay.revision } : {});
-      };
+      });
       // Saves the project title block and removes the old per-layout copies, so every page and layout shows the same.
-      window.simideSetProjectTitleBlock = function (obj) {
+      window.simideSetProjectTitleBlock = simideBind__("simideSetProjectTitleBlock", function (obj) {
         const clean = window.simideNormalizeTitleBlock(obj);
         const t = simState.projectTree || (simState.projectTree = { nodes: [] });
         t.title_block = clean;
         const strip = l => { if (l && typeof l === "object") { delete l.projectTitle; delete l.drawnBy; delete l.revision; } };
         (Array.isArray(t.layouts) ? t.layouts : []).forEach(strip);
         (Array.isArray(t.nodes) ? t.nodes : []).forEach(n => (Array.isArray(n.layouts) ? n.layouts : []).forEach(strip));
-        if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+        if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
         try {
           fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title_block: clean }) }).catch(() => {});
         } catch (e) { /* offline: localStorage keeps it */ }
         if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
-        if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") window.renderActiveCadLayout();
+        if (simState.canvasSpaceMode === "paper" && typeof renderActiveCadLayout === "function") renderActiveCadLayout();
         return clean;
-      };
+      });
       // Prompts for the project fields (and, from a layout, its drawing title). Returns the saved fields or null.
-      window.simideEditTitleBlock = function (opts) {
+      window.simideEditTitleBlock = simideBind__("simideEditTitleBlock", function (opts) {
         const o = opts || {};
-        const cur = window.simideGetProjectTitleBlock();
+        const cur = simideGetProjectTitleBlock();
         const project = window.prompt("Project title (shown on every page and layout):", cur.project);
         if (project === null) return null;
         const drawnBy = window.prompt("Drawn by:", cur.drawn_by);
@@ -95,14 +156,14 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
           const d = window.prompt("Drawing title of this layout:", o.layout.drawingTitle || o.layout.name || "");
           if (d !== null) o.layout.drawingTitle = d.trim();
         }
-        const saved = window.simideSetProjectTitleBlock({ project, drawn_by: drawnBy, revision });
+        const saved = simideSetProjectTitleBlock({ project, drawn_by: drawnBy, revision });
         toast("Title block updated for every page and layout.", "success");
         return saved;
-      };
+      });
       const isoDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-      window.simideTitleBlockDate = isoDate;
+      window.simideTitleBlockDate = simideBind__("simideTitleBlockDate", isoDate);
       // Node (and sub-assembly) a schematic belongs to, for the NODE cell.
-      window.simideTitleBlockNodeName = function (schem) {
+      window.simideTitleBlockNodeName = simideBind__("simideTitleBlockNodeName", function (schem) {
         const t = simState.projectTree || {};
         const n = (t.nodes || []).find(x => x.id === t.active_node_id);
         let name = n ? (n.name || n.id) : "";
@@ -111,23 +172,23 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
           name += (name ? " / " : "") + (sp ? (sp.label || sp.id) : simState.activeSubAssemblyId);
         }
         return name;
-      };
+      });
       // Cells of the title block of page pg of schem (project-wide page numbers when the tree uses them).
-      window.simidePageTitleBlockCells = function (schem, pg, info) {
+      window.simidePageTitleBlockCells = simideBind__("simidePageTitleBlockCells", function (schem, pg, info) {
         const s = schem || currentSchematic;
         const frame = window.simidePageFrameOf(s);
         return window.simideTitleBlockCells({
-          project: window.simideGetProjectTitleBlock(),
+          project: simideGetProjectTitleBlock(),
           drawing: (pg && pg.title) || "", description: (pg && pg.desc) || "",
           // Request 72/73: a project-level page (Whole-project ToC) belongs to the project itself — the PROJECT field already
           // names it, so the SYSTEM (=) field stays empty (EPLAN: no higher-level function on project documents)
-          node: (pg && pg.kind === "toc" && pg.tocScope === "project") ? "" : window.simideTitleBlockNodeName(s), format: frame.format,
+          node: (pg && pg.kind === "toc" && pg.tocScope === "project") ? "" : simideTitleBlockNodeName(s), format: frame.format,
           pageNum: info ? info.num : (pg && pg.num) || 1, pageTotal: info ? info.total : null, date: isoDate()
-        }).concat([{ key: "doc_type", label: "DOCUMENT TYPE", value: (typeof window.simideReportDocType === "function") ? window.simideReportDocType(pg) : ((pg && pg.kind === "toc") ? "Table of contents" : "Circuit diagram"), hidden: true }]); // P73
-      };
+        }).concat([{ key: "doc_type", label: "DOCUMENT TYPE", value: (typeof simideReportDocType === "function") ? simideReportDocType(pg) : ((pg && pg.kind === "toc") ? "Table of contents" : "Circuit diagram"), hidden: true }]); // P73
+      });
 
       // opts.titleBlock === false: frame without the title block (a Paper Layout that has its own title block)
-      window.simideRenderPageFrameSvg = function (schem, plotStyle, opts) {
+      window.simideRenderPageFrameSvg = simideBind__("simideRenderPageFrameSvg", function (schem, plotStyle, opts) {
         const s = schem || currentSchematic;
         const frame = window.simidePageFrameOf(s);
         if (!frame.show) return "";
@@ -135,37 +196,37 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         const actId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
         const pg = pages.find(p => p.id === actId) || pages[0] || {};
         // project-wide numbers when the Schematic Tree uses "project" numbering (src/03h)
-        const info = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
+        const info = (typeof simideDisplayPageInfo === "function") ? simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
         const withTb = !(opts && opts.titleBlock === false);
         // Request 48: frame + title block colours follow the page — a page background (light -> paper colours, dark ->
         // blueprint colours; title block filled with it) or, on the canvas, Paper look (paper colours, near-white fill).
-        const pageBg = (typeof window.simidePageBackgroundOf === "function") ? window.simidePageBackgroundOf(s, pg.id) : "";
+        const pageBg = (typeof simidePageBackgroundOf === "function") ? simidePageBackgroundOf(s, pg.id) : "";
         if (pageBg && plotStyle !== "monochrome") plotStyle = window.simidePageBackgroundIsDark(pageBg) ? "blueprint" : "white";
-        else if (!pageBg && plotStyle === "blueprint" && opts && opts.canvas && typeof window.simidePaperLook === "function" && window.simidePaperLook()) plotStyle = "white";
+        else if (!pageBg && plotStyle === "blueprint" && opts && opts.canvas && typeof simidePaperLook === "function" && simidePaperLook()) plotStyle = "white";
         const tbFill = pageBg || (plotStyle === "white" && opts && opts.canvas ? "#f8fafc" : "");
         let tbSvg = "";
         if (withTb && typeof window.simideRenderTitleBlockTemplate === "function") {
-          const tpl = window.simideGetTitleBlockTemplate();
-          const values = window.simideTitleBlockValuesFromCells(window.simidePageTitleBlockCells(s, pg, info), window.simideGetProjectTitleBlock().extra);
+          const tpl = simideGetTitleBlockTemplate();
+          const values = window.simideTitleBlockValuesFromCells(simidePageTitleBlockCells(s, pg, info), simideGetProjectTitleBlock().extra);
           tbSvg = window.simideRenderTitleBlockTemplate(tpl, values, Object.assign(window.simideTitleBlockRect(frame, CANVAS_PAD_X, CANVAS_PAD_Y, tpl), { plotStyle, fill: tbFill }));
         }
         return window.simidePageFrameSvg(frame, { padX: CANVAS_PAD_X, padY: CANVAS_PAD_Y, plotStyle, pageNum: info.num || 1, pageCount: info.total || 1, pageTitle: pg.title || "",
-          titleBlockSvg: tbSvg, titleBlock: withTb && !tbSvg ? window.simidePageTitleBlockCells(s, pg, info) : null });
-      };
+          titleBlockSvg: tbSvg, titleBlock: withTb && !tbSvg ? simidePageTitleBlockCells(s, pg, info) : null });
+      });
 
       // EPLAN cross-reference of a connection point: { pageId, pageNum, col, row, text: "/3.4" }
-      window.simideXrefForPin = function (schem, part, pinName) {
+      window.simideXrefForPin = simideBind__("simideXrefForPin", function (schem, part, pinName) {
         const s = schem || currentSchematic;
         if (!part) return null;
         const pageId = pageOfPart(part, s);
         const localNum = (typeof getSchemPageNumber === "function") ? getSchemPageNumber(pageId, s) : 1;
-        const pageNum = (typeof window.simideDisplayPageNumber === "function") ? window.simideDisplayPageNumber(s, pageId, localNum) : localNum;
+        const pageNum = (typeof simideDisplayPageNumber === "function") ? simideDisplayPageNumber(s, pageId, localNum) : localNum;
         const frame = window.simidePageFrameOf(s);
         const pt = (typeof getPinCoordinates === "function") ? getPinCoordinates(part, pinName) : { x: CANVAS_PAD_X, y: CANVAS_PAD_Y };
         const col = window.simidePageColumnAt(frame, pt.x, CANVAS_PAD_X);
         const row = window.simidePageRowAt(frame, pt.y, CANVAS_PAD_Y);
         return { pageId, pageNum, col, row, text: window.simideFormatXref(pageNum, col) };
-      };
+      });
 
       function centerOn(pt) {
         const vp = document.getElementById("schematicViewport");
@@ -175,7 +236,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         vp.scrollTop = Math.max(0, pt.y * z - vp.clientHeight / 2);
       }
       // Open the page of a connection point, select its device (cross-probe highlights the net) and centre the view.
-      window.simideGotoXref = function (partId, pinName, pageId) {
+      window.simideGotoXref = simideBind__("simideGotoXref", function (partId, pinName, pageId) {
         const s = currentSchematic;
         const part = (s.parts || []).find(p => p && String(p.id) === String(partId));
         if (!part) { toast(`Device '${partId}' is not on this schematic.`, "warning"); return false; }
@@ -183,16 +244,16 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(target, s, true);
         simState.selectedPartId = part.id;
         simState.selectedWireIdx = null;
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("goto-xref", { sync: true });
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("goto-xref", { sync: true });
         const pt = (typeof getPinCoordinates === "function") ? getPinCoordinates(part, pinName) : null;
         centerOn(pt);
-        const x = window.simideXrefForPin(s, part, pinName);
+        const x = simideXrefForPin(s, part, pinName);
         const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(part, s).code : part.id;
         toast(`→ ${d}${pinName ? ":" + pinName : ""} ${x ? x.text : ""}`, "info");
         return true;
-      };
+      });
       // Device by part id or device tag (Check run messages).
-      window.simideGotoDevice = function (ref) {
+      window.simideGotoDevice = simideBind__("simideGotoDevice", function (ref) {
         const s = currentSchematic;
         const key = String(ref || "");
         const parts = s.parts || [];
@@ -204,22 +265,22 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         if (!part) { toast(`Device '${key}' is not on the shown page set.`, "warning"); return false; }
         if (!isSchemMode()) {
           simState.selectedPartId = part.id;
-          if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("goto-device", { sync: true });
+          if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("goto-device", { sync: true });
           centerOn({ x: (Number(part.left) || 0) + CANVAS_PAD_X, y: (Number(part.top) || 0) + CANVAS_PAD_Y });
           return true;
         }
-        return window.simideGotoXref(part.id, null, pageOfPart(part, s));
-      };
+        return simideGotoXref(part.id, null, pageOfPart(part, s));
+      });
 
       // ---- page navigator operations (undo + diagram.json sync + re-render)
       function afterPageEdit(reason) {
         if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged(reason, { sync: true });
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged(reason, { sync: true });
         if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
-        if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+        if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       }
       function history(label) { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); }
-      window.simideReorderPage = function (pageId, toIndex, opts) {
+      window.simideReorderPage = simideBind__("simideReorderPage", function (pageId, toIndex, opts) {
         const s = currentSchematic;
         const pages = pagesOf(s);
         const from = pages.findIndex(pg => pg.id === pageId);
@@ -227,7 +288,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         let to = Math.max(0, Math.min(pages.length - 1, toIndex));
         // P102: fixed places of the IEC 61355 document set — a report page (ToC, abbreviations, PLC overview, terminal
         // diagram, cable list, parts list) cannot be moved by the user; a circuit page stays between front and back matter.
-        const RK = window.SIMIDE_REPORT_PAGE_ORDER;
+        const RK = SIMIDE_REPORT_PAGE_ORDER;
         if (RK && !(opts && opts.system)) {
           if (pages[from].kind) {
             toast("This report page has a fixed place in the IEC document order (front / back matter) and cannot be moved.", "warning");
@@ -244,13 +305,13 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
         afterPageEdit("page-reorder");
         return true;
-      };
-      window.simideMovePage = function (pageId, delta) {
+      });
+      window.simideMovePage = simideBind__("simideMovePage", function (pageId, delta) {
         const pages = pagesOf(currentSchematic);
         const i = pages.findIndex(pg => pg.id === pageId);
-        return i < 0 ? false : window.simideReorderPage(pageId, i + delta);
-      };
-      window.simideDuplicatePage = function (pageId) {
+        return i < 0 ? false : simideReorderPage(pageId, i + delta);
+      });
+      window.simideDuplicatePage = simideBind__("simideDuplicatePage", function (pageId) {
         const s = currentSchematic;
         const pages = pagesOf(s);
         const src = pages.find(pg => pg.id === pageId);
@@ -269,8 +330,8 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         afterPageEdit("page-duplicate");
         toast(`Page duplicated: ${plan.parts.length} devices, ${plan.connections.length} conductors (new devices get automatic device tags)`, "success");
         return { pageId: newId, parts: plan.parts.length, connections: plan.connections.length };
-      };
-      window.simideEditPageDescription = function (pageId, text) {
+      });
+      window.simideEditPageDescription = simideBind__("simideEditPageDescription", function (pageId, text) {
         const s = currentSchematic;
         const pg = pagesOf(s).find(p => p.id === pageId);
         if (!pg) return false;
@@ -281,7 +342,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         pg.desc = String(v).slice(0, 200);
         afterPageEdit("page-desc");
         return true;
-      };
+      });
       window.simideSetPageFrameVisible = function (show) {
         const s = currentSchematic;
         history(show ? "Show page frame" : "Hide page frame");
@@ -289,7 +350,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         afterPageEdit("page-frame");
       };
       // Check run messages per page: { pageId: { errors, warnings, infos } }
-      window.simidePageCheckCounts = function (schem) {
+      window.simidePageCheckCounts = simideBind__("simidePageCheckCounts", function (schem) {
         const s = schem || currentSchematic;
         const out = Object.create(null);
         let msgs = [];
@@ -307,7 +368,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
           if (m.severity === "error") c.errors++; else if (m.severity === "warning") c.warnings++; else c.infos++;
         });
         return out;
-      };
+      });
 
       // ---- events: double-click an interruption point, PageUp / PageDown, Check run message, page drag & drop
       document.addEventListener("dblclick", ev => {
@@ -316,7 +377,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         ev.preventDefault();
         ev.stopPropagation();
         document.getElementById("wirePopover")?.classList.add("hidden");
-        window.simideGotoXref(flag.getAttribute("data-xref-part"), flag.getAttribute("data-xref-pin"), flag.getAttribute("data-xref-page"));
+        simideGotoXref(flag.getAttribute("data-xref-part"), flag.getAttribute("data-xref-pin"), flag.getAttribute("data-xref-page"));
       }, true);
       window.addEventListener("keydown", ev => {
         if (ev.key === "Escape" && typeof simState !== "undefined" && simState && simState.ercHighlight && typeof simideClearErcHighlight === "function") {
@@ -348,7 +409,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
               pin: msg.getAttribute("data-erc-pin") || ""
             });
           } else {
-            window.simideGotoDevice(msg.getAttribute("data-erc-goto"));
+            simideGotoDevice(msg.getAttribute("data-erc-goto"));
           }
           return;
         }
@@ -390,7 +451,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
         const to = pages.findIndex(pg => pg.id === card.getAttribute("data-page-card"));
         const moving = dragPageId;
         dragPageId = null;
-        if (to >= 0) window.simideReorderPage(moving, to);
+        if (to >= 0) simideReorderPage(moving, to);
       });
       document.addEventListener("dragend", () => { dragPageId = null; });
     })();

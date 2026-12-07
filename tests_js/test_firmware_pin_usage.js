@@ -674,6 +674,7 @@ function makeUiSandbox(inoContent, m1Overrides) {
   const sb = makeSandbox({
     document,
     OLED_ERROR_REF: {},
+    pinManager: undefined, // FND-A2 M2: read bare now (was window.pinManager, unset in this sandbox)
     currentSchematic: DIAGRAM,
     getRootMainSchematic: () => DIAGRAM,
     simState: {

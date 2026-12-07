@@ -1438,6 +1438,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Findings:** internal `window.X` reads of project names: 2 792 — 1 089 of exported names (mechanical), 1 537 of names only published by `window.X = …` inside IIFEs (493 names, need promotion to exports), 518 browser APIs (not counted). The 489 reads skipped by step A all belong to the 3 functions deliberately replaced through `window` (`showToast`, `appendSerialLog`, `renderSchematicCanvas`).
 **Solution:** ratchet `tools/window_coupling.js` + `tools/window_coupling_baseline.json` (QA S5.33, per file, only down); codemod `tools/refactor/window_reads_to_imports.js` replaced 600 reads by imports (2 792 → 2 192); `simState` fallbacks in src/02e simplified; U1.1 loads src/00 through `esmScript`. Full QA green on `migrate/esbuild`.
 
+### Request 176 — FND-A2 M2 steps B and C (7 Dec 2026)
+**User:** "Continue B and C" (an interrupted request for a 3D float illustration was set aside).
+**Findings:** the 489 reads left by step A belonged to 3 functions replaced through `window`; 367 names were published only by `window.X = …` inside IIFEs. Two of them are also written outside `src/` (the bridge injects `window.SIMIDE_BRIDGE_TOKEN`): promoting those broke the token on every bridge request (QA report POST got 401), so names written by the HTML shell, bridge, desktop app or QA suites stay window-only.
+**Solution:** step B — `showToast` / `appendSerialLog` / `renderSchematicCanvas` are dispatchers with `simideSwap__X(fn)` (current implementation stored on the hoisted function, no TDZ); step C — `tools/refactor/promote_window_names.js` gives 365 names an `export let` + `simideBind__` in their module, then `window_reads_to_imports.js` turned 1 536 reads into imports. Window coupling 1 703 → 167. Text pins in QA S2.19/S3.2/S5.19 and test sandboxes follow. Full QA green.
+
 
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 

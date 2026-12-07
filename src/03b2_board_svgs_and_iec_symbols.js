@@ -1,9 +1,20 @@
 import "./03b_canvas_part_renderers.js";
 import { currentSchematic, getSubAssemblyMetaForPart, simState } from "./02_boards_and_subassembly_presets.js";
-import { getActiveSchemPageId, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { SIMIDE_IEC_SYMBOL, getActiveSchemPageId, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
 import { getIecDesignatorForPart, getPinPadInset, isActualPartPinMode, isRoleConnected, simideH, simideJsArg, simideSubAssemblyXrefText } from "./03_canvas_svg_and_wiring.js";
 import { WOKWI_ELEMENT_NATURAL_SIZES, getUnrotatedPartDimensions, renderWokwiElementScaled, resolveWokwiElementTag, sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
 import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { simideIsPartSelected } from "./03d_canvas_component_popovers.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideOfflineWokwiSvgs;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideOfflineWokwiSvgs":
+      simideOfflineWokwiSvgs = value;
+      break;
+  }
+  return value;
+}
 Object.assign(window, { renderAuthenticArduinoMega2560Svg, renderOfflineBoardSvg, renderOfflinePushbuttonSvg, renderOfflineLedSvg, renderOfflineBuzzerSvg, renderOfflineResistorSvg, renderOfflineRelayKs2eSvg, renderOfflineSlideSwitchSvg, renderOfflineGenericCatalogPartInner, simideMeasureSvgFragment, simideIecPinDisplayName, simideSymbolTextScale, renderIecSchematicSymbolSvg });
 Object.defineProperties(window, {
   SIMIDE_OFFLINE_COLORS: { configurable: true, get: () => SIMIDE_OFFLINE_COLORS, set: (v) => simideWindowValue("SIMIDE_OFFLINE_COLORS", v) },
@@ -294,7 +305,7 @@ Object.defineProperties(window, {
         <text x="39" y="27" font-size="6" fill="#c7d2fe" font-family="monospace" text-anchor="middle">DC5V</text>
       </svg>`;
     }
-    window.simideOfflineWokwiSvgs = { pushbutton: renderOfflinePushbuttonSvg, led: renderOfflineLedSvg, buzzer: renderOfflineBuzzerSvg, resistor: renderOfflineResistorSvg, ks2e: renderOfflineRelayKs2eSvg };
+    window.simideOfflineWokwiSvgs = simideBind__("simideOfflineWokwiSvgs", { pushbutton: renderOfflinePushbuttonSvg, led: renderOfflineLedSvg, buzzer: renderOfflineBuzzerSvg, resistor: renderOfflineResistorSvg, ks2e: renderOfflineRelayKs2eSvg });
 
     export function renderOfflineSlideSwitchSvg(isOn) {
       const actX = isOn ? 23.6 : 14.6;
@@ -486,7 +497,7 @@ Object.defineProperties(window, {
       const desig = getIecDesignatorForPart(part);
       const pid = String(part.id || "");
       const t = String(part.type || "").toLowerCase();
-      const isSelected = (typeof window.simideIsPartSelected === "function" ? window.simideIsPartSelected(pid) : simState.selectedPartId === pid);
+      const isSelected = (typeof simideIsPartSelected === "function" ? simideIsPartSelected(pid) : simState.selectedPartId === pid);
 
       const isLightSurface = (plotStyleOverride === "white" || plotStyleOverride === "monochrome") ||
         (!plotStyleOverride && typeof document !== "undefined" && document.body &&
@@ -505,7 +516,7 @@ Object.defineProperties(window, {
       const warnCol   = isMono ? "#0f172a" : (isLightSurface ? "#b45309" : "#f59e0b");
 
       // Compute inner symbol box bounds leaving margin for pin leads (IEC geometry, Request 49)
-      const IEC = window.SIMIDE_IEC_SYMBOL || { lead: 16, header: 56, textPin: 28, textTag: 39, textName: 28, textMin: 20, charW: 16.8 };
+      const IEC = SIMIDE_IEC_SYMBOL || { lead: 16, header: 56, textPin: 28, textTag: 39, textName: 28, textMin: 20, charW: 16.8 };
       const bx = IEC.lead;
       const by = IEC.lead;
       const bw = Math.max(40, w0 - 2 * IEC.lead);
@@ -550,7 +561,7 @@ Object.defineProperties(window, {
         } else if (pin.side === "top") {
           const yy = by + IEC.header + 6;
           pinsInternalLabelsSvg += `<text x="${(tx + +base).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="end" transform="rotate(-90 ${(tx + +base).toFixed(1)} ${yy.toFixed(1)})" fill="${txtCol}" font-family="monospace" font-size="${fsP}">${simideH(simideIecPinDisplayName(pin.name))}</text>`;
-        } else if (window.SIMIDE_IEC_SYMBOL) {
+        } else if (SIMIDE_IEC_SYMBOL) {
           const yy = by + bh - 6;
           pinsInternalLabelsSvg += `<text x="${(tx + +base).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="start" transform="rotate(-90 ${(tx + +base).toFixed(1)} ${yy.toFixed(1)})" fill="${txtCol}" font-family="monospace" font-size="${fsP}">${simideH(simideIecPinDisplayName(pin.name))}</text>`;
         } else {

@@ -1,4 +1,20 @@
 import "./04e_live_circuit_fx.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SimideAvrTwin, simideAvrBoardSpec, simideAvrWorkerSource;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SimideAvrTwin":
+      SimideAvrTwin = value;
+      break;
+    case "simideAvrBoardSpec":
+      simideAvrBoardSpec = value;
+      break;
+    case "simideAvrWorkerSource":
+      simideAvrWorkerSource = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 04f: AVR binary emulator (EMU-AVR8JS, Request 136)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run the REAL compiled firmware (.hex from arduino-cli, /sim/avr/hex) of an ATmega2560 (Mega) or ATmega328P
@@ -235,15 +251,15 @@ import "./04e_live_circuit_fx.js";
     };
   }
   window.simideAvrRuntime = simideAvrRuntime;
-  window.simideAvrWorkerSource = function () {
+  window.simideAvrWorkerSource = simideBind__("simideAvrWorkerSource", function () {
     if (typeof window.simideAvr8jsFactory !== "function" && typeof simideAvr8jsFactory !== "function") return null;
     const fac = typeof simideAvr8jsFactory === "function" ? simideAvr8jsFactory : window.simideAvr8jsFactory;
     return fac.toString() + "\n" + simideAvrRuntime.toString() + "\n(" + workerMain.toString() + ")();";
-  };
-  window.simideAvrBoardSpec = board => /mega|2560/i.test(board || "") ? "ATmega2560" : (/uno|nano|328|attiny/i.test(board || "") ? "ATmega328P" : null);
+  });
+  window.simideAvrBoardSpec = simideBind__("simideAvrBoardSpec", board => /mega|2560/i.test(board || "") ? "ATmega2560" : (/uno|nano|328|attiny/i.test(board || "") ? "ATmega328P" : null));
   // One emulated MCU: new SimideAvrTwin(onEvent) → load(hex, board) / input({...}) / stop()
-  window.SimideAvrTwin = function (onEvent) {
-    const src = window.simideAvrWorkerSource();
+  window.SimideAvrTwin = simideBind__("SimideAvrTwin", function (onEvent) {
+    const src = simideAvrWorkerSource();
     if (!src) throw new Error("avr8js not loaded");
     const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
     const w = new Worker(url);
@@ -253,5 +269,5 @@ import "./04e_live_circuit_fx.js";
     this.load = (hex, board) => w.postMessage({ op: "load", hex, board });
     this.input = data => w.postMessage({ op: "input", data });
     this.stop = () => { try { w.postMessage({ op: "stop" }); } catch (e) { /* gone */ } setTimeout(() => w.terminate(), 200); };
-  };
+  });
 })();

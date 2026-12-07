@@ -2,6 +2,42 @@ import "./04_json_sync_and_firmware_sim.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { pinManager, simideModelFirmware } from "./04_json_sync_and_firmware_sim.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideAfterSimStep, simideAnalyzerState, simideDownloadTrace, simideRefreshAnalyzerLive, simideRenderBusTiming, simideRenderLogicAnalyzer, simideRenderSerialPlotter, simideSampleTrace, simideTrace;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideAfterSimStep":
+      simideAfterSimStep = value;
+      break;
+    case "simideAnalyzerState":
+      simideAnalyzerState = value;
+      break;
+    case "simideDownloadTrace":
+      simideDownloadTrace = value;
+      break;
+    case "simideRefreshAnalyzerLive":
+      simideRefreshAnalyzerLive = value;
+      break;
+    case "simideRenderBusTiming":
+      simideRenderBusTiming = value;
+      break;
+    case "simideRenderLogicAnalyzer":
+      simideRenderLogicAnalyzer = value;
+      break;
+    case "simideRenderSerialPlotter":
+      simideRenderSerialPlotter = value;
+      break;
+    case "simideSampleTrace":
+      simideSampleTrace = value;
+      break;
+    case "simideTrace":
+      simideTrace = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 04b: signal trace recorder, UART / RS485 bus timing, logic analyzer, serial plotter
 // ---------------------------------------------------------------------------------------------
 // Purpose: record every simulation step into a trace (MCU pins from SimIdePinManager, behavioural model fields,
@@ -30,10 +66,10 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+      const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
 
       // ---- live recorder (always on while the simulation runs; one hour at 1 s steps)
-      window.simideTrace = window.simideCreateTrace({ maxPoints: 3600 });
+      window.simideTrace = simideBind__("simideTrace", window.simideCreateTrace({ maxPoints: 3600 }));
       window.simideTraceClock = 0;
       const LIVE_ATTRS = ["lit", "running", "coilEnergized", "busActive", "pressed", "active", "hasSignal"];
 
@@ -42,7 +78,7 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
         try {
           ["mega1", "mega2"].forEach(target => {
             ["mcu", "bridge"].forEach(role => {
-              const fw = (typeof window.simideModelFirmware === "function") ? window.simideModelFirmware(target, role) : null;
+              const fw = (typeof simideModelFirmware === "function") ? simideModelFirmware(target, role) : null;
               const usage = fw && fw.usage;
               if (!usage || !usage.pins) return;
               const dev = role === "bridge" ? "esp_bridge" : "mcu1";
@@ -59,11 +95,11 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
       let labelCache = { at: -1, map: Object.create(null) };
 
       // Samples the current simulation state into a trace at time t.
-      window.simideSampleTrace = function (trace, t) {
-        const tr = trace || window.simideTrace;
+      window.simideSampleTrace = simideBind__("simideSampleTrace", function (trace, t) {
+        const tr = trace || simideTrace;
         if (!tr) return;
         if (labelCache.at !== Math.floor(t / 10)) labelCache = { at: Math.floor(t / 10), map: pinLabelMap() };
-        const pm = window.pinManager;
+        const pm = pinManager;
         if (pm && pm.pins) {
           pm.pins.forEach((st, key) => {
             if (!st || (st.mode !== "OUTPUT" && !st.drivenBy)) return;
@@ -93,24 +129,24 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
             tr.record(t, `part:${p.id}.${a}`, v === "1" || v === "true" ? 1 : 0, { group: "part", kind: "digital" });
           });
         });
-      };
+      });
 
       // Called by stepFirmwareSimulation (src/04) after every model step.
-      window.simideAfterSimStep = function (dt) {
+      window.simideAfterSimStep = simideBind__("simideAfterSimStep", function (dt) {
         const ctx = window.__simideScenarioContext;
         if (ctx && ctx.trace) return; // scenario runner samples its own trace
         if (window.simideTraceRecording === false) return;
         window.simideTraceClock += Math.max(0, Number(dt) || 0);
-        window.simideSampleTrace(window.simideTrace, Math.round(window.simideTraceClock * 1000) / 1000);
-        if (window.simideAnalyzerVisible && typeof window.simideRefreshAnalyzerLive === "function") window.simideRefreshAnalyzerLive();
-      };
+        simideSampleTrace(simideTrace, Math.round(window.simideTraceClock * 1000) / 1000);
+        if (window.simideAnalyzerVisible && typeof simideRefreshAnalyzerLive === "function") simideRefreshAnalyzerLive();
+      });
 
       // ---- Serial Monitor capture (plot lines become "plot:<name>" lanes)
       {
         let original = null;
         const traced = function (tag, text, color) {
           const ctx = window.__simideScenarioContext;
-          const tr = (ctx && ctx.trace) || window.simideTrace;
+          const tr = (ctx && ctx.trace) || simideTrace;
           const t = (ctx && ctx.trace) ? ctx.t : window.simideTraceClock;
           try {
             if (tr) {
@@ -167,11 +203,11 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
 
       // ---- Analyzer views (SVG, theme-neutral colours)
       const COLORS = ["#22d3ee", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c", "#60a5fa", "#4ade80"];
-      window.simideAnalyzerState = window.simideAnalyzerState || { source: "live", lanes: null, plotLanes: null };
+      window.simideAnalyzerState = simideBind__("simideAnalyzerState", simideAnalyzerState || { source: "live", lanes: null, plotLanes: null });
 
       function currentTrace() {
-        const st = window.simideAnalyzerState;
-        return (st.source === "scenario" && st.scenarioTrace) ? st.scenarioTrace : window.simideTrace;
+        const st = simideAnalyzerState;
+        return (st.source === "scenario" && st.scenarioTrace) ? st.scenarioTrace : simideTrace;
       }
       function defaultDigitalLanes(tr) {
         const keys = tr.keys();
@@ -194,11 +230,11 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
         return [Math.max(0, tEnd - span), tEnd];
       }
 
-      window.simideRenderLogicAnalyzer = function (hostId, opts) {
+      window.simideRenderLogicAnalyzer = simideBind__("simideRenderLogicAnalyzer", function (hostId, opts) {
         const host = document.getElementById(hostId || "logicAnalyzerView");
         if (!host) return;
         const tr = (opts && opts.trace) || currentTrace();
-        const st = window.simideAnalyzerState;
+        const st = simideAnalyzerState;
         let lanes = (st.lanes && st.lanes.length ? st.lanes : defaultDigitalLanes(tr)).filter(k => tr.lane(k));
         const [t0, t1] = timeWindow(tr, st.spanS);
         const W = 760, labelW = 210, laneH = 22, top = 18;
@@ -240,14 +276,14 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
         parts.push(`</svg>`);
         host.innerHTML = parts.join("");
         st.renderedLanes = lanes;
-      };
+      });
       function traceValueSafe(lane, t) { return window.simideTraceValueAt(lane, t); }
 
-      window.simideRenderSerialPlotter = function (hostId, opts) {
+      window.simideRenderSerialPlotter = simideBind__("simideRenderSerialPlotter", function (hostId, opts) {
         const host = document.getElementById(hostId || "serialPlotterView");
         if (!host) return;
         const tr = (opts && opts.trace) || currentTrace();
-        const st = window.simideAnalyzerState;
+        const st = simideAnalyzerState;
         const lanes = (st.plotLanes && st.plotLanes.length ? st.plotLanes : defaultPlotLanes(tr)).filter(k => tr.lane(k));
         const [t0, t1] = timeWindow(tr, st.spanS);
         let lo = Infinity, hi = -Infinity;
@@ -280,9 +316,9 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
         parts.push(`</svg>`);
         host.innerHTML = parts.join("");
         st.renderedPlotLanes = lanes;
-      };
+      });
 
-      window.simideRenderBusTiming = function (hostId) {
+      window.simideRenderBusTiming = simideBind__("simideRenderBusTiming", function (hostId) {
         const host = document.getElementById(hostId || "busTimingView");
         if (!host) return;
         const bus = busState();
@@ -332,22 +368,22 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
             <tbody>${rows.join("")}</tbody></table></div>
           <div class="space-y-1 mt-1">${msgs || '<div class="text-[11px] text-emerald-300">No bus timing problems found (ERC-BUS-001..003).</div>'}</div>
           ${tlHtml}`;
-      };
+      });
 
       let liveTimer = 0;
-      window.simideRefreshAnalyzerLive = function () {
-        const st = window.simideAnalyzerState;
+      window.simideRefreshAnalyzerLive = simideBind__("simideRefreshAnalyzerLive", function () {
+        const st = simideAnalyzerState;
         if (st.source !== "live") return;
         const now = Date.now();
         if (now - liveTimer < 900) return;
         liveTimer = now;
-        window.simideRenderLogicAnalyzer();
-        window.simideRenderSerialPlotter();
-      };
+        simideRenderLogicAnalyzer();
+        simideRenderSerialPlotter();
+      });
 
-      window.simideDownloadTrace = function (format) {
+      window.simideDownloadTrace = simideBind__("simideDownloadTrace", function (format) {
         const tr = currentTrace();
-        const keys = (window.simideAnalyzerState.renderedLanes || []).concat(window.simideAnalyzerState.renderedPlotLanes || []);
+        const keys = (simideAnalyzerState.renderedLanes || []).concat(simideAnalyzerState.renderedPlotLanes || []);
         const text = format === "vcd" ? window.simideTraceToVcd(tr, keys, { date: new Date().toISOString() }) : window.simideTraceToCsv(tr, keys);
         const blob = new Blob([text], { type: format === "vcd" ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -359,5 +395,5 @@ import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         return text.length;
-      };
+      });
     })();
