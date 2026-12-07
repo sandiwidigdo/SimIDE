@@ -8,6 +8,7 @@ import { simideRenderPartVisualDetailed } from "./03b4_part_render_api_and_live_
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
 import { applyDiagramJsonStringToSchematic, drawOledScreen, executeSerialCommand, initBoardsDropdown, pushTelemetryToLocalDashboard, renderClusterCards, renderMega2LampBanks, renderWokwiBoardElement, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, updateCodeAndConfigEditors, updateDashLinkUi, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
 // SimIDE Studio v3.0 — Module 05: DOM Events, Project Explorer Tree & Master Node Bundle Loader
     // ========================================================================
     // 16. EVENT LISTENERS & INITIALIZATION
@@ -2443,7 +2444,7 @@ import { applyDiagramJsonStringToSchematic, drawOledScreen, executeSerialCommand
   function hwPartSource(partKey) {
     var nat = (typeof WOKWI_DIRECT_NATURAL_SIZES !== "undefined") ? WOKWI_DIRECT_NATURAL_SIZES[partKey] : null;
     var pins = (typeof WOKWI_NATIVE_PIN_INFO !== "undefined") ? WOKWI_NATIVE_PIN_INFO[partKey] : null;
-    var spec = (window.PART_CATALOG_SPECS || {})[partKey] || null;
+    var spec = (PART_CATALOG_SPECS || {})[partKey] || null;
     return {
       w: (nat && nat.w) || (spec && spec.w) || 170,
       h: (nat && nat.h) || (spec && spec.h) || 105,
@@ -2615,7 +2616,7 @@ import { applyDiagramJsonStringToSchematic, drawOledScreen, executeSerialCommand
 
   // Every part type in the library, one entry per physical part: "simide-x" aliases of a "wokwi-x" part are merged.
   window.simideHardwareCatalogKeys = function () {
-    var specs = window.PART_CATALOG_SPECS || {};
+    var specs = PART_CATALOG_SPECS || {};
     var keys = Object.keys(specs);
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined") Object.keys(WOKWI_NATIVE_PIN_INFO).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
     return keys.filter(function (k) {
@@ -2707,7 +2708,7 @@ import { applyDiagramJsonStringToSchematic, drawOledScreen, executeSerialCommand
   window.simideResolveHardwareDocKey = function (partType) {
     var raw = String(partType || "").trim().toLowerCase();
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[raw]) return raw;
-    if ((window.PART_CATALOG_SPECS || {})[raw] && window.simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
+    if ((PART_CATALOG_SPECS || {})[raw] && window.simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
     if (SIMIDE_HW_ALIAS_MAP[raw]) return SIMIDE_HW_ALIAS_MAP[raw];
     var asWokwi = raw.replace(/^simide-/, "wokwi-");
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[asWokwi]) return asWokwi;

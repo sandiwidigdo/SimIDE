@@ -170,7 +170,7 @@ import { renderOfflineBoardSvg, renderOfflineBuzzerSvg, renderOfflineLedSvg, ren
           return `
             <div class="${wrapCls}">
               <div style="width:${targetW}px; height:${targetH}px; display:flex; align-items:center; justify-content:center;">
-                ${window.ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
+                ${ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
               </div>
             </div>
           `;

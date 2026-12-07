@@ -1,11 +1,11 @@
 import "./03c_canvas_wire_router.js";
 import { WOKWI_BOARDS, currentSchematic, isPartSubAssembly, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
 import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
-import { PART_CATALOG_SPECS, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, simideA, simideH, simideJsArg } from "./03_canvas_svg_and_wiring.js";
+import { PART_CATALOG_SPECS, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageObjById, getSchematicPages, isConnectionCrossPageInSchematic, movePartToSchematicPage } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, simideA, simideH, simideJsArg, simideNormalizeDeviceTag, simideSetPartDeviceTag } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
-import { evaluateCircuitVerification, isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
+import { evaluateCircuitVerification, isSchematicSymbolMode, syncWirePopoverSchemModeUi } from "./03e_canvas_erc_crossprobe.js";
 import { pushTelemetryToLocalDashboard, serializeCleanSchematicObject, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 Object.assign(window, { attachSchematicPartEvents, handlePinTerminalClick, positionPopoverWithoutCoveringRect, simideDeviceTagHint, simideSyncPopoverAbbr, simideSyncPopoverFuncLink, simideSyncPopoverDeviceTag, simideCommitPopoverDeviceTag, simideWireDeviceTagField, openComponentPopover, openWirePopover, ensureInoAutoGenPopoverDom });
 Object.defineProperties(window, {
@@ -405,7 +405,7 @@ Object.defineProperties(window, {
       const part = (currentSchematic?.parts || []).find(p => p.id === partId);
       if (!part) return;
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Toggle Component Lock");
-      const isSchem = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       const nextLocked = !window.isSchematicPartLocked(part);
       if (!part.attrs || typeof part.attrs !== "object") part.attrs = {};
       if (isSchem) {
@@ -569,8 +569,8 @@ Object.defineProperties(window, {
       if (!ft || !ml || !part || !schemNow) return;
       const at = part.attrs || {};
       if (document.activeElement !== ft) ft.value = at.funcText || "";
-      const pg = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(part, currentSchematic) : "";
-      const others = (currentSchematic.parts || []).filter(q => q && q.id !== part.id && (!pg || window.getPartSchemPageId(q, currentSchematic) === pg));
+      const pg = typeof getPartSchemPageId === "function" ? getPartSchemPageId(part, currentSchematic) : "";
+      const others = (currentSchematic.parts || []).filter(q => q && q.id !== part.id && (!pg || getPartSchemPageId(q, currentSchematic) === pg));
       const H = window.simideEscapeHtml || String;
       const tag = q => { try { return (getIecDesignatorForPart(q, currentSchematic) || {}).code || q.id; } catch (e) { return q.id; } };
       ml.innerHTML = `<option value="">—</option>` + others.map(q => `<option value="${H(q.id)}">${H(tag(q))} ${H(String(q.label || "").slice(0, 28))}</option>`).join("");
@@ -593,7 +593,7 @@ Object.defineProperties(window, {
       if (!input || !part) return;
       if (!simideDeviceTagFieldWired) simideWireDeviceTagField(input);
       const d = (typeof getIecDesignatorForPart === "function") ? (getIecDesignatorForPart(part, currentSchematic) || {}) : {};
-      const manual = (typeof window.simideNormalizeDeviceTag === "function") ? window.simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
+      const manual = (typeof simideNormalizeDeviceTag === "function") ? simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
       input.setAttribute("data-part-id", String(part.id));
       input.setAttribute("data-original", manual);
       if (document.activeElement !== input) input.value = manual;
@@ -604,12 +604,12 @@ Object.defineProperties(window, {
     }
     export function simideCommitPopoverDeviceTag(rawOverride) {
       const input = document.getElementById("popDeviceTagInput");
-      if (!input || typeof window.simideSetPartDeviceTag !== "function") return null;
+      if (!input || typeof simideSetPartDeviceTag !== "function") return null;
       const partId = input.getAttribute("data-part-id");
       const part = (currentSchematic.parts || []).find(p => p && String(p.id) === partId);
       if (!part) return null;
-      const res = window.simideSetPartDeviceTag(part, rawOverride !== undefined ? rawOverride : input.value);
-      input.value = (typeof window.simideNormalizeDeviceTag === "function") ? window.simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
+      const res = simideSetPartDeviceTag(part, rawOverride !== undefined ? rawOverride : input.value);
+      input.value = (typeof simideNormalizeDeviceTag === "function") ? simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
       if (res && res.ok === false && /^iec-/.test(String(res.reason || ""))) {
         simideSyncPopoverDeviceTag(part, true);
         simideDeviceTagHint(res.reason === "iec-letter"
@@ -774,10 +774,10 @@ Object.defineProperties(window, {
       }
 
       // Multi-Page Schematic "Move to Page" Button & Inline Page Selector/Creator inside #componentPopover!
-      if (typeof window.getSchematicPages === "function") {
-        const pages = window.getSchematicPages(currentSchematic);
-        const curPageId = window.getPartSchemPageId(part, currentSchematic);
-        const curPageObj = window.getSchemPageObjById(curPageId, currentSchematic);
+      if (typeof getSchematicPages === "function") {
+        const pages = getSchematicPages(currentSchematic);
+        const curPageId = getPartSchemPageId(part, currentSchematic);
+        const curPageObj = getSchemPageObjById(curPageId, currentSchematic);
         const isSchemNow = isSchematicSymbolMode();
         const nextPageNum = pages.length + 1;
         let moveWrapper = document.getElementById("popMoveToPageSection");
@@ -800,7 +800,7 @@ Object.defineProperties(window, {
               <div class="space-y-1 max-h-32 overflow-y-auto pr-0.5">
                 ${pages.map(pg => {
                   const isCur = (pg.id === curPageId);
-                  const cnt = (currentSchematic.parts || []).filter(x => window.getPartSchemPageId(x, currentSchematic) === pg.id).length;
+                  const cnt = (currentSchematic.parts || []).filter(x => getPartSchemPageId(x, currentSchematic) === pg.id).length;
                   return `
                     <div class="flex items-center gap-1">
                       <button type="button" data-move-target-page="${simideA(pg.id)}" class="flex-1 px-2 py-1 rounded text-left text-[10px] mono font-semibold transition cursor-pointer flex items-center justify-between ${isCur ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/60' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800'}">
@@ -836,20 +836,20 @@ Object.defineProperties(window, {
           btn.addEventListener("click", (ev) => {
             ev.stopPropagation();
             const targetPid = btn.getAttribute("data-move-target-page");
-            window.movePartToSchematicPage(part.id, targetPid, "", { followToPage: false, keepPopoverOpen: false });
+            movePartToSchematicPage(part.id, targetPid, "", { followToPage: false, keepPopoverOpen: false });
           });
         });
         moveWrapper.querySelectorAll("[data-move-and-follow-page]").forEach(btn => {
           btn.addEventListener("click", (ev) => {
             ev.stopPropagation();
             const targetPid = btn.getAttribute("data-move-and-follow-page");
-            window.movePartToSchematicPage(part.id, targetPid, "", { followToPage: true, keepPopoverOpen: true });
+            movePartToSchematicPage(part.id, targetPid, "", { followToPage: true, keepPopoverOpen: true });
           });
         });
         document.getElementById("btnMovePartCreateNewPage")?.addEventListener("click", (ev) => {
           ev.stopPropagation();
           const titleVal = (document.getElementById("inpMovePartNewPageTitle")?.value || "").trim();
-          window.movePartToSchematicPage(part.id, "__new__", titleVal, { followToPage: false, keepPopoverOpen: false });
+          movePartToSchematicPage(part.id, "__new__", titleVal, { followToPage: false, keepPopoverOpen: false });
         });
       }
 
@@ -960,21 +960,21 @@ Object.defineProperties(window, {
         }).join("");
       }
 
-      if (typeof window.syncWirePopoverSchemModeUi === "function") window.syncWirePopoverSchemModeUi(conn);
+      if (typeof syncWirePopoverSchemModeUi === "function") syncWirePopoverSchemModeUi(conn);
       if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn); // Request 53
       document.getElementById("popWireTitle").textContent = meta.label || "Netlist Conductor";
       const existingJumpEl = document.getElementById("popWireCrossPageJumpBar");
       if (existingJumpEl) existingJumpEl.remove();
-      if (typeof window.isConnectionCrossPageInSchematic === "function" && window.isConnectionCrossPageInSchematic(conn, currentSchematic)) {
+      if (typeof isConnectionCrossPageInSchematic === "function" && isConnectionCrossPageInSchematic(conn, currentSchematic)) {
         const [fRef, tRef] = conn;
         const [fId] = String(fRef || "").split(":");
         const [tId] = String(tRef || "").split(":");
         const pA = (currentSchematic.parts || []).find(p => p.id === fId);
         const pB = (currentSchematic.parts || []).find(p => p.id === tId);
         if (pA && pB) {
-          const actPageId = window.getActiveSchemPageId(currentSchematic);
-          const pgA = window.getSchemPageObjById(window.getPartSchemPageId(pA, currentSchematic), currentSchematic);
-          const pgB = window.getSchemPageObjById(window.getPartSchemPageId(pB, currentSchematic), currentSchematic);
+          const actPageId = getActiveSchemPageId(currentSchematic);
+          const pgA = getSchemPageObjById(getPartSchemPageId(pA, currentSchematic), currentSchematic);
+          const pgB = getSchemPageObjById(getPartSchemPageId(pB, currentSchematic), currentSchematic);
           const otherPg = (pgA.id === actPageId) ? pgB : pgA;
           const otherPart = (pgA.id === actPageId) ? pB : pA;
           const jumpBar = document.createElement("div");

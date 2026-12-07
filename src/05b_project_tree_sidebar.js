@@ -1,8 +1,10 @@
 import "./05_project_tree_and_node_bundle.js";
 import { createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, simState, simideSet__currentSchematic, updateSubAssemblyBreadcrumbBar } from "./02_boards_and_subassembly_presets.js";
 import { sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
-import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { evaluateCircuitVerification, isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextFromSchematic, updateCodeAndConfigEditors, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { createNewSchematicPage, getActiveSchemPageId, getPartSchemPageId, getSchemPageObjById, getSchematicPages, getWiringDerivedPartsOnPage, renameSchematicPage, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 05b: project tree sidebar, persistent workspace, node loading
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
@@ -1156,12 +1158,12 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
       };
 
       window.handleAddSchematicPageFromSidebar = function() {
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [];
         const nextNum = pages.length + 1;
         const inp = document.getElementById("inpSidebarNewSchemPageTitle");
         let titleVal = inp && inp.value.trim() ? inp.value.trim() : `Page ${nextNum} — Sub-Circuit`;
-        const created = window.createNewSchematicPage(titleVal, currentSchematic);
-        window.setActiveSchemPageId(created.id, currentSchematic, true);
+        const created = createNewSchematicPage(titleVal, currentSchematic);
+        setActiveSchemPageId(created.id, currentSchematic, true);
         if (typeof window.showToast === "function") {
           window.showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
         }
@@ -1169,7 +1171,7 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
       };
 
       window.handleRenameSchematicPageFromSidebar = function(pageId) {
-        const pg = (typeof window.getSchemPageObjById === "function") ? window.getSchemPageObjById(pageId, currentSchematic) : null;
+        const pg = (typeof getSchemPageObjById === "function") ? getSchemPageObjById(pageId, currentSchematic) : null;
         if (!pg) return;
         let nextTitle = pg.title;
         if (typeof window.prompt === "function") {
@@ -1178,17 +1180,17 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
             if (pVal !== null && String(pVal).trim()) nextTitle = String(pVal).trim();
           } catch (e) {}
         }
-        window.renameSchematicPage(pageId, nextTitle, currentSchematic);
+        renameSchematicPage(pageId, nextTitle, currentSchematic);
       };
 
       window.renderProjectSchematicSubTab = function() {
         const badge = document.getElementById("badgeProjSubTabSchemCount");
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
         if (badge) badge.textContent = `${pages.length}P`;
         const pane = document.getElementById("projSubTabPane-schematic");
         if (!pane) return;
-        const actPageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(currentSchematic) : "page_1";
-        const isSchemNow = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+        const actPageId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(currentSchematic) : "page_1";
+        const isSchemNow = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
         const parts = currentSchematic?.parts || [];
         const conns = currentSchematic?.connections || [];
         const nextNum = pages.length + 1;
@@ -1221,7 +1223,7 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
           <div class="space-y-1.5">
             ${pages.map(pg => {
               const isActPg = (pg.id === actPageId);
-              const pgParts = parts.filter(p => window.getPartSchemPageId(p, currentSchematic) === pg.id);
+              const pgParts = parts.filter(p => getPartSchemPageId(p, currentSchematic) === pg.id);
               const crossConns = conns.filter(c => {
                 const [fRef, tRef] = c;
                 const [fId] = String(fRef || "").split(":");
@@ -1229,12 +1231,12 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
                 const pA = parts.find(x => x.id === fId);
                 const pB = parts.find(x => x.id === tId);
                 if (!pA || !pB) return false;
-                const pgA = window.getPartSchemPageId(pA, currentSchematic);
-                const pgB = window.getPartSchemPageId(pB, currentSchematic);
+                const pgA = getPartSchemPageId(pA, currentSchematic);
+                const pgB = getPartSchemPageId(pB, currentSchematic);
                 return (pgA === pg.id && pgB !== pg.id) || (pgB === pg.id && pgA !== pg.id);
               });
               const desigList = pgParts.map(p => {
-                const d = (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p).code : p.id;
+                const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p).code : p.id;
                 return `${d} (${p.id})`;
               });
               return `
@@ -1251,7 +1253,7 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
                       <button type="button" data-page-action="desc" onclick="event.stopPropagation(); window.simideEditPageDescription(${jsArgA(pg.id)})" class="${navBtn}" title="Page description">≡</button>
                       <button type="button" onclick="event.stopPropagation(); window.handleRenameSchematicPageFromSidebar(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[9px] cursor-pointer" title="Rename Page">✏️</button>
                       ${pages.length > 1 ? (() => {
-                        const wiringCnt = (typeof window.getWiringDerivedPartsOnPage === "function") ? window.getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
+                        const wiringCnt = (typeof getWiringDerivedPartsOnPage === "function") ? getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
                         const blocked = wiringCnt > 0;
                         return `<button type="button"${blocked ? " disabled" : ""} onclick="event.stopPropagation(); window.deleteSchematicPage(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 ${blocked ? "text-slate-500 opacity-45 cursor-not-allowed" : "hover:bg-rose-900/60 text-rose-300 cursor-pointer"} text-[9px]" title="${blocked ? `Page cannot be deleted: contains ${wiringCnt} components from Wiring. Move or remove them first.` : "Delete Page (empty or Viewport only)"}">🗑️</button>`;
                       })() : ''}
@@ -1290,8 +1292,8 @@ import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextF
             <div class="font-bold text-cyan-300 uppercase tracking-wider text-[9px]">Quick Component Page Assignment</div>
             <div class="space-y-1 max-h-56 overflow-y-auto pr-0.5">
               ${parts.map(p => {
-                const curPg = window.getPartSchemPageId(p, currentSchematic);
-                const d = (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p).code : p.id;
+                const curPg = getPartSchemPageId(p, currentSchematic);
+                const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p).code : p.id;
                 return `
                   <div class="flex items-center justify-between gap-1.5 bg-slate-900/90 border border-slate-800/80 rounded px-1.5 py-1">
                     <span class="truncate text-slate-200 font-semibold" title="${escA(p.label || p.id)}"><strong class="text-amber-300">${escH(d)}</strong> ${escH(p.id)}</span>

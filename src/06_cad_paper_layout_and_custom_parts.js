@@ -1,12 +1,14 @@
 import "./05c_server_workspace_dashboard.js";
 import { WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
-import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
-import { PART_CATALOG_SPECS, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, copyTextSafe, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
+import { buildFullMcuPins, getBoardProportionalSpec, getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { PART_CATALOG_SPECS, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getActiveSchemPageObj, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, copyTextSafe, getPinCoordinates, simideApplyProIconsIfNeeded, simideClaimRenderedNodes } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
 import { buildSvgPathFromPolylineWithJumpBridges, computeOrthogonalWirePath, getArrangeConfig } from "./03c_canvas_wire_router.js";
-import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { evaluateCircuitVerification, getConnSchemDisplayMode, getSchemWireDisplayMode, isSchematicSymbolMode, renderSchematicTargetPortFlagsSvg, setCanvasViewMode, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, toggleCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
 import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchematicObject, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { simideComputeCutPinSet, simideGetPartPdfSource, simideRenderPartElementHtml } from "./03b4_part_render_api_and_live_canvas.js";
+import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_component_popovers.js";
 // SimIDE Studio v3.0 — Module 06: AutoCAD Paper Space Layout, PDF Plotter, Pinch-Zoom & EPLAN Custom Parts
     window.addEventListener("DOMContentLoaded", () => {
       // ======================================================================
@@ -432,12 +434,12 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
 
       // Compute exact Bounding Box of ALL components & wires with generous padding on all sides so top & target port flags are NEVER clipped!
       function computeSchematicBoundingBox(schem) {
-        const isSchem = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
-        if (isSchem && typeof window.ensureSchematicModePositionsInitialized === "function") {
-          window.ensureSchematicModePositionsInitialized(schem);
+        const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
+        if (isSchem && typeof ensureSchematicModePositionsInitialized === "function") {
+          ensureSchematicModePositionsInitialized(schem);
         }
-        const parts = (isSchem && typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(schem, "schematic")
+        const parts = (isSchem && typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(schem, "schematic")
           : (schem?.parts || []);
         if (parts.length === 0) {
           return { minX: CANVAS_PAD_X, minY: CANVAS_PAD_Y, maxX: CANVAS_PAD_X + 800, maxY: CANVAS_PAD_Y + 500, width: 800, height: 500 };
@@ -447,8 +449,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         parts.forEach(p => {
           const eff = getEffectivePartLayout(p);
-          const pLeft = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(p) : (p.left || 0);
-          const pTop = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(p) : (p.top || 0);
+          const pLeft = (typeof getPartModeLeft === "function") ? getPartModeLeft(p) : (p.left || 0);
+          const pTop = (typeof getPartModeTop === "function") ? getPartModeTop(p) : (p.top || 0);
           const x1 = pLeft + CANVAS_PAD_X - padX;
           const y1 = pTop + CANVAS_PAD_Y - padY;
           const x2 = pLeft + CANVAS_PAD_X + (eff.w || 200) + padX;
@@ -477,12 +479,12 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
       }
       // { id, num, total, title } of the page a layout shows (schematic view only)
       function layoutPageInfo(lay) {
-        if (!(typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode())) return null;
+        if (!(typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode())) return null;
         const root = getRootMainSchematic();
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(root) : [];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(root) : [];
         if (!pages.length) return null;
         const vpLocked = ((lay && lay.viewports) || []).find(v => v && v.pageId && (!v.sourceKey || v.sourceKey === "active:main"));
-        const id = (lay && lay.__plotPageId) || (vpLocked && vpLocked.pageId) || window.getActiveSchemPageId(root);
+        const id = (lay && lay.__plotPageId) || (vpLocked && vpLocked.pageId) || getActiveSchemPageId(root);
         const pg = pages.find(x => x.id === id) || pages[0];
         const info = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(root, pg, pages.length) : { num: pg.num, total: pages.length };
         return { id: pg.id, num: info.num, total: info.total, title: pg.title || "" };
@@ -527,7 +529,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
       // opts.pageId: show that schematic page instead of the active one (viewport page lock / plot all pages).
       function buildViewportCapturedCanvasHtml(schem, innerW, innerH, plotStyle = "blueprint", showGrid = true, opts = {}) {
         const run = () => buildViewportCapturedCanvasHtmlForPage(schem, innerW, innerH, plotStyle, showGrid, opts);
-        const isSchem = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+        const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
         return (isSchem && opts && opts.pageId && typeof window.simideWithSchemPage === "function") ? window.simideWithSchemPage(schem, opts.pageId, run) : run();
       }
       function buildViewportCapturedCanvasHtmlForPage(schem, innerW, innerH, plotStyle = "blueprint", showGrid = true, opts = {}) {
@@ -537,7 +539,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         // margin ("Halaman = Lembar", Request 30). Otherwise the content bounding box is fitted with a margin.
         // opts.fitRect (plane rect: viewport content of a page, Request 35) fits that area exactly, like fitFrame.
         const fitFrameRect = (opts.fitRect && opts.fitRect.w > 0 && opts.fitRect.h > 0) ? opts.fitRect
-          : ((opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode())
+          : ((opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode())
             ? window.simidePageFrameRect(window.simidePageFrameOf(schem), CANVAS_PAD_X, CANVAS_PAD_Y) : null);
         const bbox = fitFrameRect
           ? { minX: fitFrameRect.x, minY: fitFrameRect.y, maxX: fitFrameRect.x + fitFrameRect.w, maxY: fitFrameRect.y + fitFrameRect.h, width: fitFrameRect.w, height: fitFrameRect.h }
@@ -559,8 +561,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           ? window.computeAllArrangedWirePolylines(schem, arrCfg)
           : { polylines: [], netKeyByIdx: [], usedH: [], usedV: [] };
 
-        const isSchemMode = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
-        const schemWireMode = (typeof window.getSchemWireDisplayMode === "function") ? window.getSchemWireDisplayMode() : "both";
+        const isSchemMode = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
+        const schemWireMode = (typeof getSchemWireDisplayMode === "function") ? getSchemWireDisplayMode() : "both";
         const plotColor = (c) => {
           if (plotStyle === "monochrome") return "#0f172a";
           if (plotStyle === "white" && c === WS.defaultColor) return "#0284c7";
@@ -569,7 +571,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         let wiresSvg = "";
         (schem?.connections || []).forEach((conn, idx) => {
           const isCutConn = !!(conn[4] && conn[4].cut);
-          const wireDisp = (typeof window.getConnSchemDisplayMode === "function") ? window.getConnSchemDisplayMode(conn) : schemWireMode;
+          const wireDisp = (typeof getConnSchemDisplayMode === "function") ? getConnSchemDisplayMode(conn) : schemWireMode;
           if (isSchemMode && wireDisp === "ports" && !isCutConn) return;
           const [fromRef, toRef, color, , metaObj] = conn;
           const meta = metaObj || {};
@@ -579,9 +581,9 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           const partB = partsMap[toId];
           if (!partA || !partB) return;
           if (opts.onlyPartIds && opts.onlyPartIds.length && (opts.onlyPartIds.indexOf(fromId) === -1 || opts.onlyPartIds.indexOf(toId) === -1)) return;
-          if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-            const actPg = window.getActiveSchemPageId(schem);
-            if (window.getPartSchemPageId(partA, schem) !== actPg || window.getPartSchemPageId(partB, schem) !== actPg) return;
+          if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+            const actPg = getActiveSchemPageId(schem);
+            if (getPartSchemPageId(partA, schem) !== actPg || getPartSchemPageId(partB, schem) !== actPg) return;
           }
 
           const pt1 = getPinCoordinates(partA, fromPin);
@@ -630,7 +632,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           if (!pts || pts.length < 2) return;
           const conn = (schem?.connections || [])[idx];
           if (!conn || (conn[4] && conn[4].cut)) return;
-          const wireDisp = (typeof window.getConnSchemDisplayMode === "function") ? window.getConnSchemDisplayMode(conn) : schemWireMode;
+          const wireDisp = (typeof getConnSchemDisplayMode === "function") ? getConnSchemDisplayMode(conn) : schemWireMode;
           if (isSchemMode && wireDisp === "ports") return;
           if (isSchemMode && typeof window.simideConductorStyle === "function" && !window.simideConductorStyle().dots) return;
           const net = (arrRes.netKeyByIdx || [])[idx];
@@ -655,8 +657,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         if (isSchemMode && !opts.noPageFrame && typeof window.simideRenderPageFrameSvg === "function") {
           wiresSvg = window.simideRenderPageFrameSvg(schem, plotStyle, { titleBlock: opts.frameTitleBlock !== false }) + wiresSvg; // same page frame as the canvas (src/03g)
         }
-        if (isSchemMode && typeof window.renderSchematicTargetPortFlagsSvg === "function") {
-          const flagsSvg = window.renderSchematicTargetPortFlagsSvg(schem, plotStyle);
+        if (isSchemMode && typeof renderSchematicTargetPortFlagsSvg === "function") {
+          const flagsSvg = renderSchematicTargetPortFlagsSvg(schem, plotStyle);
           wiresSvg += (opts.textScale && typeof window.simideScaleSvgText === "function") ? window.simideScaleSvgText(flagsSvg, opts.textScale) : flagsSvg; // annotative (P49 fix)
         }
         if (isSchemMode && typeof window.simideRenderIecAnnotationsSvg === "function") {
@@ -668,12 +670,12 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         }
 
         const onlyIds = (opts.onlyPartIds && opts.onlyPartIds.length) ? new Set(opts.onlyPartIds) : null; // viewport "Selected devices"
-        const visiblePartsCap = ((isSchemMode && typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(schem, "schematic")
+        const visiblePartsCap = ((isSchemMode && typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(schem, "schematic")
           : (schem?.parts || [])).filter(p => !onlyIds || onlyIds.has(p.id));
-        const cutPins = (!opts.wiresOnly && typeof window.simideComputeCutPinSet === "function") ? window.simideComputeCutPinSet(schem) : null;
+        const cutPins = (!opts.wiresOnly && typeof simideComputeCutPinSet === "function") ? simideComputeCutPinSet(schem) : null;
         const partsHtml = opts.wiresOnly ? "" : visiblePartsCap.map(part =>
-          window.simideRenderPartElementHtml(part, { view, interactive: false, plotStyle, cutPins })
+          simideRenderPartElementHtml(part, { view, interactive: false, plotStyle, cutPins })
         ).join("");
 
         const bgClass = (plotStyle === "blueprint")
@@ -856,7 +858,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
             const innerW = Math.max(120, (vp.w || 600) - 4);
             const innerH = Math.max(90, (vp.h || 400) - headerH - 4);
             const cap = buildViewportCapturedCanvasHtml(schem, innerW, innerH, layout.plotStyle || "blueprint", vp.showGrid !== false, { view: `paper-${vp.id}`, pageId: viewportPageId(layout, vp), fitFrame: !!vp.fitFrame, frameTitleBlock: layout.showTitleBlock === false });
-            const vpPages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(schem) : [];
+            const vpPages = (typeof getSchematicPages === "function") ? getSchematicPages(schem) : [];
             const pageOptionsHtml = `<option value="">Page: active</option>` + vpPages.map(pg =>
               `<option value="${simideA6(pg.id)}" ${pg.id === vp.pageId ? 'selected' : ''}>P.${simideH6(pg.num)} ${simideH6(String(pg.title || '').slice(0, 18))}</option>`).join("");
             const isSelected = (simState.selectedViewportId === vp.id);
@@ -906,8 +908,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         vpContainer.innerHTML = vpMarkup;
         // The viewports normalise their own icons right away (same result as the page-wide observer in
         // this file) and claim their nodes, so the observer does not re-scan the captured canvases.
-        if (typeof window.simideClaimRenderedNodes === "function") window.simideClaimRenderedNodes(vpContainer.childNodes);
-        if (typeof window.simideApplyProIconsIfNeeded === "function") window.simideApplyProIconsIfNeeded(vpContainer, vpMarkup);
+        if (typeof simideClaimRenderedNodes === "function") simideClaimRenderedNodes(vpContainer.childNodes);
+        if (typeof simideApplyProIconsIfNeeded === "function") simideApplyProIconsIfNeeded(vpContainer, vpMarkup);
 
         // Title block at bottom-right (ISO 7200 position)
         if (tbEl) {
@@ -2732,7 +2734,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
 
         // Content of one viewport (or of a whole page sheet) inside the box innerX/innerY/innerW/innerH (sheet px).
         function plotCaptureInto(schem, innerX, innerY, innerW, innerH, showGrid, vpBg, capOpts) {
-          const capSchem = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+          const capSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
           const cap = buildViewportCapturedCanvasHtml(schem, innerW, innerH, lay.plotStyle || "blueprint", showGrid, capOpts);
           const fitScale = cap.fitScale;
           const bbox = cap.bbox;
@@ -2766,15 +2768,15 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           // canvas and the Paper viewport, vectorised to pure SVG (HTML cards included). Paint order matches
           // the canvas stacking: part visuals (z 10) -> conductors (z 25) -> connection points + labels (z 40/60).
           const onlyPdf = (capOpts && capOpts.onlyPartIds && capOpts.onlyPartIds.length) ? new Set(capOpts.onlyPartIds) : null;
-          const visiblePartsPdf = ((capSchem && typeof window.getVisiblePartsForSchematicMode === "function")
-            ? window.getVisiblePartsForSchematicMode(schem, "schematic")
+          const visiblePartsPdf = ((capSchem && typeof getVisiblePartsForSchematicMode === "function")
+            ? getVisiblePartsForSchematicMode(schem, "schematic")
             : (schem?.parts || [])).filter(p => !onlyPdf || onlyPdf.has(p.id));
-          const cutPinsPdf = (typeof window.simideComputeCutPinSet === "function") ? window.simideComputeCutPinSet(schem) : null;
+          const cutPinsPdf = (typeof simideComputeCutPinSet === "function") ? simideComputeCutPinSet(schem) : null;
           const pendingPinLayers = [];
           visiblePartsPdf.forEach(part => {
-            const src = window.simideGetPartPdfSource(part, { plotStyle: lay.plotStyle || "blueprint", cutPins: cutPinsPdf });
-            const pLeft = ((typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(part) : (part.left || 0)) + CANVAS_PAD_X;
-            const pTop = ((typeof window.getPartModeTop === "function") ? window.getPartModeTop(part) : (part.top || 0)) + CANVAS_PAD_Y;
+            const src = simideGetPartPdfSource(part, { plotStyle: lay.plotStyle || "blueprint", cutPins: cutPinsPdf });
+            const pLeft = ((typeof getPartModeLeft === "function") ? getPartModeLeft(part) : (part.left || 0)) + CANVAS_PAD_X;
+            const pTop = ((typeof getPartModeTop === "function") ? getPartModeTop(part) : (part.top || 0)) + CANVAS_PAD_Y;
             const sheetPartX = innerX + offsetX + pLeft * fitScale;
             const sheetPartY = innerY + offsetY + pTop * fitScale;
             const sheetPartW = (src.w || 180) * fitScale;
@@ -2822,7 +2824,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         pushOp(`${baseBgRgb[0]} ${baseBgRgb[1]} ${baseBgRgb[2]} rg 0 0 ${ptW} ${ptH} re f Q`);
         const frameStroke = isDark && !isMono ? [0.22, 0.74, 0.97] : [0.06, 0.09, 0.16];
         if (!lay.__sheet) emitSheetBox(16, 16, dim.w - 32, dim.h - 32, null, frameStroke, 1.2, 0, [5, 3.5]);
-        const isSchemMode = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+        const isSchemMode = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
 
         // 1b. Page sheet ("Halaman = Lembar"): the page frame fills the paper at a fixed scale and its title block is
         //     the sheet's title block — no viewports, no layout title block.
@@ -2861,7 +2863,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           if (headerH > 0) {
             const hdrBg = isDark && !isMono ? [0.035, 0.055, 0.095] : [0.91, 0.94, 0.97];
             emitSheetBox(vx, vy, vw, headerH, hdrBg, vpBdr, 0.8, pdfLen(5));
-            const actPgObj = (isSchemMode && typeof window.getActiveSchemPageObj === "function") ? window.getActiveSchemPageObj(schem) : null;
+            const actPgObj = (isSchemMode && typeof getActiveSchemPageObj === "function") ? getActiveSchemPageObj(schem) : null;
             const modeTag = isSchemMode ? `[SCHEMATIC IEC 60617 — P.${actPgObj ? actPgObj.num : 1}: ${actPgObj ? actPgObj.title : 'Page 1'}]` : "[PHYSICAL WIRING 1:1]";
             emitPdfText(`${vp.title || 'Viewport'}  ${modeTag}`, pdfX(vx + 10), pdfY(vy + 19), pdfLen(10), isDark && !isMono ? [0.98, 0.82, 0.25] : [0.06, 0.09, 0.16], "/F2");
           }
@@ -3089,8 +3091,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         const prevViewMode = simState.canvasViewMode;
         simState.canvasViewMode = "schematic";
         try {
-          if (typeof window.ensureSchematicModePositionsInitialized === "function") window.ensureSchematicModePositionsInitialized(root);
-          return fn(root, (typeof window.getSchematicPages === "function") ? window.getSchematicPages(root) : []);
+          if (typeof ensureSchematicModePositionsInitialized === "function") ensureSchematicModePositionsInitialized(root);
+          return fn(root, (typeof getSchematicPages === "function") ? getSchematicPages(root) : []);
         } finally {
           simState.canvasViewMode = prevViewMode;
         }
@@ -3175,9 +3177,9 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
       window.simideCreateLayoutFromPage = function(pageId) {
         ensureCadLayoutsInitialized();
         // pages exist in the Schematic (IEC) view only; Paper viewports follow the canvas view
-        if (simState.canvasViewMode !== "schematic" && typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("schematic");
+        if (simState.canvasViewMode !== "schematic" && typeof setCanvasViewMode === "function") setCanvasViewMode("schematic");
         const made = withSchematicView((root, pages) => {
-          const pg = pages.find(p => p.id === pageId) || pages.find(p => p.id === window.getActiveSchemPageId(root)) || pages[0];
+          const pg = pages.find(p => p.id === pageId) || pages.find(p => p.id === getActiveSchemPageId(root)) || pages[0];
           if (!pg) return null;
           const base = pageSheetLayout(root, pg.id, "white");
           const dim = getPaperDimensionsPx(base);
@@ -3319,8 +3321,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         // An open part popover holds the pre-restore part object: rebind it to the restored one.
         const compPop = document.getElementById("componentPopover");
-        if (compPop && !compPop.classList.contains("hidden") && simState.selectedPartId && typeof window.openComponentPopover === "function") {
-          try { window.openComponentPopover(simState.selectedPartId, null, true); } catch (e) { compPop.classList.add("hidden"); }
+        if (compPop && !compPop.classList.contains("hidden") && simState.selectedPartId && typeof openComponentPopover === "function") {
+          try { openComponentPopover(simState.selectedPartId, null, true); } catch (e) { compPop.classList.add("hidden"); }
         }
         return true;
       }
@@ -3345,7 +3347,7 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         }
         const badgeConnHl = document.getElementById("menuBadgeConnectionHighlight");
         if (badgeConnHl) {
-          const isConnHl = (typeof window.simideIsConnectionHighlightEnabled === "function") ? window.simideIsConnectionHighlightEnabled() : true;
+          const isConnHl = (typeof simideIsConnectionHighlightEnabled === "function") ? simideIsConnectionHighlightEnabled() : true;
           badgeConnHl.textContent = isConnHl ? "ON" : "OFF";
           badgeConnHl.className = isConnHl
             ? "text-[10px] px-1.5 py-0.5 rounded mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold"
@@ -3552,8 +3554,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         const hasMcu1 = currentSchematic.parts.some(p => p.id === "mcu1");
         const shortName = type.replace(/^(simide-|wokwi-|board-|part-)/i, "").replace(/[^a-z0-9]/gi, "_");
         const id = (isMcuBoard && !hasMcu1) ? "mcu1" : `${shortName}_${currentSchematic.parts.length + 1}`;
-        const boardProp = (isMcuBoard && typeof window.getBoardProportionalSpec === "function")
-          ? window.getBoardProportionalSpec(type)
+        const boardProp = (isMcuBoard && typeof getBoardProportionalSpec === "function")
+          ? getBoardProportionalSpec(type)
           : { w: 264, h: 146 };
         const partW = spec ? spec.w : (isMcuBoard ? boardProp.w : 195);
         const partH = spec ? spec.h : (isMcuBoard ? boardProp.h : 105);
@@ -4554,8 +4556,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           updateUndoRedoMenuState();
           window.showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
         } else if (action === "toggle_connection_highlight") {
-          const nextState = (typeof window.simideIsConnectionHighlightEnabled === "function") ? !window.simideIsConnectionHighlightEnabled() : false;
-          if (typeof window.simideSetConnectionHighlightEnabled === "function") window.simideSetConnectionHighlightEnabled(nextState);
+          const nextState = (typeof simideIsConnectionHighlightEnabled === "function") ? !simideIsConnectionHighlightEnabled() : false;
+          if (typeof simideSetConnectionHighlightEnabled === "function") simideSetConnectionHighlightEnabled(nextState);
           updateUndoRedoMenuState();
           window.showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
         } else if (action === "fit") {
@@ -4565,8 +4567,8 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
         } else if (action === "zoom_out") {
           document.getElementById("btnZoomOut")?.click();
         } else if (action === "toggle_canvas_view_mode") {
-          if (typeof window.toggleCanvasViewMode === "function") {
-            window.toggleCanvasViewMode();
+          if (typeof toggleCanvasViewMode === "function") {
+            toggleCanvasViewMode();
           }
           return;
         }
@@ -4730,9 +4732,9 @@ import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchema
           } else if ((e.key === "d" || e.key === "D") && simState.selectedPartId) {
             e.preventDefault();
             window.duplicateSchematicPartById(simState.selectedPartId);
-          } else if (/^[0-9]$/.test(e.key) && simState.selectedWireIdx !== null && Array.isArray(window.WOKWI_WIRE_COLOR_PALETTE)) {
+          } else if (/^[0-9]$/.test(e.key) && simState.selectedWireIdx !== null && Array.isArray(WOKWI_WIRE_COLOR_PALETTE)) {
             e.preventDefault();
-            const sw = window.WOKWI_WIRE_COLOR_PALETTE.find(x => x.key === e.key);
+            const sw = WOKWI_WIRE_COLOR_PALETTE.find(x => x.key === e.key);
             if (sw && typeof window.setSelectedWireColor === "function") {
               window.setSelectedWireColor(sw.hex);
             }

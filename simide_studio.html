@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-b7754075;sha256=d4ebc000141f829f62162455b0cb4d96deeca0d6221c3ede5f74b3168db1cfcf;built=2026-12-07T07:03:46Z">
+  <meta name="simide-bundle" content="v=0.1.0-87bf95b0;sha256=c01388977a6cfbd65357c2925a40b6f31ec14fa5393243bb89900976a62ef89b;built=2026-12-07T07:23:37Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -6129,8 +6129,8 @@ diagram = "diagram.json"</pre>
     var LOOPBACK = { "127.0.0.1": 1, "localhost": 1, "[::1]": 1, "::1": 1 };
     function bridgePort() {
       try {
-        if (window.simState && window.simState.bridgeUrl) {
-          var u = new URL(window.simState.bridgeUrl, location.href);
+        if (simState && simState.bridgeUrl) {
+          var u = new URL(simState.bridgeUrl, location.href);
           if (u.port) return u.port;
         }
       } catch (e) {
@@ -14832,7 +14832,7 @@ ${xref}
   }
   window.resolveCanonicalPinForPart = resolveCanonicalPinForPart;
   function isWokwiDirectPart(part) {
-    if (typeof window.isActualPartPinMode === "function" && !window.isActualPartPinMode()) {
+    if (typeof isActualPartPinMode === "function" && !isActualPartPinMode()) {
       return false;
     }
     if (simState && simState.pinPlacementMode === "bbox") {
@@ -14975,7 +14975,7 @@ ${xref}
   }
   function getPartModeLeft(part, forceMode = null) {
     if (!part) return 0;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem && Number.isFinite(Number(part.schemLeft))) {
       return Number(part.schemLeft);
     }
@@ -14984,7 +14984,7 @@ ${xref}
   window.getPartModeLeft = getPartModeLeft;
   function getPartModeTop(part, forceMode = null) {
     if (!part) return 0;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem && Number.isFinite(Number(part.schemTop))) {
       return Number(part.schemTop);
     }
@@ -14993,7 +14993,7 @@ ${xref}
   window.getPartModeTop = getPartModeTop;
   function setPartModeCoords(part, leftVal, topVal, forceMode = null) {
     if (!part) return;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem) {
       part.schemLeft = Math.round(Number(leftVal) || 0);
       part.schemTop = Math.round(Number(topVal) || 0);
@@ -15123,7 +15123,7 @@ ${xref}
   function getVisiblePartsForSchematicMode(schemObj = null, forceMode = null, forcePageId = null) {
     const schem = schemObj || currentSchematic;
     if (!schem || !Array.isArray(schem.parts)) return [];
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (!isSchem) return schem.parts;
     ensureSchematicPagesInitialized(schem);
     const targetPageId = forcePageId || getActiveSchemPageId(schem);
@@ -15152,15 +15152,15 @@ ${xref}
     if (typeof simState === "object" && simState) {
       simState.activeSchemPageId = found.id;
     }
-    if (switchModeToSchem && typeof window.isSchematicSymbolMode === "function" && !window.isSchematicSymbolMode()) {
-      if (typeof window.setCanvasViewMode === "function") {
-        window.setCanvasViewMode("schematic");
+    if (switchModeToSchem && typeof isSchematicSymbolMode === "function" && !isSchematicSymbolMode()) {
+      if (typeof setCanvasViewMode === "function") {
+        setCanvasViewMode("schematic");
         return found.id;
       }
     }
-    if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+    if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
     if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-    if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+    if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
     if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
     if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     return found.id;
@@ -15184,8 +15184,8 @@ ${xref}
       title: cleanTitle
     };
     pages.push(newPage);
-    if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
-    if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+    if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
+    if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
     if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
     if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     return newPage;
@@ -15225,17 +15225,17 @@ ${xref}
       schem.activeSchemPageId = targetPage.id;
       if (typeof simState === "object" && simState) simState.activeSchemPageId = targetPage.id;
     }
-    if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+    if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
     if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-    if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+    if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
     if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
     if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     if (!options.keepPopoverOpen && prevPageId !== targetPage.id && !options.followToPage) {
       const pop = typeof document !== "undefined" ? document.getElementById("componentPopover") : null;
       if (pop) pop.classList.add("hidden");
       if (typeof simState === "object" && simState) simState.selectedPartId = null;
-    } else if (options.keepPopoverOpen && typeof window.openComponentPopover === "function") {
-      window.openComponentPopover(part.id, null, true);
+    } else if (options.keepPopoverOpen && typeof openComponentPopover === "function") {
+      openComponentPopover(part.id, null, true);
     }
     if (typeof window.showToast === "function" && !options.silent) {
       window.showToast(
@@ -15254,8 +15254,8 @@ ${xref}
     const clean = String(newTitle || "").trim();
     if (!clean) return false;
     pg.title = clean;
-    if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
-    if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+    if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
+    if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
     if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
     if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
@@ -15334,9 +15334,9 @@ ${xref}
       if (typeof simState === "object" && simState) simState.activeSchemPageId = fallbackId;
     }
     resolveSchematicModePartOverlaps(schem, 84, 72);
-    if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+    if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
     if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-    if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+    if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
     if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
     if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     if (typeof window.showToast === "function") {
@@ -15489,7 +15489,7 @@ ${xref}
       const vertLabel = Math.max(maxLen(T), maxLen(B)) * CH;
       let headW = 0;
       try {
-        const d = typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(part) : null;
+        const d = typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(part) : null;
         if (d) headW = 16 + (String(d.code || "").length + 1) * K.textTag * 0.62 + String(d.family || "").length * K.textName * 0.6 + 8;
       } catch (e) {
         headW = 0;
@@ -15705,7 +15705,7 @@ ${xref}
   window.getIecSchematicEffectiveLayout = getIecSchematicEffectiveLayout;
   function getEffectivePartLayout(part) {
     if (!part) return { w: 185, h: 105, pins: [] };
-    if (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode()) {
+    if (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode()) {
       const iecLayout = getIecSchematicEffectiveLayout(part);
       if (iecLayout) return iecLayout;
     }
@@ -16971,7 +16971,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     return s.length + "_" + h.toString(36);
   }
   function extractLiveInoAndDashboardMeta(presetOverride) {
-    const st = typeof simState !== "undefined" && simState ? simState : window.simState || {};
+    const st = simState;
     const activePreset = presetOverride || st.activePreset || "mega1";
     const isMega2 = activePreset === "mega2" || st.activeNodeId === "node_mega2";
     const nodeId = isMega2 ? "node_mega2" : "node_mega1";
@@ -17460,7 +17460,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.buildRoleDynamicImpact = buildRoleDynamicImpact;
   function analyzeUniversalInoAndPyForWire(conn, schemObj, meta, graphIntact, graphCut) {
     if (!conn || !meta) return null;
-    const st = typeof simState !== "undefined" && simState ? simState : window.simState || {};
+    const st = simState;
     const activePreset = st.activePreset || "mega1";
     const isMega2 = activePreset === "mega2" || st.activeNodeId === "node_mega2";
     const nodeId = isMega2 ? "node_mega2" : "node_mega1";
@@ -18006,12 +18006,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.simideSchematicGeometryKey = simideSchematicGeometryKey;
   function simideWokwiSpecFingerprint() {
     let s = "";
-    const live = window._liveWokwiSpecCache;
+    const live = _liveWokwiSpecCache;
     if (live) for (const k in live) {
       const v = live[k] || {};
       s += k + ":" + v.w + "x" + v.h + ":" + (Array.isArray(v.pins) ? v.pins.length : 0) + ";";
     }
-    const nat = window.WOKWI_DIRECT_NATURAL_SIZES;
+    const nat = WOKWI_DIRECT_NATURAL_SIZES;
     if (nat) for (const k in nat) {
       const v = nat[k] || {};
       s += k + "=" + v.w + "x" + v.h + ";";
@@ -18442,8 +18442,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const metaObj = conn[4] || {};
     const explicitRole = metaObj.role || "";
     const activeSchem = schemObj || currentSchematic;
-    const inoPyMeta = typeof window.extractLiveInoAndDashboardMeta === "function" ? window.extractLiveInoAndDashboardMeta() : null;
-    if (!inoPyMeta || typeof window.buildRoleDynamicImpact !== "function") {
+    const inoPyMeta = typeof extractLiveInoAndDashboardMeta === "function" ? extractLiveInoAndDashboardMeta() : null;
+    if (!inoPyMeta || typeof buildRoleDynamicImpact !== "function") {
       return WIRE_ROLE_IMPACT[explicitRole] || "Electrical netlist connection between component terminals in diagram.json.";
     }
     const brokenRoles = [];
@@ -18460,15 +18460,15 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         }
       });
       const isPresetTorenIno = !!(inoPyMeta.inoDefines && (inoPyMeta.inoDefines.TRIG1 || inoPyMeta.inoDefines.PUMP_TRA || inoPyMeta.inoDefines.PUMP_TR_LAB_A));
-      if (!isPresetTorenIno && typeof window.analyzeUniversalInoAndPyForWire === "function") {
-        const univText = window.analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, graphIntact, graphCut);
+      if (!isPresetTorenIno && typeof analyzeUniversalInoAndPyForWire === "function") {
+        const univText = analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, graphIntact, graphCut);
         if (univText) return univText;
       }
       const breaksUs1 = brokenRoles.some((r) => r.startsWith("us1_"));
       const breaksUs2 = brokenRoles.some((r) => r.startsWith("us2_"));
       if (breaksUs1 && breaksUs2) {
         const baseRole = brokenRoles.find((r) => r.startsWith("us1_")) || explicitRole || "us1_gnd";
-        return window.buildRoleDynamicImpact(baseRole, inoPyMeta, {
+        return buildRoleDynamicImpact(baseRole, inoPyMeta, {
           affectsBothUs1AndUs2: true,
           endpointsLabel: `${conn[0]} ⇄ ${conn[1]}, supplying both US1 & daisy-chained US2`
         });
@@ -18494,7 +18494,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (effectiveRole) {
         const canonicalExp = expectedList.find((e) => e[4] && e[4].role === effectiveRole);
         const isDirectMatch = canonicalExp && (conn[0] === canonicalExp[0] && conn[1] === canonicalExp[1] || conn[0] === canonicalExp[1] && conn[1] === canonicalExp[0]);
-        const dynText = window.buildRoleDynamicImpact(effectiveRole, inoPyMeta, {
+        const dynText = buildRoleDynamicImpact(effectiveRole, inoPyMeta, {
           otherUsAlreadyFaulted,
           isViaDaisyChain: !isDirectMatch,
           endpointsLabel: `via daisy-chain ${conn[0]} ⇄ ${conn[1]}`
@@ -18502,14 +18502,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         if (dynText) return dynText;
       }
     }
-    if (typeof window.analyzeUniversalInoAndPyForWire === "function") {
+    if (typeof analyzeUniversalInoAndPyForWire === "function") {
       const gIntact = buildSchematicNetGraph(activeSchem, wireIdx, false);
       const gCut = buildSchematicNetGraph(activeSchem, wireIdx, true);
-      const univText = window.analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, gIntact, gCut);
+      const univText = analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, gIntact, gCut);
       if (univText) return univText;
     }
     if (explicitRole && explicitRole !== "custom") {
-      const dynText = window.buildRoleDynamicImpact(explicitRole, inoPyMeta, {});
+      const dynText = buildRoleDynamicImpact(explicitRole, inoPyMeta, {});
       if (dynText) return dynText;
     }
     return WIRE_ROLE_IMPACT[explicitRole] || "Electrical netlist connection between component terminals in diagram.json.";
@@ -18624,7 +18624,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.getPinPadInset = getPinPadInset;
   function getConnModeWaypoints(conn, forceMode = null) {
     if (!conn) return [];
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem) {
       return conn[4] && Array.isArray(conn[4].schemWaypoints) ? conn[4].schemWaypoints : [];
     }
@@ -18633,7 +18633,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.getConnModeWaypoints = getConnModeWaypoints;
   function hasConnModeCustomRoute(conn, forceMode = null) {
     if (!conn || !conn[4]) return false;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem) {
       return Boolean(conn[4].schemCustomRoute && Array.isArray(conn[4].schemWaypoints) && conn[4].schemWaypoints.length >= 2);
     }
@@ -18643,7 +18643,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   function setConnModeWaypoints(conn, pts, isCustom = null, forceMode = null) {
     if (!conn) return;
     conn[4] = conn[4] || {};
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem) {
       conn[4].schemWaypoints = pts;
       if (isCustom !== null) {
@@ -18663,11 +18663,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const eff = getEffectivePartLayout(part);
     const pins = eff.pins || [];
     let p = pins.find((x) => x.name === pinName);
-    if (!p && typeof window.resolveCanonicalPinForPart === "function") {
-      p = window.resolveCanonicalPinForPart(part, pinName, pins);
+    if (!p && typeof resolveCanonicalPinForPart === "function") {
+      p = resolveCanonicalPinForPart(part, pinName, pins);
     }
-    if (!p && typeof window.resolveWokwiPinFromPinInfo === "function") {
-      p = window.resolveWokwiPinFromPinInfo(part, pinName, pins);
+    if (!p && typeof resolveWokwiPinFromPinInfo === "function") {
+      p = resolveWokwiPinFromPinInfo(part, pinName, pins);
     }
     if (!p && pinName) {
       const up = String(pinName).toUpperCase();
@@ -18676,8 +18676,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (!p) p = pins[0];
     const w = eff.w;
     const h = eff.h;
-    const pLeft = typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(part) : part.left || 0;
-    const pTop = typeof window.getPartModeTop === "function" ? window.getPartModeTop(part) : part.top || 0;
+    const pLeft = typeof getPartModeLeft === "function" ? getPartModeLeft(part) : part.left || 0;
+    const pTop = typeof getPartModeTop === "function" ? getPartModeTop(part) : part.top || 0;
     const px = pLeft + CANVAS_PAD_X;
     const py = pTop + CANVAS_PAD_Y;
     if (!p) {
@@ -20057,10 +20057,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const tag = stage.getAttribute("data-wokwi-pure-tag");
         if (!tag) return;
         if (stage.getAttribute("data-pin-source") === "simide-svg") return;
-        if (window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO[tag]) return;
+        if (WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO[tag]) return;
         const el = stage.querySelector(tag);
         if (!el || el.style && el.style.display === "none") return;
-        if (el && Array.isArray(el.pinInfo) && el.pinInfo.length > 0 && window._liveWokwiSpecCache) {
+        if (el && Array.isArray(el.pinInfo) && el.pinInfo.length > 0 && _liveWokwiSpecCache) {
           let realW = 0, realH = 0;
           if (el.shadowRoot) {
             const svg = el.shadowRoot.querySelector("svg");
@@ -20073,16 +20073,16 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
               else if (hAttr && !hAttr.endsWith("%")) realH = parseFloat(hAttr);
             }
           }
-          const fallbackSz = window.WOKWI_DIRECT_NATURAL_SIZES && window.WOKWI_DIRECT_NATURAL_SIZES[tag] || { w: stage.clientWidth || 120, h: stage.clientHeight || 90 };
-          const hasExactTable = Boolean(window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO[tag]);
+          const fallbackSz = WOKWI_DIRECT_NATURAL_SIZES && WOKWI_DIRECT_NATURAL_SIZES[tag] || { w: stage.clientWidth || 120, h: stage.clientHeight || 90 };
+          const hasExactTable = Boolean(WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO[tag]);
           const w = +(hasExactTable ? fallbackSz.w : realW > 5 ? realW : fallbackSz.w).toFixed(1);
           const h = +(hasExactTable ? fallbackSz.h : realH > 5 ? realH : fallbackSz.h).toFixed(1);
-          if (window.WOKWI_DIRECT_NATURAL_SIZES && realW > 5 && realH > 5) {
-            window.WOKWI_DIRECT_NATURAL_SIZES[tag] = { w, h };
+          if (WOKWI_DIRECT_NATURAL_SIZES && realW > 5 && realH > 5) {
+            WOKWI_DIRECT_NATURAL_SIZES[tag] = { w, h };
           }
-          const prev = window._liveWokwiSpecCache[tag];
+          const prev = _liveWokwiSpecCache[tag];
           if (!prev || Math.abs(prev.w - w) > 0.5 || Math.abs(prev.h - h) > 0.5 || realW > 5 && prev._noShadowSvg) {
-            window._liveWokwiSpecCache[tag] = {
+            _liveWokwiSpecCache[tag] = {
               w,
               h,
               _noShadowSvg: !(realW > 5 && realH > 5),
@@ -20109,7 +20109,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
     }
     if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
-    if (typeof window.syncLiveWokwiElementProps === "function") window.syncLiveWokwiElementProps();
+    if (typeof syncLiveWokwiElementProps === "function") syncLiveWokwiElementProps();
     const stages = document.querySelectorAll(".wokwi-fit-stage");
     stages.forEach((stage) => {
       const tag = stage.getAttribute("data-wokwi-tag");
@@ -20362,7 +20362,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     simideSvgBBoxCache: { configurable: true, get: () => simideSvgBBoxCache, set: (v) => simideWindowValue("simideSvgBBoxCache", v) }
   });
   function renderAuthenticArduinoMega2560Svg(w0 = 392.6, h0 = 201.6, pwrLed = "#80ff80", lLed = "#ff8080", txRxLed = "#facc15") {
-    const canonicalPins = typeof window !== "undefined" && window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"] || [];
+    const canonicalPins = typeof window !== "undefined" && WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"] || [];
     const topSubMap = { "1": "TX-", "0": "RX-", "14": "TX3", "15": "RX3", "16": "TX2", "17": "RX2", "18": "TX1", "19": "RX1", "20": "SDA", "21": "SCL" };
     const topPins = canonicalPins.filter((p) => p.side === "top").map((p) => ({
       anchor: p.name,
@@ -20807,7 +20807,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     try {
       if (typeof window.simidePageFrameOf !== "function" || simState.canvasSpaceMode === "paper") return 1;
       const s = currentSchematic;
-      const f = window.simidePageFrameOf(s, typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : void 0);
+      const f = window.simidePageFrameOf(s, typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : void 0);
       return f && f.scale > 0 ? f.scale : 1;
     } catch (e) {
       return 1;
@@ -21097,7 +21097,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           </g>
         `;
     }
-    const xrefTxt = typeof window.simideSubAssemblyXrefText === "function" ? window.simideSubAssemblyXrefText(part) : "";
+    const xrefTxt = typeof simideSubAssemblyXrefText === "function" ? simideSubAssemblyXrefText(part) : "";
     const kTxt = Math.max(1, simideSymbolTextScale());
     const xrefW = xrefTxt ? (xrefTxt.length + 1) * IEC.textPin * 0.62 * kTxt : 0;
     const isStructureBox = !!(part.sub_schematic && Array.isArray(part.sub_schematic.parts) && part.sub_schematic.parts.length);
@@ -21196,7 +21196,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       order: 2,
       key: "wokwi-direct-view",
       family: "view",
-      match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => typeof window.isWokwiDirectPart === "function" && window.isWokwiDirectPart(part),
+      match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => typeof isWokwiDirectPart === "function" && isWokwiDirectPart(part),
       render(part, plotStyleOverride, isMega2, activeNode, maxTank) {
         {
           const eff = getEffectivePartLayout(part);
@@ -21267,7 +21267,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
             return `
             <div class="wokwi-pure-stage relative select-none" data-wokwi-pure-tag="wokwi-esp32-c3-supermini" style="width:${w0}px; height:${h0}px; overflow:visible;">
               <div style="position:absolute; left:0; top:0; width:${w0}px; height:${h0}px; pointer-events:none;">
-                ${window.ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
+                ${ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
               </div>
             </div>
           `;
@@ -21711,7 +21711,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
             return `
             <div class="${wrapCls}">
               <div style="width:${targetW}px; height:${targetH}px; display:flex; align-items:center; justify-content:center;">
-                ${window.ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
+                ${ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
               </div>
             </div>
           `;
@@ -23050,8 +23050,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const det = simideRenderPartVisualDetailed(part, { view, plotStyle: ctx.plotStyle, eff });
     simideRecordPartVisual(view, part.id, det.html);
     const idA = simideA(part.id);
-    const left = (typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(part) : part.left || 0) + CANVAS_PAD_X;
-    const top = (typeof window.getPartModeTop === "function" ? window.getPartModeTop(part) : part.top || 0) + CANVAS_PAD_Y;
+    const left = (typeof getPartModeLeft === "function" ? getPartModeLeft(part) : part.left || 0) + CANVAS_PAD_X;
+    const top = (typeof getPartModeTop === "function" ? getPartModeTop(part) : part.top || 0) + CANVAS_PAD_Y;
     const directStyle = isDirect ? "background:transparent !important; border-color:transparent !important; box-shadow:none !important; border-radius:0 !important;" : "";
     let lockBadgeHtml = "";
     let cls = `schem-part ${isDirect ? "wokwi-direct-board" : ""} pointer-events-none`;
@@ -23496,11 +23496,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
   }
   function renderSchematicCanvas() {
-    if (window.useProjectStore && typeof window.useProjectStore.syncFromLegacy === "function") {
-      window.useProjectStore.syncFromLegacy();
+    if (useProjectStore && typeof useProjectStore.syncFromLegacy === "function") {
+      useProjectStore.syncFromLegacy();
     }
-    if (window.useEditorStore && typeof window.useEditorStore.syncFromLegacy === "function") {
-      window.useEditorStore.syncFromLegacy();
+    if (useEditorStore && typeof useEditorStore.syncFromLegacy === "function") {
+      useEditorStore.syncFromLegacy();
     }
     syncTargetBoardFromCanvas();
     updateSubAssemblyBreadcrumbBar();
@@ -23548,10 +23548,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       return;
     }
     const cutPins = simideComputeCutPinSet(currentSchematic);
-    const visibleCanvasParts = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(currentSchematic) : currentSchematic.parts;
-    const isTocPg = typeof window.getActiveSchemPageId === "function" && (typeof window.simideIsReportPage === "function" ? window.simideIsReportPage(currentSchematic, window.getActiveSchemPageId(currentSchematic)) : typeof window.simideIsTocPage === "function" && window.simideIsTocPage(currentSchematic, window.getActiveSchemPageId(currentSchematic)));
+    const visibleCanvasParts = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(currentSchematic) : currentSchematic.parts;
+    const isTocPg = typeof getActiveSchemPageId === "function" && (typeof window.simideIsReportPage === "function" ? window.simideIsReportPage(currentSchematic, getActiveSchemPageId(currentSchematic)) : typeof window.simideIsTocPage === "function" && window.simideIsTocPage(currentSchematic, getActiveSchemPageId(currentSchematic)));
     if (isSchematicSymbolMode() && visibleCanvasParts.length === 0 && !isTocPg) {
-      const actPgObj = typeof window.getActiveSchemPageObj === "function" ? window.getActiveSchemPageObj(currentSchematic) : { num: 1, title: "Page" };
+      const actPgObj = typeof getActiveSchemPageObj === "function" ? getActiveSchemPageObj(currentSchematic) : { num: 1, title: "Page" };
       const emptyPageHtml = `
           <div style="left:${CANVAS_PAD_X + 260}px; top:${CANVAS_PAD_Y + 180}px; width:460px;" class="absolute z-30 bg-slate-900/95 border-2 border-dashed border-amber-400/60 rounded-xl p-4 text-center mono space-y-2 shadow-2xl pointer-events-auto">
             <div class="text-amber-300 font-bold text-sm">📄 ${simideH(actPgObj.title)} (P.${actPgObj.num}) — Halaman Kosong</div>
@@ -23569,17 +23569,17 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       layer.innerHTML = partHtmlList.join("");
       simideLiveCanvasAdopt(layer, "parts", visibleCanvasParts, partHtmlList);
     }
-    if (typeof window.syncLiveWokwiElementScales === "function") {
-      window.syncLiveWokwiElementScales();
+    if (typeof syncLiveWokwiElementScales === "function") {
+      syncLiveWokwiElementScales();
       if (typeof requestAnimationFrame === "function") {
-        requestAnimationFrame(() => window.syncLiveWokwiElementScales());
+        requestAnimationFrame(() => syncLiveWokwiElementScales());
       }
     }
     renderSchematicWires();
     attachSchematicPartEvents();
     drawOledScreen();
     if (typeof window.updateCadPropertyManager === "function") window.updateCadPropertyManager();
-    if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom({ force: true });
+    if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom({ force: true });
     simideLiveCanvasCommit(layer);
   }
   var simideLiveCanvas = {
@@ -23733,10 +23733,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       simideSet__simideGeomKeyMemo({ schem: currentSchematic, key: simideSchematicGeometryKey(currentSchematic) });
       const sig = simideCanvasStructureSig();
       if (!st.valid || st.forceFull || st.mode === "unsafe" || st.layerEl !== layer || sig !== st.structSig) return goFull();
-      if (window.useProjectStore && typeof window.useProjectStore.syncFromLegacy === "function") window.useProjectStore.syncFromLegacy();
-      if (window.useEditorStore && typeof window.useEditorStore.syncFromLegacy === "function") window.useEditorStore.syncFromLegacy();
+      if (useProjectStore && typeof useProjectStore.syncFromLegacy === "function") useProjectStore.syncFromLegacy();
+      if (useEditorStore && typeof useEditorStore.syncFromLegacy === "function") useEditorStore.syncFromLegacy();
       if (st.mode === "parts") {
-        const visible = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(currentSchematic) : currentSchematic.parts;
+        const visible = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(currentSchematic) : currentSchematic.parts;
         if (!Array.isArray(visible) || visible.length !== st.partHtml.size) return goFull();
         const inputsSig = simideLivePartInputsSig();
         const inputsChanged = inputsSig !== st.partInputsSig;
@@ -23765,9 +23765,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           simideClaimRenderedNodes(els);
           replaced.forEach((r) => simideApplyProIconsIfNeeded(r.el, r.html));
           attachSchematicPartEvents(els);
-          if (typeof window.syncLiveWokwiElementScales === "function") {
-            window.syncLiveWokwiElementScales();
-            if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.syncLiveWokwiElementScales());
+          if (typeof syncLiveWokwiElementScales === "function") {
+            syncLiveWokwiElementScales();
+            if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => syncLiveWokwiElementScales());
           }
           if (els.some((el) => el.querySelector("canvas"))) drawOledScreen();
           simideCanvasRenderStats.patchedParts += replaced.length;
@@ -23855,11 +23855,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     return root.conductorStyle;
   };
   window.simideCanvasPlotStyle = function() {
-    if (typeof window.isSchematicSymbolMode !== "function" || !window.isSchematicSymbolMode()) return null;
+    if (typeof isSchematicSymbolMode !== "function" || !isSchematicSymbolMode()) return null;
     let bg = "";
     try {
       const s = typeof getRootMainSchematic === "function" ? getRootMainSchematic() : currentSchematic;
-      bg = typeof window.simidePageBackgroundOf === "function" && typeof window.getActiveSchemPageId === "function" ? window.simidePageBackgroundOf(s, window.getActiveSchemPageId(s)) : "";
+      bg = typeof window.simidePageBackgroundOf === "function" && typeof getActiveSchemPageId === "function" ? window.simidePageBackgroundOf(s, getActiveSchemPageId(s)) : "";
     } catch (e) {
       bg = "";
     }
@@ -24107,13 +24107,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   }
   window.isConductorLocked = function(conn, forceMode = null) {
     if (!conn || !conn[4]) return false;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     return isSchem ? conn[4].schemLocked === true : conn[4].locked === true;
   };
   window.setConductorLocked = function(wireIdx, locked) {
     const conn = currentSchematic && currentSchematic.connections && currentSchematic.connections[wireIdx];
     if (!conn) return false;
-    const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(locked ? "Lock conductor route" : "Unlock conductor route");
     conn[4] = conn[4] || {};
     if (locked) {
@@ -24155,7 +24155,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.isSchematicPartLocked = function(part, forceMode = null) {
     if (!part) return false;
     if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true;
-    const isSchem = forceMode ? forceMode === "schematic" : typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = forceMode ? forceMode === "schematic" : typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (isSchem) {
       return Boolean(
         part.schemLocked === true || String(part.attrs?.schemLocked || "") === "1" || String(part.attrs?.schemLocked || "").toLowerCase() === "true"
@@ -24582,19 +24582,19 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const partsMap = {};
     const partBoxes = [];
     const boxById = {};
-    const isSchemRouteMode = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
-    if (isSchemRouteMode && typeof window.ensureSchematicModePositionsInitialized === "function") {
-      window.ensureSchematicModePositionsInitialized(targetSchem);
+    const isSchemRouteMode = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
+    if (isSchemRouteMode && typeof ensureSchematicModePositionsInitialized === "function") {
+      ensureSchematicModePositionsInitialized(targetSchem);
     }
-    const activeSchemPageId = isSchemRouteMode && typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(targetSchem) : null;
+    const activeSchemPageId = isSchemRouteMode && typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(targetSchem) : null;
     targetSchem.parts.forEach((p) => {
       partsMap[p.id] = p;
-      if (isSchemRouteMode && activeSchemPageId && typeof window.getPartSchemPageId === "function") {
-        if (window.getPartSchemPageId(p, targetSchem) !== activeSchemPageId) return;
+      if (isSchemRouteMode && activeSchemPageId && typeof getPartSchemPageId === "function") {
+        if (getPartSchemPageId(p, targetSchem) !== activeSchemPageId) return;
       }
       const eff = getEffectivePartLayout(p);
-      const pLeft = typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(p) : p.left || 0;
-      const pTop = typeof window.getPartModeTop === "function" ? window.getPartModeTop(p) : p.top || 0;
+      const pLeft = typeof getPartModeLeft === "function" ? getPartModeLeft(p) : p.left || 0;
+      const pTop = typeof getPartModeTop === "function" ? getPartModeTop(p) : p.top || 0;
       const px = pLeft + CANVAS_PAD_X;
       const py = pTop + CANVAS_PAD_Y;
       const b = { id: p.id, x1: px, y1: py, x2: px + eff.w, y2: py + eff.h };
@@ -25026,8 +25026,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const netKey = ufFind(String(fromRef));
       netKeyByIdx[idx] = netKey;
       if (!pa || !pb) return { idx, valid: false, priority: 99, k1: 0, k2: 0, k3: "" };
-      if (isSchemRouteMode && activeSchemPageId && typeof window.getPartSchemPageId === "function") {
-        if (window.getPartSchemPageId(pa, targetSchem) !== activeSchemPageId || window.getPartSchemPageId(pb, targetSchem) !== activeSchemPageId) {
+      if (isSchemRouteMode && activeSchemPageId && typeof getPartSchemPageId === "function") {
+        if (getPartSchemPageId(pa, targetSchem) !== activeSchemPageId || getPartSchemPageId(pb, targetSchem) !== activeSchemPageId) {
           return { idx, valid: false, priority: 99, k1: 0, k2: 0, k3: "" };
         }
       }
@@ -26419,8 +26419,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const wireSpacing = Math.max(6, Number(c.wireSpacing) || 12);
     const partClearance = Math.max(12, Number(c.partClearance) || 26);
     const grid = window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid || 32;
-    const pageId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(S) : null;
-    const onPage = S.parts.filter((p) => !pageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, S) === pageId);
+    const pageId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(S) : null;
+    const onPage = S.parts.filter((p) => !pageId || typeof getPartSchemPageId !== "function" || getPartSchemPageId(p, S) === pageId);
     if (onPage.length < 2) return { shifts: 0 };
     const isLocked = (p) => typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p);
     const pid = (ep) => String(ep || "").split(":")[0];
@@ -26428,7 +26428,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const links = S.connections.filter((cn) => cn && ids.has(pid(cn[0])) && ids.has(pid(cn[1])) && pid(cn[0]) !== pid(cn[1]));
     const box = (p) => {
       const e = getEffectivePartLayout(p);
-      const x = window.getPartModeLeft(p, "schematic"), y = window.getPartModeTop(p, "schematic");
+      const x = getPartModeLeft(p, "schematic"), y = getPartModeTop(p, "schematic");
       return { x1: x, y1: y, x2: x + e.w, y2: y + e.h };
     };
     let shifts = 0;
@@ -26451,8 +26451,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           if (!movable.length) continue;
           const delta = Math.ceil((need - gap) / grid) * grid;
           movable.forEach((p) => {
-            const x = window.getPartModeLeft(p, "schematic"), y = window.getPartModeTop(p, "schematic");
-            window.setPartModeCoords(p, axis === "x" ? x + delta : x, axis === "x" ? y : y + delta, "schematic");
+            const x = getPartModeLeft(p, "schematic"), y = getPartModeTop(p, "schematic");
+            setPartModeCoords(p, axis === "x" ? x + delta : x, axis === "x" ? y : y + delta, "schematic");
           });
           shifts++;
           changed = true;
@@ -26488,7 +26488,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const cfg = Object.assign({}, getArrangeConfig(), options.config || {});
     const wireSpacing = Math.max(6, Number(cfg.wireSpacing) || 12);
     const partClearance = Math.max(12, Number(cfg.partClearance) || 26);
-    const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     if (!options.skipHistory && typeof window.pushSchematicHistory === "function") {
       window.pushSchematicHistory("Auto-Arrange Wires & Parts");
     }
@@ -26498,8 +26498,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           if (c && c[4] && c[4].schemCustomRoute && !window.isConductorLocked(c)) delete c[4].schemCustomRoute;
         });
       }
-      const arrPageId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(targetSchem) : null;
-      const onArrPage = (p) => !arrPageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, targetSchem) === arrPageId;
+      const arrPageId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(targetSchem) : null;
+      const onArrPage = (p) => !arrPageId || typeof getPartSchemPageId !== "function" || getPartSchemPageId(p, targetSchem) === arrPageId;
       if (cfg.autoShiftParts) {
         targetSchem.parts.forEach((p) => {
           if (onArrPage(p) && !window.isSchematicPartLocked(p)) {
@@ -26511,19 +26511,19 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
             }
           }
         });
-        if (typeof window.ensureSchematicModePositionsInitialized === "function") {
-          window.ensureSchematicModePositionsInitialized(targetSchem);
+        if (typeof ensureSchematicModePositionsInitialized === "function") {
+          ensureSchematicModePositionsInitialized(targetSchem);
         }
       }
-      if (typeof window.resolveSchematicModePartOverlaps === "function") {
-        window.resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
+      if (typeof resolveSchematicModePartOverlaps === "function") {
+        resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
       }
       if (cfg.autoShiftParts) {
         const g = window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid || 32;
         targetSchem.parts.forEach((p) => {
           if (!onArrPage(p) || window.isSchematicPartLocked(p)) return;
-          const l = window.getPartModeLeft(p, "schematic"), t = window.getPartModeTop(p, "schematic");
-          window.setPartModeCoords(p, Math.round(l / g) * g, Math.round(t / g) * g, "schematic");
+          const l = getPartModeLeft(p, "schematic"), t = getPartModeTop(p, "schematic");
+          setPartModeCoords(p, Math.round(l / g) * g, Math.round(t / g) * g, "schematic");
         });
       }
       if (cfg.autoShiftParts) window.simideWidenSchematicCorridors(targetSchem, cfg);
@@ -26531,8 +26531,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const satisfyNeeds = () => {
         if (cfg.autoShiftParts) {
           const grid = window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid || 32;
-          const pageId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(targetSchem) : null;
-          const onPage = targetSchem.parts.filter((p) => !pageId || window.getPartSchemPageId(p, targetSchem) === pageId);
+          const pageId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(targetSchem) : null;
+          const onPage = targetSchem.parts.filter((p) => !pageId || getPartSchemPageId(p, targetSchem) === pageId);
           for (let it = 0; it < 10 && routeRes2.channelNeeds && routeRes2.channelNeeds.length; it++) {
             const byKey = /* @__PURE__ */ new Map();
             routeRes2.channelNeeds.forEach((n) => {
@@ -26544,15 +26544,15 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
             if (!byKey.size) break;
             const list = Array.from(byKey.values()).map((nd) => {
               const lower = onPage.find((p) => p.id === nd.lower);
-              return { nd, edge: nd.ax === "v" ? window.getPartModeTop(lower, "schematic") : window.getPartModeLeft(lower, "schematic") };
+              return { nd, edge: nd.ax === "v" ? getPartModeTop(lower, "schematic") : getPartModeLeft(lower, "schematic") };
             }).sort((x, y) => y.edge - x.edge);
             list.forEach(({ nd, edge }) => {
               const delta = Math.ceil(nd.extra / grid) * grid;
               const v = nd.ax === "v";
               onPage.forEach((p) => {
                 if (window.isSchematicPartLocked(p)) return;
-                const l = window.getPartModeLeft(p, "schematic"), t = window.getPartModeTop(p, "schematic");
-                if ((v ? t : l) >= edge - 0.5) window.setPartModeCoords(p, v ? l : l + delta, v ? t + delta : t, "schematic");
+                const l = getPartModeLeft(p, "schematic"), t = getPartModeTop(p, "schematic");
+                if ((v ? t : l) >= edge - 0.5) setPartModeCoords(p, v ? l : l + delta, v ? t + delta : t, "schematic");
               });
             });
             routeRes2 = window.computeAllArrangedWirePolylines(targetSchem, cfg);
@@ -26820,7 +26820,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         }
       });
     }
-    const activeVisualFocus = typeof window.simideGetActiveVisualFocus === "function" ? window.simideGetActiveVisualFocus(currentSchematic) : simState.ercHighlight || null;
+    const activeVisualFocus = typeof simideGetActiveVisualFocus === "function" ? simideGetActiveVisualFocus(currentSchematic) : simState.ercHighlight || null;
     const wireMemoKey = !isSchematicSymbolMode() && !simState.wiringFromPin && !simState.activeWireSegDrag ? [
       String(simState.selectedPartId ?? ""),
       (simState.selectedPartIds || []).join(","),
@@ -26854,9 +26854,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const partA = partsMap[fromId];
         const partB = partsMap[toId];
         if (!partA || !partB) return;
-        if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-          const actPg = window.getActiveSchemPageId(currentSchematic);
-          if (window.getPartSchemPageId(partA, currentSchematic) !== actPg || window.getPartSchemPageId(partB, currentSchematic) !== actPg) {
+        if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+          const actPg = getActiveSchemPageId(currentSchematic);
+          if (getPartSchemPageId(partA, currentSchematic) !== actPg || getPartSchemPageId(partB, currentSchematic) !== actPg) {
             return;
           }
         }
@@ -26935,9 +26935,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           const pA = partsMap[fId];
           const pB = partsMap[tId];
           if (!pA || !pB) return;
-          if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-            const actPg = window.getActiveSchemPageId(currentSchematic);
-            if (window.getPartSchemPageId(pA, currentSchematic) !== actPg || window.getPartSchemPageId(pB, currentSchematic) !== actPg) {
+          if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+            const actPg = getActiveSchemPageId(currentSchematic);
+            if (getPartSchemPageId(pA, currentSchematic) !== actPg || getPartSchemPageId(pB, currentSchematic) !== actPg) {
               return;
             }
           }
@@ -26967,9 +26967,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         ercHl.pins.forEach((ep) => {
           const pObj = partsMap[ep.partId];
           if (!pObj) return;
-          if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-            const actPg = window.getActiveSchemPageId(currentSchematic);
-            if (window.getPartSchemPageId(pObj, currentSchematic) !== actPg) return;
+          if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+            const actPg = getActiveSchemPageId(currentSchematic);
+            if (getPartSchemPageId(pObj, currentSchematic) !== actPg) return;
           }
           const pt = pinPt(pObj, ep.pin);
           const badgeTxt = String(ep.label || `${ep.partId}:${ep.pin}`).slice(0, 20);
@@ -27027,7 +27027,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
       if (wireMemoKey !== null) routeMemo.svg = { key: wireMemoKey, html: svgHtml };
     }
-    if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom();
+    if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom();
     const wireDomState = simideWireLayerState.get(svg);
     if (wireDomState && wireDomState.html === svgHtml && wireDomState.first === svg.firstChild && wireDomState.count === svg.childNodes.length) {
       return;
@@ -27519,7 +27519,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const part = (currentSchematic?.parts || []).find((p) => p.id === partId);
     if (!part) return;
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Toggle Component Lock");
-    const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     const nextLocked = !window.isSchematicPartLocked(part);
     if (!part.attrs || typeof part.attrs !== "object") part.attrs = {};
     if (isSchem) {
@@ -27670,8 +27670,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (!ft || !ml || !part || !schemNow) return;
     const at = part.attrs || {};
     if (document.activeElement !== ft) ft.value = at.funcText || "";
-    const pg = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(part, currentSchematic) : "";
-    const others = (currentSchematic.parts || []).filter((q) => q && q.id !== part.id && (!pg || window.getPartSchemPageId(q, currentSchematic) === pg));
+    const pg = typeof getPartSchemPageId === "function" ? getPartSchemPageId(part, currentSchematic) : "";
+    const others = (currentSchematic.parts || []).filter((q) => q && q.id !== part.id && (!pg || getPartSchemPageId(q, currentSchematic) === pg));
     const H = window.simideEscapeHtml || String;
     const tag = (q) => {
       try {
@@ -27711,7 +27711,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (!input || !part) return;
     if (!simideDeviceTagFieldWired) simideWireDeviceTagField(input);
     const d = typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(part, currentSchematic) || {} : {};
-    const manual = typeof window.simideNormalizeDeviceTag === "function" ? window.simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
+    const manual = typeof simideNormalizeDeviceTag === "function" ? simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
     input.setAttribute("data-part-id", String(part.id));
     input.setAttribute("data-original", manual);
     if (document.activeElement !== input) input.value = manual;
@@ -27725,12 +27725,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   }
   function simideCommitPopoverDeviceTag(rawOverride) {
     const input = document.getElementById("popDeviceTagInput");
-    if (!input || typeof window.simideSetPartDeviceTag !== "function") return null;
+    if (!input || typeof simideSetPartDeviceTag !== "function") return null;
     const partId = input.getAttribute("data-part-id");
     const part = (currentSchematic.parts || []).find((p) => p && String(p.id) === partId);
     if (!part) return null;
-    const res = window.simideSetPartDeviceTag(part, rawOverride !== void 0 ? rawOverride : input.value);
-    input.value = typeof window.simideNormalizeDeviceTag === "function" ? window.simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
+    const res = simideSetPartDeviceTag(part, rawOverride !== void 0 ? rawOverride : input.value);
+    input.value = typeof simideNormalizeDeviceTag === "function" ? simideNormalizeDeviceTag(part.attrs && part.attrs.deviceTag) : "";
     if (res && res.ok === false && /^iec-/.test(String(res.reason || ""))) {
       simideSyncPopoverDeviceTag(part, true);
       simideDeviceTagHint(res.reason === "iec-letter" ? `IEC 81346-2: this device type uses letter code ${String(res.expected).replace(/\d+$/, "")} — e.g. ${res.expected}` : `IEC 81346: a tag is <letter code><number>${res.expected ? ", e.g. " + res.expected : ""} (parent prefix is added automatically)`, "err");
@@ -27901,10 +27901,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         window.openSubAssemblyView(part.id);
       });
     }
-    if (typeof window.getSchematicPages === "function") {
-      const pages = window.getSchematicPages(currentSchematic);
-      const curPageId = window.getPartSchemPageId(part, currentSchematic);
-      const curPageObj = window.getSchemPageObjById(curPageId, currentSchematic);
+    if (typeof getSchematicPages === "function") {
+      const pages = getSchematicPages(currentSchematic);
+      const curPageId = getPartSchemPageId(part, currentSchematic);
+      const curPageObj = getSchemPageObjById(curPageId, currentSchematic);
       const isSchemNow = isSchematicSymbolMode();
       const nextPageNum = pages.length + 1;
       let moveWrapper = document.getElementById("popMoveToPageSection");
@@ -27926,7 +27926,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
               <div class="space-y-1 max-h-32 overflow-y-auto pr-0.5">
                 ${pages.map((pg) => {
         const isCur = pg.id === curPageId;
-        const cnt = (currentSchematic.parts || []).filter((x) => window.getPartSchemPageId(x, currentSchematic) === pg.id).length;
+        const cnt = (currentSchematic.parts || []).filter((x) => getPartSchemPageId(x, currentSchematic) === pg.id).length;
         return `
                     <div class="flex items-center gap-1">
                       <button type="button" data-move-target-page="${simideA(pg.id)}" class="flex-1 px-2 py-1 rounded text-left text-[10px] mono font-semibold transition cursor-pointer flex items-center justify-between ${isCur ? "bg-cyan-500/25 text-cyan-200 border border-cyan-400/60" : "bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800"}">
@@ -27961,20 +27961,20 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           const targetPid = btn.getAttribute("data-move-target-page");
-          window.movePartToSchematicPage(part.id, targetPid, "", { followToPage: false, keepPopoverOpen: false });
+          movePartToSchematicPage(part.id, targetPid, "", { followToPage: false, keepPopoverOpen: false });
         });
       });
       moveWrapper.querySelectorAll("[data-move-and-follow-page]").forEach((btn) => {
         btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           const targetPid = btn.getAttribute("data-move-and-follow-page");
-          window.movePartToSchematicPage(part.id, targetPid, "", { followToPage: true, keepPopoverOpen: true });
+          movePartToSchematicPage(part.id, targetPid, "", { followToPage: true, keepPopoverOpen: true });
         });
       });
       document.getElementById("btnMovePartCreateNewPage")?.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const titleVal = (document.getElementById("inpMovePartNewPageTitle")?.value || "").trim();
-        window.movePartToSchematicPage(part.id, "__new__", titleVal, { followToPage: false, keepPopoverOpen: false });
+        movePartToSchematicPage(part.id, "__new__", titleVal, { followToPage: false, keepPopoverOpen: false });
       });
     }
     const macroWrapper = document.createElement("div");
@@ -28071,21 +28071,21 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return `<button type="button" data-wire-hex="${sw.hex}" onclick="event.stopPropagation(); window.setSelectedWireColor('${sw.hex}')" style="background:${sw.hex}; color:${sw.fg};" class="wokwi-color-swatch ${isAct ? "active-swatch" : ""}" title="${sw.name}">${sw.key}</button>`;
       }).join("");
     }
-    if (typeof window.syncWirePopoverSchemModeUi === "function") window.syncWirePopoverSchemModeUi(conn);
+    if (typeof syncWirePopoverSchemModeUi === "function") syncWirePopoverSchemModeUi(conn);
     if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn);
     document.getElementById("popWireTitle").textContent = meta.label || "Netlist Conductor";
     const existingJumpEl = document.getElementById("popWireCrossPageJumpBar");
     if (existingJumpEl) existingJumpEl.remove();
-    if (typeof window.isConnectionCrossPageInSchematic === "function" && window.isConnectionCrossPageInSchematic(conn, currentSchematic)) {
+    if (typeof isConnectionCrossPageInSchematic === "function" && isConnectionCrossPageInSchematic(conn, currentSchematic)) {
       const [fRef, tRef] = conn;
       const [fId] = String(fRef || "").split(":");
       const [tId] = String(tRef || "").split(":");
       const pA = (currentSchematic.parts || []).find((p) => p.id === fId);
       const pB = (currentSchematic.parts || []).find((p) => p.id === tId);
       if (pA && pB) {
-        const actPageId = window.getActiveSchemPageId(currentSchematic);
-        const pgA = window.getSchemPageObjById(window.getPartSchemPageId(pA, currentSchematic), currentSchematic);
-        const pgB = window.getSchemPageObjById(window.getPartSchemPageId(pB, currentSchematic), currentSchematic);
+        const actPageId = getActiveSchemPageId(currentSchematic);
+        const pgA = getSchemPageObjById(getPartSchemPageId(pA, currentSchematic), currentSchematic);
+        const pgB = getSchemPageObjById(getPartSchemPageId(pB, currentSchematic), currentSchematic);
         const otherPg = pgA.id === actPageId ? pgB : pgA;
         const otherPart = pgA.id === actPageId ? pB : pA;
         const jumpBar = document.createElement("div");
@@ -31083,7 +31083,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (cutCount === 0) {
       if (ercBadge) {
         simState.lastErcNetSummary = { validCount, total, cutCount, suffix: ruleMsgSuffix };
-        if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton();
+        if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton();
       }
       if (pill) {
         pill.textContent = ruleErrCount ? `${ruleErrCount} ERROR${ruleErrCount === 1 ? "" : "S"}` : ruleWarnCount ? `${ruleWarnCount} WARNING${ruleWarnCount === 1 ? "" : "S"}` : "ALL NETS VALID";
@@ -31105,7 +31105,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     } else {
       if (ercBadge) {
         simState.lastErcNetSummary = { validCount, total, cutCount, suffix: ruleMsgSuffix };
-        if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton();
+        if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton();
       }
       if (pill) {
         pill.textContent = `${cutCount} OPEN CONDUCTOR`;
@@ -31467,8 +31467,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const eff = getEffectivePartLayout(part);
       const pins = eff.pins || [];
       let found = pins.find((x) => x.name === rawPin);
-      if (!found && typeof window.resolveWokwiPinFromPinInfo === "function") {
-        found = window.resolveWokwiPinFromPinInfo(part, rawPin, pins);
+      if (!found && typeof resolveWokwiPinFromPinInfo === "function") {
+        found = resolveWokwiPinFromPinInfo(part, rawPin, pins);
       }
       return found ? found.name : rawPin;
     }
@@ -31486,10 +31486,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const dB = getIecDesignatorForPart(pB);
       const isCut = !!meta.cut;
       const cCol = isCut ? "#f43f5e" : color || "#22d3ee";
-      const pageA = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(pA, schem) : "page_1";
-      const pageB = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(pB, schem) : "page_1";
-      const pageNumA = typeof window.getSchemPageNumber === "function" ? window.getSchemPageNumber(pageA, schem) : 1;
-      const pageNumB = typeof window.getSchemPageNumber === "function" ? window.getSchemPageNumber(pageB, schem) : 1;
+      const pageA = typeof getPartSchemPageId === "function" ? getPartSchemPageId(pA, schem) : "page_1";
+      const pageB = typeof getPartSchemPageId === "function" ? getPartSchemPageId(pB, schem) : "page_1";
+      const pageNumA = typeof getSchemPageNumber === "function" ? getSchemPageNumber(pageA, schem) : 1;
+      const pageNumB = typeof getSchemPageNumber === "function" ? getSchemPageNumber(pageB, schem) : 1;
       const isCrossPage = pageA !== pageB;
       const xrefText = (part, pin, pageNum) => {
         if (typeof window.simideXrefForPin === "function") {
@@ -31570,14 +31570,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const s = typeof currentSchematic !== "undefined" ? currentSchematic : null;
     if (!s || !Array.isArray(s.connections) || !part) return false;
     const key = `${part.id}:${pinName}`;
-    const myPage = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(part, s) : null;
+    const myPage = typeof getPartSchemPageId === "function" ? getPartSchemPageId(part, s) : null;
     return s.connections.some((c) => {
       if (!Array.isArray(c) || c[0] !== key && c[1] !== key) return false;
       if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return false;
       const other = String(c[0] === key ? c[1] : c[0]);
       const oid = other.slice(0, other.lastIndexOf(":"));
       const op = (s.parts || []).find((q) => q && String(q.id) === oid);
-      return !!op && (!myPage || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(op, s) === myPage);
+      return !!op && (!myPage || typeof getPartSchemPageId !== "function" || getPartSchemPageId(op, s) === myPage);
     });
   }
   window.simideIpPinHasDirectConductor = simideIpPinHasDirectConductor;
@@ -31634,7 +31634,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     const out = [];
     const leadL = typeof window.simideInterruptionLeaderLength === "function" ? window.simideInterruptionLeaderLength() : 16;
-    const visibleParts = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(schem, "schematic") : schem.parts || [];
+    const visibleParts = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(schem, "schematic") : schem.parts || [];
     visibleParts.forEach((part) => {
       (getEffectivePartLayout(part).pins || []).forEach((pin) => {
         const all = targetMap[`${part.id}:${pin.name}`];
@@ -31671,7 +31671,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return "flag";
       }
     })();
-    const visibleParts = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(schem, "schematic") : schem.parts || [];
+    const visibleParts = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(schem, "schematic") : schem.parts || [];
     visibleParts.forEach((part) => {
       const eff = getEffectivePartLayout(part);
       const pins = eff.pins || [];
@@ -32125,17 +32125,17 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const menuLblView = document.getElementById("menuLblCanvasViewMode");
     const menuBadgeView = document.getElementById("menuBadgeCanvasViewMode");
     const fastSel = document.getElementById("schemFastPageSelect");
-    if (fastSel && typeof window.getSchematicPages === "function") {
-      const pages = window.getSchematicPages(currentSchematic);
-      const actPageId = window.getActiveSchemPageId(currentSchematic);
+    if (fastSel && typeof getSchematicPages === "function") {
+      const pages = getSchematicPages(currentSchematic);
+      const actPageId = getActiveSchemPageId(currentSchematic);
       const actPgObj = pages.find((pg) => pg.id === actPageId) || pages[0] || { id: "page_1", num: 1, title: "Page 1 — Main Circuit" };
-      const actCount = (currentSchematic?.parts || []).filter((p) => window.getPartSchemPageId(p, currentSchematic) === actPgObj.id).length;
+      const actCount = (currentSchematic?.parts || []).filter((p) => getPartSchemPageId(p, currentSchematic) === actPgObj.id).length;
       const fastSelHtml = [
         ...!isSchem ? [
           `<option value="__wiring_mode__" selected hidden>📄 P.${actPgObj.num} — ${actPgObj.title} (${actCount})</option>`
         ] : [],
         ...pages.map((pg) => {
-          const pCount = (currentSchematic?.parts || []).filter((p) => window.getPartSchemPageId(p, currentSchematic) === pg.id).length;
+          const pCount = (currentSchematic?.parts || []).filter((p) => getPartSchemPageId(p, currentSchematic) === pg.id).length;
           const isSel = isSchem && pg.id === actPageId;
           return `<option value="${simideA(pg.id)}" class="bg-slate-900 text-amber-200 font-bold" ${isSel ? "selected" : ""}>📄 P.${pg.num} — ${simideH(pg.title)} (${pCount})</option>`;
         }),
@@ -32168,9 +32168,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const schemBar = document.getElementById("schemBottomFloatingBar");
     if (schemBar) schemBar.style.display = isSchem ? "" : "none";
     const collapsedSchemTxt = document.getElementById("lblBottomSchemCollapsedText");
-    if (collapsedSchemTxt && typeof window.getSchematicPages === "function") {
-      const pgs = window.getSchematicPages(currentSchematic);
-      const actId = window.getActiveSchemPageId(currentSchematic);
+    if (collapsedSchemTxt && typeof getSchematicPages === "function") {
+      const pgs = getSchematicPages(currentSchematic);
+      const actId = getActiveSchemPageId(currentSchematic);
       const actPg = pgs.find((x) => x.id === actId) || pgs[0] || { num: 1 };
       {
         const inf = typeof window.simideDisplayPageInfo === "function" ? window.simideDisplayPageInfo(currentSchematic, actPg, pgs.length) : { num: actPg.num, total: pgs.length };
@@ -32203,11 +32203,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   function setCanvasViewMode(mode = "physical") {
     const nextMode = mode === "schematic" ? "schematic" : "physical";
     simState.canvasViewMode = nextMode;
-    if (nextMode === "schematic" && typeof window.ensureSchematicModePositionsInitialized === "function") {
-      window.ensureSchematicModePositionsInitialized(currentSchematic);
+    if (nextMode === "schematic" && typeof ensureSchematicModePositionsInitialized === "function") {
+      ensureSchematicModePositionsInitialized(currentSchematic);
     }
-    if (window.useEditorStore && typeof window.useEditorStore.getState === "function") {
-      window.useEditorStore.getState().setCanvasViewMode(nextMode);
+    if (useEditorStore && typeof useEditorStore.getState === "function") {
+      useEditorStore.getState().setCanvasViewMode(nextMode);
     }
     window.renderSchematicCanvas();
     if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") window.renderActiveCadLayout();
@@ -32232,7 +32232,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.handleSchemFastPageSelect = function(val) {
     if (!val || val === "__wiring_mode__") return;
     if (val === "__new__") {
-      const pages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(currentSchematic) : [];
+      const pages = typeof getSchematicPages === "function" ? getSchematicPages(currentSchematic) : [];
       const nextNum = pages.length + 1;
       let customTitle = `Page ${nextNum} — Sub-Circuit`;
       if (typeof window.prompt === "function") {
@@ -32242,14 +32242,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         } catch (e) {
         }
       }
-      const created = window.createNewSchematicPage(customTitle, currentSchematic);
-      window.setActiveSchemPageId(created.id, currentSchematic, true);
+      const created = createNewSchematicPage(customTitle, currentSchematic);
+      setActiveSchemPageId(created.id, currentSchematic, true);
       if (typeof window.showToast === "function") {
         window.showToast(`📄 Created & switched to "${created.title}" (P.${created.num})`, "success");
       }
       return created.id;
     }
-    return window.setActiveSchemPageId(val, currentSchematic, true);
+    return setActiveSchemPageId(val, currentSchematic, true);
   };
   window.simideCenterOnPartDom = function(partId) {
     const vp = document.getElementById("schematicViewport");
@@ -32265,8 +32265,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const nextMode = isSchematicSymbolMode() ? "physical" : "schematic";
     const sel = simState.selectedPartId ? String(simState.selectedPartId) : null;
     const part = sel && (currentSchematic && currentSchematic.parts || []).find((p) => p && String(p.id) === sel);
-    if (part && nextMode === "schematic" && typeof window.getPartSchemPageId === "function") {
-      const pid = window.getPartSchemPageId(part, currentSchematic);
+    if (part && nextMode === "schematic" && typeof getPartSchemPageId === "function") {
+      const pid = getPartSchemPageId(part, currentSchematic);
       if (pid && (currentSchematic.schemPages || []).some((pg) => pg && pg.id === pid)) {
         currentSchematic.activeSchemPageId = pid;
         simState.activeSchemPageId = pid;
@@ -32292,8 +32292,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const bodyEl = document.getElementById("schemBottomBarCollapsibleBody");
     const arrowEl = document.getElementById("lblBottomSchemBarArrow");
     const collapsedTxt = document.getElementById("lblBottomSchemCollapsedText");
-    const pages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(currentSchematic) : [{ num: 1 }];
-    const actId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(currentSchematic) : "page_1";
+    const pages = typeof getSchematicPages === "function" ? getSchematicPages(currentSchematic) : [{ num: 1 }];
+    const actId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(currentSchematic) : "page_1";
     const actPg = pages.find((x) => x.id === actId) || pages[0] || { num: 1 };
     if (bodyEl) {
       if (isOpen) {
@@ -32321,8 +32321,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   };
   function toggleRatsnestOverlay() {
     simState.showRatsnest = simState.showRatsnest === false;
-    if (window.useEditorStore && typeof window.useEditorStore.getState === "function") {
-      window.useEditorStore.getState().setShowRatsnest(simState.showRatsnest);
+    if (useEditorStore && typeof useEditorStore.getState === "function") {
+      useEditorStore.getState().setShowRatsnest(simState.showRatsnest);
     }
     renderSchematicWires();
     syncSynchronizedViewToolbarUi();
@@ -32365,7 +32365,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       localStorage.setItem("simide_connection_highlight", simState.connectionHighlightEnabled ? "1" : "0");
     } catch (e) {
     }
-    if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom({ force: true });
+    if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom({ force: true });
     if (typeof renderSchematicWires === "function") renderSchematicWires();
     return simState.connectionHighlightEnabled;
   }
@@ -32491,7 +32491,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const wireIndices = /* @__PURE__ */ new Set();
     const pins = [];
     let primaryPart = null;
-    const dtOf = (p) => p && typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(p, s).code : p ? p.id : "";
+    const dtOf = (p) => p && typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(p, s).code : p ? p.id : "";
     if (o.cutFrom || o.cutTo) {
       const [fId, fPin] = String(o.cutFrom || "").split(":");
       const [tId, tPin] = String(o.cutTo || "").split(":");
@@ -32519,9 +32519,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     } else {
       const ref = String(o.gotoRef || "");
       primaryPart = parts.find((p) => p && String(p.id) === ref);
-      if (!primaryPart && typeof window.getIecDesignatorForPart === "function") {
+      if (!primaryPart && typeof getIecDesignatorForPart === "function") {
         const tag = ref.startsWith("-") ? ref : "-" + ref;
-        primaryPart = parts.find((p) => p && window.getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
+        primaryPart = parts.find((p) => p && getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
       }
       if (!primaryPart) {
         if (typeof window.showToast === "function") window.showToast(`Device '${ref}' is not on this schematic.`, "warning");
@@ -32565,10 +32565,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       simState.selectedWireIdx = null;
     }
     let switchedPage = false;
-    if (primaryPart && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode() && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function" && typeof window.setActiveSchemPageId === "function") {
-      const targetPage = window.getPartSchemPageId(primaryPart, s);
-      if (targetPage && targetPage !== window.getActiveSchemPageId(s)) {
-        window.setActiveSchemPageId(targetPage, s, true);
+    if (primaryPart && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode() && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function" && typeof setActiveSchemPageId === "function") {
+      const targetPage = getPartSchemPageId(primaryPart, s);
+      if (targetPage && targetPage !== getActiveSchemPageId(s)) {
+        setActiveSchemPageId(targetPage, s, true);
         switchedPage = true;
       }
     }
@@ -32590,8 +32590,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         if (p0) focusPt = getPinCoordinates(p0, pins[0].pin);
       }
       if (!focusPt) {
-        const l = typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(primaryPart) : Number(primaryPart.left) || 0;
-        const t = typeof window.getPartModeTop === "function" ? window.getPartModeTop(primaryPart) : Number(primaryPart.top) || 0;
+        const l = typeof getPartModeLeft === "function" ? getPartModeLeft(primaryPart) : Number(primaryPart.left) || 0;
+        const t = typeof getPartModeTop === "function" ? getPartModeTop(primaryPart) : Number(primaryPart.top) || 0;
         focusPt = { x: l + CANVAS_PAD_X + 60, y: t + CANVAS_PAD_Y + 40 };
       }
       const z = simState.zoom || 1;
@@ -32616,7 +32616,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     function designatorOf(p, page) {
       try {
-        return typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(p, page || null) : null;
+        return typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(p, page || null) : null;
       } catch (e) {
         return null;
       }
@@ -32634,16 +32634,16 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       (Array.isArray(part.pins) ? part.pins : []).forEach((p) => add(p && typeof p === "object" ? p.name : p));
       try {
         const tag = typeof resolveWokwiElementTag === "function" ? resolveWokwiElementTag(part) : "";
-        const info = (window.WOKWI_NATIVE_PIN_INFO || {})[tag];
+        const info = (WOKWI_NATIVE_PIN_INFO || {})[tag];
         if (Array.isArray(info)) info.forEach((p) => add(p && p.name));
       } catch (e) {
       }
       return names;
     }
     function isMcu(part) {
-      if (typeof window.isMcuBoardPart === "function") {
+      if (typeof isMcuBoardPart === "function") {
         try {
-          return !!window.isMcuBoardPart(part);
+          return !!isMcuBoardPart(part);
         } catch (e) {
         }
       }
@@ -32651,7 +32651,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     function baseOpts(schem) {
       const o = { pinsOf, designator: (p) => designatorOf(p, schem), isMcu };
-      const g = typeof window.simideBuildDesignNetGraph === "function" ? window.simideBuildDesignNetGraph(schem) : null;
+      const g = typeof simideBuildDesignNetGraph === "function" ? simideBuildDesignNetGraph(schem) : null;
       if (g && typeof g.getRoot === "function") o.getRoot = (k) => g.getRoot(String(k));
       if (g && g.aliasDeviceIds) o.aliasDeviceIds = g.aliasDeviceIds;
       o.boardSpec = (p) => typeof window.simideResolveBoardPinSpec === "function" ? window.simideResolveBoardPinSpec(String(p.type || "")) : null;
@@ -32805,8 +32805,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (!schem || !Array.isArray(schem.parts)) return [];
       const out = [];
       schem.parts.forEach((p) => {
-        if (!p || !p.attrs || !p.attrs.deviceTag || typeof window.simideEnforceIecDeviceTag !== "function") return;
-        const r = window.simideEnforceIecDeviceTag(p, p.attrs.deviceTag, schem);
+        if (!p || !p.attrs || !p.attrs.deviceTag || typeof simideEnforceIecDeviceTag !== "function") return;
+        const r = simideEnforceIecDeviceTag(p, p.attrs.deviceTag, schem);
         if (!r.ok) out.push({
           severity: "warning",
           code: "ERC-TAG-002",
@@ -32819,8 +32819,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (root && schem === root) (root.parts || []).forEach((p) => {
         if (p && p.sub_schematic) parents.push(p);
       });
-      else if (typeof window.simideSubAssemblyParentOfPage === "function") {
-        const info = window.simideSubAssemblyParentOfPage(schem);
+      else if (typeof simideSubAssemblyParentOfPage === "function") {
+        const info = simideSubAssemblyParentOfPage(schem);
         if (info) parents.push(info.parent);
       }
       const pinNames = (p) => (Array.isArray(p && p.pins) ? p.pins : []).map((x) => String(x && x.name || x || "").trim()).filter(Boolean);
@@ -32877,10 +32877,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const toast = (m, t) => {
       if (typeof window.showToast === "function") window.showToast(m, t || "info");
     };
-    const isSchemMode = () => typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+    const isSchemMode = () => typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
     const rootSchem = () => typeof getRootMainSchematic === "function" && getRootMainSchematic() || currentSchematic;
-    const pagesOf = (s) => typeof window.getSchematicPages === "function" ? window.getSchematicPages(s) : [];
-    const pageOfPart = (p, s) => typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(p, s) : "page_1";
+    const pagesOf = (s) => typeof getSchematicPages === "function" ? getSchematicPages(s) : [];
+    const pageOfPart = (p, s) => typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : "page_1";
     window.simideWithSchemPage = function(schem, pageId, fn) {
       if (!schem || !pageId) return fn();
       const pages = pagesOf(schem);
@@ -32986,7 +32986,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const frame = window.simidePageFrameOf(s);
       if (!frame.show) return "";
       const pages = pagesOf(s);
-      const actId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+      const actId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
       const pg = pages.find((p) => p.id === actId) || pages[0] || {};
       const info = typeof window.simideDisplayPageInfo === "function" ? window.simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
       const withTb = !(opts && opts.titleBlock === false);
@@ -33015,7 +33015,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const s = schem || currentSchematic;
       if (!part) return null;
       const pageId = pageOfPart(part, s);
-      const localNum = typeof window.getSchemPageNumber === "function" ? window.getSchemPageNumber(pageId, s) : 1;
+      const localNum = typeof getSchemPageNumber === "function" ? getSchemPageNumber(pageId, s) : 1;
       const pageNum = typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pageId, localNum) : localNum;
       const frame = window.simidePageFrameOf(s);
       const pt = typeof getPinCoordinates === "function" ? getPinCoordinates(part, pinName) : { x: CANVAS_PAD_X, y: CANVAS_PAD_Y };
@@ -33038,14 +33038,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return false;
       }
       const target = pageId || pageOfPart(part, s);
-      if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(target, s, true);
+      if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(target, s, true);
       simState.selectedPartId = part.id;
       simState.selectedWireIdx = null;
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("goto-xref", { sync: true });
       const pt = typeof getPinCoordinates === "function" ? getPinCoordinates(part, pinName) : null;
       centerOn(pt);
       const x = window.simideXrefForPin(s, part, pinName);
-      const d = typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(part, s).code : part.id;
+      const d = typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(part, s).code : part.id;
       toast(`→ ${d}${pinName ? ":" + pinName : ""} ${x ? x.text : ""}`, "info");
       return true;
     };
@@ -33054,9 +33054,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const key = String(ref || "");
       const parts = s.parts || [];
       let part = parts.find((p) => p && String(p.id) === key);
-      if (!part && typeof window.getIecDesignatorForPart === "function") {
+      if (!part && typeof getIecDesignatorForPart === "function") {
         const tag = key.startsWith("-") ? key : "-" + key;
-        part = parts.find((p) => p && window.getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
+        part = parts.find((p) => p && getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
       }
       if (!part) {
         toast(`Device '${key}' is not on the shown page set.`, "warning");
@@ -33071,9 +33071,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       return window.simideGotoXref(part.id, null, pageOfPart(part, s));
     };
     function afterPageEdit(reason) {
-      if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+      if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged(reason, { sync: true });
-      if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+      if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
     }
     function history(label) {
@@ -33102,7 +33102,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (from === to) return false;
       history("Reorder pages");
       s.schemPages = window.simideReorderList(pages, from, to);
-      if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
+      if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
       afterPageEdit("page-reorder");
       return true;
     };
@@ -33125,8 +33125,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       s.schemPages = pages.slice(0, idx + 1).concat([copy], pages.slice(idx + 1));
       s.parts.push(...plan.parts);
       s.connections = (s.connections || []).concat(plan.connections);
-      if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
-      if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(newId, s, true);
+      if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
+      if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(newId, s, true);
       afterPageEdit("page-duplicate");
       toast(`Page duplicated: ${plan.parts.length} devices, ${plan.connections.length} conductors (new devices get automatic device tags)`, "success");
       return { pageId: newId, parts: plan.parts.length, connections: plan.connections.length };
@@ -33161,9 +33161,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const parts = s.parts || [];
       msgs.forEach((m) => {
         let part = m.partId ? parts.find((p) => p && String(p.id) === String(m.partId)) : null;
-        if (!part && m.deviceTag && typeof window.getIecDesignatorForPart === "function") {
+        if (!part && m.deviceTag && typeof getIecDesignatorForPart === "function") {
           const tag = String(m.deviceTag);
-          part = parts.find((p) => p && window.getIecDesignatorForPart(p, s).code === (tag.startsWith("-") ? tag : "-" + tag));
+          part = parts.find((p) => p && getIecDesignatorForPart(p, s).code === (tag.startsWith("-") ? tag : "-" + tag));
         }
         if (!part) return;
         const pid = pageOfPart(part, s);
@@ -33183,8 +33183,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       window.simideGotoXref(flag.getAttribute("data-xref-part"), flag.getAttribute("data-xref-pin"), flag.getAttribute("data-xref-page"));
     }, true);
     window.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && typeof simState !== "undefined" && simState && simState.ercHighlight && typeof window.simideClearErcHighlight === "function") {
-        window.simideClearErcHighlight();
+      if (ev.key === "Escape" && typeof simState !== "undefined" && simState && simState.ercHighlight && typeof simideClearErcHighlight === "function") {
+        simideClearErcHighlight();
         return;
       }
       if (ev.key !== "PageUp" && ev.key !== "PageDown") return;
@@ -33195,16 +33195,16 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const s = currentSchematic;
       const pages = pagesOf(s);
       if (pages.length < 2) return;
-      const i = pages.findIndex((pg) => pg.id === window.getActiveSchemPageId(s));
+      const i = pages.findIndex((pg) => pg.id === getActiveSchemPageId(s));
       const next = ev.key === "PageDown" ? Math.min(pages.length - 1, i + 1) : Math.max(0, i - 1);
       ev.preventDefault();
-      if (next !== i) window.setActiveSchemPageId(pages[next].id, s, true);
+      if (next !== i) setActiveSchemPageId(pages[next].id, s, true);
     });
     document.addEventListener("click", (ev) => {
       const msg = ev.target && ev.target.closest ? ev.target.closest("[data-simide-erc-messages] [data-erc-goto]") : null;
       if (msg) {
-        if (typeof window.simideFocusErcMessage === "function") {
-          window.simideFocusErcMessage({
+        if (typeof simideFocusErcMessage === "function") {
+          simideFocusErcMessage({
             key: msg.getAttribute("data-erc-key") || "",
             severity: msg.getAttribute("data-erc-severity") || "warning",
             code: msg.getAttribute("data-erc-code") || "ERC",
@@ -33217,8 +33217,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return;
       }
       const cutCard = ev.target && ev.target.closest ? ev.target.closest("[data-erc-cut-from]") : null;
-      if (cutCard && typeof window.simideFocusErcMessage === "function") {
-        window.simideFocusErcMessage({
+      if (cutCard && typeof simideFocusErcMessage === "function") {
+        simideFocusErcMessage({
           key: cutCard.getAttribute("data-erc-key") || "",
           severity: "error",
           code: cutCard.getAttribute("data-erc-code") || "ERC-OPEN",
@@ -33231,8 +33231,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (typeof simState !== "undefined" && simState && simState.ercHighlight && ev.target && ev.target.closest) {
         const inViewport = ev.target.closest("#schematicViewport");
         const onTarget = ev.target.closest(".schem-part, .wire-group, .wire-seg-handle, .iec-target-port-flag, #wirePopover, #partPopover");
-        if (inViewport && !onTarget && typeof window.simideClearErcHighlight === "function") {
-          window.simideClearErcHighlight();
+        if (inViewport && !onTarget && typeof simideClearErcHighlight === "function") {
+          simideClearErcHighlight();
         }
       }
     });
@@ -33309,7 +33309,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     function schemOfNode(n) {
       return n.id === activeId() ? liveRoot() : parseNodeSchem(n);
     }
-    const designator = (p, s) => typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(p, s).code : String(p.id);
+    const designator = (p, s) => typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(p, s).code : String(p.id);
     function applyCounts(entry, schem, isActive) {
       let byPage = {};
       try {
@@ -33439,14 +33439,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     async function openPage(nodeId, pageId) {
       const sw = nodeId !== activeId();
-      if (sw && typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+      if (sw && typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (sw || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(nodeId, true);
-      if (pageId && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(pageId, currentSchematic, true);
+      if (pageId && typeof setActiveSchemPageId === "function") setActiveSchemPageId(pageId, currentSchematic, true);
     }
     window.simideOpenTreePage = openPage;
     function openSub(nodeId, subId) {
       if (nodeId !== activeId()) {
-        if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+        if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         window.loadNodeIntoWorkspace(nodeId, true);
       }
       if (typeof window.handleTreeSubAssemblyClick === "function") window.handleTreeSubAssemblyClick(nodeId, subId);
@@ -33513,7 +33513,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const full = model;
       if (ui.query) model = window.simideFilterTreeModel(model, ui.query);
       const act = activeId();
-      const actPage = typeof window.getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null ? window.getActiveSchemPageId(liveRoot()) : null;
+      const actPage = typeof getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null ? getActiveSchemPageId(liveRoot()) : null;
       const body = model.roots.length ? model.roots.map((r) => r.kind === "group" ? groupRow(r, act, actPage) : r.kind === "project-docs" ? projectDocsRow(r, act, actPage) : nodeRow(r, 4, r.id === act, actPage)).join("") : `<div class="text-[10px] text-slate-500 italic px-1 py-2">${ui.query ? "Nothing matches “" + H(ui.query) + "”." : "No nodes in this project."}</div>`;
       host.innerHTML = `<div data-stree-drop="root" data-stree-body="1" class="space-y-1">${body}</div>
           <div class="text-[9px] text-slate-500 mono px-1 pt-1">${full.nodeOrder.length} nodes · ${full.totalPages} pages · numbering: ${full.mode === "project" ? "continuous" : "per system"}${ui.query ? ` · ${model.hits} hit(s)` : ""}</div>`;
@@ -33576,9 +33576,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return null;
       }
       const origNode = activeId();
-      const origPage = typeof window.getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null ? window.getActiveSchemPageId(liveRoot()) : null;
+      const origPage = typeof getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null ? getActiveSchemPageId(liveRoot()) : null;
       const origView = simState.canvasViewMode, origSpace = simState.canvasSpaceMode;
-      if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+      if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       const entries = [];
       const notes = [];
       try {
@@ -33601,7 +33601,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         }
       } finally {
         if (activeId() !== origNode || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(origNode, false);
-        if (origPage && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(origPage, currentSchematic, origView === "schematic");
+        if (origPage && typeof setActiveSchemPageId === "function") setActiveSchemPageId(origPage, currentSchematic, origView === "schematic");
         simState.canvasViewMode = origView;
         if (origSpace && origSpace !== simState.canvasSpaceMode && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode(origSpace);
         if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
@@ -33663,8 +33663,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const val = !cur ? "default" : cur.size === "custom" ? "custom" : cur.size + "|" + cur.orientation;
       let wiringCount = 0;
       if (schem && Array.isArray(schem.parts)) {
-        if (typeof window.getWiringDerivedPartsOnPage === "function") {
-          wiringCount = window.getWiringDerivedPartsOnPage(pageId, schem).length;
+        if (typeof getWiringDerivedPartsOnPage === "function") {
+          wiringCount = getWiringDerivedPartsOnPage(pageId, schem).length;
         } else {
           const firstId = Array.isArray(schem.schemPages) && schem.schemPages[0] && schem.schemPages[0].id || "page_1";
           wiringCount = schem.parts.filter((p) => p && (p.schemPageId || p.attrs && p.attrs.schemPageId || firstId) === pageId).length;
@@ -33738,9 +33738,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       else if (cmd === "duplicate" && typeof window.simideDuplicatePage === "function") window.simideDuplicatePage(pageId);
       else if (cmd === "desc" && typeof window.simideEditPageDescription === "function") window.simideEditPageDescription(pageId);
       else if (cmd === "rename" && typeof window.handleRenameSchematicPageFromSidebar === "function") window.handleRenameSchematicPageFromSidebar(pageId);
-      else if (cmd === "delete" && typeof window.deleteSchematicPage === "function") window.deleteSchematicPage(pageId);
+      else if (cmd === "delete" && typeof deleteSchematicPage === "function") deleteSchematicPage(pageId);
       else if (cmd === "add-viewport") {
-        if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(pageId, currentSchematic, true);
+        if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(pageId, currentSchematic, true);
         if (typeof window.simideAddViewport === "function") window.simideAddViewport();
       } else if (cmd === "sheet" && typeof window.simideOnPageSheetSelect === "function") window.simideOnPageSheetSelect(pageId, extraVal);
       else if (cmd === "pdf" && typeof window.simideExportPagePdf === "function") await window.simideExportPagePdf(pageId);
@@ -33795,8 +33795,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const actNodeId = activeId();
       const actNode = nodesOf().find((n) => n && n.id === actNodeId);
       const sysLabel = actNode && (actNode.name || actNode.label || actNode.id) || actNodeId || "Active System";
-      const rootSchem = typeof window.getRootMainSchematic === "function" ? window.getRootMainSchematic() : typeof currentSchematic !== "undefined" ? currentSchematic : null;
-      const activePgId = rootSchem && typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(rootSchem) : null;
+      const rootSchem = typeof getRootMainSchematic === "function" ? getRootMainSchematic() : typeof currentSchematic !== "undefined" ? currentSchematic : null;
+      const activePgId = rootSchem && typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(rootSchem) : null;
       const activePgObj = rootSchem && Array.isArray(rootSchem.schemPages) ? rootSchem.schemPages.find((p) => p && p.id === activePgId) : null;
       const pgNum = activePgObj ? typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(rootSchem, activePgObj.id, activePgObj.num || 1) : activePgObj.num || 1 : 1;
       const pgTag = activePgObj ? `P.${pgNum}${activePgObj.title ? " — " + String(activePgObj.title).slice(0, 26) : ""}` : "Current Page";
@@ -33840,8 +33840,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     window.simideCloseExportPopover = closeExportMenu;
     async function runExportMenuCmd(cmd) {
       const actNodeId = activeId();
-      const rootSchem = typeof window.getRootMainSchematic === "function" ? window.getRootMainSchematic() : typeof currentSchematic !== "undefined" ? currentSchematic : null;
-      const activePgId = rootSchem && typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(rootSchem) : null;
+      const rootSchem = typeof getRootMainSchematic === "function" ? getRootMainSchematic() : typeof currentSchematic !== "undefined" ? currentSchematic : null;
+      const activePgId = rootSchem && typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(rootSchem) : null;
       if (cmd === "pdf-page") {
         if (typeof window.simideExportPagePdf === "function") await window.simideExportPagePdf(activePgId);
       } else if (cmd === "pdf-system") {
@@ -33950,7 +33950,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         else if (row === "sub") openSub(t.getAttribute("data-stree-node"), t.getAttribute("data-stree-sub"));
         else if (row === "wiring") {
           await openPage(t.getAttribute("data-stree-node"), null);
-          if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("physical");
+          if (typeof setCanvasViewMode === "function") setCanvasViewMode("physical");
         } else if (row === "node") await openPage(t.getAttribute("data-stree-node"), null);
         else if (row === "group") setCfg(window.simideTreeSetOpen(cfg, "grp:" + t.getAttribute("data-stree-group"), !isOpenKey(cfg, "grp:" + t.getAttribute("data-stree-group"))));
       } catch (err) {
@@ -34049,8 +34049,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     function previewValues(project) {
       try {
         const rootS = typeof getRootMainSchematic === "function" && getRootMainSchematic() || currentSchematic;
-        const pages = window.getSchematicPages(rootS);
-        const pg = pages.find((p) => p.id === window.getActiveSchemPageId(rootS)) || pages[0];
+        const pages = getSchematicPages(rootS);
+        const pg = pages.find((p) => p.id === getActiveSchemPageId(rootS)) || pages[0];
         const info = window.simideDisplayPageInfo ? window.simideDisplayPageInfo(rootS, pg, pages.length) : { num: pg.num, total: pages.length };
         const cells = window.simideTitleBlockCells({
           project,
@@ -34757,13 +34757,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       return typeof getRootMainSchematic === "function" && getRootMainSchematic() || currentSchematic;
     };
     const isPagesView = () => simState.canvasViewMode === "schematic";
-    const activePageId = (s) => typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+    const activePageId = (s) => typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
     const pageObj = (s, id) => (s.schemPages || []).find((p) => p && p.id === id) || null;
     const btnCss = "padding:3px 8px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:11px monospace;cursor:pointer";
     const onCss = "padding:3px 8px;border-radius:5px;border:1px solid #f59e0b;background:#78350f;color:#fde68a;font:11px monospace;cursor:pointer";
     const inpCss = "width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;border-radius:4px;color:#e2e8f0;font:11px monospace;padding:2px 4px;user-select:text;-webkit-user-select:text";
     const afterEdit = () => {
-      if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+      if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("sheet");
       if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
@@ -34883,8 +34883,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
     }
     function partPlaneBox(p) {
-      const l = typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(p) : p.left || 0;
-      const t = typeof window.getPartModeTop === "function" ? window.getPartModeTop(p) : p.top || 0;
+      const l = typeof getPartModeLeft === "function" ? getPartModeLeft(p) : p.left || 0;
+      const t = typeof getPartModeTop === "function" ? getPartModeTop(p) : p.top || 0;
       const eff = typeof getEffectivePartLayout === "function" ? getEffectivePartLayout(p) : { w: p.w || 180, h: p.h || 110 };
       return { x: l + CANVAS_PAD_X, y: t + CANVAS_PAD_Y, w: eff.w || p.w || 180, h: eff.h || p.h || 110 };
     }
@@ -35201,7 +35201,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       } catch (e) {
         tb = null;
       }
-      const boxes = withViewMode("schematic", () => (typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts || []).filter((p) => window.getPartSchemPageId(p, s) === pid).map((p) => Object.assign({ id: p.id }, partPlaneBox(p))));
+      const boxes = withViewMode("schematic", () => (typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts || []).filter((p) => getPartSchemPageId(p, s) === pid).map((p) => Object.assign({ id: p.id }, partPlaneBox(p))));
       const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
       const outside = boxes.filter((b) => b.x < inner.x || b.y < inner.y || b.x + b.w > inner.x + inner.w || b.y + b.h > inner.y + inner.h || tb && hit(b, tb)).map((b) => b.id);
       const overlaps = [];
@@ -35213,7 +35213,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const pid = pageId || activePageId(s);
       const pg = pageObj(s, pid);
       if (!pg) return null;
-      const parts = withViewMode("schematic", () => (typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts || []).filter((p) => window.getPartSchemPageId(p, s) === pid).map(partPlaneBox));
+      const parts = withViewMode("schematic", () => (typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts || []).filter((p) => getPartSchemPageId(p, s) === pid).map(partPlaneBox));
       if (!parts.length) {
         toast("No devices on this page to fit.", "warning");
         return null;
@@ -35424,8 +35424,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const vp = window.simideNormalizeViewport(raw);
       const c = window.simideViewportContentFor(vp);
       if (vp.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(vp.source.id);
-      if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
-      if (vp.mode === "schematic" && vp.content.pageId && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
+      if (typeof setCanvasViewMode === "function") setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
+      if (vp.mode === "schematic" && vp.content.pageId && typeof setActiveSchemPageId === "function") setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
       setTimeout(() => {
         if (c.rect) window.simideZoomToPlaneRect(c.rect);
         else if (typeof window.centerViewportOnSchematic === "function") window.centerViewportOnSchematic(true);
@@ -35433,7 +35433,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       return true;
     };
     window.simideAddViewport = function() {
-      if (!isPagesView() && typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("schematic");
+      if (!isPagesView() && typeof setCanvasViewMode === "function") setCanvasViewMode("schematic");
       const vpEl = document.getElementById("schematicViewport");
       if (!vpEl) return false;
       document.getElementById("simideVpDrawOverlay")?.remove();
@@ -35504,7 +35504,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const parts = (srcSchem.parts || []).filter((p) => p && p.id);
       const tag = (p) => {
         try {
-          return window.getIecDesignatorForPart(p, srcSchem).code;
+          return getIecDesignatorForPart(p, srcSchem).code;
         } catch (e) {
           return p.id;
         }
@@ -35785,7 +35785,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const nv = (s.namedViews || []).find((v) => v.id === id);
       if (!nv) return false;
       if (nv.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(nv.source.id);
-      if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
+      if (typeof setCanvasViewMode === "function") setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
       setTimeout(() => window.simideZoomToPlaneRect(nv.rect, 0.98), 60);
       return true;
     };
@@ -35890,7 +35890,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       (s && s.connections || []).forEach((c, idx) => {
         const m = c && c[4] || {};
         if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
-        if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+        if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
         const seg = longestSeg((polylines || [])[idx]);
         if (!seg || seg.len < 24) return;
         const own = String(c[0] || "").slice(0, String(c[0] || "").lastIndexOf(":"));
@@ -35944,7 +35944,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const pairs = contactPairs(part);
       if (!pairs.length) return [];
       const conns = s && s.connections || [];
-      const disp = (n) => n == null ? "" : typeof window.simideIecPinDisplayName === "function" ? window.simideIecPinDisplayName(n) : n;
+      const disp = (n) => n == null ? "" : typeof simideIecPinDisplayName === "function" ? simideIecPinDisplayName(n) : n;
       return pairs.map((p) => {
         let ref = "";
         for (const c of conns) {
@@ -35969,8 +35969,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const K = IEC();
       const fs = K.textMin || 14.4, rowH = fs * 1.5;
       const eff = getEffectivePartLayout(part);
-      const left = (typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(part) : part.left || 0) + (window.CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
-      const top = (typeof window.getPartModeTop === "function" ? window.getPartModeTop(part) : part.top || 0) + (window.CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
+      const left = (typeof getPartModeLeft === "function" ? getPartModeLeft(part) : part.left || 0) + (CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
+      const top = (typeof getPartModeTop === "function" ? getPartModeTop(part) : part.top || 0) + (CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
       const lead = K.lead || 16;
       const maxRef = rows.reduce((m, r) => Math.max(m, r.label.length + 1 + r.ref.length), 8);
       const w = Math.max(120, 34 + maxRef * fs * 0.62);
@@ -35984,7 +35984,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     window.simideContactMirrorRects = function(schem) {
       const s = schem || currentSchematic;
       if (!s || !Array.isArray(s.parts)) return [];
-      const parts = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
+      const parts = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
       const out = [];
       parts.forEach((p) => {
         if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
@@ -35997,7 +35997,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     window.simideRenderIecAnnotationsSvg = function(schemObj, plotStyle) {
       const s = schemObj || currentSchematic;
-      if (!s || !Array.isArray(s.parts) || typeof window.isSchematicSymbolMode !== "function" || !window.isSchematicSymbolMode()) return "";
+      if (!s || !Array.isArray(s.parts) || typeof isSchematicSymbolMode !== "function" || !isSchematicSymbolMode()) return "";
       const light = plotStyle === "white" || plotStyle === "monochrome";
       const ink = light ? "#0f172a" : "#e2e8f0", sub = light ? "#334155" : "#94a3b8", accent = light ? "#0f172a" : "#fbbf24";
       const K = IEC(), fs = K.textMin || 14.4, fsT = K.textPin || 20;
@@ -36018,7 +36018,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         conns.forEach((c, idx) => {
           const m = c && c[4] || {};
           if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
-          if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+          if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
           const seg = longestSeg(polys[idx]);
           if (!seg || seg.len < 24) return;
           const txt = window.simideConductorDataText(c);
@@ -36057,7 +36057,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           void my;
         });
       }
-      const parts = typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
+      const parts = typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
       parts.forEach((p) => {
         if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
         const rows = window.simideContactMirrorRows(s, p);
@@ -36185,7 +36185,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const H = (v) => typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v);
     window.simideTocScopeOf = function(schem, pageId) {
       const s = schem || currentSchematic;
-      const pg = (s && s.schemPages || []).find((p) => p && p.id === (pageId || (typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null)));
+      const pg = (s && s.schemPages || []).find((p) => p && p.id === (pageId || (typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null)));
       return pg && pg.tocScope === "project" ? "project" : "system";
     };
     window.simideTocRows = function(opts) {
@@ -36230,7 +36230,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     window.simideTocRowsOfShownSystem = function() {
       const root = typeof getRootMainSchematic === "function" && getRootMainSchematic() || currentSchematic;
       if (!root) return [];
-      const pages = (s) => typeof window.getSchematicPages === "function" ? window.getSchematicPages(s) : s.schemPages || [];
+      const pages = (s) => typeof getSchematicPages === "function" ? getSchematicPages(s) : s.schemPages || [];
       const num = (s, pg) => typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
       const node = typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName(root) || "";
       const out = [];
@@ -36255,12 +36255,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       let pg = (s.schemPages || []).find((p) => p && p.kind === "toc");
       if (!pg) {
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents page");
-        pg = window.createNewSchematicPage("Table of contents", s);
+        pg = createNewSchematicPage("Table of contents", s);
         pg.kind = "toc";
         if (typeof window.simideReorderPage === "function") window.simideReorderPage(pg.id, 0, { system: true });
         if (typeof window.showToast === "function") window.showToast("📑 Table of contents page added (first page)", "success");
       }
-      window.setActiveSchemPageId(pg.id, s, true);
+      setActiveSchemPageId(pg.id, s, true);
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-page", { canvas: "full", sync: true });
       void root;
       return pg.id;
@@ -36324,7 +36324,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         if (want === "system" || i === 0) {
           let pg = tocs[0];
           if (!pg) {
-            pg = window.createNewSchematicPage("Table of contents", S);
+            pg = createNewSchematicPage("Table of contents", S);
             pg.kind = "toc";
             touched = true;
           }
@@ -36376,7 +36376,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     window.simideTocButton = function(btn) {
       const s = currentSchematic;
-      const pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+      const pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
       if (!window.simideIsTocPage(s, pid)) return window.simideAddTocPage();
       document.getElementById("simideTocScopeMenu")?.remove();
       const cur = window.simideTocMode();
@@ -36404,7 +36404,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     window.simideTocPageSvg = function(schem, plotStyle) {
       const s = schem || currentSchematic;
-      const pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+      const pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
       if (!window.simideIsTocPage(s, pid) || typeof window.simidePageFrameOf !== "function") return "";
       const fr = window.simidePageFrameOf(s, pid);
       if (!fr) return "";
@@ -36472,7 +36472,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     window.SIMIDE_REPORT_KINDS = KINDS;
     const pageOf = (s, pid) => (s && s.schemPages || []).find((p) => p && p.id === pid);
-    const activeId = (s) => typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+    const activeId = (s) => typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
     window.simideReportKindOf = function(schem, pageId) {
       const s = schem || currentSchematic, pg = pageOf(s, pageId || activeId(s));
       return pg && (pg.kind === "toc" || KINDS[pg.kind]) ? pg.kind : "";
@@ -36492,7 +36492,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
     };
     const pageNumOf = (s, p) => {
-      const pid = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(p, s) : null;
+      const pid = typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : null;
       const pg = pageOf(s, pid);
       if (!pg) return "";
       const n = typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
@@ -36558,12 +36558,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       let pg = (s.schemPages || []).find((p) => p && p.kind === kind && !p.reportIndex);
       if (!pg) {
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(KINDS[kind].title + " page");
-        pg = window.createNewSchematicPage(KINDS[kind].title, s);
+        pg = createNewSchematicPage(KINDS[kind].title, s);
         pg.kind = kind;
         if (typeof window.showToast === "function") window.showToast(`📋 ${KINDS[kind].title} page added`, "success");
       }
       window.simideSyncReportPages(kind, s);
-      window.setActiveSchemPageId(pg.id, s, true);
+      setActiveSchemPageId(pg.id, s, true);
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page", { canvas: "full", sync: true });
       ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach((fn) => {
         try {
@@ -36673,7 +36673,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       });
       while (pages.length < need) {
         const last = pages[pages.length - 1];
-        const np = window.createNewSchematicPage(`${KINDS[kind].title} (${pages.length + 1})`, s);
+        const np = createNewSchematicPage(`${KINDS[kind].title} (${pages.length + 1})`, s);
         np.kind = kind;
         np.reportIndex = pages.length;
         if (typeof window.simideReorderPage === "function") window.simideReorderPage(np.id, s.schemPages.indexOf(last) + 1, { system: true });
@@ -36850,7 +36850,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const segs = [];
         usage[tag].forEach((u) => {
           const c = s.connections[u.idx];
-          if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+          if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
           const seg = longestSeg(polys[u.idx]);
           if (seg && seg.len >= 24) segs.push({ seg, core: u.core, idx: u.idx });
         });
@@ -37118,7 +37118,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       } catch (e) {
       }
       try {
-        if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton();
+        if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton();
       } catch (e) {
       }
     }
@@ -37244,8 +37244,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (typeof window === "undefined") return;
     const H = (v) => typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v);
     const K = () => window.SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, header: 56, lead: 16 };
-    const padX = () => window.CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0);
-    const padY = () => window.CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0);
+    const padX = () => CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0);
+    const padY = () => CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0);
     const rootOf = () => typeof getRootMainSchematic === "function" && getRootMainSchematic() || currentSchematic;
     const tagOf = (p, s) => {
       try {
@@ -37254,7 +37254,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         return p.id;
       }
     };
-    const isMcu = (p) => typeof window.isMcuBoardPart === "function" ? window.isMcuBoardPart(p) : false;
+    const isMcu = (p) => typeof isMcuBoardPart === "function" ? isMcuBoardPart(p) : false;
     const memo = {};
     function usageFor(part) {
       const t = simState.projectTree || {}, node = (t.nodes || []).find((n) => n && n.id === t.active_node_id);
@@ -37321,13 +37321,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     function box(part) {
       const eff = getEffectivePartLayout(part);
-      const left = (typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(part) : part.left || 0) + padX();
-      const top = (typeof window.getPartModeTop === "function" ? window.getPartModeTop(part) : part.top || 0) + padY();
+      const left = (typeof getPartModeLeft === "function" ? getPartModeLeft(part) : part.left || 0) + padX();
+      const top = (typeof getPartModeTop === "function" ? getPartModeTop(part) : part.top || 0) + padY();
       return { x1: left, y1: top, x2: left + (eff.w || 200), y2: top + (eff.h || 100) };
     }
-    const pageOf = (p, s) => typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(p, s) : "";
+    const pageOf = (p, s) => typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : "";
     function visible(s) {
-      return typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts || [];
+      return typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts || [];
     }
     function funcGeom(p) {
       const b = box(p), fs = K().textMin || 14.4, t = String(p.attrs.funcText);
@@ -37472,7 +37472,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const PAIRS = [["NO", "NC"], ["ON", "OFF"], ["AUTO", "MAN"], ["AUTO", "MANUAL"], ["UP", "DOWN"], ["OPEN", "CLOSE"], ["START", "STOP"], ["FWD", "REV"]];
     window.simideFirmwareDeviceProposals = function() {
       const s = currentSchematic, code = firmwareText();
-      const mcus = (s.parts || []).filter((p) => typeof window.isMcuBoardPart === "function" && window.isMcuBoardPart(p));
+      const mcus = (s.parts || []).filter((p) => typeof isMcuBoardPart === "function" && isMcuBoardPart(p));
       const bySym = {}, func = [];
       mcus.forEach((m) => (s.connections || []).forEach((c) => {
         if (!c) return;
@@ -37481,7 +37481,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         if (!mine) return;
         const other = mine === a ? b : a, [pid, pin] = other.split(":");
         const dev = (s.parts || []).find((x) => x && x.id === pid);
-        if (!dev || typeof window.isMcuBoardPart === "function" && window.isMcuBoardPart(dev)) return;
+        if (!dev || typeof isMcuBoardPart === "function" && isMcuBoardPart(dev)) return;
         const io = typeof window.simideMcuPinIo === "function" ? window.simideMcuPinIo(m, mine.split(":")[1]) : null;
         if (!io || !io.symbol || /^Serial|^Wire|^SPI/i.test(io.symbol)) return;
         if (func.some((f) => f.partId === dev.id)) return;
@@ -37585,7 +37585,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       busy = true;
       try {
         s.schemPages.splice(0, sorted.length, ...sorted);
-        if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
+        if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
         if (!(opts && opts.silent) && typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page-order", { canvas: "full", sync: true });
         ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach((fn) => {
           try {
@@ -37667,7 +37667,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       return Object.keys(n).sort().map((k) => ({ code: k, name: COLOUR[k] || "", meaning: MEANING[k] || "—", count: n[k] }));
     };
     window.simideCoverPageSvg = function(schem, plotStyle) {
-      const s = schem || currentSchematic, pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+      const s = schem || currentSchematic, pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
       const pg = (s && s.schemPages || []).find((p) => p && p.id === pid);
       if (!pg || pg.kind !== "cover" || typeof window.simidePageFrameOf !== "function") return "";
       const fr = window.simidePageFrameOf(s, pid);
@@ -37806,7 +37806,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     };
     if (typeof document !== "undefined") document.addEventListener("dblclick", (ev) => {
       if (!ev.target || !ev.target.closest || !ev.target.closest("#schematicPlane") || simState.canvasViewMode !== "schematic") return;
-      const s = currentSchematic, pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+      const s = currentSchematic, pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
       const pg = (s && s.schemPages || []).find((p) => p && p.id === pid);
       if (!pg || pg.kind !== "cover" || document.getElementById("simideTbProps")) return;
       ev.preventDefault();
@@ -38092,7 +38092,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         if (!node) return [];
         const designator = (p) => {
           try {
-            return typeof window.getIecDesignatorForPart === "function" ? (window.getIecDesignatorForPart(p) || {}).code || p.id : p.id;
+            return typeof getIecDesignatorForPart === "function" ? (getIecDesignatorForPart(p) || {}).code || p.id : p.id;
           } catch (e) {
             return p.id;
           }
@@ -40832,14 +40832,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       simState.peripheralTelemetry[part.id] = telem;
     });
     if (typeof window.simideTwinApplyPartAttrs === "function") window.simideTwinApplyPartAttrs(schem);
-    if (typeof window.syncLiveWokwiElementProps === "function") {
-      window.syncLiveWokwiElementProps();
+    if (typeof syncLiveWokwiElementProps === "function") {
+      syncLiveWokwiElementProps();
     }
-    if (window.useElectricalStore && typeof window.useElectricalStore.syncFromLegacy === "function") {
-      window.useElectricalStore.syncFromLegacy();
+    if (useElectricalStore && typeof useElectricalStore.syncFromLegacy === "function") {
+      useElectricalStore.syncFromLegacy();
     }
-    if (window.useSimulatorStore && typeof window.useSimulatorStore.syncFromLegacy === "function") {
-      window.useSimulatorStore.syncFromLegacy();
+    if (useSimulatorStore && typeof useSimulatorStore.syncFromLegacy === "function") {
+      useSimulatorStore.syncFromLegacy();
     }
   }
   window.evaluateCanvasHardwarePeripherals = evaluateCanvasHardwarePeripherals;
@@ -41465,7 +41465,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     drawOledScreen();
     renderMega2LampBanks();
     if (!dragContext && !simState.isCanvasPointerDown) {
-      if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("tick");
+      if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("tick");
       else window.renderSchematicCanvas();
     }
   }
@@ -41473,7 +41473,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const root = typeof getRootMainSchematic === "function" ? getRootMainSchematic() || currentSchematic : currentSchematic;
     const parts = root && Array.isArray(root.parts) ? root.parts : [];
     const node = (simState.projectTree?.nodes || []).find((n) => n && (n.target_key === view.targetKey || n.id === simState.projectTree?.active_node_id));
-    const isMcu = (p) => typeof window.isMcuBoardPart === "function" ? window.isMcuBoardPart(p) : /arduino|esp32|pico|stm32|attiny/i.test(String(p && p.type));
+    const isMcu = (p) => typeof isMcuBoardPart === "function" ? isMcuBoardPart(p) : /arduino|esp32|pico|stm32|attiny/i.test(String(p && p.type));
     const hit = node && parts.find((p) => p && p.type === node.board_id) || parts.find((p) => p && isMcu(p) && !/esp32/i.test(String(p.type))) || parts.find(isMcu);
     return hit ? hit.id : "mcu1";
   }
@@ -41934,7 +41934,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       try {
         const root = typeof getRootMainSchematic === "function" ? getRootMainSchematic() || currentSchematic : currentSchematic;
         const part = (root?.parts || []).find((p) => p && p.id === simideOledMcuPartId(view));
-        return part && typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(part).code || part.id : part ? part.id : "-U1";
+        return part && typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(part).code || part.id : part ? part.id : "-U1";
       } catch (e) {
         return "-U1";
       }
@@ -42785,7 +42785,7 @@ monitor_speed = 115200`;
       const bridge = node.companion_ino_content || (files.find((f) => f && f.active && f.role === "bridge") || {}).content || "";
       const label = (part) => {
         try {
-          return window.getIecDesignatorForPart(part).code;
+          return getIecDesignatorForPart(part).code;
         } catch (e) {
           return part.id;
         }
@@ -43251,7 +43251,7 @@ monitor_speed = 115200`;
       }
       const des = (p) => {
         try {
-          return window.getIecDesignatorForPart(p, root);
+          return getIecDesignatorForPart(p, root);
         } catch (e) {
           return { code: p.id };
         }
@@ -44893,7 +44893,7 @@ monitor_speed = 115200`;
         ids.forEach((id) => stopTwin(id, "canvas"));
       }
     }, 400);
-    const isMcu = (p) => !!p && (typeof window.isMcuBoardPart === "function" ? window.isMcuBoardPart(p) : /esp32|arduino|pico|stm32|attiny/i.test(String(p.type || "")));
+    const isMcu = (p) => !!p && (typeof isMcuBoardPart === "function" ? isMcuBoardPart(p) : /esp32|arduino|pico|stm32|attiny/i.test(String(p.type || "")));
     function liveConns(s) {
       return (s && s.connections || []).filter((c) => c && !(c[4] && c[4].cut));
     }
@@ -45109,7 +45109,7 @@ monitor_speed = 115200`;
       });
       touched.clear();
       lastStates = {};
-      if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("twin-stop");
+      if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("twin-stop");
     }
     window.simideTwinApplyPartAttrs = applyPartAttrs;
     window.simideTwinPartStates = () => lastStates;
@@ -45421,7 +45421,7 @@ monitor_speed = 115200`;
         if (done) return;
         done = true;
         try {
-          if (applyPartAttrs() && typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("twin");
+          if (applyPartAttrs() && typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("twin");
           render();
         } catch (err) {
           console.warn("[SimIDE live FX]", err);
@@ -45471,7 +45471,7 @@ monitor_speed = 115200`;
       if (p.attrs[k] === "1" === down) return;
       p.attrs[k] = down ? "1" : "0";
       pushInputs(true);
-      if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("panel-button");
+      if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("panel-button");
     }
     let heldBtn = null;
     document.addEventListener("pointerdown", (ev) => {
@@ -45491,7 +45491,7 @@ monitor_speed = 115200`;
         if (p) {
           p.attrs["btn_" + b.getAttribute("data-fx-btn")] = "0";
           pushInputs(true);
-          if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("panel-button");
+          if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("panel-button");
         }
       }
     }, true);
@@ -48393,7 +48393,7 @@ void loop() {
     function hwPartSource(partKey) {
       var nat = typeof WOKWI_DIRECT_NATURAL_SIZES !== "undefined" ? WOKWI_DIRECT_NATURAL_SIZES[partKey] : null;
       var pins = typeof WOKWI_NATIVE_PIN_INFO !== "undefined" ? WOKWI_NATIVE_PIN_INFO[partKey] : null;
-      var spec = (window.PART_CATALOG_SPECS || {})[partKey] || null;
+      var spec = (PART_CATALOG_SPECS || {})[partKey] || null;
       return {
         w: nat && nat.w || spec && spec.w || 170,
         h: nat && nat.h || spec && spec.h || 105,
@@ -48564,7 +48564,7 @@ void loop() {
       return lines.join("\n");
     }
     window.simideHardwareCatalogKeys = function() {
-      var specs = window.PART_CATALOG_SPECS || {};
+      var specs = PART_CATALOG_SPECS || {};
       var keys = Object.keys(specs);
       if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined") Object.keys(WOKWI_NATIVE_PIN_INFO).forEach(function(k) {
         if (keys.indexOf(k) < 0) keys.push(k);
@@ -48637,7 +48637,7 @@ void loop() {
     window.simideResolveHardwareDocKey = function(partType) {
       var raw = String(partType || "").trim().toLowerCase();
       if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[raw]) return raw;
-      if ((window.PART_CATALOG_SPECS || {})[raw] && window.simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
+      if ((PART_CATALOG_SPECS || {})[raw] && window.simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
       if (SIMIDE_HW_ALIAS_MAP[raw]) return SIMIDE_HW_ALIAS_MAP[raw];
       var asWokwi = raw.replace(/^simide-/, "wokwi-");
       if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[asWokwi]) return asWokwi;
@@ -50071,19 +50071,19 @@ to = "target:80"`;
       return nextTab;
     };
     window.handleAddSchematicPageFromSidebar = function() {
-      const pages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(currentSchematic) : [];
+      const pages = typeof getSchematicPages === "function" ? getSchematicPages(currentSchematic) : [];
       const nextNum = pages.length + 1;
       const inp = document.getElementById("inpSidebarNewSchemPageTitle");
       let titleVal = inp && inp.value.trim() ? inp.value.trim() : `Page ${nextNum} — Sub-Circuit`;
-      const created = window.createNewSchematicPage(titleVal, currentSchematic);
-      window.setActiveSchemPageId(created.id, currentSchematic, true);
+      const created = createNewSchematicPage(titleVal, currentSchematic);
+      setActiveSchemPageId(created.id, currentSchematic, true);
       if (typeof window.showToast === "function") {
         window.showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
       }
       return created;
     };
     window.handleRenameSchematicPageFromSidebar = function(pageId) {
-      const pg = typeof window.getSchemPageObjById === "function" ? window.getSchemPageObjById(pageId, currentSchematic) : null;
+      const pg = typeof getSchemPageObjById === "function" ? getSchemPageObjById(pageId, currentSchematic) : null;
       if (!pg) return;
       let nextTitle = pg.title;
       if (typeof window.prompt === "function") {
@@ -50093,16 +50093,16 @@ to = "target:80"`;
         } catch (e) {
         }
       }
-      window.renameSchematicPage(pageId, nextTitle, currentSchematic);
+      renameSchematicPage(pageId, nextTitle, currentSchematic);
     };
     window.renderProjectSchematicSubTab = function() {
       const badge = document.getElementById("badgeProjSubTabSchemCount");
-      const pages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
+      const pages = typeof getSchematicPages === "function" ? getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
       if (badge) badge.textContent = `${pages.length}P`;
       const pane = document.getElementById("projSubTabPane-schematic");
       if (!pane) return;
-      const actPageId = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(currentSchematic) : "page_1";
-      const isSchemNow = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+      const actPageId = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(currentSchematic) : "page_1";
+      const isSchemNow = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
       const parts = currentSchematic?.parts || [];
       const conns = currentSchematic?.connections || [];
       const nextNum = pages.length + 1;
@@ -50133,7 +50133,7 @@ to = "target:80"`;
           <div class="space-y-1.5">
             ${pages.map((pg) => {
         const isActPg = pg.id === actPageId;
-        const pgParts = parts.filter((p) => window.getPartSchemPageId(p, currentSchematic) === pg.id);
+        const pgParts = parts.filter((p) => getPartSchemPageId(p, currentSchematic) === pg.id);
         const crossConns = conns.filter((c) => {
           const [fRef, tRef] = c;
           const [fId] = String(fRef || "").split(":");
@@ -50141,12 +50141,12 @@ to = "target:80"`;
           const pA = parts.find((x) => x.id === fId);
           const pB = parts.find((x) => x.id === tId);
           if (!pA || !pB) return false;
-          const pgA = window.getPartSchemPageId(pA, currentSchematic);
-          const pgB = window.getPartSchemPageId(pB, currentSchematic);
+          const pgA = getPartSchemPageId(pA, currentSchematic);
+          const pgB = getPartSchemPageId(pB, currentSchematic);
           return pgA === pg.id && pgB !== pg.id || pgB === pg.id && pgA !== pg.id;
         });
         const desigList = pgParts.map((p) => {
-          const d = typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(p).code : p.id;
+          const d = typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(p).code : p.id;
           return `${d} (${p.id})`;
         });
         return `
@@ -50163,7 +50163,7 @@ to = "target:80"`;
                       <button type="button" data-page-action="desc" onclick="event.stopPropagation(); window.simideEditPageDescription(${jsArgA(pg.id)})" class="${navBtn}" title="Page description">≡</button>
                       <button type="button" onclick="event.stopPropagation(); window.handleRenameSchematicPageFromSidebar(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[9px] cursor-pointer" title="Rename Page">✏️</button>
                       ${pages.length > 1 ? (() => {
-          const wiringCnt = typeof window.getWiringDerivedPartsOnPage === "function" ? window.getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
+          const wiringCnt = typeof getWiringDerivedPartsOnPage === "function" ? getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
           const blocked = wiringCnt > 0;
           return `<button type="button"${blocked ? " disabled" : ""} onclick="event.stopPropagation(); window.deleteSchematicPage(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 ${blocked ? "text-slate-500 opacity-45 cursor-not-allowed" : "hover:bg-rose-900/60 text-rose-300 cursor-pointer"} text-[9px]" title="${blocked ? `Page cannot be deleted: contains ${wiringCnt} components from Wiring. Move or remove them first.` : "Delete Page (empty or Viewport only)"}">🗑️</button>`;
         })() : ""}
@@ -50206,8 +50206,8 @@ to = "target:80"`;
             <div class="font-bold text-cyan-300 uppercase tracking-wider text-[9px]">Quick Component Page Assignment</div>
             <div class="space-y-1 max-h-56 overflow-y-auto pr-0.5">
               ${parts.map((p) => {
-        const curPg = window.getPartSchemPageId(p, currentSchematic);
-        const d = typeof window.getIecDesignatorForPart === "function" ? window.getIecDesignatorForPart(p).code : p.id;
+        const curPg = getPartSchemPageId(p, currentSchematic);
+        const d = typeof getIecDesignatorForPart === "function" ? getIecDesignatorForPart(p).code : p.id;
         return `
                   <div class="flex items-center justify-between gap-1.5 bg-slate-900/90 border border-slate-800/80 rounded px-1.5 py-1">
                     <span class="truncate text-slate-200 font-semibold" title="${escA(p.label || p.id)}"><strong class="text-amber-300">${escH(d)}</strong> ${escH(p.id)}</span>
@@ -51925,14 +51925,14 @@ to = "target:80"`;
           _srvEditTimer = setTimeout(() => {
             if (typeof renderProjectTreeSidebar2 === "function") renderProjectTreeSidebar2();
             if (typeof syncPresetSelectDropdownFromTree2 === "function") syncPresetSelectDropdownFromTree2();
-            if (typeof window.renderClusterCards === "function") window.renderClusterCards();
+            if (typeof renderClusterCards === "function") renderClusterCards();
           }, 250);
         });
       }
       updateServerFloatingAndHeaderUi();
       if (typeof renderProjectTreeSidebar2 === "function") renderProjectTreeSidebar2();
       if (typeof syncPresetSelectDropdownFromTree2 === "function") syncPresetSelectDropdownFromTree2();
-      if (typeof window.renderClusterCards === "function") window.renderClusterCards();
+      if (typeof renderClusterCards === "function") renderClusterCards();
     };
     window.toggleServerEditorMaximize = function() {
       simState.maximizedServerEditor = !simState.maximizedServerEditor;
@@ -53455,11 +53455,11 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       return found || sources[0];
     }
     function computeSchematicBoundingBox(schem) {
-      const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
-      if (isSchem && typeof window.ensureSchematicModePositionsInitialized === "function") {
-        window.ensureSchematicModePositionsInitialized(schem);
+      const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
+      if (isSchem && typeof ensureSchematicModePositionsInitialized === "function") {
+        ensureSchematicModePositionsInitialized(schem);
       }
-      const parts = isSchem && typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || [];
+      const parts = isSchem && typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || [];
       if (parts.length === 0) {
         return { minX: CANVAS_PAD_X, minY: CANVAS_PAD_Y, maxX: CANVAS_PAD_X + 800, maxY: CANVAS_PAD_Y + 500, width: 800, height: 500 };
       }
@@ -53468,8 +53468,8 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       parts.forEach((p) => {
         const eff = getEffectivePartLayout(p);
-        const pLeft = typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(p) : p.left || 0;
-        const pTop = typeof window.getPartModeTop === "function" ? window.getPartModeTop(p) : p.top || 0;
+        const pLeft = typeof getPartModeLeft === "function" ? getPartModeLeft(p) : p.left || 0;
+        const pTop = typeof getPartModeTop === "function" ? getPartModeTop(p) : p.top || 0;
         const x1 = pLeft + CANVAS_PAD_X - padX;
         const y1 = pTop + CANVAS_PAD_Y - padY;
         const x2 = pLeft + CANVAS_PAD_X + (eff.w || 200) + padX;
@@ -53497,12 +53497,12 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       return vp && vp.pageId || (lay && lay.__plotPageId && (!vp || !vp.sourceKey || vp.sourceKey === "active:main") ? lay.__plotPageId : null) || null;
     }
     function layoutPageInfo(lay) {
-      if (!(typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode())) return null;
+      if (!(typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode())) return null;
       const root = getRootMainSchematic();
-      const pages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(root) : [];
+      const pages = typeof getSchematicPages === "function" ? getSchematicPages(root) : [];
       if (!pages.length) return null;
       const vpLocked = (lay && lay.viewports || []).find((v) => v && v.pageId && (!v.sourceKey || v.sourceKey === "active:main"));
-      const id = lay && lay.__plotPageId || vpLocked && vpLocked.pageId || window.getActiveSchemPageId(root);
+      const id = lay && lay.__plotPageId || vpLocked && vpLocked.pageId || getActiveSchemPageId(root);
       const pg = pages.find((x) => x.id === id) || pages[0];
       const info = typeof window.simideDisplayPageInfo === "function" ? window.simideDisplayPageInfo(root, pg, pages.length) : { num: pg.num, total: pages.length };
       return { id: pg.id, num: info.num, total: info.total, title: pg.title || "" };
@@ -53544,13 +53544,13 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
     }
     function buildViewportCapturedCanvasHtml(schem, innerW, innerH, plotStyle = "blueprint", showGrid = true, opts = {}) {
       const run = () => buildViewportCapturedCanvasHtmlForPage(schem, innerW, innerH, plotStyle, showGrid, opts);
-      const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+      const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
       return isSchem && opts && opts.pageId && typeof window.simideWithSchemPage === "function" ? window.simideWithSchemPage(schem, opts.pageId, run) : run();
     }
     function buildViewportCapturedCanvasHtmlForPage(schem, innerW, innerH, plotStyle = "blueprint", showGrid = true, opts = {}) {
       const view = String(opts.view || "paper");
       const WS = window.SIMIDE_WIRE_STYLE || {};
-      const fitFrameRect = opts.fitRect && opts.fitRect.w > 0 && opts.fitRect.h > 0 ? opts.fitRect : opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode() ? window.simidePageFrameRect(window.simidePageFrameOf(schem), CANVAS_PAD_X, CANVAS_PAD_Y) : null;
+      const fitFrameRect = opts.fitRect && opts.fitRect.w > 0 && opts.fitRect.h > 0 ? opts.fitRect : opts.fitFrame && typeof window.simidePageFrameOf === "function" && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode() ? window.simidePageFrameRect(window.simidePageFrameOf(schem), CANVAS_PAD_X, CANVAS_PAD_Y) : null;
       const bbox = fitFrameRect ? { minX: fitFrameRect.x, minY: fitFrameRect.y, maxX: fitFrameRect.x + fitFrameRect.w, maxY: fitFrameRect.y + fitFrameRect.h, width: fitFrameRect.w, height: fitFrameRect.h } : computeSchematicBoundingBox(schem);
       const fitScale = fitFrameRect ? Math.min(innerW / bbox.width, innerH / bbox.height) : Math.min(Math.max(0.12, (innerW - 24) / bbox.width), Math.max(0.12, (innerH - 24) / bbox.height), 1.3);
       const scaledW = bbox.width * fitScale;
@@ -53563,8 +53563,8 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       });
       const arrCfg = typeof getArrangeConfig === "function" ? getArrangeConfig() : { wireSpacing: 12, partClearance: 26, showJumpBridges: true, jumpRadius: 5.5 };
       const arrRes = typeof window.computeAllArrangedWirePolylines === "function" ? window.computeAllArrangedWirePolylines(schem, arrCfg) : { polylines: [], netKeyByIdx: [], usedH: [], usedV: [] };
-      const isSchemMode = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
-      const schemWireMode = typeof window.getSchemWireDisplayMode === "function" ? window.getSchemWireDisplayMode() : "both";
+      const isSchemMode = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
+      const schemWireMode = typeof getSchemWireDisplayMode === "function" ? getSchemWireDisplayMode() : "both";
       const plotColor = (c) => {
         if (plotStyle === "monochrome") return "#0f172a";
         if (plotStyle === "white" && c === WS.defaultColor) return "#0284c7";
@@ -53573,7 +53573,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       let wiresSvg = "";
       (schem?.connections || []).forEach((conn, idx) => {
         const isCutConn = !!(conn[4] && conn[4].cut);
-        const wireDisp = typeof window.getConnSchemDisplayMode === "function" ? window.getConnSchemDisplayMode(conn) : schemWireMode;
+        const wireDisp = typeof getConnSchemDisplayMode === "function" ? getConnSchemDisplayMode(conn) : schemWireMode;
         if (isSchemMode && wireDisp === "ports" && !isCutConn) return;
         const [fromRef, toRef, color, , metaObj] = conn;
         const meta = metaObj || {};
@@ -53583,9 +53583,9 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         const partB = partsMap[toId];
         if (!partA || !partB) return;
         if (opts.onlyPartIds && opts.onlyPartIds.length && (opts.onlyPartIds.indexOf(fromId) === -1 || opts.onlyPartIds.indexOf(toId) === -1)) return;
-        if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-          const actPg = window.getActiveSchemPageId(schem);
-          if (window.getPartSchemPageId(partA, schem) !== actPg || window.getPartSchemPageId(partB, schem) !== actPg) return;
+        if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+          const actPg = getActiveSchemPageId(schem);
+          if (getPartSchemPageId(partA, schem) !== actPg || getPartSchemPageId(partB, schem) !== actPg) return;
         }
         const pt1 = getPinCoordinates(partA, fromPin);
         const pt2 = getPinCoordinates(partB, toPin);
@@ -53629,7 +53629,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         if (!pts || pts.length < 2) return;
         const conn = (schem?.connections || [])[idx];
         if (!conn || conn[4] && conn[4].cut) return;
-        const wireDisp = typeof window.getConnSchemDisplayMode === "function" ? window.getConnSchemDisplayMode(conn) : schemWireMode;
+        const wireDisp = typeof getConnSchemDisplayMode === "function" ? getConnSchemDisplayMode(conn) : schemWireMode;
         if (isSchemMode && wireDisp === "ports") return;
         if (isSchemMode && typeof window.simideConductorStyle === "function" && !window.simideConductorStyle().dots) return;
         const net = (arrRes.netKeyByIdx || [])[idx];
@@ -53653,8 +53653,8 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       if (isSchemMode && !opts.noPageFrame && typeof window.simideRenderPageFrameSvg === "function") {
         wiresSvg = window.simideRenderPageFrameSvg(schem, plotStyle, { titleBlock: opts.frameTitleBlock !== false }) + wiresSvg;
       }
-      if (isSchemMode && typeof window.renderSchematicTargetPortFlagsSvg === "function") {
-        const flagsSvg = window.renderSchematicTargetPortFlagsSvg(schem, plotStyle);
+      if (isSchemMode && typeof renderSchematicTargetPortFlagsSvg === "function") {
+        const flagsSvg = renderSchematicTargetPortFlagsSvg(schem, plotStyle);
         wiresSvg += opts.textScale && typeof window.simideScaleSvgText === "function" ? window.simideScaleSvgText(flagsSvg, opts.textScale) : flagsSvg;
       }
       if (isSchemMode && typeof window.simideRenderIecAnnotationsSvg === "function") {
@@ -53665,10 +53665,10 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         wiresSvg = window.simideScopeSvgIds(wiresSvg, `${view}-wires`.replace(/[^A-Za-z0-9_-]/g, "_"));
       }
       const onlyIds = opts.onlyPartIds && opts.onlyPartIds.length ? new Set(opts.onlyPartIds) : null;
-      const visiblePartsCap = (isSchemMode && typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || []).filter((p) => !onlyIds || onlyIds.has(p.id));
-      const cutPins = !opts.wiresOnly && typeof window.simideComputeCutPinSet === "function" ? window.simideComputeCutPinSet(schem) : null;
+      const visiblePartsCap = (isSchemMode && typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || []).filter((p) => !onlyIds || onlyIds.has(p.id));
+      const cutPins = !opts.wiresOnly && typeof simideComputeCutPinSet === "function" ? simideComputeCutPinSet(schem) : null;
       const partsHtml = opts.wiresOnly ? "" : visiblePartsCap.map(
-        (part) => window.simideRenderPartElementHtml(part, { view, interactive: false, plotStyle, cutPins })
+        (part) => simideRenderPartElementHtml(part, { view, interactive: false, plotStyle, cutPins })
       ).join("");
       const bgClass = plotStyle === "blueprint" ? showGrid ? "canvas-grid" : "bg-[#0d131f]" : plotStyle === "white" ? "bg-[#f8fafc]" : "bg-white";
       const filterStyle = plotStyle === "monochrome" ? "filter: grayscale(100%) contrast(115%);" : "";
@@ -53818,7 +53818,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
           const innerW = Math.max(120, (vp.w || 600) - 4);
           const innerH = Math.max(90, (vp.h || 400) - headerH - 4);
           const cap = buildViewportCapturedCanvasHtml(schem, innerW, innerH, layout.plotStyle || "blueprint", vp.showGrid !== false, { view: `paper-${vp.id}`, pageId: viewportPageId(layout, vp), fitFrame: !!vp.fitFrame, frameTitleBlock: layout.showTitleBlock === false });
-          const vpPages = typeof window.getSchematicPages === "function" ? window.getSchematicPages(schem) : [];
+          const vpPages = typeof getSchematicPages === "function" ? getSchematicPages(schem) : [];
           const pageOptionsHtml = `<option value="">Page: active</option>` + vpPages.map((pg) => `<option value="${simideA6(pg.id)}" ${pg.id === vp.pageId ? "selected" : ""}>P.${simideH6(pg.num)} ${simideH6(String(pg.title || "").slice(0, 18))}</option>`).join("");
           const isSelected = simState.selectedViewportId === vp.id;
           const borderCls = isSelected ? "border-2 border-amber-400 shadow-lg shadow-amber-500/20" : isDark ? "border-2 border-cyan-500/60" : "border-2 border-slate-800";
@@ -53860,8 +53860,8 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         }).join("");
       }
       vpContainer.innerHTML = vpMarkup;
-      if (typeof window.simideClaimRenderedNodes === "function") window.simideClaimRenderedNodes(vpContainer.childNodes);
-      if (typeof window.simideApplyProIconsIfNeeded === "function") window.simideApplyProIconsIfNeeded(vpContainer, vpMarkup);
+      if (typeof simideClaimRenderedNodes === "function") simideClaimRenderedNodes(vpContainer.childNodes);
+      if (typeof simideApplyProIconsIfNeeded === "function") simideApplyProIconsIfNeeded(vpContainer, vpMarkup);
       if (tbEl) {
         if (layout.showTitleBlock === false) {
           tbEl.classList.add("hidden");
@@ -55551,7 +55551,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         });
       }
       function plotCaptureInto(schem, innerX, innerY, innerW, innerH, showGrid, vpBg, capOpts) {
-        const capSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+        const capSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
         const cap = buildViewportCapturedCanvasHtml(schem, innerW, innerH, lay.plotStyle || "blueprint", showGrid, capOpts);
         const fitScale = cap.fitScale;
         const bbox = cap.bbox;
@@ -55577,13 +55577,13 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
           pushOp("S Q");
         }
         const onlyPdf = capOpts && capOpts.onlyPartIds && capOpts.onlyPartIds.length ? new Set(capOpts.onlyPartIds) : null;
-        const visiblePartsPdf = (capSchem && typeof window.getVisiblePartsForSchematicMode === "function" ? window.getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || []).filter((p) => !onlyPdf || onlyPdf.has(p.id));
-        const cutPinsPdf = typeof window.simideComputeCutPinSet === "function" ? window.simideComputeCutPinSet(schem) : null;
+        const visiblePartsPdf = (capSchem && typeof getVisiblePartsForSchematicMode === "function" ? getVisiblePartsForSchematicMode(schem, "schematic") : schem?.parts || []).filter((p) => !onlyPdf || onlyPdf.has(p.id));
+        const cutPinsPdf = typeof simideComputeCutPinSet === "function" ? simideComputeCutPinSet(schem) : null;
         const pendingPinLayers = [];
         visiblePartsPdf.forEach((part) => {
-          const src = window.simideGetPartPdfSource(part, { plotStyle: lay.plotStyle || "blueprint", cutPins: cutPinsPdf });
-          const pLeft = (typeof window.getPartModeLeft === "function" ? window.getPartModeLeft(part) : part.left || 0) + CANVAS_PAD_X;
-          const pTop = (typeof window.getPartModeTop === "function" ? window.getPartModeTop(part) : part.top || 0) + CANVAS_PAD_Y;
+          const src = simideGetPartPdfSource(part, { plotStyle: lay.plotStyle || "blueprint", cutPins: cutPinsPdf });
+          const pLeft = (typeof getPartModeLeft === "function" ? getPartModeLeft(part) : part.left || 0) + CANVAS_PAD_X;
+          const pTop = (typeof getPartModeTop === "function" ? getPartModeTop(part) : part.top || 0) + CANVAS_PAD_Y;
           const sheetPartX = innerX + offsetX + pLeft * fitScale;
           const sheetPartY = innerY + offsetY + pTop * fitScale;
           const sheetPartW = (src.w || 180) * fitScale;
@@ -55624,7 +55624,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
       pushOp(`${baseBgRgb[0]} ${baseBgRgb[1]} ${baseBgRgb[2]} rg 0 0 ${ptW} ${ptH} re f Q`);
       const frameStroke = isDark && !isMono ? [0.22, 0.74, 0.97] : [0.06, 0.09, 0.16];
       if (!lay.__sheet) emitSheetBox(16, 16, dim.w - 32, dim.h - 32, null, frameStroke, 1.2, 0, [5, 3.5]);
-      const isSchemMode = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
+      const isSchemMode = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
       if (lay.__sheet) {
         const m = sheetMarginPx(dim);
         const sheetSchem = lay.__sheet.schematic || getRootMainSchematic();
@@ -55670,7 +55670,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         if (headerH > 0) {
           const hdrBg = isDark && !isMono ? [0.035, 0.055, 0.095] : [0.91, 0.94, 0.97];
           emitSheetBox(vx, vy, vw, headerH, hdrBg, vpBdr, 0.8, pdfLen(5));
-          const actPgObj = isSchemMode && typeof window.getActiveSchemPageObj === "function" ? window.getActiveSchemPageObj(schem) : null;
+          const actPgObj = isSchemMode && typeof getActiveSchemPageObj === "function" ? getActiveSchemPageObj(schem) : null;
           const modeTag = isSchemMode ? `[SCHEMATIC IEC 60617 — P.${actPgObj ? actPgObj.num : 1}: ${actPgObj ? actPgObj.title : "Page 1"}]` : "[PHYSICAL WIRING 1:1]";
           emitPdfText(`${vp.title || "Viewport"}  ${modeTag}`, pdfX(vx + 10), pdfY(vy + 19), pdfLen(10), isDark && !isMono ? [0.98, 0.82, 0.25] : [0.06, 0.09, 0.16], "/F2");
         }
@@ -55894,8 +55894,8 @@ ${xrefOffset}
       const prevViewMode = simState.canvasViewMode;
       simState.canvasViewMode = "schematic";
       try {
-        if (typeof window.ensureSchematicModePositionsInitialized === "function") window.ensureSchematicModePositionsInitialized(root);
-        return fn(root, typeof window.getSchematicPages === "function" ? window.getSchematicPages(root) : []);
+        if (typeof ensureSchematicModePositionsInitialized === "function") ensureSchematicModePositionsInitialized(root);
+        return fn(root, typeof getSchematicPages === "function" ? getSchematicPages(root) : []);
       } finally {
         simState.canvasViewMode = prevViewMode;
       }
@@ -55968,9 +55968,9 @@ ${xrefOffset}
     };
     window.simideCreateLayoutFromPage = function(pageId) {
       ensureCadLayoutsInitialized();
-      if (simState.canvasViewMode !== "schematic" && typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("schematic");
+      if (simState.canvasViewMode !== "schematic" && typeof setCanvasViewMode === "function") setCanvasViewMode("schematic");
       const made = withSchematicView((root, pages) => {
-        const pg = pages.find((p) => p.id === pageId) || pages.find((p) => p.id === window.getActiveSchemPageId(root)) || pages[0];
+        const pg = pages.find((p) => p.id === pageId) || pages.find((p) => p.id === getActiveSchemPageId(root)) || pages[0];
         if (!pg) return null;
         const base = pageSheetLayout(root, pg.id, "white");
         const dim = getPaperDimensionsPx(base);
@@ -56123,9 +56123,9 @@ ${xrefOffset}
       if (actNode && typeof window.saveAllNodeJsonFiles === "function") window.saveAllNodeJsonFiles(actNode.id, false);
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
       const compPop = document.getElementById("componentPopover");
-      if (compPop && !compPop.classList.contains("hidden") && simState.selectedPartId && typeof window.openComponentPopover === "function") {
+      if (compPop && !compPop.classList.contains("hidden") && simState.selectedPartId && typeof openComponentPopover === "function") {
         try {
-          window.openComponentPopover(simState.selectedPartId, null, true);
+          openComponentPopover(simState.selectedPartId, null, true);
         } catch (e) {
           compPop.classList.add("hidden");
         }
@@ -56150,7 +56150,7 @@ ${xrefOffset}
       }
       const badgeConnHl = document.getElementById("menuBadgeConnectionHighlight");
       if (badgeConnHl) {
-        const isConnHl = typeof window.simideIsConnectionHighlightEnabled === "function" ? window.simideIsConnectionHighlightEnabled() : true;
+        const isConnHl = typeof simideIsConnectionHighlightEnabled === "function" ? simideIsConnectionHighlightEnabled() : true;
         badgeConnHl.textContent = isConnHl ? "ON" : "OFF";
         badgeConnHl.className = isConnHl ? "text-[10px] px-1.5 py-0.5 rounded mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold" : "text-[10px] px-1.5 py-0.5 rounded mono bg-slate-800 text-slate-400";
       }
@@ -56342,7 +56342,7 @@ ${xrefOffset}
       const hasMcu1 = currentSchematic.parts.some((p) => p.id === "mcu1");
       const shortName = type.replace(/^(simide-|wokwi-|board-|part-)/i, "").replace(/[^a-z0-9]/gi, "_");
       const id = isMcuBoard && !hasMcu1 ? "mcu1" : `${shortName}_${currentSchematic.parts.length + 1}`;
-      const boardProp = isMcuBoard && typeof window.getBoardProportionalSpec === "function" ? window.getBoardProportionalSpec(type) : { w: 264, h: 146 };
+      const boardProp = isMcuBoard && typeof getBoardProportionalSpec === "function" ? getBoardProportionalSpec(type) : { w: 264, h: 146 };
       const partW = spec ? spec.w : isMcuBoard ? boardProp.w : 195;
       const partH = spec ? spec.h : isMcuBoard ? boardProp.h : 105;
       const defaultPins = spec ? JSON.parse(JSON.stringify(spec.pins)) : isMcuBoard ? buildFullMcuPins(type, partW, partH) : [
@@ -57267,8 +57267,8 @@ Enter Custom Part Name:`,
         updateUndoRedoMenuState();
         window.showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
       } else if (action === "toggle_connection_highlight") {
-        const nextState = typeof window.simideIsConnectionHighlightEnabled === "function" ? !window.simideIsConnectionHighlightEnabled() : false;
-        if (typeof window.simideSetConnectionHighlightEnabled === "function") window.simideSetConnectionHighlightEnabled(nextState);
+        const nextState = typeof simideIsConnectionHighlightEnabled === "function" ? !simideIsConnectionHighlightEnabled() : false;
+        if (typeof simideSetConnectionHighlightEnabled === "function") simideSetConnectionHighlightEnabled(nextState);
         updateUndoRedoMenuState();
         window.showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
       } else if (action === "fit") {
@@ -57278,8 +57278,8 @@ Enter Custom Part Name:`,
       } else if (action === "zoom_out") {
         document.getElementById("btnZoomOut")?.click();
       } else if (action === "toggle_canvas_view_mode") {
-        if (typeof window.toggleCanvasViewMode === "function") {
-          window.toggleCanvasViewMode();
+        if (typeof toggleCanvasViewMode === "function") {
+          toggleCanvasViewMode();
         }
         return;
       }
@@ -57430,9 +57430,9 @@ Enter Custom Part Name:`,
         } else if ((e.key === "d" || e.key === "D") && simState.selectedPartId) {
           e.preventDefault();
           window.duplicateSchematicPartById(simState.selectedPartId);
-        } else if (/^[0-9]$/.test(e.key) && simState.selectedWireIdx !== null && Array.isArray(window.WOKWI_WIRE_COLOR_PALETTE)) {
+        } else if (/^[0-9]$/.test(e.key) && simState.selectedWireIdx !== null && Array.isArray(WOKWI_WIRE_COLOR_PALETTE)) {
           e.preventDefault();
-          const sw = window.WOKWI_WIRE_COLOR_PALETTE.find((x) => x.key === e.key);
+          const sw = WOKWI_WIRE_COLOR_PALETTE.find((x) => x.key === e.key);
           if (sw && typeof window.setSelectedWireColor === "function") {
             window.setSelectedWireColor(sw.hex);
           }

@@ -1,5 +1,6 @@
 import "./04_json_sync_and_firmware_sim.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 04b: signal trace recorder, UART / RS485 bus timing, logic analyzer, serial plotter
 // ---------------------------------------------------------------------------------------------
 // Purpose: record every simulation step into a trace (MCU pins from SimIdePinManager, behavioural model fields,
@@ -135,7 +136,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         const files = Array.isArray(node.ino_files) ? node.ino_files : [];
         const mcu = node.ino_content || ((files.find(f => f && f.active && f.role !== "bridge") || {}).content) || "";
         const bridge = node.companion_ino_content || ((files.find(f => f && f.active && f.role === "bridge") || {}).content) || "";
-        const label = (part) => { try { return window.getIecDesignatorForPart(part).code; } catch (e) { return part.id; } };
+        const label = (part) => { try { return getIecDesignatorForPart(part).code; } catch (e) { return part.id; } };
         const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
         const parts = (root && root.parts) || [];
         const mcuPart = parts.find(p => p && (p.id === "mcu1" || /arduino|mega|uno|nano/i.test(String(p.type || ""))));

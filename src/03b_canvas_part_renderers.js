@@ -3,6 +3,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
 import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
 import { simideA } from "./03_canvas_svg_and_wiring.js";
 import { simideLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO, _liveWokwiSpecCache } from "./02c_wokwi_pin_catalog_and_layout.js";
 Object.assign(window, { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi, renderOfflineUltrasonicSvg, renderAjSr04mPureSvg, renderOfflineAjSr04mSvg, renderLm2596BuckPureSvg, renderLr7843MosfetPureSvg, renderDcCoolingFanPureSvg, renderLogicLevelShifterPureSvg, renderTtlToRs485PureSvg, resolveWokwiElementTag, getUnrotatedPartDimensions, renderWokwiElementScaled, renderWokwiElementPure1To1, syncLiveWokwiElementScales, encodeSevenSegValues, syncLiveWokwiElementProps, buildWokwiDirectInteractiveVisual });
 Object.defineProperties(window, {
   WOKWI_ELEMENT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_ELEMENT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_ELEMENT_NATURAL_SIZES", v) },
@@ -887,10 +888,10 @@ Object.defineProperties(window, {
           if (!tag) return;
           // SSOT Guard: Never overwrite canonical SimIDE Pure-SVG or WOKWI_NATIVE_PIN_INFO coordinates
           if (stage.getAttribute("data-pin-source") === "simide-svg") return;
-          if (window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO[tag]) return;
+          if (WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO[tag]) return;
           const el = stage.querySelector(tag);
           if (!el || (el.style && el.style.display === "none")) return;
-          if (el && Array.isArray(el.pinInfo) && el.pinInfo.length > 0 && window._liveWokwiSpecCache) {
+          if (el && Array.isArray(el.pinInfo) && el.pinInfo.length > 0 && _liveWokwiSpecCache) {
             let realW = 0, realH = 0;
             if (el.shadowRoot) {
               const svg = el.shadowRoot.querySelector("svg");
@@ -903,16 +904,16 @@ Object.defineProperties(window, {
                 else if (hAttr && !hAttr.endsWith("%")) realH = parseFloat(hAttr);
               }
             }
-            const fallbackSz = (window.WOKWI_DIRECT_NATURAL_SIZES && window.WOKWI_DIRECT_NATURAL_SIZES[tag]) || { w: stage.clientWidth || 120, h: stage.clientHeight || 90 };
-            const hasExactTable = Boolean(window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO[tag]);
+            const fallbackSz = (WOKWI_DIRECT_NATURAL_SIZES && WOKWI_DIRECT_NATURAL_SIZES[tag]) || { w: stage.clientWidth || 120, h: stage.clientHeight || 90 };
+            const hasExactTable = Boolean(WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO[tag]);
             const w = +(hasExactTable ? fallbackSz.w : (realW > 5 ? realW : fallbackSz.w)).toFixed(1);
             const h = +(hasExactTable ? fallbackSz.h : (realH > 5 ? realH : fallbackSz.h)).toFixed(1);
-            if (window.WOKWI_DIRECT_NATURAL_SIZES && realW > 5 && realH > 5) {
-              window.WOKWI_DIRECT_NATURAL_SIZES[tag] = { w, h };
+            if (WOKWI_DIRECT_NATURAL_SIZES && realW > 5 && realH > 5) {
+              WOKWI_DIRECT_NATURAL_SIZES[tag] = { w, h };
             }
-            const prev = window._liveWokwiSpecCache[tag];
+            const prev = _liveWokwiSpecCache[tag];
             if (!prev || Math.abs(prev.w - w) > 0.5 || Math.abs(prev.h - h) > 0.5 || (realW > 5 && prev._noShadowSvg)) {
-              window._liveWokwiSpecCache[tag] = {
+              _liveWokwiSpecCache[tag] = {
                 w,
                 h,
                 _noShadowSvg: !(realW > 5 && realH > 5),
@@ -939,7 +940,7 @@ Object.defineProperties(window, {
         }
       }
       if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
-      if (typeof window.syncLiveWokwiElementProps === "function") window.syncLiveWokwiElementProps();
+      if (typeof syncLiveWokwiElementProps === "function") syncLiveWokwiElementProps();
       const stages = document.querySelectorAll(".wokwi-fit-stage");
       stages.forEach(stage => {
         const tag = stage.getAttribute("data-wokwi-tag");

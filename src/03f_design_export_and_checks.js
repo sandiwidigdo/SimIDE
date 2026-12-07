@@ -1,8 +1,9 @@
 import "./03e_canvas_erc_crossprobe.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
+import { getIecDesignatorForPart, isMcuBoardPart, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
 // SimIDE Studio v3.0 — Module 03f: design export (BOM, netlist) + design Check run rules
 // ---------------------------------------------------------------------------------------------
 // Purpose: build a design netlist from the schematic page (static design topology: opened conductors and
@@ -35,7 +36,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
         return (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       }
       function designatorOf(p, page) {
-        try { return (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p, page || null) : null; } catch (e) { return null; }
+        try { return (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p, page || null) : null; } catch (e) { return null; }
       }
       // Connection points of a part: its own pin list plus the native board pin table (full header).
       function pinsOf(part) {
@@ -45,18 +46,18 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
         (Array.isArray(part.pins) ? part.pins : []).forEach(p => add(p && typeof p === "object" ? p.name : p));
         try {
           const tag = (typeof resolveWokwiElementTag === "function") ? resolveWokwiElementTag(part) : "";
-          const info = (window.WOKWI_NATIVE_PIN_INFO || {})[tag];
+          const info = (WOKWI_NATIVE_PIN_INFO || {})[tag];
           if (Array.isArray(info)) info.forEach(p => add(p && p.name));
         } catch (e) { /* no native table */ }
         return names;
       }
       function isMcu(part) {
-        if (typeof window.isMcuBoardPart === "function") { try { return !!window.isMcuBoardPart(part); } catch (e) { /* fall through */ } }
+        if (typeof isMcuBoardPart === "function") { try { return !!isMcuBoardPart(part); } catch (e) { /* fall through */ } }
         return /arduino|esp32|pico|nucleo|stm32|attiny/i.test(String(part && part.type || ""));
       }
       function baseOpts(schem) {
         const o = { pinsOf, designator: p => designatorOf(p, schem), isMcu };
-        const g = (typeof window.simideBuildDesignNetGraph === "function") ? window.simideBuildDesignNetGraph(schem) : null;
+        const g = (typeof simideBuildDesignNetGraph === "function") ? simideBuildDesignNetGraph(schem) : null;
         if (g && typeof g.getRoot === "function") o.getRoot = k => g.getRoot(String(k));
         if (g && g.aliasDeviceIds) o.aliasDeviceIds = g.aliasDeviceIds;
         o.boardSpec = p => (typeof window.simideResolveBoardPinSpec === "function") ? window.simideResolveBoardPinSpec(String(p.type || "")) : null;
@@ -207,15 +208,15 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
         if (!schem || !Array.isArray(schem.parts)) return [];
         const out = [];
         schem.parts.forEach(p => {
-          if (!p || !p.attrs || !p.attrs.deviceTag || typeof window.simideEnforceIecDeviceTag !== "function") return;
-          const r = window.simideEnforceIecDeviceTag(p, p.attrs.deviceTag, schem);
+          if (!p || !p.attrs || !p.attrs.deviceTag || typeof simideEnforceIecDeviceTag !== "function") return;
+          const r = simideEnforceIecDeviceTag(p, p.attrs.deviceTag, schem);
           if (!r.ok) out.push({ severity: "warning", code: "ERC-TAG-002", deviceTag: (designatorOf(p, schem) || {}).code || p.id,
             text: `Device tag ${p.attrs.deviceTag} of ${p.id} does not follow IEC 81346-2 for this device type (expected ${r.expected || "letter code + number"}).` });
         });
         const root = rootSchematic();
         const parents = [];
         if (root && schem === root) (root.parts || []).forEach(p => { if (p && p.sub_schematic) parents.push(p); });
-        else if (typeof window.simideSubAssemblyParentOfPage === "function") { const info = window.simideSubAssemblyParentOfPage(schem); if (info) parents.push(info.parent); }
+        else if (typeof simideSubAssemblyParentOfPage === "function") { const info = simideSubAssemblyParentOfPage(schem); if (info) parents.push(info.parent); }
         const pinNames = p => (Array.isArray(p && p.pins) ? p.pins : []).map(x => String((x && x.name) || x || "").trim()).filter(Boolean);
         parents.forEach(parent => {
           const sub = parent.sub_schematic;

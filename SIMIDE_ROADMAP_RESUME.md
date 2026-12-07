@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 7 Dec 2026
-* **Implementation Baseline:** Request 174 / Batch 159 (`?v=0.1.0-b7754075`)
-* **QA Gate v2 Status:** **205 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
+* **Implementation Baseline:** Request 175 / Batch 159 (`?v=0.1.0-87bf95b0`)
+* **QA Gate v2 Status:** **206 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 140)** — Request 175: FND-A2 M2 step A on `migrate/esbuild`: window coupling ratchet (QA S5.33) and 600 `window.X` reads of exported names turned into imports (2 792 → 2 192). Next: step B (the 3 window-replaced functions as explicit hooks), step C (promote the 493 `window.X = …` names to exports).
 * **7 Dec 2026 (Rev 139)** — Request 174: FND-A2 `IN PROGRESS` on branch `migrate/esbuild`: M0 (esbuild pinned) and M1 (all 35 files are ES modules, esbuild bundle, QA green) done; the user chose cutover only after M2 (no internal `window.X` coupling) and M3. Plan: `docs/ESBUILD_MIGRATION.md`.
 * **7 Dec 2026 (Rev 138)** — Request 173: release manifest no longer allowed to lag the context log (`STALE`, QA S5.13); QA S5.32 keeps this history in descending Rev order; Rev 114–116 moved back into place.
 * **7 Dec 2026 (Rev 137)** — Request 172: strict rule Drive folder = GitHub `main` (`tools/drive_mirror_check.py`, run by every sync); stale root `server_workspace/`, `logs_sim/`, `exports_pdf/`, `part_library.json`, `__pycache__` cleaned; `cacert.pem` and the social-preview image added to git.

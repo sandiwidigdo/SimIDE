@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="simide-source-sha256" content="36f55a6dfebdf68c22de75244c827c2cb0fa19cbab017c8eabc2dd8d0b7e7b14">
+<meta name="simide-source-sha256" content="0de6e399ff895607f90b9384b4d6a226e282fc345d344cb53e611365e674c5cc">
 <title>SimIDE Roadmap</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dee5;--acc:#1d4ed8;--th:#eef2f8;--code:#eef1f5}
 @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a1f29;--tx:#e5e7eb;--mut:#9aa3b2;--bd:#2f3745;--acc:#7aa2ff;--th:#222a36;--code:#252c38}}
@@ -40,8 +40,8 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <h2 id="1-active-baseline">1. Active Baseline</h2>
 <ul>
 <li><strong>Last Updated:</strong> 7 Dec 2026</li>
-<li><strong>Implementation Baseline:</strong> Request 174 / Batch 159 (<code>?v=0.1.0-b7754075</code>)</li>
-<li><strong>QA Gate v2 Status:</strong> <strong>205 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
+<li><strong>Implementation Baseline:</strong> Request 175 / Batch 159 (<code>?v=0.1.0-87bf95b0</code>)</li>
+<li><strong>QA Gate v2 Status:</strong> <strong>206 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
 </ul>
 <h2 id="1a-phase-map-proposed-order-awaiting-user-approv">1A. Phase Map (Proposed Order — Awaiting User Approval)</h2>
 <p>This order is a <strong>proposal</strong> to keep the work directed; no phase has been approved for execution except items whose status is not <span class="st wait">PENDING APPROVAL</span>.</p>
@@ -100,6 +100,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 </ul>
 <h2 id="5-roadmap-update-history">5. Roadmap Update History</h2>
 <ul>
+<li><strong>7 Dec 2026 (Rev 140)</strong> — Request 175: FND-A2 M2 step A on <code>migrate/esbuild</code>: window coupling ratchet (QA S5.33) and 600 <code>window.X</code> reads of exported names turned into imports (2 792 → 2 192). Next: step B (the 3 window-replaced functions as explicit hooks), step C (promote the 493 <code>window.X = …</code> names to exports).</li>
 <li><strong>7 Dec 2026 (Rev 139)</strong> — Request 174: FND-A2 <code>IN PROGRESS</code> on branch <code>migrate/esbuild</code>: M0 (esbuild pinned) and M1 (all 35 files are ES modules, esbuild bundle, QA green) done; the user chose cutover only after M2 (no internal <code>window.X</code> coupling) and M3. Plan: <code>docs/ESBUILD_MIGRATION.md</code>.</li>
 <li><strong>7 Dec 2026 (Rev 138)</strong> — Request 173: release manifest no longer allowed to lag the context log (<code>STALE</code>, QA S5.13); QA S5.32 keeps this history in descending Rev order; Rev 114–116 moved back into place.</li>
 <li><strong>7 Dec 2026 (Rev 137)</strong> — Request 172: strict rule Drive folder = GitHub <code>main</code> (<code>tools/drive_mirror_check.py</code>, run by every sync); stale root <code>server_workspace/</code>, <code>logs_sim/</code>, <code>exports_pdf/</code>, <code>part_library.json</code>, <code>__pycache__</code> cleaned; <code>cacert.pem</code> and the social-preview image added to git.</li>

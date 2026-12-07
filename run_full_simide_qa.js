@@ -1379,6 +1379,14 @@ function staticSuites() {
       return done && +done[1] !== last ? `checkpoint 'In progress' says P${done[1]} DONE, context log reaches Request ${last}` : true;
     },
   );
+  check(
+    "S5.33",
+    "window coupling ratchet (FND-A2 M2): reads of project names through window.X per src module never rise above tools/window_coupling_baseline.json — use an import (tools/window_coupling.js)",
+    () => {
+      const r = run(process.execPath, ["tools/window_coupling.js"]);
+      return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");
@@ -1479,8 +1487,9 @@ function unitSuites() {
     const sandbox = { location: { href: "http://127.0.0.1:5055/", port: "5055" }, URL, Headers, Map, Set, console };
     sandbox.window = sandbox;
     sandbox.addEventListener = () => {};
+    sandbox.simState = undefined; // FND-A2: src/00 imports simState from src/02, not loaded here
     vm.createContext(sandbox);
-    vm.runInContext(read("src/00_simide_core_utils.js"), sandbox);
+    vm.runInContext(require("./tests_js/esm_source.js").esmScript(read("src/00_simide_core_utils.js")), sandbox);
     const w = sandbox;
     const errs = [];
     if (w.simideEscapeHtml(`<a href="x">'&`) !== "&lt;a href=&quot;x&quot;&gt;&#39;&amp;") errs.push("escapeHtml");

@@ -1,3 +1,4 @@
+import { simState } from "./02_boards_and_subassembly_presets.js";
 // FND-A2: writing a const name on window turns its accessor into a plain property, as in a classic script.
 Object.assign(globalThis, {
   simideWindowValue(n, v) {
@@ -133,8 +134,8 @@ Object.assign(globalThis, {
 
   function bridgePort() {
     try {
-      if (window.simState && window.simState.bridgeUrl) {
-        var u = new URL(window.simState.bridgeUrl, location.href);
+      if (simState && simState.bridgeUrl) {
+        var u = new URL(simState.bridgeUrl, location.href);
         if (u.port) return u.port;
       }
     } catch (e) { /* ignore */ }

@@ -1,6 +1,7 @@
 import "./03h_schematic_tree.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
+import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_and_part_specs.js";
 // SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 // ---------------------------------------------------------------------------------------------
 // Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
@@ -57,8 +58,8 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
       function previewValues(project) {
         try {
           const rootS = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
-          const pages = window.getSchematicPages(rootS);
-          const pg = pages.find(p => p.id === window.getActiveSchemPageId(rootS)) || pages[0];
+          const pages = getSchematicPages(rootS);
+          const pg = pages.find(p => p.id === getActiveSchemPageId(rootS)) || pages[0];
           const info = window.simideDisplayPageInfo ? window.simideDisplayPageInfo(rootS, pg, pages.length) : { num: pg.num, total: pages.length };
           const cells = window.simideTitleBlockCells({
             project, drawing: pg ? pg.title : "", description: pg ? pg.desc : "", node: window.simideTitleBlockNodeName(rootS),

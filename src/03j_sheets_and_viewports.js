@@ -1,7 +1,10 @@
 import "./03i_title_block_editor.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
+import { getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
 // SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
@@ -47,13 +50,13 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         return (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       };
       const isPagesView = () => simState.canvasViewMode === "schematic";
-      const activePageId = s => (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(s) : null;
+      const activePageId = s => (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
       const pageObj = (s, id) => (s.schemPages || []).find(p => p && p.id === id) || null;
       const btnCss = "padding:3px 8px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:11px monospace;cursor:pointer";
       const onCss = "padding:3px 8px;border-radius:5px;border:1px solid #f59e0b;background:#78350f;color:#fde68a;font:11px monospace;cursor:pointer";
       const inpCss = "width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;border-radius:4px;color:#e2e8f0;font:11px monospace;padding:2px 4px;user-select:text;-webkit-user-select:text";
       const afterEdit = () => {
-        if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+        if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("sheet");
         if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
         if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
@@ -147,8 +150,8 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         try { return fn(); } finally { simState.canvasViewMode = prev; }
       }
       function partPlaneBox(p) {
-        const l = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(p) : (p.left || 0);
-        const t = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(p) : (p.top || 0);
+        const l = (typeof getPartModeLeft === "function") ? getPartModeLeft(p) : (p.left || 0);
+        const t = (typeof getPartModeTop === "function") ? getPartModeTop(p) : (p.top || 0);
         const eff = (typeof getEffectivePartLayout === "function") ? getEffectivePartLayout(p) : { w: p.w || 180, h: p.h || 110 };
         return { x: l + CANVAS_PAD_X, y: t + CANVAS_PAD_Y, w: eff.w || p.w || 180, h: eff.h || p.h || 110 };
       }
@@ -413,8 +416,8 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         const fr = window.simidePageFrameRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y);
         const z = frm.zone, inner = { x: fr.x + z, y: fr.y + z, w: fr.w - 2 * z, h: fr.h - 2 * z };
         let tb = null; try { tb = window.simideTitleBlockRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y, window.simideGetTitleBlockTemplate ? window.simideGetTitleBlockTemplate() : undefined); } catch (e) { tb = null; }
-        const boxes = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(p => Object.assign({ id: p.id }, partPlaneBox(p))));
+        const boxes = withViewMode("schematic", () => ((typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => getPartSchemPageId(p, s) === pid).map(p => Object.assign({ id: p.id }, partPlaneBox(p))));
         const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
         const outside = boxes.filter(b => b.x < inner.x || b.y < inner.y || b.x + b.w > inner.x + inner.w || b.y + b.h > inner.y + inner.h || (tb && hit(b, tb))).map(b => b.id);
         const overlaps = [];
@@ -426,8 +429,8 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
       window.simideFitFrameToContent = function (pageId, opts) {
         const s = rootSchem(); const pid = pageId || activePageId(s); const pg = pageObj(s, pid);
         if (!pg) return null;
-        const parts = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(partPlaneBox));
+        const parts = withViewMode("schematic", () => ((typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => getPartSchemPageId(p, s) === pid).map(partPlaneBox));
         if (!parts.length) { toast("No devices on this page to fit.", "warning"); return null; }
         // Request 70: interruption-point labels and contact mirrors belong to the drawing too
         try {
@@ -575,8 +578,8 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         const vp = window.simideNormalizeViewport(raw);
         const c = window.simideViewportContentFor(vp);
         if (vp.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(vp.source.id);
-        if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
-        if (vp.mode === "schematic" && vp.content.pageId && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
+        if (typeof setCanvasViewMode === "function") setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
+        if (vp.mode === "schematic" && vp.content.pageId && typeof setActiveSchemPageId === "function") setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
         setTimeout(() => {
           if (c.rect) window.simideZoomToPlaneRect(c.rect);
           else if (typeof window.centerViewportOnSchematic === "function") window.centerViewportOnSchematic(true);
@@ -586,7 +589,7 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
 
       // ---- add viewport: drag a rectangle on the page, then the properties dialog
       window.simideAddViewport = function () {
-        if (!isPagesView() && typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("schematic");
+        if (!isPagesView() && typeof setCanvasViewMode === "function") setCanvasViewMode("schematic");
         const vpEl = document.getElementById("schematicViewport");
         if (!vpEl) return false;
         document.getElementById("simideVpDrawOverlay")?.remove();
@@ -634,7 +637,7 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         const subs = (s.parts || []).filter(p => p && p.sub_schematic);
         const srcSchem = sourceSchem(vp) || s;
         const parts = (srcSchem.parts || []).filter(p => p && p.id);
-        const tag = p => { try { return window.getIecDesignatorForPart(p, srcSchem).code; } catch (e) { return p.id; } };
+        const tag = p => { try { return getIecDesignatorForPart(p, srcSchem).code; } catch (e) { return p.id; } };
         const views = (Array.isArray(s.namedViews) ? s.namedViews : []).map((v, i) => window.simideNormalizeNamedView(v, i));
         const sel = new Set(vp.content.kind === "parts" ? vp.content.partIds : []);
         const radio = (v, l) => `<label style="display:flex;gap:6px;align-items:center;color:#cbd5e1"><input type="radio" name="vpkind" value="${v}"${vp.content.kind === v ? " checked" : ""}> ${l}</label>`;
@@ -857,7 +860,7 @@ import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
         const nv = (s.namedViews || []).find(v => v.id === id);
         if (!nv) return false;
         if (nv.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(nv.source.id);
-        if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
+        if (typeof setCanvasViewMode === "function") setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
         setTimeout(() => window.simideZoomToPlaneRect(nv.rect, 0.98), 60);
         return true;
       };
