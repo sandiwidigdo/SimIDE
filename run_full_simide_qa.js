@@ -1350,6 +1350,20 @@ function staticSuites() {
       return leaks.length ? "MIT modules import outside src/modules: " + leaks.join(", ") : true;
     },
   );
+  check(
+    "S5.32",
+    "doc order (P173): roadmap history Rev numbers strictly descend, and an empty checkpoint 'In progress' names the latest request",
+    () => {
+      const revs = [...read("SIMIDE_ROADMAP_RESUME.md").matchAll(/^\* \*\*[^*]*\(Rev (\d+)\)\*\*/gm)].map((m) => +m[1]);
+      const bad = revs.filter((r, i) => i > 0 && r >= revs[i - 1]);
+      if (bad.length) return "roadmap history out of order at Rev " + bad.join(", ");
+      const ip = /## In progress\n+([^\n]*)/.exec(read("SIMIDE_WORK_CHECKPOINT.md"));
+      const nums = [...read("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md").matchAll(/^### Request (\d+)/gm)].map((m) => +m[1]);
+      const last = Math.max(...nums);
+      const done = ip && /^\(none — P(\d+) DONE/.exec(ip[1]);
+      return done && +done[1] !== last ? `checkpoint 'In progress' says P${done[1]} DONE, context log reaches Request ${last}` : true;
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");

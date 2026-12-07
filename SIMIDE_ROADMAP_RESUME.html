@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="simide-source-sha256" content="d95e5e6f1fb5a70907a3604159e1cadf76979b7e20a0a44c3da9c839b80faf81">
+<meta name="simide-source-sha256" content="25d96c25f2d2cd21082599eca66fa3e4fb0f39bfebcc424dc6a88510294c4c5a">
 <title>SimIDE Roadmap</title><style>
 :root{--bg:#f7f8fa;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dee5;--acc:#1d4ed8;--th:#eef2f8;--code:#eef1f5}
 @media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a1f29;--tx:#e5e7eb;--mut:#9aa3b2;--bd:#2f3745;--acc:#7aa2ff;--th:#222a36;--code:#252c38}}
@@ -40,8 +40,8 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <h2 id="1-active-baseline">1. Active Baseline</h2>
 <ul>
 <li><strong>Last Updated:</strong> 7 Dec 2026</li>
-<li><strong>Implementation Baseline:</strong> Request 172 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
-<li><strong>QA Gate v2 Status:</strong> <strong>203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
+<li><strong>Implementation Baseline:</strong> Request 173 / Batch 159 (<code>?v=0.1.0-97052df6</code>)</li>
+<li><strong>QA Gate v2 Status:</strong> <strong>204 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN</strong> (<code>node run_full_simide_qa.js --write-banners</code> exit 0, verified 7 Dec 2026)</li>
 </ul>
 <h2 id="1a-phase-map-proposed-order-awaiting-user-approv">1A. Phase Map (Proposed Order — Awaiting User Approval)</h2>
 <p>This order is a <strong>proposal</strong> to keep the work directed; no phase has been approved for execution except items whose status is not <span class="st wait">PENDING APPROVAL</span>.</p>
@@ -100,6 +100,7 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 </ul>
 <h2 id="5-roadmap-update-history">5. Roadmap Update History</h2>
 <ul>
+<li><strong>7 Dec 2026 (Rev 138)</strong> — Request 173: release manifest no longer allowed to lag the context log (<code>STALE</code>, QA S5.13); QA S5.32 keeps this history in descending Rev order; Rev 114–116 moved back into place.</li>
 <li><strong>7 Dec 2026 (Rev 137)</strong> — Request 172: strict rule Drive folder = GitHub <code>main</code> (<code>tools/drive_mirror_check.py</code>, run by every sync); stale root <code>server_workspace/</code>, <code>logs_sim/</code>, <code>exports_pdf/</code>, <code>part_library.json</code>, <code>__pycache__</code> cleaned; <code>cacert.pem</code> and the social-preview image added to git.</li>
 <li><strong>7 Dec 2026 (Rev 136)</strong> — Request 171: root <code>Dashboard_V13_36.py</code> / <code>dashboard_config.json</code> (restored by Google Drive on 5 Dec) trashed again; <code>drive_dup_check.py</code> now also fails when deleted root files return.</li>
 <li><strong>7 Dec 2026 (Rev 135)</strong> — Request 170: Drive duplicates cleaned (29 copies + 2 stale root files to Trash, 1 unique firmware archived); rule + <code>tools/drive_dup_check.py</code> run by every Drive sync.</li>
@@ -110,9 +111,6 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <li><strong>5 Dec 2026 (Rev 130)</strong> — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.</li>
 <li><strong>5 Dec 2026 (Rev 129)</strong> — Request 164: FND-12 <span class="st ok">DONE</span> (semver <code>VERSION</code>, <code>CHANGELOG.md</code>, release tags, <code>?v=</code> from the content hash). FND-11 license: options given to the user, decision pending.</li>
 <li><strong>5 Dec 2026 (Rev 128)</strong> — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 <span class="st ok">DONE</span>; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).</li>
-<li><strong>5 Dec 2026 (Rev 114)</strong> — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → <span class="st part">PARTIAL</span>.</li>
-<li><strong>5 Dec 2026 (Rev 115)</strong> — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays <span class="st part">PARTIAL</span> (remainder: old <code>src/</code> files); the personal skill is synced automatically too.</li>
-<li><strong>5 Dec 2026 (Rev 116)</strong> — Request 152: clean code audit → 6 gaps recorded (CLEAN-6b remainder detailed, CLEAN-7/8/9/10 new <span class="st wait">PENDING APPROVAL</span>, CLEAN-5b stays <span class="st wait">PENDING APPROVAL</span>); shared skill <code>clean-code</code> created.</li>
 <li><strong>5 Dec 2026 (Rev 127)</strong> — Request 162: DOC-EN <span class="st ok">DONE</span> — the whole repository documentation is now English (developer register); new entries are written in English.</li>
 <li><strong>5 Dec 2026 (Rev 126)</strong> — Request 161: FOUNDATION Phase 1 <span class="st ok">DONE</span> (FND-1, FND-2, FND-4, FND-5; PR #1, CI green, <code>main</code> protected; secret scan S5.27 = initial part of FND-10). Next DOC-EN.</li>
 <li><strong>5 Dec 2026 (Rev 125)</strong> — Request 161: DOC-EN <code>APPROVED</code> (the whole repo to English, after Phase 1); FOUNDATION Phase 1 started (FND-5, FND-2, FND-4, FND-1).</li>
@@ -124,6 +122,9 @@ blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--bd);color:v
 <li><strong>5 Dec 2026 (Rev 119)</strong> — Request 155: CLEAN-8 pure core <span class="st ok">DONE</span> (0 type errors, zero tolerance) → CLEAN-8 <span class="st part">PARTIAL</span>; CLEAN-8b new <span class="st wait">PENDING APPROVAL</span>.</li>
 <li><strong>5 Dec 2026 (Rev 118)</strong> — Request 154: CLEAN-10 <span class="st ok">DONE</span>, CLEAN-9 <span class="st ok">DONE</span> (coverage gate S5.25), CLEAN-9b new <span class="st wait">PENDING APPROVAL</span>; SKILL-SYNC: first run completed, the user uploads on their own.</li>
 <li><strong>5 Dec 2026 (Rev 117)</strong> — Request 153: SKILL-SYNC (options A + C chosen by the user) → <span class="st part">PARTIAL</span>.</li>
+<li><strong>5 Dec 2026 (Rev 116)</strong> — Request 152: clean code audit → 6 gaps recorded (CLEAN-6b remainder detailed, CLEAN-7/8/9/10 new <span class="st wait">PENDING APPROVAL</span>, CLEAN-5b stays <span class="st wait">PENDING APPROVAL</span>); shared skill <code>clean-code</code> created.</li>
+<li><strong>5 Dec 2026 (Rev 115)</strong> — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays <span class="st part">PARTIAL</span> (remainder: old <code>src/</code> files); the personal skill is synced automatically too.</li>
+<li><strong>5 Dec 2026 (Rev 114)</strong> — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → <span class="st part">PARTIAL</span>.</li>
 <li><strong>5 Dec 2026 (Rev 113)</strong> — Request 149: CLEAN-6 <span class="st ok">DONE</span> (readability-based clean code rules, mechanical splitting of CLEAN-3/3b reverted); CLEAN-6b <code>TODO</code> gradual.</li>
 <li><strong>5 Dec 2026 (Rev 112)</strong> — Request 148: CLEAN-5 stage 1 <span class="st ok">DONE</span> (text pin ratchet, 139→121); CLEAN-5b <span class="st wait">PENDING APPROVAL</span>.</li>
 <li><strong>5 Dec 2026 (Rev 111)</strong> — Request 148: CLEAN-3b and CLEAN-4b <span class="st ok">DONE</span>; no new product issues and no need for additional CLEAN tasks → CLEAN-5 started (<code>IN PROGRESS</code>).</li>

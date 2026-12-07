@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 7 Dec 2026
-* **Implementation Baseline:** Request 172 / Batch 159 (`?v=0.1.0-97052df6`)
-* **QA Gate v2 Status:** **203 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
+* **Implementation Baseline:** Request 173 / Batch 159 (`?v=0.1.0-97052df6`)
+* **QA Gate v2 Status:** **204 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 138)** — Request 173: release manifest no longer allowed to lag the context log (`STALE`, QA S5.13); QA S5.32 keeps this history in descending Rev order; Rev 114–116 moved back into place.
 * **7 Dec 2026 (Rev 137)** — Request 172: strict rule Drive folder = GitHub `main` (`tools/drive_mirror_check.py`, run by every sync); stale root `server_workspace/`, `logs_sim/`, `exports_pdf/`, `part_library.json`, `__pycache__` cleaned; `cacert.pem` and the social-preview image added to git.
 * **7 Dec 2026 (Rev 136)** — Request 171: root `Dashboard_V13_36.py` / `dashboard_config.json` (restored by Google Drive on 5 Dec) trashed again; `drive_dup_check.py` now also fails when deleted root files return.
 * **7 Dec 2026 (Rev 135)** — Request 170: Drive duplicates cleaned (29 copies + 2 stale root files to Trash, 1 unique firmware archived); rule + `tools/drive_dup_check.py` run by every Drive sync.
@@ -254,9 +255,6 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 * **5 Dec 2026 (Rev 130)** — Request 165: rule "Drive sync PENDING" — sessions without the local Drive folder record the commit range in the checkpoint; the next Mac session syncs it (QA S5.30). Automatic Mac-side sync (launchd) stays an option, not chosen.
 * **5 Dec 2026 (Rev 129)** — Request 164: FND-12 `DONE` (semver `VERSION`, `CHANGELOG.md`, release tags, `?v=` from the content hash). FND-11 license: options given to the user, decision pending.
 * **5 Dec 2026 (Rev 128)** — Request 163: priority proposal → user chose option A (foundation first). FND-3, FND-8 and FND-17 `DONE`; §3 stale GitHub-setup line closed; bundle budget set to 4,000,000 bytes (the planned 3.7 MB was already exceeded).
-* **5 Dec 2026 (Rev 114)** — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → `PARTIAL`.
-* **5 Dec 2026 (Rev 115)** — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays `PARTIAL` (remainder: old `src/` files); the personal skill is synced automatically too.
-* **5 Dec 2026 (Rev 116)** — Request 152: clean code audit → 6 gaps recorded (CLEAN-6b remainder detailed, CLEAN-7/8/9/10 new `PENDING APPROVAL`, CLEAN-5b stays `PENDING APPROVAL`); shared skill `clean-code` created.
 * **5 Dec 2026 (Rev 127)** — Request 162: DOC-EN `DONE` — the whole repository documentation is now English (developer register); new entries are written in English.
 * **5 Dec 2026 (Rev 126)** — Request 161: FOUNDATION Phase 1 `DONE` (FND-1, FND-2, FND-4, FND-5; PR #1, CI green, `main` protected; secret scan S5.27 = initial part of FND-10). Next DOC-EN.
 * **5 Dec 2026 (Rev 125)** — Request 161: DOC-EN `APPROVED` (the whole repo to English, after Phase 1); FOUNDATION Phase 1 started (FND-5, FND-2, FND-4, FND-1).
@@ -268,6 +266,9 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 * **5 Dec 2026 (Rev 119)** — Request 155: CLEAN-8 pure core `DONE` (0 type errors, zero tolerance) → CLEAN-8 `PARTIAL`; CLEAN-8b new `PENDING APPROVAL`.
 * **5 Dec 2026 (Rev 118)** — Request 154: CLEAN-10 `DONE`, CLEAN-9 `DONE` (coverage gate S5.25), CLEAN-9b new `PENDING APPROVAL`; SKILL-SYNC: first run completed, the user uploads on their own.
 * **5 Dec 2026 (Rev 117)** — Request 153: SKILL-SYNC (options A + C chosen by the user) → `PARTIAL`.
+* **5 Dec 2026 (Rev 116)** — Request 152: clean code audit → 6 gaps recorded (CLEAN-6b remainder detailed, CLEAN-7/8/9/10 new `PENDING APPROVAL`, CLEAN-5b stays `PENDING APPROVAL`); shared skill `clean-code` created.
+* **5 Dec 2026 (Rev 115)** — Request 151: CLEAN-6b stage 2 (the remaining 5 pure core modules) — stays `PARTIAL` (remainder: old `src/` files); the personal skill is synced automatically too.
+* **5 Dec 2026 (Rev 114)** — Request 150: CLEAN-6b stage 1 (3 pure core modules free of complexity findings) → `PARTIAL`.
 * **5 Dec 2026 (Rev 113)** — Request 149: CLEAN-6 `DONE` (readability-based clean code rules, mechanical splitting of CLEAN-3/3b reverted); CLEAN-6b `TODO` gradual.
 * **5 Dec 2026 (Rev 112)** — Request 148: CLEAN-5 stage 1 `DONE` (text pin ratchet, 139→121); CLEAN-5b `PENDING APPROVAL`.
 * **5 Dec 2026 (Rev 111)** — Request 148: CLEAN-3b and CLEAN-4b `DONE`; no new product issues and no need for additional CLEAN tasks → CLEAN-5 started (`IN PROGRESS`).
