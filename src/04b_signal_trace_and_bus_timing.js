@@ -1,6 +1,6 @@
 import "./04_json_sync_and_firmware_sim.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { SIMIDE_ERC_RULES, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
 import { simideEscapeHtml } from "./00_simide_core_utils.js";
 import { pinManager, simideModelFirmware } from "./04_json_sync_and_firmware_sim.js";
@@ -198,8 +198,7 @@ function simideBind__(name, value) {
         try { return busState().messages; } catch (e) { return []; }
       }
       simideBusTimingRule.ruleId = "simide-bus-timing";
-      window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-      if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideBusTimingRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideBusTimingRule);
+      if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideBusTimingRule.ruleId)) SIMIDE_ERC_RULES.push(simideBusTimingRule);
 
       // ---- Analyzer views (SVG, theme-neutral colours)
       const COLORS = ["#22d3ee", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c", "#60a5fa", "#4ade80"];

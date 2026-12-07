@@ -1443,6 +1443,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Findings:** the 489 reads left by step A belonged to 3 functions replaced through `window`; 367 names were published only by `window.X = …` inside IIFEs. Two of them are also written outside `src/` (the bridge injects `window.SIMIDE_BRIDGE_TOKEN`): promoting those broke the token on every bridge request (QA report POST got 401), so names written by the HTML shell, bridge, desktop app or QA suites stay window-only.
 **Solution:** step B — `showToast` / `appendSerialLog` / `renderSchematicCanvas` are dispatchers with `simideSwap__X(fn)` (current implementation stored on the hoisted function, no TDZ); step C — `tools/refactor/promote_window_names.js` gives 365 names an `export let` + `simideBind__` in their module, then `window_reads_to_imports.js` turned 1 536 reads into imports. Window coupling 1 703 → 167. Text pins in QA S2.19/S3.2/S5.19 and test sandboxes follow. Full QA green.
 
+### Request 177 — FND-A2 M2 finished (7 Dec 2026)
+**User:** "Continue the rest of M2".
+**Findings:** of the last 168 window reads, 97 were two late-bound hooks wrapped by modules that load earlier (`pushSchematicHistory`, `triggerCanvasPanelButton`, installed with retries), 29 were two registries filled by several modules (`SIMIDE_ERC_RULES`, `SIMIDE_PART_RENDERERS`); the rest are names written outside the module graph (bridge token, desktop shell flag), QA test seams (`verifyActiveInoCode`, `fetch`) and runtime state flags.
+**Solution:** `tools/refactor/window_hook.js` turns a late-bound window function into a hoisted exported dispatcher with `simideSwap__X` / `simideCurrent__X` (callable before its owner has run); the registries are one exported array each; the remaining 41 reads are the explicit window API in `tools/window_api.json` (ADR-0002 §3), enforced by `tools/window_coupling.js` (unlisted name or unused entry = fail); `tools/refactor/shrink_window_exposure.js` dropped 121 of the 326 blanket M1 window exposures (kept: names reachable from inline handlers, generated markup, QA, bridge, desktop). Full QA green.
+
 
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 

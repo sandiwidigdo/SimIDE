@@ -10,7 +10,7 @@ import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_er
 import { SimIdeAvr8Engine, applyDiagramJsonStringToSchematic, closeCreateSubAssemblyModal, createNewCustomSubAssembly, drawOledScreen, executeSerialCommand, initBoardsDropdown, jumpToCodeEditorLine, pushTelemetryToLocalDashboard, renderClusterCards, renderMega2LampBanks, renderWokwiBoardElement, stepFirmwareSimulation, syncCodeEditorGutter, syncCodeErrorOverlayScroll, syncDiagramJsonTextFromSchematic, toggleFirmwareWindowMaximize, updateCodeAndConfigEditors, updateDashLinkUi, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
 import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
-import { addComponentByTypeToCanvas, centerViewportOnSchematic, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { addComponentByTypeToCanvas, centerViewportOnSchematic, pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
 import { cancelActiveWireRouting, simideRenderShortcutSettings } from "./03d_canvas_component_popovers.js";
 import { addOrUpdateNodeInoFile, ensureNodeInoFiles, handleSidebarTabClick, handleTreeSelectFile, renderProjectTreeSidebar, saveTreeToLocalStorage, syncFirmwareSourceDropdownFromTree } from "./05b_project_tree_sidebar.js";
 import { simideRenderAnalyzerTab } from "./04c_scenario_runner.js";
@@ -168,7 +168,7 @@ function simideBind__(name, value) {
 
       document.getElementById("btnDeleteWire").addEventListener("click", () => {
         if (simState.selectedWireIdx !== null) {
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Delete Conductor");
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory("Delete Conductor");
           const removed = currentSchematic.connections.splice(simState.selectedWireIdx, 1)[0];
           document.getElementById("wirePopover").classList.add("hidden");
           document.getElementById("inoAutoGenSettingsPopover")?.classList.add("hidden");
@@ -207,7 +207,7 @@ function simideBind__(name, value) {
       });
 
       document.getElementById("btnReconnectAllWires").addEventListener("click", () => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Reconnect All Conductors");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Reconnect All Conductors");
         currentSchematic.connections.forEach(c => {
           if (c[4]) c[4].cut = false;
         });
@@ -233,7 +233,7 @@ function simideBind__(name, value) {
       });
 
       document.getElementById("btnResetSchematicLayout").addEventListener("click", () => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Reset Schematic Layout");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Reset Schematic Layout");
         simideSet__currentSchematic(createDefaultSchematic(simState.activePreset === "mega2" ? "mega2" : "mega1"));
         syncDiagramJsonTextFromSchematic();
         renderSchematicCanvas();
@@ -429,7 +429,7 @@ function simideBind__(name, value) {
 
       // Board selector (27 boards)
       document.getElementById("boardSelect").addEventListener("change", (e) => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Change MCU Board");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Change MCU Board");
         simState.activeBoardId = e.target.value;
         renderWokwiBoardElement(simState.activeBoardId);
         updateCodeAndConfigEditors();
@@ -662,7 +662,7 @@ function simideBind__(name, value) {
       });
 
       // Handler Tombol Fisik Panel di dalam Kanvas (A0..A4) dengan validasi koneksi kabel!
-      window.triggerCanvasPanelButton = function(btnType) {
+      simideSwap__triggerCanvasPanelButton(function(btnType) {
         const isMega2 = (simState.activePreset === "mega2");
         const node = isMega2 ? simState.mega2 : simState.mega1;
         const gndOk = isRoleConnected("btn_gnd");
@@ -770,12 +770,12 @@ function simideBind__(name, value) {
           updateHardwareUI();
           return;
         }
-      };
+      });
 
       const btnBlank = document.getElementById("btnClearBlankCanvas");
       if (btnBlank) {
         btnBlank.addEventListener("click", () => {
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Clear Canvas");
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory("Clear Canvas");
           simideSet__currentSchematic(createDefaultSchematic("blank"));
           simState.selectedPartId = null;
           simState.selectedWireIdx = null;
@@ -3163,3 +3163,20 @@ function simideBind__(name, value) {
     if (e.key === "Escape") { const d = document.getElementById("simideSettingsDialog"); if (d && !d.classList.contains("hidden")) simideCloseSettings(); }
   });
 })();
+
+// FND-A2 M2: triggerCanvasPanelButton is a late-bound hook (tools/refactor/window_hook.js). The implementation is installed by this module
+// and may be wrapped by others through simideSwap__triggerCanvasPanelButton; it lives on the hoisted dispatcher, so the hook can be imported
+// and called before this module has run (it does nothing until an implementation is installed).
+export function triggerCanvasPanelButton(...args) {
+  const impl = /** @type {any} */ (triggerCanvasPanelButton).__impl;
+  return typeof impl === "function" ? impl.apply(this, args) : undefined;
+}
+export function simideSwap__triggerCanvasPanelButton(fn) {
+  const prev = /** @type {any} */ (triggerCanvasPanelButton).__impl;
+  /** @type {any} */ (triggerCanvasPanelButton).__impl = fn;
+  return prev;
+}
+export function simideCurrent__triggerCanvasPanelButton() {
+  return /** @type {any} */ (triggerCanvasPanelButton).__impl;
+}
+window.triggerCanvasPanelButton = triggerCanvasPanelButton;

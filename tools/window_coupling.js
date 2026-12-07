@@ -67,6 +67,23 @@ function main() {
     console.log(`window coupling baseline written: ${total} reads`);
     return 0;
   }
+  // ADR-0002 §3: only the explicit window API (tools/window_api.json) may still be read through window
+  const api = JSON.parse(fs.readFileSync(path.join(__dirname, "window_api.json"), "utf8"));
+  const allowed = new Set(
+    Object.entries(api)
+      .filter(([k]) => k !== "_doc")
+      .flatMap(([, v]) => v),
+  );
+  const unlisted = [...new Set(list.map((l) => l.split(" window.")[1]).filter((n) => !allowed.has(n)))];
+  if (unlisted.length) {
+    console.log("window.X read of a name outside tools/window_api.json (use an import): " + unlisted.join(", "));
+    return 1;
+  }
+  const unused = [...allowed].filter((n) => !list.some((l) => l.endsWith(" window." + n)));
+  if (unused.length) {
+    console.log("tools/window_api.json lists names no module reads through window any more — remove them: " + unused.join(", "));
+    return 1;
+  }
   const base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, "utf8")) : { files: {} };
   const up = Object.keys(per).filter((f) => per[f] > (base.files[f] || 0));
   if (up.length) {

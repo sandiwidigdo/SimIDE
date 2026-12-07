@@ -1,7 +1,7 @@
 import "./03j_sheets_and_viewports.js";
 import { closeSubAssemblyView, currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { SIMIDE_IEC_SYMBOL, createNewSchematicPage, ensureSchematicPagesInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, isMcuBoardPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_ERC_RULES, getIecDesignatorForPart, isMcuBoardPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
 import { computeAllArrangedWirePolylines, getArrangeConfig, simideConductorStyle } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, getConnSchemDisplayMode, isSchematicSymbolMode, simideUpdateErcMenuButton } from "./03e_canvas_erc_crossprobe.js";
 import { simideIecPinDisplayName } from "./03b2_board_svgs_and_iec_symbols.js";
@@ -12,6 +12,7 @@ import { simideGetTitleBlockTemplate } from "./03i_title_block_editor.js";
 import { simideDisplayPageNumber, simideGetTreeModel, simideSchematicIndex, simideSetPageNumbering } from "./03h_schematic_tree.js";
 import { loadNodeIntoWorkspace, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
 import { simideSaveNow } from "./03j_sheets_and_viewports.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_COMMON_ABBREVIATIONS, SIMIDE_IEC_COLOUR_CODES, SIMIDE_REPORT_PAGE_ORDER, simideAbbreviationRows, simideAddReportPage, simideAddTocPage, simideApplyTocMode, simideCableAnnotSvg, simideCableListRows, simideCableUsage, simideCablesOf, simideCloseCoverProperties, simideConductorAnnotRects, simideConductorDataText, simideContactMirrorRects, simideContactMirrorRows, simideCoverColourRows, simideCoverData, simideCoverPageSvg, simideCoverPropertiesOk, simideDeleteCable, simideDeviceAnnotSvg, simideFillConductorCableForm, simideFillConductorDataForm, simideFirmwareDeviceProposals, simideIoListRows, simideIsReportPage, simideIsTocPage, simideMcuPinIo, simideMechLinks, simideNextCableTag, simideNormalizeTerminalRef, simideOpenCablesDialog, simideOpenCoverProperties, simideOpenFirmwareGenerator, simideOrderReportPages, simidePartsListRows, simideProjectAbbreviations, simideRefreshAbbrCheck, simideRenderAbbrSettings, simideRenderCoverSettings, simideRenderIecAnnotationsSvg, simideReportDocType, simideReportKindOf, simideReportPageSvg, simideSaveCoverData, simideSaveProjectAbbreviations, simideSetCable, simideSetConductorCable, simideSetConductorData, simideSetPartAbbreviation, simideSetPartFunctionAndLink, simideSyncReportPages, simideTerminalRows, simideTocMode, simideTocPageSvg, simideTocPdfPages, simideTocRows, simideTocRowsOfShownSystem, simideTocScopeOf;
 function simideBind__(name, value) {
@@ -243,7 +244,7 @@ function simideBind__(name, value) {
     const s = currentSchematic;
     const conn = s && s.connections && s.connections[idx];
     if (!conn) return null;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Conductor data");
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Conductor data");
     conn[4] = conn[4] || {};
     const d = data || {};
     const set = (k, v) => { if (v) conn[4][k] = v; else delete conn[4][k]; };
@@ -549,8 +550,7 @@ function simideBind__(name, value) {
     return out;
   }
   simideTerminalRule.ruleId = "simide-inline-terminals";
-  window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-  if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideTerminalRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideTerminalRule);
+  if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideTerminalRule.ruleId)) SIMIDE_ERC_RULES.push(simideTerminalRule);
 })();
 
 // BENCH-2 as a real page (Request 68, user: "halaman table of content ini juga muncul di pages seperti model eplan"):
@@ -637,7 +637,7 @@ function simideBind__(name, value) {
     const s = currentSchematic;
     let pg = (s.schemPages || []).find(p => p && p.kind === "toc");
     if (!pg) {
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents page");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Table of contents page");
       pg = createNewSchematicPage("Table of contents", s);
       pg.kind = "toc";
       if (typeof simideReorderPage === "function") simideReorderPage(pg.id, 0, { system: true });
@@ -655,7 +655,7 @@ function simideBind__(name, value) {
     if (!pg) return null;
     const v = scope === "project" ? "project" : "system";
     if ((pg.tocScope || "system") === v) return v;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents scope");
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Table of contents scope");
     if (v === "project") pg.tocScope = "project"; else delete pg.tocScope;
     if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("toc-scope", { canvas: "full", sync: true });
     // P76: the page moves between PROJECT documents and its system in the Schematic Tree — redraw the tree / page bar
@@ -879,7 +879,7 @@ function simideBind__(name, value) {
     const s = currentSchematic;
     let pg = (s.schemPages || []).find(p => p && p.kind === kind && !p.reportIndex);
     if (!pg) {
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(KINDS[kind].title + " page");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory(KINDS[kind].title + " page");
       pg = createNewSchematicPage(KINDS[kind].title, s);
       pg.kind = kind;
       if (typeof showToast === "function") showToast(`📋 ${KINDS[kind].title} page added`, "success");
@@ -1037,7 +1037,7 @@ function simideBind__(name, value) {
     const d = data || {};
     const tag = normTag(d.tag);
     if (!s || !tag) return null;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Cable " + tag);
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Cable " + tag);
     s.cables = Array.isArray(s.cables) ? s.cables : [];
     let c = s.cables.find(x => x && x.tag === (d.oldTag || tag));
     if (!c) { c = { tag }; s.cables.push(c); }
@@ -1056,7 +1056,7 @@ function simideBind__(name, value) {
   window.simideDeleteCable = simideBind__("simideDeleteCable", function (tag, schem) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.cables)) return false;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Delete cable " + tag);
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Delete cable " + tag);
     s.cables = s.cables.filter(c => c && c.tag !== tag);
     (s.connections || []).forEach(k => { if (k && k[4] && k[4].cable === tag) { delete k[4].cable; delete k[4].core; } });
     if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("cable", { canvas: "full", sync: true });
@@ -1066,7 +1066,7 @@ function simideBind__(name, value) {
   window.simideSetConductorCable = simideBind__("simideSetConductorCable", function (idx, cableTag, core) {
     const s = currentSchematic, conn = s && s.connections && s.connections[idx];
     if (!conn) return null;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Conductor cable");
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Conductor cable");
     conn[4] = conn[4] || {};
     const tag = cableTag ? normTag(cableTag) : "";
     if (tag) conn[4].cable = tag; else { delete conn[4].cable; delete conn[4].core; }
@@ -1177,8 +1177,7 @@ function simideBind__(name, value) {
     return out;
   }
   cableRule.ruleId = "simide-cables";
-  window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-  if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === cableRule.ruleId)) window.SIMIDE_ERC_RULES.push(cableRule);
+  if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === cableRule.ruleId)) SIMIDE_ERC_RULES.push(cableRule);
 
   // ---- Cables dialog (EPLAN-style, decorated by src/00): define / edit / delete -W
   window.simideOpenCablesDialog = simideBind__("simideOpenCablesDialog", function () {
@@ -1291,7 +1290,7 @@ function simideBind__(name, value) {
     const a = cleanAbbr(abbr), m = cleanText(meaning);
     const at = part.attrs || (part.attrs = {});
     if ((at.abbr || "") === a && (at.abbrMeaning || "") === m) return at;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Abbreviation " + (a || ""));
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Abbreviation " + (a || ""));
     if (a) at.abbr = a; else delete at.abbr;
     if (m) at.abbrMeaning = m; else delete at.abbrMeaning;
     if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("abbreviation", { canvas: "full", sync: true });
@@ -1342,8 +1341,7 @@ function simideBind__(name, value) {
       text: `Abbreviation "${t}" (${devs.slice(0, 3).join(", ")}${devs.length > 3 ? " …" : ""}) is not explained — add it in the device popover (Abbreviation) or ⚙ Settings › Abbreviations.` }));
   }
   abbrRule.ruleId = "simide-abbreviations";
-  window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-  if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === abbrRule.ruleId)) window.SIMIDE_ERC_RULES.push(abbrRule);
+  if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === abbrRule.ruleId)) SIMIDE_ERC_RULES.push(abbrRule);
 
   // ⚙ Settings › Project › Abbreviations
   window.simideRenderAbbrSettings = simideBind__("simideRenderAbbrSettings", function () {
@@ -1534,7 +1532,7 @@ function simideBind__(name, value) {
     const ft = String(funcText == null ? (at.funcText || "") : funcText).replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 60);
     const ln = linkId == null ? (at.mechLink || "") : String(linkId);
     if ((at.funcText || "") === ft && (at.mechLink || "") === ln) return at;
-    if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Function text / mechanical link");
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Function text / mechanical link");
     if (ft) at.funcText = ft; else delete at.funcText;
     const old = at.mechLink;
     if (ln && ln !== part.id) at.mechLink = ln; else delete at.mechLink;
@@ -1637,7 +1635,7 @@ function simideBind__(name, value) {
       if (t === div || (t.closest && t.closest("[data-fg-cancel]"))) { div.remove(); return; }
       if (!(t.closest && t.closest("[data-fg-apply]"))) return;
       let nF = 0, nL = 0;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Generate from firmware");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Generate from firmware");
       P.func.forEach((f, i) => {
         const cb = div.querySelector(`[data-fg-func="${i}"]`), tx = div.querySelector(`[data-fg-text="${i}"]`);
         const p = (s.parts || []).find(x => x.id === f.partId);

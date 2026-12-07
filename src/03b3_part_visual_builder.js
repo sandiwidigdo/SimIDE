@@ -7,6 +7,9 @@ import { renderAuthenticArduinoMega2560Svg, renderIecSchematicSymbolSvg, renderO
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 import { isWokwiDirectPart } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { simideGenericPanelHtml } from "./04e_live_circuit_fx.js";
+// FND-A2 M2: the part renderer table is one exported array (also on window for QA)
+export const SIMIDE_PART_RENDERERS = [];
+window.SIMIDE_PART_RENDERERS = SIMIDE_PART_RENDERERS;
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_PART_KEY_RULES, simidePartKeys;
 function simideBind__(name, value) {
@@ -20,18 +23,15 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { simidePartRuleMatches, simidePartKeyIndexGet, simidePartRenderers, simidePartCandidates, buildPartVisualInner });
+Object.assign(window, { simidePartRenderers });
 Object.defineProperties(window, {
-  simidePartKeyIndex: { configurable: true, get: () => simidePartKeyIndex, set: (v) => { simidePartKeyIndex = v; } },
-  simidePartKeyIndexRules: { configurable: true, get: () => simidePartKeyIndexRules, set: (v) => { simidePartKeyIndexRules = v; } },
   simidePartRenderersSorted: { configurable: true, get: () => simidePartRenderersSorted, set: (v) => { simidePartRenderersSorted = v; } },
-  simidePartRenderersSortedLen: { configurable: true, get: () => simidePartRenderersSortedLen, set: (v) => { simidePartRenderersSortedLen = v; } },
 });
 // SimIDE Studio v3.0 — Module 03b3: buildPartVisualInner = dispatcher over the part renderer table SIMIDE_PART_RENDERERS
 // (P144 MOD-5). View entries (Schematic symbol view, Wokwi-direct view) live here; part families in src/03b5 and src/03b6.
 // Part renderer table (P144 MOD-5): each entry was one `if (...) { ... }` branch of buildPartVisualInner; the branch body is
 // unchanged. Entries run in `order` (the original branch order); a render that returns undefined falls through like before.
-    (window.SIMIDE_PART_RENDERERS = window.SIMIDE_PART_RENDERERS || []).push(
+    SIMIDE_PART_RENDERERS.push(
       // ======================================================================
       // SYNCHRONIZED IEC 60617 / EPLAN SCHEMATIC SYMBOL VIEW
       // Shares 100% of netlist, pin coordinates, and simulation state with
@@ -394,7 +394,7 @@ Object.defineProperties(window, {
     export let simidePartRenderersSorted = null, simidePartRenderersSortedLen = -1;
     /** @returns {SimidePartRenderer[]} */
     export function simidePartRenderers() {
-      const all = window.SIMIDE_PART_RENDERERS;
+      const all = SIMIDE_PART_RENDERERS;
       if (simidePartRenderersSortedLen !== all.length) {
         simidePartRenderersSorted = all.slice().sort((a, b) => a.order - b.order);
         simidePartRenderersSortedLen = all.length;

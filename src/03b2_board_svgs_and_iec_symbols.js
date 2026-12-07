@@ -15,7 +15,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { renderAuthenticArduinoMega2560Svg, renderOfflineBoardSvg, renderOfflinePushbuttonSvg, renderOfflineLedSvg, renderOfflineBuzzerSvg, renderOfflineResistorSvg, renderOfflineRelayKs2eSvg, renderOfflineSlideSwitchSvg, renderOfflineGenericCatalogPartInner, simideMeasureSvgFragment, simideIecPinDisplayName, simideSymbolTextScale, renderIecSchematicSymbolSvg });
+Object.assign(window, { renderAuthenticArduinoMega2560Svg, simideMeasureSvgFragment, simideIecPinDisplayName, simideSymbolTextScale, renderIecSchematicSymbolSvg });
 Object.defineProperties(window, {
   SIMIDE_OFFLINE_COLORS: { configurable: true, get: () => SIMIDE_OFFLINE_COLORS, set: (v) => simideWindowValue("SIMIDE_OFFLINE_COLORS", v) },
   offlineColor: { configurable: true, get: () => offlineColor, set: (v) => simideWindowValue("offlineColor", v) },

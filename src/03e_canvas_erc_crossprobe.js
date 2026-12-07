@@ -3,14 +3,14 @@ import { currentSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPa
 import { getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { SIMIDE_IEC_SYMBOL, createNewSchematicPage, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageNumber, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { WIRE_ROLE_IMPACT } from "./02e_ino_parser_and_wire_roles.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, buildSchematicNetGraph, getExpectedConnectionsForPreset, getIecDesignatorForPart, getPinCoordinates, isRoleConnected, showToast, simideA, simideExpectedConnectionsKey, simideH, simideNotifySchematicChanged, simideObjToken, simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_ERC_RULES, appendSerialLog, buildSchematicNetGraph, getExpectedConnectionsForPreset, getIecDesignatorForPart, getPinCoordinates, isRoleConnected, showToast, simideA, simideExpectedConnectionsKey, simideH, simideNotifySchematicChanged, simideObjToken, simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
 import { renderSchematicCanvas, simideRenderPartVisual } from "./03b4_part_render_api_and_live_canvas.js";
 import { renderSchematicWires, simideConductorStyle, simideInterruptionLeaderLength } from "./03c_canvas_wire_router.js";
 import { drawOledScreen, pushTelemetryToLocalDashboard, saveAllNodeJsonFiles, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, syncFaultCheckboxes, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 import { simideEscapeHtml } from "./00_simide_core_utils.js";
 import { simideXrefForPin } from "./03g_schematic_pages_eplan.js";
 import { simideContactMirrorRects, simideMcuPinIo } from "./03k_iec_annotations.js";
-import { handleCanvasMenuAction, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { handleCanvasMenuAction, pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
 import { simideDisplayPageInfo } from "./03h_schematic_tree.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let handleSchemFastPageSelect, simideCenterOnPartDom, simideInterruptionFlagRects, simideIpLabelCtx;
@@ -31,11 +31,9 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { evaluateCircuitVerification, renderNetlistVerificationTable, toggleWireCutState, isSchematicSymbolMode, getSchemWireDisplayMode, getConnSchemDisplayMode, syncWirePopoverSchemModeUi, setSchemWireDisplayMode, toggleSchemWireDisplayMode, buildSchematicTargetCodeMap, simideIpLabelOffset, simideIpLeaderPoints, simideIpPinHasDirectConductor, simideIpLabelLayout, renderSchematicTargetPortFlagsSvg, getCrossProbedNetInfo, runRegisteredErcRules, renderErcRuleMessagesHtml, computeLiveErcSummary, simideUpdateErcMenuButton, simideToolbarErcSummary, syncSynchronizedViewToolbarUi, setCanvasViewMode, toggleCanvasViewMode, toggleRatsnestOverlay, simideErcPinMatches, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, simideGetActiveVisualFocus, simideApplyErcFocusToPartsDom, simideClearErcHighlight, simideFocusErcMessage });
+Object.assign(window, { evaluateCircuitVerification, isSchematicSymbolMode, getSchemWireDisplayMode, getConnSchemDisplayMode, syncWirePopoverSchemModeUi, setSchemWireDisplayMode, toggleSchemWireDisplayMode, buildSchematicTargetCodeMap, simideIpLabelOffset, simideIpLeaderPoints, simideIpPinHasDirectConductor, simideIpLabelLayout, renderSchematicTargetPortFlagsSvg, getCrossProbedNetInfo, runRegisteredErcRules, renderErcRuleMessagesHtml, computeLiveErcSummary, simideUpdateErcMenuButton, syncSynchronizedViewToolbarUi, setCanvasViewMode, toggleCanvasViewMode, toggleRatsnestOverlay, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, simideGetActiveVisualFocus, simideApplyErcFocusToPartsDom, simideClearErcHighlight, simideFocusErcMessage });
 Object.defineProperties(window, {
   simideFastSelState: { configurable: true, get: () => simideFastSelState, set: (v) => simideWindowValue("simideFastSelState", v) },
-  simideToolbarErcCache: { configurable: true, get: () => simideToolbarErcCache, set: (v) => { simideToolbarErcCache = v; } },
-  simideToolbarLiveState: { configurable: true, get: () => simideToolbarLiveState, set: (v) => { simideToolbarLiveState = v; } },
 });
 // SimIDE Studio v3.0 — Module 03e: Check run (ERC), cross-probe, schematic view / page toolbar
 // ---------------------------------------------------------------------------------------------
@@ -363,7 +361,7 @@ Object.defineProperties(window, {
           const role = btn.getAttribute("data-wire-restore-role");
           const exp = getExpectedConnectionsForPreset().find(c => c[4] && c[4].role === role);
           if (exp) {
-            if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Restore Conductor");
+            if (typeof pushSchematicHistory === "function") pushSchematicHistory("Restore Conductor");
             const targetSchem = getRootMainSchematic() || currentSchematic;
             const copyConn = JSON.parse(JSON.stringify(exp));
             copyConn[4] = copyConn[4] || {};
@@ -408,7 +406,7 @@ Object.defineProperties(window, {
     }
 
     export function toggleWireCutState(idx) {
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Toggle Conductor");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Toggle Conductor");
       const conn = currentSchematic.connections[idx];
       if (!conn) return;
       if (!conn[4]) conn[4] = { label: `${conn[0]} ⇄ ${conn[1]}`, cut: false };
@@ -500,7 +498,7 @@ Object.defineProperties(window, {
       const conn = currentSchematic?.connections?.[simState.selectedWireIdx];
       if (!conn) return;
       const next = (mode === "ports") ? "ports" : "both";
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Change Wire ECAD Representation");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Change Wire ECAD Representation");
       if (!conn[4] || typeof conn[4] !== "object") conn[4] = {};
       conn[4].schemDisplay = next;
       syncDiagramJsonTextFromSchematic();
@@ -893,7 +891,7 @@ Object.defineProperties(window, {
       document.addEventListener("pointermove", e => {
         if (!drag) return;
         if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 4) return;
-        if (!drag.moved) { drag.moved = true; if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Move interruption point"); }
+        if (!drag.moved) { drag.moved = true; if (typeof pushSchematicHistory === "function") pushSchematicHistory("Move interruption point"); }
         const p = planeOf(e), G = ((SIMIDE_IEC_SYMBOL || {}).grid) || 32;
         // the label keeps the point where it was grabbed: start from its current tip and add the pointer movement
         const L0 = (typeof simideInterruptionLeaderLength === "function") ? simideInterruptionLeaderLength() : 16;
@@ -927,7 +925,7 @@ Object.defineProperties(window, {
         if (!ctx) return null;
         const part = (currentSchematic.parts || []).find(p => p && String(p.id) === String(ctx.part));
         if (!part) return null;
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Rotate interruption point");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Rotate interruption point");
         part.attrs = part.attrs || {};
         const k = "ipr:" + ctx.pin;
         if (part.attrs[k] === "90") delete part.attrs[k]; else part.attrs[k] = "90";
@@ -1001,11 +999,11 @@ Object.defineProperties(window, {
     }
     window.getCrossProbedNetInfo = getCrossProbedNetInfo;
 
-    // Runs every rule registered in window.SIMIDE_ERC_RULES. Each returned message is normalised to
+    // Runs every rule registered in SIMIDE_ERC_RULES. Each returned message is normalised to
     // { severity: "error"|"warning"|"info", code, text, deviceTag?, pin?, rule }. A rule that throws
     // never breaks the Check run: it is reported as one "info" message (code ERC-RULE-FAILED).
     export function runRegisteredErcRules(schem, netGraph) {
-      const rules = Array.isArray(window.SIMIDE_ERC_RULES) ? window.SIMIDE_ERC_RULES : [];
+      const rules = SIMIDE_ERC_RULES;
       const messages = [];
       if (rules.length === 0) return messages;
       const activeNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id) || null;
@@ -1177,7 +1175,7 @@ Object.defineProperties(window, {
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : schem;
       const tree = simState.projectTree;
       const node = (tree && Array.isArray(tree.nodes)) ? tree.nodes.find(n => n.id === tree.active_node_id) : null;
-      const rules = Array.isArray(window.SIMIDE_ERC_RULES) ? window.SIMIDE_ERC_RULES : [];
+      const rules = SIMIDE_ERC_RULES;
       let key = simideSchematicGeometryKey(schem) + "\u0000" + simideObjToken(buildSchematicNetGraph(schem)) + "|" + simideObjToken(buildSchematicNetGraph(root)) +
         "|" + simideExpectedConnectionsKey() + "|" + simState.activePreset + "|" + rules.length;
       rules.forEach(r => { key += "," + simideObjToken(r); });

@@ -6,7 +6,7 @@ import { ensureSchematicPagesInitialized, getActiveSchemPageId, getPartSchemPage
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 import { renderProjectSchematicSubTab, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
-import { renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
 import { SIMIDE_REPORT_PAGE_ORDER, simideReportDocType } from "./03k_iec_annotations.js";
 import { simideDisplayPageInfo, simideDisplayPageNumber } from "./03h_schematic_tree.js";
 import { simidePageBackgroundOf, simidePaperLook } from "./03j_sheets_and_viewports.js";
@@ -279,7 +279,7 @@ function simideBind__(name, value) {
         if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
         if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       }
-      function history(label) { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); }
+      function history(label) { if (typeof pushSchematicHistory === "function") pushSchematicHistory(label); }
       window.simideReorderPage = simideBind__("simideReorderPage", function (pageId, toIndex, opts) {
         const s = currentSchematic;
         const pages = pagesOf(s);

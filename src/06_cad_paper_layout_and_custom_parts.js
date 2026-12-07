@@ -3481,7 +3481,7 @@ function simideBind__(name, value) {
         }
       }
 
-      window.pushSchematicHistory = function(actionLabel = "Edit") {
+      simideSwap__pushSchematicHistory(function(actionLabel = "Edit") {
         try {
           const rec = getHistoryStacks();
           const json = JSON.stringify(currentSchematic);
@@ -3492,7 +3492,7 @@ function simideBind__(name, value) {
           rec.redo.length = 0;
           updateUndoRedoMenuState();
         } catch (e) {}
-      };
+      });
 
       window.undoSchematicAction = simideBind__("undoSchematicAction", function() {
         const rec = getHistoryStacks();
@@ -3661,7 +3661,7 @@ function simideBind__(name, value) {
           openCreateSubAssemblyModal();
           return;
         }
-        window.pushSchematicHistory("Add Component");
+        pushSchematicHistory("Add Component");
         const spec = PART_CATALOG_SPECS[type];
         const boardSpec = WOKWI_BOARDS.find(b => b.id === type);
         const isMcuBoard = Boolean(boardSpec) || /arduino|esp32|pico|nucleo|stm32|attiny/i.test(type);
@@ -4046,7 +4046,7 @@ function simideBind__(name, value) {
           showToast(`Custom Part '${macroId}' not found in library`, "warn");
           return null;
         }
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(`Place Custom Part ${macro.shortName || macro.name}`);
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory(`Place Custom Part ${macro.shortName || macro.name}`);
 
         const existingIds = new Set((currentSchematic.parts || []).map(p => p.id));
         const basePrefix = (macro.id_prefix || macro.macro_id.replace(/^macro-/, "")).replace(/[^a-zA-Z0-9_]/g, "_");
@@ -5129,8 +5129,8 @@ function simideBind__(name, value) {
     window.rotateEntireSchematicLayout = simideBind__("rotateEntireSchematicLayout", function(angleDeg = 90) {
       const targetSchem = (typeof getRootMainSchematic === "function" ? getRootMainSchematic() : null) || currentSchematic;
       if (!targetSchem || !Array.isArray(targetSchem.parts) || targetSchem.parts.length === 0) return;
-      if (typeof window.pushSchematicHistory === "function") {
-        window.pushSchematicHistory("Rotate Entire Canvas Layout");
+      if (typeof pushSchematicHistory === "function") {
+        pushSchematicHistory("Rotate Entire Canvas Layout");
       }
 
       // Compute bounding box center of all parts
@@ -5203,3 +5203,20 @@ function simideBind__(name, value) {
       }
       showToast("🔄 Rotated entire schematic layout 90° clockwise", "info");
     });
+
+// FND-A2 M2: pushSchematicHistory is a late-bound hook (tools/refactor/window_hook.js). The implementation is installed by this module
+// and may be wrapped by others through simideSwap__pushSchematicHistory; it lives on the hoisted dispatcher, so the hook can be imported
+// and called before this module has run (it does nothing until an implementation is installed).
+export function pushSchematicHistory(...args) {
+  const impl = /** @type {any} */ (pushSchematicHistory).__impl;
+  return typeof impl === "function" ? impl.apply(this, args) : undefined;
+}
+export function simideSwap__pushSchematicHistory(fn) {
+  const prev = /** @type {any} */ (pushSchematicHistory).__impl;
+  /** @type {any} */ (pushSchematicHistory).__impl = fn;
+  return prev;
+}
+export function simideCurrent__pushSchematicHistory() {
+  return /** @type {any} */ (pushSchematicHistory).__impl;
+}
+window.pushSchematicHistory = pushSchematicHistory;

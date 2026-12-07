@@ -28,7 +28,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { isPartSubAssembly, getSubAssemblyMetaForPart, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, getRootMainSchematic, isInternalSubRoleConnected, updateSubAssemblyBreadcrumbBar, ensureSubAssembliesInitializedOnSchematic, createDefaultSchematic, createSimIdeStore });
+Object.assign(window, { getRootMainSchematic, createSimIdeStore });
 Object.defineProperties(window, {
   WOKWI_BOARDS: { configurable: true, get: () => WOKWI_BOARDS, set: (v) => simideWindowValue("WOKWI_BOARDS", v) },
   OLED_ERROR_REF: { configurable: true, get: () => OLED_ERROR_REF, set: (v) => simideWindowValue("OLED_ERROR_REF", v) },

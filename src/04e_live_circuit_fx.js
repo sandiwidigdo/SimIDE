@@ -7,6 +7,7 @@ import { SimIdeAvr8Engine } from "./04_json_sync_and_firmware_sim.js";
 import { simideBleCanvasValue } from "./04d_ble_virtual.js";
 import { SimideAvrTwin, simideAvrBoardSpec } from "./04f_avr_emulator.js";
 import { setSimIdeSimulationEngine } from "./05b_project_tree_sidebar.js";
+import { simideCurrent__triggerCanvasPanelButton, simideSwap__triggerCanvasPanelButton } from "./05_project_tree_and_node_bundle.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let simideGenericPanelHtml, simideSwitchLevel, simideTwin, simideTwinApplyPartAttrs;
 function simideBind__(name, value) {
@@ -198,7 +199,7 @@ function simideBind__(name, value) {
   const legacyPress = {};
   const LEGACY_BTN_PIN = { oled: "A0", mode: "A1", pump_a: "A2", pump_b: "A3", pump_sub: "A4" };
   function wrapLegacyPanel() {
-    const orig = window.triggerCanvasPanelButton;
+    const orig = simideCurrent__triggerCanvasPanelButton();
     if (typeof orig !== "function" || orig.__simideTwin) return;
     const wrapped = function (act) {
       const s = rootSchem(), mcu = (s && s.parts || []).find(p => isMcu(p) && Object.values(twins).some(t => t.mcuId === p.id && t.role === "mcu" && t.state === "running"));
@@ -209,7 +210,7 @@ function simideBind__(name, value) {
       return orig.apply(this, arguments);
     };
     wrapped.__simideTwin = true;
-    window.triggerCanvasPanelButton = wrapped;
+    simideSwap__triggerCanvasPanelButton(wrapped);
   }
   setInterval(wrapLegacyPanel, 1000);
   function pushInputs(force) {

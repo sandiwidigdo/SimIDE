@@ -8,8 +8,11 @@ import { WOKWI_DIRECT_NATURAL_SIZES, _liveWokwiSpecCache, getPartModeLeft, getPa
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
-import { SimIdeProIcons, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { SimIdeProIcons, pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
 import { simideDisplayPageNumber } from "./03h_schematic_tree.js";
+// FND-A2 M2: the Check run rule registry is one exported array (also on window for QA / external rules)
+export const SIMIDE_ERC_RULES = [];
+window.SIMIDE_ERC_RULES = SIMIDE_ERC_RULES;
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_WIRE_STYLE, simideNotifySchematicChanged, simideRequestPaperRefresh;
 function simideBind__(name, value) {
@@ -26,16 +29,13 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { simideH, simideA, simideJsArg, simideObjToken, simideGeometryPartView, simideSchematicGeometryKey, simideWokwiSpecFingerprint, simideConnectivitySig, simideDefaultPresetConnections, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, showToast, copyTextSafe, fallbackCopy, appendSerialLog, simideExpectedConnectionsKey, getExpectedConnectionsForPreset, simideComputeExpectedConnectionsForPreset, buildSchematicNetGraph, simideBuildDesignNetGraph, simideBuildSchematicNetGraphUncached, isPinPairConnected, getDynamicWireImpactForConnection, isRoleConnected, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideLocalDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyParentTag, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideDeviceTagPages, simideFindPageOfPart, simideComputeDeviceTagMap, simideDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag, simideAutoDesignatorForPart });
+Object.assign(window, { simideSchematicGeometryKey, simideConnectivitySig, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, appendSerialLog, buildSchematicNetGraph, simideBuildDesignNetGraph, getDynamicWireImpactForConnection, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideFindPageOfPart, simideComputeDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag });
 Object.defineProperties(window, {
   SIMIDE_LIVE_ATTR_KEYS: { configurable: true, get: () => SIMIDE_LIVE_ATTR_KEYS, set: (v) => simideWindowValue("SIMIDE_LIVE_ATTR_KEYS", v) },
   SIMIDE_GEOMETRY_SKIP_TOP_KEYS: { configurable: true, get: () => SIMIDE_GEOMETRY_SKIP_TOP_KEYS, set: (v) => simideWindowValue("SIMIDE_GEOMETRY_SKIP_TOP_KEYS", v) },
   simideObjTokenMap: { configurable: true, get: () => simideObjTokenMap, set: (v) => simideWindowValue("simideObjTokenMap", v) },
-  simideObjTokenSeq: { configurable: true, get: () => simideObjTokenSeq, set: (v) => { simideObjTokenSeq = v; } },
-  simideGeomKeyMemo: { configurable: true, get: () => simideGeomKeyMemo, set: (v) => { simideGeomKeyMemo = v; } },
   simideDefaultPresetConnCache: { configurable: true, get: () => simideDefaultPresetConnCache, set: (v) => simideWindowValue("simideDefaultPresetConnCache", v) },
   simideWireLayerState: { configurable: true, get: () => simideWireLayerState, set: (v) => simideWindowValue("simideWireLayerState", v) },
-  simideExpectedConnCache: { configurable: true, get: () => simideExpectedConnCache, set: (v) => { simideExpectedConnCache = v; } },
   simideNetGraphCache: { configurable: true, get: () => simideNetGraphCache, set: (v) => simideWindowValue("simideNetGraphCache", v) },
   CANVAS_PAD_X: { configurable: true, get: () => CANVAS_PAD_X, set: (v) => simideWindowValue("CANVAS_PAD_X", v) },
   CANVAS_PAD_Y: { configurable: true, get: () => CANVAS_PAD_Y, set: (v) => simideWindowValue("CANVAS_PAD_Y", v) },
@@ -194,7 +194,6 @@ Object.defineProperties(window, {
     //   window.SIMIDE_ERC_RULES.push(function myRule(ctx) { return [ { severity, code, text, deviceTag?, pin? } ]; });
     //   ctx = { schematic, netGraph, activeNode, simNode, isRoot }; severity: "error" | "warning" | "info".
     //   Rules run synchronously on every Check run / toolbar refresh: keep them cheap and side-effect free.
-    if (!Array.isArray(window.SIMIDE_ERC_RULES)) window.SIMIDE_ERC_RULES = [];
 
     // ========================================================================
     // 0B. SCHEMATIC REVISION KEYS + RENDER CACHES (performance)
@@ -1252,7 +1251,7 @@ Object.defineProperties(window, {
       const tag = chk.tag;
       if (tag === before) return { ok: true, changed: false, code: getIecDesignatorForPart(part, page).code, conflictWith: null, displaced: [] };
       const othersBefore = new Map(page.parts.filter(p => p && p !== part).map(p => [String(p.id), getIecDesignatorForPart(p, page).code]));
-      if (opts.history !== false && page === shown && typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Device tag");
+      if (opts.history !== false && page === shown && typeof pushSchematicHistory === "function") pushSchematicHistory("Device tag");
       part.attrs = part.attrs || {};
       if (tag) part.attrs.deviceTag = tag; else delete part.attrs.deviceTag;
       const twin = tag ? page.parts.find(p => p && p !== part && simideNormalizeDeviceTag(p.attrs && p.attrs.deviceTag).toUpperCase() === tag.toUpperCase()) : null;

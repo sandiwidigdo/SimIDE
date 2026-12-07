@@ -2,7 +2,7 @@ import "./02_boards_and_subassembly_presets.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
 import { isActualPartPinMode } from "./03_canvas_svg_and_wiring.js";
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
-Object.assign(window, { _inferWokwiPinSide, _rotateSideStep, getDirectWokwiTagForPart, probeLiveWokwiElementSpec, resolveWokwiPinFromPinInfo, resolveCanonicalPinForPart, isWokwiDirectPart, getWokwiDirectEffectiveLayout, getBoardProportionalSpec, buildFullMcuPins, getPartModeLeft, getPartModeTop, setPartModeCoords });
+Object.assign(window, { getDirectWokwiTagForPart, probeLiveWokwiElementSpec, resolveWokwiPinFromPinInfo, resolveCanonicalPinForPart, isWokwiDirectPart, getWokwiDirectEffectiveLayout, getBoardProportionalSpec, getPartModeLeft, getPartModeTop, setPartModeCoords });
 Object.defineProperties(window, {
   WOKWI_DIRECT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_DIRECT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_DIRECT_NATURAL_SIZES", v) },
   WOKWI_NATIVE_PIN_INFO: { configurable: true, get: () => WOKWI_NATIVE_PIN_INFO, set: (v) => simideWindowValue("WOKWI_NATIVE_PIN_INFO", v) },

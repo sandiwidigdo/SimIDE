@@ -14,13 +14,11 @@ import { simideScopeSvgIds } from "./00_simide_core_utils.js";
 import { getActiveCadLayoutForQa, simideBuildViewportCapture } from "./06_cad_paper_layout_and_custom_parts.js";
 import { simideIsReportPage, simideIsTocPage } from "./03k_iec_annotations.js";
 import { simideCanvasTextScale } from "./03j_sheets_and_viewports.js";
-Object.assign(window, { simidePartScope, simideViewKind, simideRecordPartVisual, simideIsDirectBoardPart, simideGetPartRotation, simideComputeCutPinSet, simideRenderPartVisualDetailed, simideRenderPartVisual, simideRenderPartPinsHtml, simideRenderPartElementHtml, simideBuildPartPinsSvg, simideGetVectorHost, simideCssColor, simideCssGradientMidColor, simideBakeSvgClone, simideTextLinesForNode, simideVectorizePartVisual, simideGetPartPdfSource, simideNormalizeVisualMarkup, simideFindPartAnywhere, syncTargetBoardFromCanvas, renderSchematicCanvas, simideCanvasStructureSig, simideNodeStateJson, simideLivePartInputsSig, simideLiveCanvasAdopt, simideLiveCanvasCommit, simideParseSingleElement, simideRenderLiveCanvas });
+Object.assign(window, { simidePartScope, simideIsDirectBoardPart, simideGetPartRotation, simideComputeCutPinSet, simideRenderPartVisualDetailed, simideRenderPartVisual, simideRenderPartPinsHtml, simideRenderPartElementHtml, simideBuildPartPinsSvg, simideVectorizePartVisual, simideGetPartPdfSource, renderSchematicCanvas, simideRenderLiveCanvas });
 Object.defineProperties(window, {
   SIMIDE_LEGACY_GLOBAL_PART_IDS: { configurable: true, get: () => SIMIDE_LEGACY_GLOBAL_PART_IDS, set: (v) => simideWindowValue("SIMIDE_LEGACY_GLOBAL_PART_IDS", v) },
   simidePartVisualLog: { configurable: true, get: () => simidePartVisualLog, set: (v) => simideWindowValue("simidePartVisualLog", v) },
-  simideVectorHostEl: { configurable: true, get: () => simideVectorHostEl, set: (v) => { simideVectorHostEl = v; } },
   SIMIDE_SVG_BAKE_PROPS: { configurable: true, get: () => SIMIDE_SVG_BAKE_PROPS, set: (v) => simideWindowValue("SIMIDE_SVG_BAKE_PROPS", v) },
-  simideSnapshotTickState: { configurable: true, get: () => simideSnapshotTickState, set: (v) => { simideSnapshotTickState = v; } },
   simideLiveCanvas: { configurable: true, get: () => simideLiveCanvas, set: (v) => simideWindowValue("simideLiveCanvas", v) },
   simideCanvasRenderStats: { configurable: true, get: () => simideCanvasRenderStats, set: (v) => simideWindowValue("simideCanvasRenderStats", v) },
   SIMIDE_RENDER_UNUSED_NODE_KEYS: { configurable: true, get: () => SIMIDE_RENDER_UNUSED_NODE_KEYS, set: (v) => simideWindowValue("SIMIDE_RENDER_UNUSED_NODE_KEYS", v) },

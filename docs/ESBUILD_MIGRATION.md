@@ -25,7 +25,7 @@ The user: cutover to `main` only after **M1 + M2 + M3** are all done (not after 
   (`export` top-level, `import` cross-file names, setters for the 17 writes, explicit `window` exposure list for inline handlers and
   `window.X` readers); `src/main.js` imports the files in the old order; `build_simide_bundle.py` inlines the esbuild IIFE output.
   Gate: full QA green on the branch + comparator (old vs new bundle: unit tests, runtime suites, sample project).
-- **M2** (in progress) — step A ✅ P175: ratchet `tools/window_coupling.js` (QA S5.33) and `tools/refactor/window_reads_to_imports.js`, 2 792 → 2 192 reads. Step B ✅ P176: the 3 window-replaced functions are exported swap hooks. Step C ✅ P176: 365 names published by `window.X = …` became exports (`tools/refactor/promote_window_names.js`); coupling 167. Names written outside src/ (bridge token) stay on window. Goal: replace internal `window.X` coupling by imports, file by file, with a ratchet on the exposure list (completes CLEAN-7).
+- **M2** ✅ P177 — step A ✅ P175: ratchet `tools/window_coupling.js` (QA S5.33) and `tools/refactor/window_reads_to_imports.js`, 2 792 → 2 192 reads. Step B ✅ P176: the 3 window-replaced functions are exported swap hooks. Step C ✅ P176: 365 names published by `window.X = …` became exports (`tools/refactor/promote_window_names.js`); coupling 167. Names written outside src/ (bridge token) stay on window. Goal: replace internal `window.X` coupling by imports, file by file, with a ratchet on the exposure list (completes CLEAN-7).
 - **M3** remove `tools/build_esm_modules.py` + `src/00b_esm_modules.gen.js`, asset version = content hash, update CODE_MAP /
   CODE_INDEX / QA gates that read the `<script>` order, test SimIDE desktop on macOS + Windows → cutover to `main`.
 
@@ -37,3 +37,14 @@ The user: cutover to `main` only after **M1 + M2 + M3** are all done (not after 
 - Module scripts are deferred: anything injected after them (QA suites) must be `defer` too to keep the order.
 - Old-order evaluation: each module first imports its predecessor; while module i runs, later modules are still on the
   evaluation stack, so their imports never run them early. Verified in esbuild's output order.
+
+## M2 result and lessons (P175–P177)
+- Coupling 2 792 → 41 window reads; the 41 are the explicit window API in `tools/window_api.json` (test seams, names injected
+  by the bridge/desktop, runtime state flags). `tools/window_coupling.js` (QA S5.33) fails on any other name and on unused entries.
+- A function other modules wrap or silence through `window.X` becomes a hoisted exported dispatcher with `simideSwap__X` and
+  `simideCurrent__X` (`tools/refactor/window_hook.js`); hoisting makes it callable before its owner module has run.
+- Never promote a name that code outside the module graph writes (the bridge injects `window.SIMIDE_BRIDGE_TOKEN`): the module
+  binding would stay empty — this broke every bridge request (401) until excluded.
+- Shared registries filled by several modules become one exported array in the earliest module.
+- The blanket M1 window exposure is cut to names reachable by name from outside: inline handlers, generated markup strings,
+  QA suites, bridge, desktop (`tools/refactor/shrink_window_exposure.js`).

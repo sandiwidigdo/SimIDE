@@ -4,10 +4,11 @@ import { isRoleConnected, simideH, simideJsArg } from "./03_canvas_svg_and_wirin
 import { getUnrotatedPartDimensions, renderDcCoolingFanPureSvg, renderLm2596BuckPureSvg, renderLogicLevelShifterPureSvg, renderLr7843MosfetPureSvg, renderTtlToRs485PureSvg, renderWokwiElementScaled } from "./03b_canvas_part_renderers.js";
 import { renderOfflineRelayKs2eSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 import { simideGenericPanelHtml } from "./04e_live_circuit_fx.js";
+import { SIMIDE_PART_RENDERERS } from "./03b3_part_visual_builder.js";
 // SimIDE Studio v3.0 — Module 03b6: part renderers: power, interface modules, actuators, operator / MCC panels
 // Part renderer table (P144 MOD-5): each entry was one `if (...) { ... }` branch of buildPartVisualInner; the branch body is
 // unchanged. Entries run in `order` (the original branch order); a render that returns undefined falls through like before.
-    (window.SIMIDE_PART_RENDERERS = window.SIMIDE_PART_RENDERERS || []).push(
+    SIMIDE_PART_RENDERERS.push(
 
       { order: 6, key: "relay-module", family: "actuator",
         render(part, plotStyleOverride, isMega2, activeNode, maxTank) { {  // inner block keeps the original branch scope (a branch may redeclare activeNode etc.)

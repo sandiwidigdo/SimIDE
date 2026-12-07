@@ -8,10 +8,11 @@ import { setCanvasViewMode, simideInterruptionFlagRects } from "./03e_canvas_erc
 import { renderSchematicCanvas, simideSwap__renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
 import { renderProjectSchematicSubTab, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
-import { centerViewportOnSchematic, simideCaptureCanvasHtml } from "./06_cad_paper_layout_and_custom_parts.js";
+import { centerViewportOnSchematic, pushSchematicHistory, simideCaptureCanvasHtml } from "./06_cad_paper_layout_and_custom_parts.js";
 import { simideGetTitleBlockTemplate } from "./03i_title_block_editor.js";
 import { simideWithSchemPage } from "./03g_schematic_pages_eplan.js";
 import { setCanvasZoom } from "./05_project_tree_and_node_bundle.js";
+import { simideCurrent__pushSchematicHistory, simideSwap__pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let simideAddViewport, simideApplyTextScale, simideCanvasTextScale, simideDeleteViewport, simideFitFrameToContent, simideGoToNamedView, simideIsDiagramDirty, simideJumpToViewportSource, simideMarkDiagramDirty, simideOnPageSheetSelect, simideOpenNamedViewsPanel, simideOpenViewportDialog, simideOpenViewportProperties, simidePageBackgroundHtml, simidePageBackgroundOf, simidePageFitIssues, simidePageSheetFormat, simidePaperLook, simideProjectSheetFormat, simideRefreshSaveButton, simideRenderPageViewports, simideResetFrame, simideSaveNamedView, simideSaveNow, simideSaveViewport, simideSetFrameAdjust, simideSetPageBackground, simideSetPageSheetFormat, simideSetProjectSheetFormat, simideViewportContentFor, simideViewportLayerHtml, simideZoomToPlaneRect;
 function simideBind__(name, value) {
@@ -171,7 +172,7 @@ function simideBind__(name, value) {
         if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       };
-      const history = label => { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); };
+      const history = label => { if (typeof pushSchematicHistory === "function") pushSchematicHistory(label); };
 
       // project default sheet for the pure frame code of src/03g (read live from the project tree)
       try { Object.defineProperty(window, "__simideProjectSheetFormat", { configurable: true, get() { return (simState.projectTree && simState.projectTree.sheet_format) || null; } }); } catch (e) { /* ignore */ }
@@ -918,11 +919,11 @@ function simideBind__(name, value) {
       }
       // every model edit goes through pushSchematicHistory first -> mark unsaved (auto-save clears it on success)
       function hookHistory() {
-        const base = window.pushSchematicHistory;
+        const base = simideCurrent__pushSchematicHistory();
         if (typeof base !== "function" || base.__simideDirty) return !!(base && base.__simideDirty);
         const wrapped = function () { const r = base.apply(this, arguments); try { simideMarkDiagramDirty(true); } catch (e) { /* ignore */ } return r; };
         wrapped.__simideDirty = true;
-        window.pushSchematicHistory = wrapped;
+        simideSwap__pushSchematicHistory(wrapped);
         return true;
       }
       const boot = () => { ensureViewsButton(); ensureSaveButton(); hookHistory(); };

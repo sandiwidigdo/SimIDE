@@ -11,6 +11,7 @@ import { simideCanvasTextScale, simideFitFrameToContent, simidePageBackgroundOf,
 import { simideEscapeHtml } from "./00_simide_core_utils.js";
 import { simideConductorAnnotRects, simideRenderIecAnnotationsSvg } from "./03k_iec_annotations.js";
 import { simideRenderPageFrameSvg } from "./03g_schematic_pages_eplan.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_CONDUCTOR_STYLE_IEC, arrangeSchematicWiresAndParts, autoArrangeSchematicParts, computeAllArrangedWirePolylines, isConductorLocked, isSchematicPartLocked, setConductorLocked, simideAvoidFourWayJunctions, simideCanvasPlotStyle, simideChannelRoutePass, simideConductorStroke, simideConductorStyle, simideFanInTrackPass, simideFourWayJunctions, simideGapCongestionNeeds, simideInterruptionLeaderLength, simideIsLabelPinPoint, simideNormalizeConductorStyle, simideNormalizeInterruptionStyle, simideRepairSpacingViolations, simideRouteSegments, simideRouteSpacingViolations, simideSetConductorStyle, simideStraightenRouteJogs, simideWidenSchematicCorridors, syncArrangeControlsUi, syncWirePopoverLockUi;
 function simideBind__(name, value) {
@@ -99,7 +100,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { getArrangeConfig, saveArrangeConfig, _nudgePartXToAvoidPinCollisions, _nudgePartYToAvoidPinCollisions, _nudgeUnlockedPartClearOfLocked, _resolvePartOverlapsRespectingLocks, simideRouterCacheKey, simideArrangeSchematicWiresAndPartsImpl, computeOrthogonalWirePath, buildSvgPathFromPolylineWithJumpBridges, renderSchematicWires, startWireSegmentDrag });
+Object.assign(window, { getArrangeConfig });
 Object.defineProperties(window, {
   simideRouteDerivedMemo: { configurable: true, get: () => simideRouteDerivedMemo, set: (v) => simideWindowValue("simideRouteDerivedMemo", v) },
 });
@@ -182,7 +183,7 @@ Object.defineProperties(window, {
     window.simideSetConductorStyle = simideBind__("simideSetConductorStyle", function (o) {
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
       if (!root) return null;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Conductor style");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Conductor style");
       root.conductorStyle = simideNormalizeConductorStyle(o);
       if (typeof syncArrangeControlsUi === "function") syncArrangeControlsUi();
       if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("conductor-style", { canvas: "full", sync: true });
@@ -436,7 +437,7 @@ Object.defineProperties(window, {
       const conn = currentSchematic && currentSchematic.connections && currentSchematic.connections[wireIdx];
       if (!conn) return false;
       const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(locked ? "Lock conductor route" : "Unlock conductor route");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory(locked ? "Lock conductor route" : "Unlock conductor route");
       conn[4] = conn[4] || {};
       if (locked) {
         // freeze exactly what is drawn now
@@ -2926,8 +2927,8 @@ Object.defineProperties(window, {
       const wireSpacing = Math.max(6, Number(cfg.wireSpacing) || 12);
       const partClearance = Math.max(12, Number(cfg.partClearance) || 26);
       const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
-      if (!options.skipHistory && typeof window.pushSchematicHistory === "function") {
-        window.pushSchematicHistory("Auto-Arrange Wires & Parts");
+      if (!options.skipHistory && typeof pushSchematicHistory === "function") {
+        pushSchematicHistory("Auto-Arrange Wires & Parts");
       }
       if (isSchem) {
         if (!options.preserveCustomRoutes) {
