@@ -10,12 +10,13 @@ const fs = require("fs"),
   { createRequire } = require("module");
 const ROOT = path.resolve(__dirname, "..");
 const DEV =
-  process.platform === "darwin"
-    ? "Library/Application Support/SimIDE/devtools"
+  process.env.SIMIDE_DEVTOOLS ||
+  (process.platform === "darwin"
+    ? path.join(os.homedir(), "Library/Application Support/SimIDE/devtools")
     : process.platform === "win32"
-      ? "AppData/Roaming/SimIDE/devtools"
-      : ".simide/devtools";
-const espree = createRequire(createRequire(path.join(os.homedir(), DEV, "package.json")).resolve("eslint"))("espree");
+      ? path.join(process.env.APPDATA || os.homedir(), "SimIDE/devtools")
+      : path.join(os.homedir(), ".simide/devtools"));
+const espree = createRequire(createRequire(path.join(DEV, "package.json")).resolve("eslint"))("espree");
 const BASE = path.join(__dirname, "window_coupling_baseline.json");
 
 function walk(n, p, cb) {
