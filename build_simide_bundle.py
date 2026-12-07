@@ -31,6 +31,25 @@ CSS_TAG_RE = re.compile(r'<link\s+rel="stylesheet"\s+href="(src/[A-Za-z0-9_.\-]+
 JS_TAG_RE = re.compile(r'<script\s+src="(src/[A-Za-z0-9_.\-]+\.js)(?:\?v=([^"]*))?"\s*></script>')
 STAMP_RE = re.compile(r'<meta name="simide-bundle" content="v=([^;"]*);sha256=([0-9a-f]{64});built=([^"]*)">')
 RAW_SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
+# FND-A2 (ADR-0002): the shell loads one ES module entry; the bundle inlines esbuild's single IIFE built from it.
+ENTRY_TAG_RE = re.compile(r'<script\s+type="module"\s+src="(src/main\.js)(?:\?v=([^"]*))?"\s*></script>')
+
+
+def esbuild_bin():
+    """esbuild from the pinned devtools (tools/setup_devtools.py), else one on PATH."""
+    home = os.path.expanduser("~")
+    sub = {"darwin": "Library/Application Support/SimIDE/devtools", "win32": "AppData/Roaming/SimIDE/devtools"}
+    d = os.path.join(home, *sub.get(sys.platform, ".simide/devtools").split("/"))
+    exe = os.path.join(d, "node_modules", ".bin", "esbuild.cmd" if os.name == "nt" else "esbuild")
+    return exe if os.path.exists(exe) else "esbuild"
+
+
+def esbuild_iife(entry_rel):
+    r = subprocess.run([esbuild_bin(), os.path.join(BASE_DIR, *entry_rel.split("/")), "--bundle", "--format=iife",
+                        "--charset=utf8", "--log-level=warning"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        raise RuntimeError("esbuild failed:\n" + r.stderr)
+    return r.stdout
 
 
 def _read(path):
@@ -48,9 +67,14 @@ def collect_sources():
         found.append((m.start(), "css", m.group(1), m.group(2) or ""))
     for m in JS_TAG_RE.finditer(shell):
         found.append((m.start(), "js", m.group(1), m.group(2) or ""))
+    em = ENTRY_TAG_RE.search(shell)
+    if em:  # every ES module source counts for the stamp, in a stable order
+        src_dir = os.path.join(BASE_DIR, "src")
+        for i, name in enumerate(sorted(f for f in os.listdir(src_dir) if f.endswith(".js"))):
+            found.append((em.start() + i / 1000.0, "js", "src/" + name, em.group(2) or ""))
     found.sort(key=lambda t: t[0])
     if not any(k == "js" for _, k, _, _ in found):
-        raise RuntimeError("No <script src=\"src/...js\"> tags found in simide_studio_modular.html")
+        raise RuntimeError("No <script src=\"src/...js\"> or module entry found in simide_studio_modular.html")
     modules = []
     for _, kind, rel, ver in found:
         path = os.path.join(BASE_DIR, *rel.split("/"))
@@ -109,6 +133,10 @@ def build_bundle(out_path=OUTPUT_HTML):
 
     bundled = CSS_TAG_RE.sub(inline_css, shell)
     bundled = JS_TAG_RE.sub(inline_js, bundled)
+    em = ENTRY_TAG_RE.search(bundled)
+    if em:
+        code = RAW_SCRIPT_CLOSE_RE.sub("<\\/script", esbuild_iife(em.group(1)))
+        bundled = bundled[: em.start()] + f'<script data-simide-src="{em.group(1)}">\n{code}\n  </script>' + bundled[em.end():]
     stamp = f'<meta name="simide-bundle" content="v={version};sha256={digest};built={built}">'
     bundled, n = re.subn(r"<head>", "<head>\n  " + stamp, bundled, count=1)
     if n == 0:

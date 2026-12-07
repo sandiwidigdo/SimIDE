@@ -208,7 +208,7 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
             raw_html = (raw_html[:hm.end()] + token_tag + raw_html[hm.end():]) if hm else (token_tag + raw_html)
             qs = parse_qs(parsed.query)
             if (qs.get("simide_qa") or [""])[0] == "1":
-                qa_tag = b'<script src="/qa/simide_runtime_suites.js"></script>'
+                qa_tag = b'<script defer src="/qa/simide_runtime_suites.js"></script>'  # FND-A2: after the deferred ES module entry
                 ends = list(re.finditer(rb"</body\s*>", raw_html, re.IGNORECASE))
                 raw_html = (raw_html[:ends[-1].start()] + qa_tag + raw_html[ends[-1].start():]) if ends else (raw_html + qa_tag)
             self._send_bytes(200, raw_html, "text/html; charset=utf-8", {

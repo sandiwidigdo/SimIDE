@@ -1,3 +1,5 @@
+import "./04_json_sync_and_firmware_sim.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 // SimIDE Studio v3.0 — Module 04b: signal trace recorder, UART / RS485 bus timing, logic analyzer, serial plotter
 // ---------------------------------------------------------------------------------------------
 // Purpose: record every simulation step into a trace (MCU pins from SimIdePinManager, behavioural model fields,

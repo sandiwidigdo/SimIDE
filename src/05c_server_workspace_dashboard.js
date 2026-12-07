@@ -1,3 +1,5 @@
+import "./05b_project_tree_sidebar.js";
+import { simState } from "./02_boards_and_subassembly_presets.js";
 // SimIDE Studio v3.0 — Module 05c: Python server workspace and live dashboard engine (Tab 4)
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
@@ -143,12 +145,12 @@
         if (res.ok) {
           sw.last_synced_at = Date.now();
           saveTreeToLocalStorage();
-          if (!silent) showToast("💾 Server workspace saved to disk (server_workspace/)", "success");
+          if (!silent) window.showToast("💾 Server workspace saved to disk (server_workspace/)", "success");
         } else if (res.offline) {
-          if (!silent) showToast("⚠️ Saved in browser storage only — SimIDE bridge not reachable", "warn");
+          if (!silent) window.showToast("⚠️ Saved in browser storage only — SimIDE bridge not reachable", "warn");
         } else {
           appendServerConsole(`❌ Saving server workspace to disk failed: ${res.error}`);
-          if (!silent) showToast(`❌ Save failed: ${res.error}`, "error");
+          if (!silent) window.showToast(`❌ Save failed: ${res.error}`, "error");
         }
         return res;
       }
@@ -1112,7 +1114,7 @@
         if (!rawName || !rawName.trim()) return null;
         const cleanSub = window.simideSafeRelPath(rawName.trim());
         if (!cleanSub) {
-          showToast("⚠️ Invalid folder name (absolute paths and '..' are not allowed)", "warn");
+          window.showToast("⚠️ Invalid folder name (absolute paths and '..' are not allowed)", "warn");
           return null;
         }
         const fullFolder = baseFolder ? `${baseFolder}/${cleanSub}` : cleanSub;
@@ -1126,7 +1128,7 @@
         sw.selected_folder = fullFolder;
         syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
-        showToast(`📁 Created subfolder /${fullFolder}/`, "success");
+        window.showToast(`📁 Created subfolder /${fullFolder}/`, "success");
         return fullFolder;
       };
 
@@ -1140,7 +1142,7 @@
         if (!rawName || !rawName.trim()) return null;
         const cleanName = window.simideSafeRelPath(rawName.trim());
         if (!cleanName) {
-          showToast("⚠️ Invalid file name (absolute paths and '..' are not allowed)", "warn");
+          window.showToast("⚠️ Invalid file name (absolute paths and '..' are not allowed)", "warn");
           return null;
         }
         const fullPath = normalizeRelPath(destFolder ? `${destFolder}/${cleanName}` : cleanName);
@@ -1150,7 +1152,7 @@
           sw.editing_file = existing.path;
           saveTreeToLocalStorage();
           window.renderServerTabWorkspace();
-          showToast(`ℹ️ ${fullPath} already exists — opened it (not overwritten)`, "info");
+          window.showToast(`ℹ️ ${fullPath} already exists — opened it (not overwritten)`, "info");
           return existing.path;
         }
         const parts = fullPath.split("/");
@@ -1189,7 +1191,7 @@
         sw.editing_file = fullPath;
         syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
-        showToast(`📄 Created file ${fullPath}`, "success");
+        window.showToast(`📄 Created file ${fullPath}`, "success");
         if (fName.toLowerCase().endsWith(".py") && !sw.main_py) {
           appendServerConsole(`ℹ️ ${fullPath} created. No main Python file is selected yet — click 🎯 Set Main to use it as the server entry point.`);
         }
@@ -1249,7 +1251,7 @@
         window.renderServerTabWorkspace();
         if (replaced.length) appendServerConsole(`📥 Import replaced existing file(s): ${replaced.join(", ")}`);
         if (importedPy && !sw.main_py) appendServerConsole("ℹ️ No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
-        showToast(`📂 Imported ${fileList.length} file(s) into /${destFolder || ""}`, "success");
+        window.showToast(`📂 Imported ${fileList.length} file(s) into /${destFolder || ""}`, "success");
       });
 
       document.getElementById("inputServerFolderUpload")?.addEventListener("change", async (e) => {
@@ -1294,7 +1296,7 @@
         await syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
         if (firstPy && !sw.main_py) appendServerConsole("ℹ️ Folder imported. No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
-        showToast(`📦 Imported ${importedCount} files & folder structure into Server Workspace!`, "success");
+        window.showToast(`📦 Imported ${importedCount} files & folder structure into Server Workspace!`, "success");
       });
 
       window.serverSelectFile = function(filePath) {
@@ -1334,16 +1336,16 @@
         const sw = getServerWs();
         const fp = normalizeRelPath(filePath);
         if (!fp || !fp.toLowerCase().endsWith(".py")) {
-          showToast("⚠️ Only Python (.py) files can be set as the main file", "warn");
+          window.showToast("⚠️ Only Python (.py) files can be set as the main file", "warn");
           return false;
         }
         const pyFileObj = (sw.files || []).find(f => normalizeRelPath(f.path) === fp);
         if (!pyFileObj) {
-          showToast(`⚠️ ${fp} is not in the server workspace`, "warn");
+          window.showToast(`⚠️ ${fp} is not in the server workspace`, "warn");
           return false;
         }
         if (_serverSetMainInFlight) {
-          showToast("⏳ Set Main is already in progress…", "info");
+          window.showToast("⏳ Set Main is already in progress…", "info");
           return false;
         }
         _serverSetMainInFlight = true;
@@ -1360,13 +1362,13 @@
               bridgeData = res.data || {};
             } else if (!res.offline) {
               appendServerConsole(`❌ Set Main rejected by the bridge (HTTP ${res.status}): ${res.error}. Main Python file unchanged${sw.main_py ? ` (${sw.main_py})` : " (none selected)"}.`);
-              showToast(`❌ Set Main failed: ${res.error}`, "error");
+              window.showToast(`❌ Set Main failed: ${res.error}`, "error");
               window.renderServerTabWorkspace();
               return false;
             }
           } else if (!syncRes.offline) {
             appendServerConsole(`❌ Set Main aborted: the workspace could not be written to disk (${syncRes.error}). Main Python file unchanged.`);
-            showToast(`❌ Set Main failed: ${syncRes.error}`, "error");
+            window.showToast(`❌ Set Main failed: ${syncRes.error}`, "error");
             window.renderServerTabWorkspace();
             return false;
           }
@@ -1392,7 +1394,7 @@
           appendServerConsole(`   generated (placeholder for missing template): ${disc.generatedNames.length ? disc.generatedNames.join(", ") : "none"}`);
           if (disc.inlineRoutes.length) appendServerConsole(`   inline templates (preview only, not written to disk): ${disc.inlineRoutes.join(", ")}`);
           if (linkedDeps.length) appendServerConsole(`   linked files: ${linkedDeps.join(", ")}`);
-          showToast(`🎯 Main Python: ${confirmedMain} · ${(disc.routes || []).length} route(s)` + (bridgeData ? "" : " (bridge offline)"), bridgeData ? "success" : "warn");
+          window.showToast(`🎯 Main Python: ${confirmedMain} · ${(disc.routes || []).length} route(s)` + (bridgeData ? "" : " (bridge offline)"), bridgeData ? "success" : "warn");
 
           if (simState.serverRunning) {
             await window.startPythonServerWorkspace();
@@ -1405,7 +1407,7 @@
 
       // #serverMainPySelect is a disabled, read-only indicator; selection happens only via 🎯 Set Main.
       window.serverChangeMainPyFromDropdown = function() {
-        showToast("ℹ️ Use 🎯 Set Main in the file tree or editor header to select the main Python file", "info");
+        window.showToast("ℹ️ Use 🎯 Set Main in the file tree or editor header to select the main Python file", "info");
         window.renderServerTabWorkspace();
       };
 
@@ -1488,7 +1490,7 @@
         const res = await serverBridgeRequest("/sim/server/delete_file", { path: fp });
         if (!res.ok && !res.offline && res.status !== 404) {
           appendServerConsole(`❌ Delete failed for '${fp}': ${res.error}`);
-          showToast(`❌ Delete failed: ${res.error}`, "error");
+          window.showToast(`❌ Delete failed: ${res.error}`, "error");
           return false;
         }
         sw.files = (sw.files || []).filter(f => normalizeRelPath(f.path) !== fp);
@@ -1498,10 +1500,10 @@
         window.renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted '${fp}' from the browser copy only — SimIDE bridge not reachable, the file still exists on disk.`);
-          showToast(`🗑️ Deleted ${fp} (browser copy only)`, "warn");
+          window.showToast(`🗑️ Deleted ${fp} (browser copy only)`, "warn");
         } else {
           appendServerConsole(`🗑️ Deleted '${fp}' from server_workspace/.`);
-          showToast(`🗑️ Deleted ${fp}`, "info");
+          window.showToast(`🗑️ Deleted ${fp}`, "info");
         }
         return true;
       };
@@ -1528,7 +1530,7 @@
             const r = await serverBridgeRequest("/sim/server/delete_file", { path: normalizeRelPath(f.path) });
             if (!r.ok && !r.offline && r.status !== 404) {
               appendServerConsole(`❌ Delete failed for '${f.path}': ${r.error}`);
-              showToast(`❌ Delete failed: ${r.error}`, "error");
+              window.showToast(`❌ Delete failed: ${r.error}`, "error");
               return false;
             }
             lastRes = r;
@@ -1536,7 +1538,7 @@
           res = (lastRes && lastRes.ok) ? lastRes : { ok: true, offline: false, status: 200, data: {}, error: "" };
         } else if (!res.ok && !res.offline) {
           appendServerConsole(`❌ Delete failed for folder '/${fp}/': ${res.error}`);
-          showToast(`❌ Delete failed: ${res.error}`, "error");
+          window.showToast(`❌ Delete failed: ${res.error}`, "error");
           return false;
         }
         sw.folders = (sw.folders || []).filter(f => !inFolder(f));
@@ -1548,10 +1550,10 @@
         window.renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted folder '/${fp}/' from the browser copy only — SimIDE bridge not reachable, it still exists on disk.`);
-          showToast(`🗑️ Deleted folder /${fp} (browser copy only)`, "warn");
+          window.showToast(`🗑️ Deleted folder /${fp} (browser copy only)`, "warn");
         } else {
           appendServerConsole(`🗑️ Deleted folder '/${fp}/' from server_workspace/.`);
-          showToast(`🗑️ Deleted folder /${fp}`, "info");
+          window.showToast(`🗑️ Deleted folder /${fp}`, "info");
         }
         return true;
       };
@@ -1918,7 +1920,7 @@
           if (!started) return;
         }
         if (!simState._serverBridgeLiveReachable) {
-          showToast("⚠️ Python server is not running (Embedded Preview only) — start simide_bridge.py to open it in a browser", "warn");
+          window.showToast("⚠️ Python server is not running (Embedded Preview only) — start simide_bridge.py to open it in a browser", "warn");
           return;
         }
         const port = sw.port || 5050;
@@ -1928,12 +1930,12 @@
         // 1. Ask local Python bridge to open the URL in the OS default browser (works inside macOS WKWebView & Windows App mode!)
         const res = await serverBridgeRequest("/sim/open_browser", { url: targetUrl, port: port, entry_route: route });
         if (res.ok && res.data.status === "success") {
-          showToast(`↗ Opened ${targetUrl} in external browser`, "success");
+          window.showToast(`↗ Opened ${targetUrl} in external browser`, "success");
           return;
         }
         // 2. Fallback: always open http://127.0.0.1:<port><route> (never blob:null/...)
         window.open(targetUrl, "_blank", "noopener");
-        showToast(`↗ Opening ${targetUrl} in browser tab`, "info");
+        window.showToast(`↗ Opening ${targetUrl} in browser tab`, "info");
       };
 
       window.handleServerMenuAction = async function(action) {
@@ -1945,7 +1947,7 @@
             await window.startPythonServerWorkspace();
           } else {
             await window.reloadRunningServerIframe();
-            showToast("↻ Reloaded Python Dashboard view", "info");
+            window.showToast("↻ Reloaded Python Dashboard view", "info");
           }
         } else if (action === "open_tab") {
           await window.openRunningServerInBrowser();
@@ -2058,13 +2060,13 @@
         if (!mainPy || !(sw.files || []).some(f => normalizeRelPath(f.path) === mainPy)) {
           const why = mainPy ? `main Python file '${mainPy}' is not in the server workspace` : "no main Python file selected";
           appendServerConsole(`⛔ Start blocked: ${why}. Select the .py file that starts your server and click 🎯 Set Main.`);
-          showToast(`⛔ Start blocked — ${why}. Use 🎯 Set Main first.`, "warn");
+          window.showToast(`⛔ Start blocked — ${why}. Use 🎯 Set Main first.`, "warn");
           if (lblStatus) lblStatus.textContent = "⛔ No main Python file selected";
           updateServerFloatingAndHeaderUi();
           return false;
         }
         if (_serverStartInFlight) {
-          showToast("⏳ Server start already in progress…", "info");
+          window.showToast("⏳ Server start already in progress…", "info");
           return false;
         }
         _serverStartInFlight = true;
@@ -2075,7 +2077,7 @@
           const syncRes = await syncServerWorkspaceToBridge(true);
           if (!syncRes.ok && !syncRes.offline) {
             appendServerConsole(`❌ Start aborted: the server workspace could not be written to disk (${syncRes.error}).`);
-            showToast(`❌ Server start failed: ${syncRes.error}`, "error");
+            window.showToast(`❌ Server start failed: ${syncRes.error}`, "error");
             if (lblStatus) lblStatus.textContent = "❌ Start failed";
             return false;
           }
@@ -2100,10 +2102,10 @@
               simState._serverBridgeLiveReachable = false;
               if (res.status === 409) {
                 appendServerConsole(`⛔ Start blocked by the bridge: ${msg}`);
-                showToast(`⛔ ${msg}`, "warn");
+                window.showToast(`⛔ ${msg}`, "warn");
               } else {
                 appendServerConsole(`❌ Server start failed${res.status ? ` (HTTP ${res.status})` : ""}: ${msg}`);
-                showToast(`❌ Server start failed: ${msg}`, "error");
+                window.showToast(`❌ Server start failed: ${msg}`, "error");
               }
               if (lblStatus) lblStatus.textContent = "❌ Start failed";
               return false;
@@ -2126,10 +2128,10 @@
           }
           if (live) {
             if (lblStatus) lblStatus.textContent = `🟢 Running ${mainPy} on port ${sw.port}`;
-            showToast(`🟢 Python server started: ${mainPy} (port ${sw.port})`, "success");
+            window.showToast(`🟢 Python server started: ${mainPy} (port ${sw.port})`, "success");
           } else {
             if (lblStatus) lblStatus.textContent = `👁 Embedded Preview (${mainPy}) — Python not running`;
-            showToast(`👁 Embedded Preview of ${mainPy} — bridge not reachable, Python is not running`, "warn");
+            window.showToast(`👁 Embedded Preview of ${mainPy} — bridge not reachable, Python is not running`, "warn");
           }
           return true;
         } finally {
@@ -2157,7 +2159,7 @@
         appendServerConsole(`⏹ Stopped Python server (${sw.main_py || "no main file"}). Returned to File & Folder Workspace.`);
         updateServerFloatingAndHeaderUi();
         window.renderServerTabWorkspace();
-        showToast(`⏹ Python server stopped — displaying File & Folder structure`, "info");
+        window.showToast(`⏹ Python server stopped — displaying File & Folder structure`, "info");
       };
 
       window.toggleServerPlayStop = async function() {
@@ -2188,7 +2190,7 @@
         linkDashEl.addEventListener("click", async (e) => {
           if (!simState.dashboardRunning) {
             e.preventDefault();
-            showToast(`⏳ Starting Python Dashboard server (port ${getServerWs().port || 5050})...`, "info");
+            window.showToast(`⏳ Starting Python Dashboard server (port ${getServerWs().port || 5050})...`, "info");
             await startPythonDashboardNow(true);
           }
         });

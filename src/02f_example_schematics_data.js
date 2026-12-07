@@ -1,3 +1,5 @@
+import "./00_simide_core_utils.js";
+import "./00b_esm_modules.gen.js";
 // SimIDE Studio v3.0 — Module 02f: built-in example schematic data (Groundtank sample: Mega 1 / Mega 2 nodes and their sub-assemblies)
 // Moved out of createDefaultSchematic (02_boards_and_subassembly_presets.js) without changes (P147 CLEAN-3); each entry returns a fresh object.
     window.SIMIDE_EXAMPLE_SCHEMATICS = window.SIMIDE_EXAMPLE_SCHEMATICS || {};

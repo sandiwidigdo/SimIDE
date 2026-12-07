@@ -1,3 +1,6 @@
+import "./03h_schematic_tree.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 // ---------------------------------------------------------------------------------------------
 // Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
@@ -31,7 +34,7 @@
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
       const clone = o => JSON.parse(JSON.stringify(o));
 
       window.simideGetTitleBlockTemplate = function () {

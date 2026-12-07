@@ -1,3 +1,4 @@
+import "./02e_ino_parser_and_wire_roles.js";
 // SimIDE — offline part drawings (Request 49). Loaded after src/02, before the renderers (src/03b).
 // Drawings marked src 'wokwi-elements@1.9.2' are static SVG captures of the open-source @wokwi/elements package:
 //   MIT License, Copyright (c) 2020 Uri Shaked — https://github.com/wokwi/wokwi-elements (see assets/vendor/wokwi-elements/).

@@ -1,3 +1,7 @@
+// FND-A2: a write to a const exposed on window turns the accessor into a plain property (classic `window.X = …`).
+globalThis.simideWindowValue = function (n, v) {
+  Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });
+};
 /*
  * SimIDE — Core Utilities (src/00_simide_core_utils.js)
  * ======================================================

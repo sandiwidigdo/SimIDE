@@ -1,3 +1,7 @@
+import "./03f_design_export_and_checks.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
+import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
 // SimIDE Studio v3.0 — Module 03g: EPLAN-style schematic pages (Phase 1)
 // ---------------------------------------------------------------------------------------------
 // Purpose: page frame with numbered columns / lettered rows drawn on every schematic (IEC) page, EPLAN cross-
@@ -29,7 +33,7 @@
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
       const isSchemMode = () => (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       const rootSchem = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       const pagesOf = s => (typeof window.getSchematicPages === "function") ? window.getSchematicPages(s) : [];

@@ -1,3 +1,9 @@
+import "./03j_sheets_and_viewports.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { getArrangeConfig } from "./03c_canvas_wire_router.js";
+import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 // SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
@@ -330,7 +336,7 @@
     const map = { popWireXsec: "xsec", popWireCtype: "ctype", popWireCcode: "ccode", popWireTerminal: "terminal" };
     if (!map[id] || curIdx == null) return;
     const res = window.simideSetConductorData(curIdx, { [map[id]]: e.target.value });
-    if (id === "popWireTerminal" && e.target.value && !(res && res.terminal) && typeof showToast === "function") showToast("Terminal must be <strip>:<number>, e.g. -X10:47", "warning");
+    if (id === "popWireTerminal" && e.target.value && !(res && res.terminal) && typeof window.showToast === "function") window.showToast("Terminal must be <strip>:<number>, e.g. -X10:47", "warning");
     window.simideFillConductorDataForm(curIdx);
   }, true);
 
@@ -440,7 +446,7 @@
       pg = window.createNewSchematicPage("Table of contents", s);
       pg.kind = "toc";
       if (typeof window.simideReorderPage === "function") window.simideReorderPage(pg.id, 0, { system: true });
-      if (typeof showToast === "function") showToast("📑 Table of contents page added (first page)", "success");
+      if (typeof window.showToast === "function") window.showToast("📑 Table of contents page added (first page)", "success");
     }
     window.setActiveSchemPageId(pg.id, s, true);
     if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-page", { canvas: "full", sync: true });
@@ -512,7 +518,7 @@
     }
     if (orig && tree.active_node_id !== orig) { await window.loadNodeIntoWorkspace(orig, false); for (let w = 0; w < 40 && tree.active_node_id !== orig; w++) await sleep(100); }
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
-    if (typeof showToast === "function") showToast(want === "project" ? "📑 One table of contents for the whole project (PROJECT documents)" : `📑 Table of contents in every system (${withSchem.length})`, "success");
+    if (typeof window.showToast === "function") window.showToast(want === "project" ? "📑 One table of contents for the whole project (PROJECT documents)" : `📑 Table of contents in every system (${withSchem.length})`, "success");
     return { mode: want, systems: withSchem.length, changed };
   };
   // "☰ Contents" button: opens / creates the ToC page; on the ToC page it offers the scope.
@@ -681,7 +687,7 @@
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(KINDS[kind].title + " page");
       pg = window.createNewSchematicPage(KINDS[kind].title, s);
       pg.kind = kind;
-      if (typeof showToast === "function") showToast(`📋 ${KINDS[kind].title} page added`, "success");
+      if (typeof window.showToast === "function") window.showToast(`📋 ${KINDS[kind].title} page added`, "success");
     }
     window.simideSyncReportPages(kind, s);
     window.setActiveSchemPageId(pg.id, s, true);
@@ -1006,7 +1012,7 @@
       if (!tr) return;
       const v = k => tr.querySelector(`[data-cf="${k}"]`);
       const res = window.simideSetCable({ oldTag: tr.getAttribute("data-cable-row"), tag: v("tag").value, type: v("type").value, cores: v("cores").value, shield: v("shield").checked, length: v("length").value });
-      if (!res && typeof showToast === "function") showToast("Cable tag must be -W<number>, e.g. -W3", "warning");
+      if (!res && typeof window.showToast === "function") window.showToast("Cable tag must be -W<number>, e.g. -W3", "warning");
       draw();
     });
     div.addEventListener("click", e => {
@@ -1451,7 +1457,7 @@
         A.attrs = A.attrs || {}; B.attrs = B.attrs || {}; A.attrs.mechLink = B.id; B.attrs.mechLink = A.id; nL++;
       });
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("firmware-generate", { canvas: "full", sync: true });
-      if (typeof showToast === "function") showToast(`⚙ From firmware: ${nF} function text(s), ${nL} mechanical link(s) applied`, "success");
+      if (typeof window.showToast === "function") window.showToast(`⚙ From firmware: ${nF} function text(s), ${nL} mechanical link(s) applied`, "success");
       div.remove();
     });
     return div;
@@ -1591,7 +1597,7 @@
     const d = {}; box.querySelectorAll("[data-cover]").forEach(el => { d[el.getAttribute("data-cover")] = el.value; });
     window.simideSaveCoverData(d);
     window.simideCloseCoverProperties();
-    if (typeof showToast === "function") showToast("Cover sheet saved (project data is shared with the title block).", "success");
+    if (typeof window.showToast === "function") window.showToast("Cover sheet saved (project data is shared with the title block).", "success");
     return true;
   };
   window.simideOpenCoverProperties = function () {
