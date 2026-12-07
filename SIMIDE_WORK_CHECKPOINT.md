@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174–P178 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, rebased onto `main` 7 Dec 2026 so FND-13/P179 is included, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2, **M3** (custom ESM linker retired: `src/00b_esm_core.js` imports `src/modules/*.mjs`, esbuild bundles; linker kept only as test-time `tests_js/link_esm_for_tests.py`; full QA green). Next: desktop test macOS (SimIDE.app) + Windows (user), then cutover PR via `tools/pr_merge.py` + Drive sync.
+- **P174–P178 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, rebased onto `main` 7 Dec 2026 so FND-13/P179 is included, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2, **M3** (custom ESM linker retired: `src/00b_esm_core.js` imports `src/modules/*.mjs`, esbuild bundles; linker kept only as test-time `tests_js/link_esm_for_tests.py`; full QA green). Windows (7 Dec 2026, cloud session, GitHub `windows-latest`, rebased branch): full QA 205 PASS · 0 FAIL (run 47845071876); desktop smoke test (pywebview + WebView2) — `--self-test` PASSED, window "SimIDE - Microcontroller Studio" opened, 6 WebView2 processes, bridge 200, project tree + canvas rendered on screenshot (run 47846439306). Not covered by the runner: manual check on a real Windows PC (title bar, drag, Snap Layouts, file dialogs, `.sim` double-click). macOS desktop test (SimIDE.app) not recorded in the repo yet. Next: those, then cutover PR via `tools/pr_merge.py` + Drive sync.
 
 ## Drive sync PENDING
 
