@@ -1,5 +1,6 @@
 import "./04c_scenario_runner.js";
 import { currentSchematic, getRootMainSchematic } from "./02_boards_and_subassembly_presets.js";
+import { showToast } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Request 119)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run a Web Bluetooth dashboard (plain HTML that calls navigator.bluetooth) inside SimIDE against a
@@ -501,7 +502,7 @@ import { currentSchematic, getRootMainSchematic } from "./02_boards_and_subassem
   window.simideOpenBleDashboard = function (html, firmware, title, opts) {
     window.simideCloseBleDashboard();
     const profile = window.simideBleProfileFromIno(firmware || "");
-    if (!profile) { if (typeof window.showToast === "function") window.showToast("📡 The node's main firmware has no BLE server (BLEDevice::init) — set the BLE firmware as 🎯 Main first.", "warn"); return null; }
+    if (!profile) { if (typeof showToast === "function") showToast("📡 The node's main firmware has no BLE server (BLEDevice::init) — set the BLE firmware as 🎯 Main first.", "warn"); return null; }
     const hb = profile.formats.findIndex(f => /status/i.test(f.fn));
     dev = { profile, iframe: null, connected: false, subscribed: new Set(), values: profile.formats.map(f => { const v = {}; (f.fields || []).forEach(x => { if (x.dflt !== undefined) v[x.key] = x.dflt; }); return v; }), log: [], autoAck: true, heartbeatFmt: hb, timer: null, linkCanvas: true, canvasTimer: null };
     const host = serverViews(true);

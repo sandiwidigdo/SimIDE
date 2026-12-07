@@ -2,11 +2,13 @@ import "./03c_canvas_wire_router.js";
 import { WOKWI_BOARDS, currentSchematic, isPartSubAssembly, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
 import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageObjById, getSchematicPages, isConnectionCrossPageInSchematic, movePartToSchematicPage } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, simideA, simideH, simideJsArg, simideNormalizeDeviceTag, simideSetPartDeviceTag } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, showToast, simideA, simideH, simideJsArg, simideNormalizeDeviceTag, simideSetPartDeviceTag } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, isSchematicSymbolMode, syncWirePopoverSchemModeUi } from "./03e_canvas_erc_crossprobe.js";
 import { pushTelemetryToLocalDashboard, serializeCleanSchematicObject, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { simideSwap__showToast } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 Object.assign(window, { attachSchematicPartEvents, handlePinTerminalClick, positionPopoverWithoutCoveringRect, simideDeviceTagHint, simideSyncPopoverAbbr, simideSyncPopoverFuncLink, simideSyncPopoverDeviceTag, simideCommitPopoverDeviceTag, simideWireDeviceTagField, openComponentPopover, openWirePopover, ensureInoAutoGenPopoverDom });
 Object.defineProperties(window, {
   dragContext: { configurable: true, get: () => dragContext, set: (v) => { dragContext = v; } },
@@ -97,7 +99,7 @@ Object.defineProperties(window, {
       if (statusTxt) {
         statusTxt.innerHTML = `Click any transmitter/switch (<span class="mono text-cyan-300">US1</span>, <span class="mono text-cyan-300">US2</span>, <span class="mono text-amber-300">RTC</span>, <span class="mono text-emerald-300">Flow/Float</span>) to adjust process parameters, or click any conductor to inject an open-circuit fault.`;
       }
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
     };
 
     window.addEventListener("mousemove", (e) => {
@@ -250,7 +252,7 @@ Object.defineProperties(window, {
         if (statusTxt) {
           statusTxt.innerHTML = `Source terminal <strong class="mono text-amber-300">${pinKey}</strong> selected. Click a target terminal on another component to route conductor (or press <kbd class="px-1 rounded bg-slate-800 text-slate-200">Esc</kbd> to cancel).`;
         }
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         return;
       }
 
@@ -266,7 +268,7 @@ Object.defineProperties(window, {
       }
 
       if (fromKey === pinKey) {
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         return;
       }
 
@@ -279,7 +281,7 @@ Object.defineProperties(window, {
       if (existingIdx >= 0) {
         currentSchematic.connections[existingIdx][4] = currentSchematic.connections[existingIdx][4] || {};
         currentSchematic.connections[existingIdx][4].cut = false;
-        window.showToast(`Reconnected conductor ${fromKey} ⇄ ${pinKey}`, "success");
+        showToast(`Reconnected conductor ${fromKey} ⇄ ${pinKey}`, "success");
       } else {
         const expMatch = getExpectedConnectionsForPreset().find(
           c => (c[0] === fromKey && c[1] === pinKey) || (c[0] === pinKey && c[1] === fromKey)
@@ -295,8 +297,8 @@ Object.defineProperties(window, {
           [],
           wireMeta
         ]);
-        window.appendSerialLog("SCHEMATIC", `+ New conductor routed: ${fromKey} ⇄ ${pinKey}`, "text-cyan-300");
-        window.showToast(`[OK] Routed new conductor: ${fromKey} ⇄ ${pinKey}`, "success");
+        appendSerialLog("SCHEMATIC", `+ New conductor routed: ${fromKey} ⇄ ${pinKey}`, "text-cyan-300");
+        showToast(`[OK] Routed new conductor: ${fromKey} ⇄ ${pinKey}`, "success");
       }
 
       if (isRoleConnected("uart_rx") && isRoleConnected("uart_tx")) {
@@ -312,7 +314,7 @@ Object.defineProperties(window, {
       syncDiagramJsonTextFromSchematic();
       evaluateCircuitVerification();
       stepFirmwareSimulation(0.5);
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       pushTelemetryToLocalDashboard();
     }
 
@@ -424,7 +426,7 @@ Object.defineProperties(window, {
         window.saveAllNodeJsonFiles(actNode.id, false);
       }
       window.simideNotifySchematicChanged("part-lock", { sync: true });
-      window.showToast(
+      showToast(
         nextLocked
           ? `Locked "${part.label || part.id}" — position fixed during Auto-Arrange.`
           : `Unlocked "${part.label || part.id}" — movable during Auto-Arrange.`,
@@ -474,7 +476,7 @@ Object.defineProperties(window, {
       syncDiagramJsonTextFromSchematic();
       window.simideNotifySchematicChanged("part-rotate", { sync: true });
       openComponentPopover(part.id, null, false);
-      window.showToast(`Rotated "${part.label || part.id}" to ${part.rotate}°`, "info");
+      showToast(`Rotated "${part.label || part.id}" to ${part.rotate}°`, "info");
     };
 
     window.duplicateSchematicPartById = function(partId) {
@@ -503,8 +505,8 @@ Object.defineProperties(window, {
       window.simideNotifySchematicChanged("part-duplicate", { sync: true });
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
       openComponentPopover(clone.id, null, true);
-      window.appendSerialLog("SCHEMATIC", `Duplicated component: ${part.id} -> ${clone.id}`, "text-cyan-300");
-      window.showToast(`Duplicated "${part.label || part.id}" as "${clone.id}"`, "success");
+      appendSerialLog("SCHEMATIC", `Duplicated component: ${part.id} -> ${clone.id}`, "text-cyan-300");
+      showToast(`Duplicated "${part.label || part.id}" as "${clone.id}"`, "success");
     };
 
     window.deleteSchematicPartById = function(partId) {
@@ -524,8 +526,8 @@ Object.defineProperties(window, {
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
       stepFirmwareSimulation(0.2);
-      window.appendSerialLog("SCHEMATIC", `Del Component removed: ${part.label || part.id} (${removedWires} connected conductor(s) removed)`, "text-rose-400");
-      window.showToast(`Del Deleted "${part.label || part.id}" (${removedWires} conductor(s) removed). Press Ctrl+Z to Undo.`, "warn");
+      appendSerialLog("SCHEMATIC", `Del Component removed: ${part.label || part.id} (${removedWires} connected conductor(s) removed)`, "text-rose-400");
+      showToast(`Del Deleted "${part.label || part.id}" (${removedWires} conductor(s) removed). Press Ctrl+Z to Undo.`, "warn");
     };
 
     // ---- Device tag field of the component popover (#popDeviceTagInput)
@@ -627,8 +629,8 @@ Object.defineProperties(window, {
       } else {
         simideDeviceTagHint(manual ? `Manual tag ${res.code}` : `Automatic (${res.code})`, manual ? "ok" : "");
       }
-      if (typeof window.showToast === "function") {
-        window.showToast(manual ? `🏷️ Device tag of "${part.label || part.id}" set to ${res.code}` : `🏷️ "${part.label || part.id}" uses the automatic Device tag ${res.code}`, res.conflictWith ? "warning" : "success");
+      if (typeof showToast === "function") {
+        showToast(manual ? `🏷️ Device tag of "${part.label || part.id}" set to ${res.code}` : `🏷️ "${part.label || part.id}" uses the automatic Device tag ${res.code}`, res.conflictWith ? "warning" : "success");
       }
       if (typeof evaluateCircuitVerification === "function") { try { evaluateCircuitVerification(); } catch (e) { /* panel refresh only */ } }
       return res;
@@ -720,7 +722,7 @@ Object.defineProperties(window, {
             window.simideOpenHardwarePartDoc(part.type, part);
           } else {
             const pinSummary = (part.pins || []).map(p => `${p.name} (${p.side})`).join(", ") || "No pins";
-            window.showToast(`${part.label || part.id} [${part.type}] — Pins: ${pinSummary}`, "info");
+            showToast(`${part.label || part.id} [${part.type}] — Pins: ${pinSummary}`, "info");
           }
         };
       }
@@ -873,7 +875,7 @@ Object.defineProperties(window, {
         window.saveComponentToCustomPartLibrary(part.id);
       });
 
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
 
       // Smart Non-Overlapping Placement relative to #canvasViewportStageWrap (always visible to the left or right of selected part)
       if (!keepExistingPosition) {
@@ -1316,7 +1318,7 @@ Object.defineProperties(window, {
 
       if (!inoCode || inoCode.trim().length < 10) {
         const nodeLabel = actNode ? actNode.name : "Active Node";
-        window.showToast(`Cannot auto-generate schematic: Node "${nodeLabel}" has no assigned .ino firmware file. Please select or import a .ino file first.`, "warn");
+        showToast(`Cannot auto-generate schematic: Node "${nodeLabel}" has no assigned .ino firmware file. Please select or import a .ino file first.`, "warn");
         return null;
       }
 
@@ -1981,7 +1983,7 @@ Object.defineProperties(window, {
         if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
       }
       syncDiagramJsonTextFromSchematic();
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
       if (typeof window.centerViewportOnSchematic === "function") {
@@ -1991,7 +1993,7 @@ Object.defineProperties(window, {
       const pCount = (currentSchematic.parts || []).length;
       const cCount = (currentSchematic.connections || []).length;
       const modeDesc = useExtras ? "with Auxiliary Panel Components" : "Strict .ino Mode";
-      window.showToast(`Generated ${pCount} parts & ${cCount} connections (${modeDesc}) from ${inoName}!`, "success");
+      showToast(`Generated ${pCount} parts & ${cCount} connections (${modeDesc}) from ${inoName}!`, "success");
       return currentSchematic;
     };
 
@@ -2057,7 +2059,7 @@ Object.defineProperties(window, {
     if (additive) {
       if (cur.indexOf(id) >= 0) {
         const rest = window.simideSetSelection(cur.filter(x => x !== id));
-        if (!rest.length) { window.simideClearSelection(); window.renderSchematicCanvas(); return; }
+        if (!rest.length) { window.simideClearSelection(); renderSchematicCanvas(); return; }
         openComponentPopover(simState.selectedPartId, null, true);
         return;
       }
@@ -2070,18 +2072,18 @@ Object.defineProperties(window, {
   };
   // run a single-device action on every selected device, as one undo step and one message
   function groupRun(label, ids, each) {
-    const hist = window.pushSchematicHistory, toastFn = window.showToast;
+    const hist = window.pushSchematicHistory;
     if (typeof hist === "function") hist(label);
     window.pushSchematicHistory = function () {};
-    window.showToast = function () {};
+    const toastFn = simideSwap__showToast(function () {});
     const out = [];
     try { ids.forEach((id, i) => out.push(each(id, i))); }
-    finally { window.pushSchematicHistory = hist; window.showToast = toastFn; }
+    finally { window.pushSchematicHistory = hist; simideSwap__showToast(toastFn); }
     return out;
   }
   const isGroup = id => { const ids = window.simideSelectedPartIds(); return ids.length > 1 && ids.indexOf(String(id)) >= 0 ? ids : null; };
   const wrap = (name, fn) => { const orig = window[name]; if (typeof orig !== "function" || orig.__multi) return; window[name] = fn(orig); window[name].__multi = true; };
-  const msg = (t, k) => { if (typeof window.showToast === "function") window.showToast(t, k || "info"); };
+  const msg = (t, k) => { if (typeof showToast === "function") showToast(t, k || "info"); };
   function install() {
     wrap("rotateSchematicPartById", orig => function (partId) {
       const ids = isGroup(partId); if (!ids) return orig.apply(this, arguments);
@@ -2123,7 +2125,7 @@ Object.defineProperties(window, {
     wrap("deleteSchematicPartById", orig => function (partId) {
       const ids = isGroup(partId); if (!ids) return orig.apply(this, arguments);
       groupRun(`Delete ${ids.length} devices`, ids, id => orig(id));
-      window.simideClearSelection(); window.renderSchematicCanvas();
+      window.simideClearSelection(); renderSchematicCanvas();
       msg(`Deleted ${ids.length} devices. Press Ctrl+Z to undo.`, "warn");
     });
     wrap("toggleSchematicPartLock", orig => function (partId) {
@@ -2140,8 +2142,8 @@ Object.defineProperties(window, {
         if (pg && pg.id) { tgt = pg.id; last = pg; }
         return pg;
       });
-      if (o.followToPage) { window.simideSetSelection(ids, partId); window.renderSchematicCanvas(); openComponentPopover(String(partId), null, true); }
-      else { window.simideClearSelection(); window.renderSchematicCanvas(); }
+      if (o.followToPage) { window.simideSetSelection(ids, partId); renderSchematicCanvas(); openComponentPopover(String(partId), null, true); }
+      else { window.simideClearSelection(); renderSchematicCanvas(); }
       if (last) msg(`📄 Moved ${ids.length} devices to ${last.title} (P.${last.num})`);
       return last;
     });
@@ -2272,7 +2274,7 @@ Object.defineProperties(window, {
     document.getElementById("wirePopover")?.classList.add("hidden");
     // P111: the group popover opens on the primary device (its actions act on the whole selection)
     if (ids.length) openComponentPopover(simState.selectedPartId, null, false);
-    else { document.getElementById("componentPopover")?.classList.add("hidden"); window.renderSchematicCanvas(); }
+    else { document.getElementById("componentPopover")?.classList.add("hidden"); renderSchematicCanvas(); }
     if (ids.length) msg(`⧉ ${ids.length} device(s) selected — drag one to move all, R rotate, D duplicate, Del delete${simState.canvasViewMode === "schematic" ? "; click one for Move to page" : ""}.`);
     return ids;
   };

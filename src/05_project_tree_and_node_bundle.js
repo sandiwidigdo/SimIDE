@@ -2,9 +2,9 @@ import "./04f_avr_emulator.js";
 import { WOKWI_BOARDS, createDefaultSchematic, currentSchematic, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
 import { WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, copyTextSafe, getExpectedConnectionsForPreset, isRoleConnected } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, copyTextSafe, getExpectedConnectionsForPreset, isRoleConnected, showToast } from "./03_canvas_svg_and_wiring.js";
 import { renderIecSchematicSymbolSvg } from "./03b2_board_svgs_and_iec_symbols.js";
-import { simideRenderPartVisualDetailed } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderSchematicCanvas, simideRenderPartVisualDetailed } from "./03b4_part_render_api_and_live_canvas.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
 import { applyDiagramJsonStringToSchematic, drawOledScreen, executeSerialCommand, initBoardsDropdown, pushTelemetryToLocalDashboard, renderClusterCards, renderMega2LampBanks, renderWokwiBoardElement, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, updateCodeAndConfigEditors, updateDashLinkUi, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
@@ -25,7 +25,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
       initBoardsDropdown();
       renderMega2LampBanks();
       renderClusterCards();
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       evaluateCircuitVerification();
       updateCodeAndConfigEditors();
       updateHardwareUI();
@@ -36,8 +36,8 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         }
       }, 25);
 
-      window.appendSerialLog("BOOT", "SimIDE — Microcontroller & IoT Simulation & Interactive Schematic Editor initialized (SimIDE Engine v3.8)", "text-emerald-300");
-      window.appendSerialLog("MEGA_1", "WATER PUMP MONITORING - MEGA #1 v22.8 (GROUND TANK + RADAR FAILOVER) READY", "text-cyan-300");
+      appendSerialLog("BOOT", "SimIDE — Microcontroller & IoT Simulation & Interactive Schematic Editor initialized (SimIDE Engine v3.8)", "text-emerald-300");
+      appendSerialLog("MEGA_1", "WATER PUMP MONITORING - MEGA #1 v22.8 (GROUND TANK + RADAR FAILOVER) READY", "text-cyan-300");
 
       // Track pointer down on schematicViewport so 1s timer never interrupts clicks
       document.getElementById("schematicViewport").addEventListener("mousedown", () => {
@@ -58,7 +58,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           simState.selectedPartId = null;
           simState.selectedPartIds = [];
           simState.selectedWireIdx = null;
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
         }
       });
 
@@ -91,11 +91,11 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           simState.selectedWireIdx = null;
           if (removed) {
             const lbl = removed[4]?.label || `${removed[0]} ⇄ ${removed[1]}`;
-            window.appendSerialLog("WIRE_DEL", `🗑️ CONDUCTOR DELETED: ${lbl} (${removed[0]} ↛ ${removed[1]})`, "text-rose-400");
-            window.showToast(`🗑️ Deleted conductor "${lbl}" from schematic`, "warn");
+            appendSerialLog("WIRE_DEL", `🗑️ CONDUCTOR DELETED: ${lbl} (${removed[0]} ↛ ${removed[1]})`, "text-rose-400");
+            showToast(`🗑️ Deleted conductor "${lbl}" from schematic`, "warn");
           }
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           evaluateCircuitVerification();
           stepFirmwareSimulation(0.5);
           pushTelemetryToLocalDashboard();
@@ -116,9 +116,9 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         }
         const cutCount = currentSchematic.connections.filter(c => c[4] && c[4].cut).length;
         if (cutCount === 0) {
-          window.showToast(`✅ ERC PASSED: All ${currentSchematic.connections.length} netlist connections verified against firmware pinout!`, "success");
+          showToast(`✅ ERC PASSED: All ${currentSchematic.connections.length} netlist connections verified against firmware pinout!`, "success");
         } else {
-          window.showToast(`⚠️ ERC ALERT: ${cutCount} open-circuit conductor(s) detected! Check the Verify tab.`, "warn");
+          showToast(`⚠️ ERC ALERT: ${cutCount} open-circuit conductor(s) detected! Check the Verify tab.`, "warn");
         }
       });
 
@@ -141,20 +141,20 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega1.toren_lt5_valid = 1;
         executeSerialCommand("RESET_FAILOVER");
         syncDiagramJsonTextFromSchematic();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         evaluateCircuitVerification();
         stepFirmwareSimulation(0.2);
         pushTelemetryToLocalDashboard();
-        window.showToast("🔌 All conductors (including deleted nets) restored & latches reset!", "success");
+        showToast("🔌 All conductors (including deleted nets) restored & latches reset!", "success");
       });
 
       document.getElementById("btnResetSchematicLayout").addEventListener("click", () => {
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Reset Schematic Layout");
         simideSet__currentSchematic(createDefaultSchematic(simState.activePreset === "mega2" ? "mega2" : "mega1"));
         syncDiagramJsonTextFromSchematic();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         evaluateCircuitVerification();
-        window.showToast("↺ Schematic layout restored to default engineering arrangement", "info");
+        showToast("↺ Schematic layout restored to default engineering arrangement", "info");
       });
 
       // Cursor-Centered Zoom Engine (Supports Touchpad Pinch-In/Out, Toolbar Buttons & Shortcuts)
@@ -350,7 +350,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         renderWokwiBoardElement(simState.activeBoardId);
         updateCodeAndConfigEditors();
         const b = WOKWI_BOARDS.find(x => x.id === simState.activeBoardId);
-        if (b) window.showToast(`Target MCU board switched to ${b.name}`, "info");
+        if (b) showToast(`Target MCU board switched to ${b.name}`, "info");
       });
 
       // Play / Stop Canvas Button (Wokwi-style circular button to the left of +)
@@ -453,31 +453,31 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
               syncPlayPauseButtonUi();
               renderSchematicWires();
               const firstErr = report.errors && report.errors[0] ? `Line ${report.errors[0].line}: ${report.errors[0].message}` : "Syntax error";
-              window.showToast(`⛔ Simulation blocked. Fix the firmware compile errors first (${firstErr}).`, "error");
+              showToast(`⛔ Simulation blocked. Fix the firmware compile errors first (${firstErr}).`, "error");
               return;
             }
           }
           simState.running = true;
           syncPlayPauseButtonUi();
           renderSchematicWires();
-          window.showToast("▶️ Simulation running (firmware compiled OK)", "info");
+          showToast("▶️ Simulation running (firmware compiled OK)", "info");
         } else {
           simState.running = false;
           syncPlayPauseButtonUi();
           renderSchematicWires();
-          window.showToast("⏹️ Simulation Stopped", "info");
+          showToast("⏹️ Simulation Stopped", "info");
         }
       });
 
       document.getElementById("btnResetMcu").addEventListener("click", () => {
         simState.uptimeSec = 0;
         executeSerialCommand("RESET_FAILOVER");
-        window.showToast("🔄 Hardware Watchdog MCU Reset executed", "info");
+        showToast("🔄 Hardware Watchdog MCU Reset executed", "info");
       });
 
       document.getElementById("speedSelect").addEventListener("change", (e) => {
         simState.speed = parseFloat(e.target.value) || 1;
-        window.showToast(`⚡ Simulation clock multiplier: ${simState.speed}x`, "info");
+        showToast(`⚡ Simulation clock multiplier: ${simState.speed}x`, "info");
       });
 
       // Sliders
@@ -489,7 +489,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         updateHardwareUI();
         drawOledScreen();
         renderMega2LampBanks();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       document.getElementById("sliderMega2Gl").addEventListener("input", (e) => {
@@ -501,7 +501,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         updateHardwareUI();
         drawOledScreen();
         renderMega2LampBanks();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       document.getElementById("sliderBoxTemp").addEventListener("input", (e) => {
@@ -509,7 +509,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega1.box_temp = v;
         simState.mega2.box_temp = v;
         updateHardwareUI();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       document.getElementById("sliderEspTemp").addEventListener("input", (e) => {
@@ -517,7 +517,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega1.esp32_temp = v;
         simState.mega2.esp32_temp = v;
         updateHardwareUI();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       document.getElementById("sliderRssi").addEventListener("input", (e) => {
@@ -525,17 +525,17 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega1.wifi_rssi = v;
         simState.mega2.wifi_rssi = v;
         updateHardwareUI();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       // Checkboxes
       document.getElementById("chkPhysics").addEventListener("change", (e) => { simState.physics = e.target.checked; });
       document.getElementById("chkAutoFlow").addEventListener("change", (e) => { simState.autoFlow = e.target.checked; });
-      document.getElementById("chkTorenKosong").addEventListener("change", (e) => { simState.mega1.toren_kosong = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkPressureSw").addEventListener("change", (e) => { simState.mega2.pressure_switch = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkFlowA").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_a = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkFlowB").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_b = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkFlowC").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_c = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
+      document.getElementById("chkTorenKosong").addEventListener("change", (e) => { simState.mega1.toren_kosong = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkPressureSw").addEventListener("change", (e) => { simState.mega2.pressure_switch = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkFlowA").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_a = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkFlowB").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_b = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkFlowC").addEventListener("change", (e) => { simState.autoFlow = false; document.getElementById("chkAutoFlow").checked = false; simState.mega1.flow_c = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
       document.getElementById("chkTorenValid").addEventListener("change", (e) => {
         simState.mega1.manual_toren_invalid = !e.target.checked;
         simState.mega1.toren_lt5_valid = e.target.checked ? 1 : 0;
@@ -552,7 +552,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega2.error_sensor1 = v;
         if (!v) simState.mega1.us1_fail_streak = 0;
         stepFirmwareSimulation(0.1);
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
       document.getElementById("chkErrUs2").addEventListener("change", (e) => {
         const v = e.target.checked ? 1 : 0;
@@ -562,19 +562,19 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         simState.mega2.error_sensor2 = v;
         if (!v) simState.mega1.us2_fail_streak = 0;
         stepFirmwareSimulation(0.1);
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
-      document.getElementById("chkPermA").addEventListener("change", (e) => { simState.mega1.perm_a = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkPermB").addEventListener("change", (e) => { simState.mega1.perm_b = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkErrFlowC").addEventListener("change", (e) => { simState.mega1.error_flow_c = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
-      document.getElementById("chkSuspectA").addEventListener("change", (e) => { simState.mega1.flow_switch_a_suspect = e.target.checked ? 1 : 0; window.renderSchematicCanvas(); });
+      document.getElementById("chkPermA").addEventListener("change", (e) => { simState.mega1.perm_a = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkPermB").addEventListener("change", (e) => { simState.mega1.perm_b = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkErrFlowC").addEventListener("change", (e) => { simState.mega1.error_flow_c = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
+      document.getElementById("chkSuspectA").addEventListener("change", (e) => { simState.mega1.flow_switch_a_suspect = e.target.checked ? 1 : 0; renderSchematicCanvas(); });
 
       document.getElementById("btnClearFaults").addEventListener("click", () => {
         currentSchematic.connections.forEach(c => { if (c[4]) c[4].cut = false; });
         executeSerialCommand("RESET_FAILOVER");
         evaluateCircuitVerification();
-        window.renderSchematicCanvas();
-        window.showToast("✅ All fault latches & open conductors reset", "success");
+        renderSchematicCanvas();
+        showToast("✅ All fault latches & open conductors reset", "success");
       });
 
       // Handler Tombol Fisik Panel di dalam Kanvas (A0..A4) dengan validasi koneksi kabel!
@@ -583,106 +583,106 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         const node = isMega2 ? simState.mega2 : simState.mega1;
         const gndOk = isRoleConnected("btn_gnd");
         if (!gndOk) {
-          window.showToast("⚠️ Operator Station Common GND conductor is open-circuit!", "error");
+          showToast("⚠️ Operator Station Common GND conductor is open-circuit!", "error");
           return;
         }
         if (btnType === "oled") {
           if (!isRoleConnected("btn_oled")) {
-            window.showToast("⚠️ OLED Pushbutton conductor (Pin A0) is open-circuit!", "error");
+            showToast("⚠️ OLED Pushbutton conductor (Pin A0) is open-circuit!", "error");
             return;
           }
           if (node.error_active && !node.alarm_ack) {
             node.alarm_ack = true;
-            window.appendSerialLog("BTN_OLED", "Alarm acknowledged via physical OLED button (Pin A0), audible horn silenced.", "text-cyan-300");
+            appendSerialLog("BTN_OLED", "Alarm acknowledged via physical OLED button (Pin A0), audible horn silenced.", "text-cyan-300");
           } else {
             node.oled_page = (node.oled_page + 1) % (isMega2 ? 2 : 3);
           }
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           updateHardwareUI();
           return;
         }
         if (btnType === "mode") {
           if (!isRoleConnected("btn_mode")) {
-            window.showToast("⚠️ MODE Pushbutton conductor (Pin A1) is open-circuit!", "error");
+            showToast("⚠️ MODE Pushbutton conductor (Pin A1) is open-circuit!", "error");
             return;
           }
           const nextMode = simState.mega1.mode === "AUTO" ? "MANUAL" : "AUTO";
           simState.mega1.mode = nextMode;
           simState.mega2.mode = nextMode;
-          window.appendSerialLog("BTN_MODE", `Physical MODE button (Pin A1) actuated -> ${nextMode}`, "text-amber-300");
-          window.showToast(`🎛️ Control mode switched to ${nextMode}`, "info");
-          window.renderSchematicCanvas();
+          appendSerialLog("BTN_MODE", `Physical MODE button (Pin A1) actuated -> ${nextMode}`, "text-amber-300");
+          showToast(`🎛️ Control mode switched to ${nextMode}`, "info");
+          renderSchematicCanvas();
           updateHardwareUI();
           return;
         }
         const relPumpsPwrOk = isRoleConnected("relay_pumps_vcc") && isRoleConnected("relay_pumps_gnd");
         if (btnType === "pump_a") {
           if (!isRoleConnected("btn_tra")) {
-            window.showToast("Cannot actuate Pump A pushbutton: Button conductor (Pin A2/A3) is open-circuit!", "error");
+            showToast("Cannot actuate Pump A pushbutton: Button conductor (Pin A2/A3) is open-circuit!", "error");
             return;
           }
           if (node.mode !== "MANUAL") {
-            window.showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
+            showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
             return;
           }
           if (!relPumpsPwrOk || !isRoleConnected("pump_a")) {
             if (!isMega2) simState.mega1.pump_tr_a = 0;
             else simState.mega2.pump_tr_lab_a = 0;
-            window.appendSerialLog("INTERLOCK", "⛔ Manual Pump A start failed: wire to Pump Contactor Panel (Pin 26 / VCC / GND) disconnected.", "text-rose-400");
-            window.showToast("Cannot energize Pump A: Conductor to Pump Contactor Panel (Pin 26 / VCC / GND) is disconnected!", "error");
-            window.renderSchematicCanvas();
+            appendSerialLog("INTERLOCK", "⛔ Manual Pump A start failed: wire to Pump Contactor Panel (Pin 26 / VCC / GND) disconnected.", "text-rose-400");
+            showToast("Cannot energize Pump A: Conductor to Pump Contactor Panel (Pin 26 / VCC / GND) is disconnected!", "error");
+            renderSchematicCanvas();
             updateHardwareUI();
             return;
           }
           if (!isMega2) simState.mega1.pump_tr_a = simState.mega1.pump_tr_a ? 0 : 1;
           else simState.mega2.pump_tr_lab_a = simState.mega2.pump_tr_lab_a ? 0 : 1;
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           updateHardwareUI();
           return;
         }
         if (btnType === "pump_b") {
           if (!isRoleConnected("btn_trb")) {
-            window.showToast("Cannot actuate Pump B pushbutton: Button conductor (Pin A3/A2) is open-circuit!", "error");
+            showToast("Cannot actuate Pump B pushbutton: Button conductor (Pin A3/A2) is open-circuit!", "error");
             return;
           }
           if (node.mode !== "MANUAL") {
-            window.showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
+            showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
             return;
           }
           if (!relPumpsPwrOk || !isRoleConnected("pump_b")) {
             if (!isMega2) simState.mega1.pump_tr_b = 0;
             else simState.mega2.pump_tr_lab_b = 0;
-            window.appendSerialLog("INTERLOCK", "⛔ Manual Pump B start failed: wire to Pump Contactor Panel (Pin 27 / VCC / GND) disconnected.", "text-rose-400");
-            window.showToast("Cannot energize Pump B: Conductor to Pump Contactor Panel (Pin 27 / VCC / GND) is disconnected!", "error");
-            window.renderSchematicCanvas();
+            appendSerialLog("INTERLOCK", "⛔ Manual Pump B start failed: wire to Pump Contactor Panel (Pin 27 / VCC / GND) disconnected.", "text-rose-400");
+            showToast("Cannot energize Pump B: Conductor to Pump Contactor Panel (Pin 27 / VCC / GND) is disconnected!", "error");
+            renderSchematicCanvas();
             updateHardwareUI();
             return;
           }
           if (!isMega2) simState.mega1.pump_tr_b = simState.mega1.pump_tr_b ? 0 : 1;
           else simState.mega2.pump_tr_lab_b = simState.mega2.pump_tr_lab_b ? 0 : 1;
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           updateHardwareUI();
           return;
         }
         if (btnType === "pump_sub") {
           if (!isRoleConnected("btn_sub")) {
-            window.showToast("Cannot actuate Submersible pushbutton: Button conductor (Pin A4) is open-circuit!", "error");
+            showToast("Cannot actuate Submersible pushbutton: Button conductor (Pin A4) is open-circuit!", "error");
             return;
           }
           if (node.mode !== "MANUAL") {
-            window.showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
+            showToast("Switch control mode (Pin A1) to MANUAL first before operating pumps manually.", "warn");
             return;
           }
           if (!relPumpsPwrOk || !isRoleConnected("pump_sub")) {
             simState.mega1.pump_sub = 0;
-            window.appendSerialLog("INTERLOCK", "⛔ Manual Submersible start failed: wire to Pump Contactor Panel (Pin 28 / VCC / GND) disconnected.", "text-rose-400");
-            window.showToast("Cannot energize Submersible Pump: Conductor to Pump Contactor Panel (Pin 28 / VCC / GND) is disconnected!", "error");
-            window.renderSchematicCanvas();
+            appendSerialLog("INTERLOCK", "⛔ Manual Submersible start failed: wire to Pump Contactor Panel (Pin 28 / VCC / GND) disconnected.", "text-rose-400");
+            showToast("Cannot energize Submersible Pump: Conductor to Pump Contactor Panel (Pin 28 / VCC / GND) is disconnected!", "error");
+            renderSchematicCanvas();
             updateHardwareUI();
             return;
           }
           simState.mega1.pump_sub = simState.mega1.pump_sub ? 0 : 1;
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           updateHardwareUI();
           return;
         }
@@ -697,8 +697,8 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           simState.selectedWireIdx = null;
           syncDiagramJsonTextFromSchematic();
           evaluateCircuitVerification();
-          window.renderSchematicCanvas();
-          window.showToast("🗑️ Schematic canvas cleared (0 components, 0 nets). Press Ctrl+Z to Undo.", "info");
+          renderSchematicCanvas();
+          showToast("🗑️ Schematic canvas cleared (0 components, 0 nets). Press Ctrl+Z to Undo.", "info");
         });
       }
 
@@ -712,19 +712,19 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             simState.mega1.gl = 165; simState.mega1.us1_level_cm = 165; simState.mega1.us2_level_cm = 165;
             simState.mega2.gl = 152; simState.mega2.us1_level_cm = 152; simState.mega2.us2_level_cm = 152;
             simState.mega1.toren_kosong = 0; simState.mega1.esp32_temp = 46.2;
-            window.showToast("✅ Normal operating scenario activated", "success");
+            showToast("✅ Normal operating scenario activated", "success");
           } else if (sc === "radar_stuck_off") {
             simState.mega2.gl = 130; simState.mega2.us1_level_cm = 130; simState.mega2.us2_level_cm = 130;
             simState.mega1.toren_lt5_level = 130;
             simState.mega1.toren_kosong = 0;
             simState.mega1.radar_stuck_off_s = 98;
-            window.showToast("⚠️ Float Switch Stuck OFF Scenario: Roof Tank at 130cm (<145cm) with no demand signal. Failover triggers in 2s!", "warn");
+            showToast("⚠️ Float Switch Stuck OFF Scenario: Roof Tank at 130cm (<145cm) with no demand signal. Failover triggers in 2s!", "warn");
           } else if (sc === "radar_stuck_on") {
             simState.mega2.gl = 168; simState.mega2.us1_level_cm = 168; simState.mega2.us2_level_cm = 168;
             simState.mega1.toren_lt5_level = 168;
             simState.mega1.toren_kosong = 1;
             simState.mega1.radar_stuck_on_s = 58;
-            window.showToast("⚠️ Float Switch Stuck ON Scenario: Roof Tank full at 168cm (>=160cm) while pump continues running!", "warn");
+            showToast("⚠️ Float Switch Stuck ON Scenario: Roof Tank full at 168cm (>=160cm) while pump continues running!", "warn");
           } else if (sc === "collision") {
             simState.autoFlow = false;
             document.getElementById("chkAutoFlow").checked = false;
@@ -732,11 +732,11 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             simState.mega1.flow_b = 1;
             document.getElementById("chkFlowA").checked = true;
             document.getElementById("chkFlowB").checked = true;
-            window.showToast("🚨 Pump Collision Scenario: Simultaneous Flow A & B detected -> Emergency Stop!", "error");
+            showToast("🚨 Pump Collision Scenario: Simultaneous Flow A & B detected -> Emergency Stop!", "error");
           } else if (sc === "overheat") {
             simState.mega1.esp32_temp = 64.5;
             document.getElementById("sliderEspTemp").value = 64.5;
-            window.showToast("🌡️ ESP32 Overtemperature Scenario (64.5°C >= 60°C): Cooling fan energized & Overheat Alarm active!", "warn");
+            showToast("🌡️ ESP32 Overtemperature Scenario (64.5°C >= 60°C): Cooling fan energized & Overheat Alarm active!", "warn");
           }
           document.getElementById("sliderMega1Gl").value = simState.mega1.gl;
           document.getElementById("sliderMega2Gl").value = simState.mega2.gl;
@@ -765,20 +765,20 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
       document.getElementById("ercModeSelect").addEventListener("change", (e) => {
         simState.ercMode = e.target.value;
         evaluateCircuitVerification();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         const modeNames = {
           snapshot: "📸 Snapshot Mode (Referenced to diagram.json Baseline)",
           dynamic: "⚡ Dynamic .ino Mode (Referenced to #define pins in .ino firmware)",
           hybrid: "🔄 Hybrid Mode (Combined Snapshot Baseline + .ino Firmware)"
         };
-        window.showToast(`ERC Reference Mode switched to: ${modeNames[simState.ercMode] || simState.ercMode}`, "info");
+        showToast(`ERC Reference Mode switched to: ${modeNames[simState.ercMode] || simState.ercMode}`, "info");
       });
 
       document.getElementById("btnSaveSnapshotBaseline").addEventListener("click", () => {
         simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
         simState.snapshotBaseline.connections.forEach(c => { if (c[4]) c[4].cut = false; });
         evaluateCircuitVerification();
-        window.showToast(`📌 Current schematic (${currentSchematic.parts.length} components, ${currentSchematic.connections.length} nets) saved as Baseline Snapshot!`, "success");
+        showToast(`📌 Current schematic (${currentSchematic.parts.length} components, ${currentSchematic.connections.length} nets) saved as Baseline Snapshot!`, "success");
       });
 
       // Toggle Hide/Show All Physical Board Pins (70+ Pins on Mega 2560, ESP32, Uno, Pico)
@@ -790,14 +790,14 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           btn.textContent = "📌 Pinout: Full (70+ Pins)";
           btn.className = "px-2 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] transition shadow";
           if (menuLbl) menuLbl.textContent = "Pinout: Compact (Active Only)";
-          window.showToast("📌 Full MCU Pinout Active: Showing all 70+ physical board terminals on canvas", "success");
+          showToast("📌 Full MCU Pinout Active: Showing all 70+ physical board terminals on canvas", "success");
         } else {
           btn.textContent = "📌 Pinout: Compact";
           btn.className = "px-2 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-semibold transition";
           if (menuLbl) menuLbl.textContent = "Show All Board Pins";
-          window.showToast("👁️ Compact Pinout Active: Showing only connected MCU terminals", "info");
+          showToast("👁️ Compact Pinout Active: Showing only connected MCU terminals", "info");
         }
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       });
 
       // Toggle Full Screen Canvas Mode
@@ -826,7 +826,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             document.exitFullscreen().catch(() => {});
           }
         }
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
       }
 
       document.getElementById("btnToggleCanvasFullscreen").addEventListener("click", () => {
@@ -924,7 +924,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           window.renderProjectTreeSidebar();
         }
         updateCodeAndConfigEditors();
-        window.showToast(`📂 Imported ${files.map(x => x.name).join(", ")} into node '${activeNode ? activeNode.name : "Workspace"}'!`, "success");
+        showToast(`📂 Imported ${files.map(x => x.name).join(", ")} into node '${activeNode ? activeNode.name : "Workspace"}'!`, "success");
       });
 
       document.getElementById("btnDownloadIno").addEventListener("click", () => {
@@ -940,7 +940,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        window.showToast(`💾 Downloaded ${fw.filename}`, "success");
+        showToast(`💾 Downloaded ${fw.filename}`, "success");
       });
 
       window.verifyActiveInoCode = async function(options = {}) {
@@ -1034,7 +1034,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           }
           if (report.esp32_qemu_info && window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.setEsp32QemuImageInfo === "function") {
             window.SimIdeAvr8Engine.setEsp32QemuImageInfo(report.esp32_qemu_info);
-            window.appendSerialLog("QEMU_ESP32", `Prepared ESP32 QEMU Flash Image ${report.esp32_qemu_info.bin_filename} (${report.esp32_qemu_info.arch}, -machine ${report.esp32_qemu_info.machine})`, "text-emerald-300");
+            appendSerialLog("QEMU_ESP32", `Prepared ESP32 QEMU Flash Image ${report.esp32_qemu_info.bin_filename} (${report.esp32_qemu_info.arch}, -machine ${report.esp32_qemu_info.machine})`, "text-emerald-300");
           }
           if (report.hex_content && window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.loadHexFirmware === "function") {
             window.SimIdeAvr8Engine.loadHexFirmware(
@@ -1042,16 +1042,16 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
               report.hex_filename || `${fw.filename}.hex`,
               "Arduino CLI"
             );
-            window.appendSerialLog("AVR8JS", `Loaded compiled firmware image ${report.hex_filename || fw.filename + '.hex'} (${report.hex_records_count || 0} Intel HEX records) into ATmega2560 Flash.`, "text-cyan-300");
+            appendSerialLog("AVR8JS", `Loaded compiled firmware image ${report.hex_filename || fw.filename + '.hex'} (${report.hex_records_count || 0} Intel HEX records) into ATmega2560 Flash.`, "text-cyan-300");
           } else if (window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") {
             window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
           }
           evaluateCircuitVerification();
           syncPlayPauseButtonUi();
-          window.renderSchematicCanvas();
-          window.appendSerialLog("COMPILER", `[Arduino CLI] Compiled ${fw.filename} (${report.fqbn || report.board_id}) SUCCESS -> ${(report.extracted_pins || []).length} pins mapped, Flash ${report.flash_pct}%`, "text-emerald-300");
+          renderSchematicCanvas();
+          appendSerialLog("COMPILER", `[Arduino CLI] Compiled ${fw.filename} (${report.fqbn || report.board_id}) SUCCESS -> ${(report.extracted_pins || []).length} pins mapped, Flash ${report.flash_pct}%`, "text-emerald-300");
           if (!options.silentSuccessToast) {
-            window.showToast(`✅ Arduino CLI: ${fw.filename} compiled 100% OK!`, "success");
+            showToast(`✅ Arduino CLI: ${fw.filename} compiled 100% OK!`, "success");
           }
         } else {
           // INTERLOCK: Immediately STOP hardware simulation when .ino fails Arduino CLI verification!
@@ -1082,8 +1082,8 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             ercBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/90 text-rose-300 border border-rose-500/80 animate-pulse cursor-pointer";
           }
 
-          window.appendSerialLog("COMPILER", `⛔ [Arduino CLI] Compilation of ${fw.filename} FAILED (${report.errors.length} error(s)) -> SIMULATION HALTED!`, "text-rose-400");
-          window.showToast(`❌ Arduino CLI compile failed (${report.errors.length} errors). Simulation stopped.`, "error");
+          appendSerialLog("COMPILER", `⛔ [Arduino CLI] Compilation of ${fw.filename} FAILED (${report.errors.length} error(s)) -> SIMULATION HALTED!`, "text-rose-400");
+          showToast(`❌ Arduino CLI compile failed (${report.errors.length} errors). Simulation stopped.`, "error");
           // P124: arduino-cli / board core missing → one-click setup dialog (installs only after the user clicks)
           if (report.toolchain && report.toolchain.action === "setup" && simState.bridgeConnected && typeof window.simideOfferToolchainSetup === "function") {
             window.simideOfferToolchainSetup(report.toolchain);
@@ -1153,9 +1153,9 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             if (job && job.ok) await window.verifyActiveInoCode({ silentSuccessToast: false });
             return;
           }
-          window.appendSerialLog("COMPILER", `[Toolchain] ${job.ok ? "ready" : "FAILED"} for ${tc.board_id}: ${job.message || ""}`, job.ok ? "text-emerald-300" : "text-rose-400");
+          appendSerialLog("COMPILER", `[Toolchain] ${job.ok ? "ready" : "FAILED"} for ${tc.board_id}: ${job.message || ""}`, job.ok ? "text-emerald-300" : "text-rose-400");
           if (job.ok) {
-            window.showToast("🛠 Compile toolchain installed. Recompiling…", "success");
+            showToast("🛠 Compile toolchain installed. Recompiling…", "success");
             close();
             await window.verifyActiveInoCode({ silentSuccessToast: false });
           } else {
@@ -1179,7 +1179,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         } catch (_) { res = null; }
         const missing = (res && res.missing) || [];
         if (!missing.length) {
-          if (opts.manual) window.showToast("📚 All libraries used by the firmware are installed.", "success");
+          if (opts.manual) showToast("📚 All libraries used by the firmware are installed.", "success");
           return null;
         }
         document.getElementById("simideLibDialog")?.remove();
@@ -1222,7 +1222,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         });
         ov.querySelector("[data-lib-install]").onclick = async (ev) => {
           const picks = Array.from(ov.querySelectorAll("[data-lib-row]")).map(tr => ({ header: tr.dataset.header, name: tr.querySelector("[data-lib-select]")?.value || "" })).filter(p => p.name);
-          if (!picks.length) { window.showToast("No library selected. Select at least one library, or click Cancel.", "warning"); return; }
+          if (!picks.length) { showToast("No library selected. Select at least one library, or click Cancel.", "warning"); return; }
           const btn = ev.currentTarget, log = ov.querySelector("[data-lib-log]");
           btn.disabled = true; btn.textContent = "⏳ Menginstal…"; log.style.display = "block";
           log.textContent = picks.map(p => `arduino-cli lib install "${p.name}"`).join("\n") + "\n";
@@ -1233,9 +1233,9 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           } catch (_) { out = null; }
           const results = (out && out.results) || [];
           log.textContent += results.map(x => `${x.ok ? "✅" : "❌"} ${x.name}\n${x.output || ""}`).join("\n\n") || "❌ Bridge not responding.";
-          window.appendSerialLog("COMPILER", `[Library] ${results.map(x => (x.ok ? "installed " : "FAILED ") + x.name).join(", ") || "install failed"}`, results.length && results.every(x => x.ok) ? "text-emerald-300" : "text-rose-400");
+          appendSerialLog("COMPILER", `[Library] ${results.map(x => (x.ok ? "installed " : "FAILED ") + x.name).join(", ") || "install failed"}`, results.length && results.every(x => x.ok) ? "text-emerald-300" : "text-rose-400");
           if (results.some(x => x.ok)) {
-            window.showToast("📚 Libraries installed. Recompiling…", "success");
+            showToast("📚 Libraries installed. Recompiling…", "success");
             close();
             await window.verifyActiveInoCode({ silentSuccessToast: false });
           } else {
@@ -1333,8 +1333,8 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             try { const r = await fetch(`${base}/sim/lib/uninstall`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names }) }); out = r.ok ? await r.json() : null; } catch (_) { out = null; }
             const res = (out && out.results) || [];
             const okN = res.filter(x => x.ok).map(x => x.name), bad = res.filter(x => !x.ok);
-            window.appendSerialLog("COMPILER", `[Library] removed: ${okN.join(", ") || "-"}${bad.length ? " | FAILED: " + bad.map(x => x.name).join(", ") : ""}`, bad.length ? "text-rose-400" : "text-emerald-300");
-            window.showToast(bad.length ? `❌ Delete failed: ${bad.map(x => x.name).join(", ")}` : `🗑 ${okN.length} libraries deleted`, bad.length ? "error" : "success");
+            appendSerialLog("COMPILER", `[Library] removed: ${okN.join(", ") || "-"}${bad.length ? " | FAILED: " + bad.map(x => x.name).join(", ") : ""}`, bad.length ? "text-rose-400" : "text-emerald-300");
+            showToast(bad.length ? `❌ Delete failed: ${bad.map(x => x.name).join(", ")}` : `🗑 ${okN.length} libraries deleted`, bad.length ? "error" : "success");
             await load();
           };
         };
@@ -1367,7 +1367,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         document.getElementById("diagramJsonArea").value = text;
         applyDiagramJsonStringToSchematic(text);
         simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
-        window.showToast(`📐 Imported schematic ${f.name} & saved as Baseline Snapshot!`, "success");
+        showToast(`📐 Imported schematic ${f.name} & saved as Baseline Snapshot!`, "success");
       });
 
       
@@ -1396,14 +1396,14 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             }
             statusLbl.textContent = `✅ Python Dashboard active: ${f.name} -> ${simState.dashboardUrl}/dashboard`;
             statusLbl.className = "text-[11px] text-emerald-300 mono font-semibold";
-            window.appendSerialLog("PROJECT", `🐍 Python Dashboard '${f.name}' imported & running at ${simState.dashboardUrl}`, "text-emerald-300");
-            window.showToast(`🐍 ${f.name} imported & running at ${simState.dashboardUrl}!`, "success");
+            appendSerialLog("PROJECT", `🐍 Python Dashboard '${f.name}' imported & running at ${simState.dashboardUrl}`, "text-emerald-300");
+            showToast(`🐍 ${f.name} imported & running at ${simState.dashboardUrl}!`, "success");
           } else {
             throw new Error("HTTP " + resp.status);
           }
         } catch (err) {
           statusLbl.textContent = `ℹ️ Selected ${f.name} (${content.length.toLocaleString()} bytes). Run start_simide.bat/command to launch the local Flask server.`;
-          window.showToast(`🐍 ${f.name} staged (Ensure simide_bridge.py is running to host the Flask server)`, "info");
+          showToast(`🐍 ${f.name} staged (Ensure simide_bridge.py is running to host the Flask server)`, "info");
         }
       });
 
@@ -1419,7 +1419,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
         try {
           JSON.parse(content);
         } catch (err) {
-          window.showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
+          showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
           return;
         }
         try {
@@ -1431,13 +1431,13 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
           if (resp.ok) {
             statusLbl.textContent = `✅ Configuration '${f.name}' imported & applied to workspace.`;
             statusLbl.className = "text-[11px] text-emerald-300 mono font-semibold";
-            window.appendSerialLog("PROJECT", `⚙️ Configuration '${f.name}' imported.`, "text-cyan-300");
-            window.showToast(`⚙️ Configuration ${f.name} imported!`, "success");
+            appendSerialLog("PROJECT", `⚙️ Configuration '${f.name}' imported.`, "text-cyan-300");
+            showToast(`⚙️ Configuration ${f.name} imported!`, "success");
             return;
           }
         } catch (err) {}
         statusLbl.textContent = `✅ Configuration '${f.name}' (${content.length.toLocaleString()} bytes) loaded.`;
-        window.showToast(`⚙️ Configuration ${f.name} loaded!`, "success");
+        showToast(`⚙️ Configuration ${f.name} loaded!`, "success");
       });
 
       async function startPythonDashboardNow(openTabAfter = true) {
@@ -1477,8 +1477,8 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
               statusLbl.textContent = `✅ ${data.message || ('Python Dashboard running at ' + simState.dashboardUrl + '/dashboard')}`;
               statusLbl.className = "text-[11px] text-emerald-300 mono font-semibold";
             }
-            window.appendSerialLog("DASHBOARD", `🟢 Python Dashboard server active at ${simState.dashboardUrl}/dashboard`, "text-emerald-300");
-            window.showToast(`✅ Python Dashboard active at ${simState.dashboardUrl}/dashboard (PIN: 1029)`, "success");
+            appendSerialLog("DASHBOARD", `🟢 Python Dashboard server active at ${simState.dashboardUrl}/dashboard`, "text-emerald-300");
+            showToast(`✅ Python Dashboard active at ${simState.dashboardUrl}/dashboard (PIN: 1029)`, "success");
             if (openTabAfter) {
               window.open(`${simState.dashboardUrl}/dashboard`, "_blank");
             }
@@ -1486,13 +1486,13 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
             if (btnTop) btnTop.textContent = "▶️ Start Python Dashboard";
             if (btnTab) btnTab.textContent = "▶️ Start Python Dashboard (Port 5050)";
             // Jika file .py belum dipilih, buka dialog pemilihan file .py!
-            window.showToast(data.message || "Please select a Python Dashboard (.py) file first", "warn");
+            showToast(data.message || "Please select a Python Dashboard (.py) file first", "warn");
             simState.projectTree.sidebar_open = true; applySidebarVisibility(); window.handleTreeSelectFile("", "dashboard_py", ".py");
           }
         } catch (err) {
           if (btnTop) btnTop.textContent = "▶️ Start Python Dashboard";
           if (btnTab) btnTab.textContent = "▶️ Start Python Dashboard (Port 5050)";
-          window.showToast("⚠️ Ensure start_simide.bat or start_simide.command is running on your machine!", "error");
+          showToast("⚠️ Ensure start_simide.bat or start_simide.command is running on your machine!", "error");
         }
       }
 
@@ -1730,7 +1730,7 @@ import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
       var r = await fetch(_bridgeBase() + "/sim/project/open_request", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       var d = await r.json();
       if (d && d.status === "success") { location.reload(); return; }
-      if (d && d.status === "error" && typeof window.showToast === "function") window.showToast("Cannot open project file: " + (d.message || ""), "error");
+      if (d && d.status === "error" && typeof showToast === "function") showToast("Cannot open project file: " + (d.message || ""), "error");
     } catch (e) {}
   }
   window.simidePollOpenRequest = simidePollOpenRequest;

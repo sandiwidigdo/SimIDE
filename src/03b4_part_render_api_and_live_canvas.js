@@ -548,7 +548,7 @@ Object.defineProperties(window, {
       }
       const tick = simideSnapshotTickState;
       if (opts.refresh !== false && !tick.canvasDone && schematic === currentSchematic) {
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         tick.canvasDone = true;
       }
       const layout = (typeof window.getActiveCadLayoutForQa === "function") ? window.getActiveCadLayoutForQa() : null;
@@ -613,7 +613,7 @@ Object.defineProperties(window, {
       }
     }
 
-    export function renderSchematicCanvas() {
+    function renderSchematicCanvas__base() {
       if (useProjectStore && typeof useProjectStore.syncFromLegacy === "function") {
         useProjectStore.syncFromLegacy();
       }
@@ -848,7 +848,7 @@ Object.defineProperties(window, {
       const goFull = () => {
         simideSet__simideGeomKeyMemo(null);
         mode = "full";
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         return mode;
       };
       try {
@@ -913,3 +913,15 @@ Object.defineProperties(window, {
       }
     }
     window.simideRenderLiveCanvas = simideRenderLiveCanvas;
+
+// FND-A2 M2 step B: renderSchematicCanvas is a replaceable hook. Callers always call renderSchematicCanvas(); a module that wraps or silences it swaps the
+// implementation with simideSwap__renderSchematicCanvas(fn), which returns the previous one (classic code did this through window.renderSchematicCanvas).
+// The current implementation lives on the hoisted function itself, so the hook works from the first line of any module.
+export function renderSchematicCanvas(...args) {
+  return (/** @type {any} */ (renderSchematicCanvas).__impl || renderSchematicCanvas__base).apply(this, args);
+}
+export function simideSwap__renderSchematicCanvas(fn) {
+  const prev = /** @type {any} */ (renderSchematicCanvas).__impl || renderSchematicCanvas__base;
+  /** @type {any} */ (renderSchematicCanvas).__impl = fn;
+  return prev;
+}

@@ -1,6 +1,7 @@
 import "./04_json_sync_and_firmware_sim.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 04b: signal trace recorder, UART / RS485 bus timing, logic analyzer, serial plotter
 // ---------------------------------------------------------------------------------------------
 // Purpose: record every simulation step into a trace (MCU pins from SimIdePinManager, behavioural model fields,
@@ -105,8 +106,8 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
       };
 
       // ---- Serial Monitor capture (plot lines become "plot:<name>" lanes)
-      if (typeof window.appendSerialLog === "function" && !window.appendSerialLog.__simideTraced) {
-        const original = window.appendSerialLog;
+      {
+        let original = null;
         const traced = function (tag, text, color) {
           const ctx = window.__simideScenarioContext;
           const tr = (ctx && ctx.trace) || window.simideTrace;
@@ -122,7 +123,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           return original.apply(this, arguments);
         };
         traced.__simideTraced = true;
-        window.appendSerialLog = traced;
+        original = simideSwap__appendSerialLog(traced);
       }
 
       // ---- bus timing for the active node (MCU firmware + bridge firmware)

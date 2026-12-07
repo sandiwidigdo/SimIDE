@@ -1,7 +1,7 @@
 import "./04b_signal_trace_and_bus_timing.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { executeSerialCommand, stepFirmwareSimulation, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
-import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { appendSerialLog, getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 04c: scenario test runner (fault scenarios vs firmware state transitions)
 // ---------------------------------------------------------------------------------------------
 // Purpose: run scenarios — timed actions (open / restore a conductor, set a part attribute or model field,
@@ -171,8 +171,8 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         const status = notes.some(n => /runner error/.test(n)) ? "ERROR" : (!evaluation.pass ? "FAIL" : (golden && !golden.match ? "GOLDEN-DIFF" : (deviations ? "PASS*" : "PASS")));
         const res = { scenario: sc, target, trace, evaluation, transitions, golden, notes, errors, elapsedMs, status, firmware: fw ? fw.filename : "" };
         window.simideLastScenarioResult = res;
-        if (typeof window.appendSerialLog === "function" && !o.silentLog) {
-          window.appendSerialLog("SCENARIO", `${sc.name}: ${status} (${evaluation.results.filter(r => r.pass).length}/${evaluation.results.length} checks, ${dur} s simulated in ${elapsedMs.toFixed(0)} ms)`, status === "PASS" ? "text-emerald-300" : (status === "PASS*" ? "text-amber-300" : "text-rose-400"));
+        if (typeof appendSerialLog === "function" && !o.silentLog) {
+          appendSerialLog("SCENARIO", `${sc.name}: ${status} (${evaluation.results.filter(r => r.pass).length}/${evaluation.results.length} checks, ${dur} s simulated in ${elapsedMs.toFixed(0)} ms)`, status === "PASS" ? "text-emerald-300" : (status === "PASS*" ? "text-amber-300" : "text-rose-400"));
         }
         return res;
       };
@@ -423,7 +423,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
               for (const sc of list) { total++; const r = window.simideRunScenario(sc, { silentLog: true }); lastStatus[g + ":" + sc.id] = r.status || "ERROR"; if (/^PASS/.test(r.status)) pass++; }
             }
             window.simideRenderScenarioPanel();
-            if (typeof window.showToast === "function") window.showToast(`Scenarios: ${pass}/${total} passed`, pass === total ? "success" : "warning");
+            if (typeof showToast === "function") showToast(`Scenarios: ${pass}/${total} passed`, pass === total ? "success" : "warning");
           } else if (act === "reload") await window.simideRenderAnalyzerTab({ reload: true });
           else if (act === "view") showDraft(findScenario(group, id));
           else if (act === "try-draft") {
@@ -433,21 +433,21 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
             const sc = JSON.parse(document.getElementById("scenarioDraftEditor").value);
             sc.tier = "approved";
             const name = await saveProjectScenario(sc);
-            if (typeof window.showToast === "function") window.showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
+            if (typeof showToast === "function") showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
             await window.simideRenderAnalyzerTab({ reload: true });
           } else if (act === "save") {
             const sc = Object.assign({}, findScenario(group, id), { tier: "approved" });
             const name = await saveProjectScenario(sc);
-            if (typeof window.showToast === "function") window.showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
+            if (typeof showToast === "function") showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
             await window.simideRenderAnalyzerTab({ reload: true });
           } else if (act === "golden") {
             const sc = findScenario(group, id);
             const res = window.simideLastScenarioResult;
-            if (!sc || !res || res.scenario !== sc) { if (typeof window.showToast === "function") window.showToast("Run the scenario first, then approve its trace.", "warning"); return; }
+            if (!sc || !res || res.scenario !== sc) { if (typeof showToast === "function") showToast("Run the scenario first, then approve its trace.", "warning"); return; }
             const keys = res.trace.keys().filter(k => (k.startsWith("pin:") || /^mega[12]\.(state_|override_state|data_src|pump_|fan_on|error_|perm_|toren_lt5_valid|sensor_active)/.test(k)) && res.trace.lane(k).points.length > 0);
             sc.golden = Object.assign(window.simideGoldenFromTrace(res.trace, keys), { approvedAt: new Date().toISOString(), firmware: res.firmware });
             const name = await saveProjectScenario(sc);
-            if (typeof window.showToast === "function") window.showToast(`Golden trace stored in ${name} (${keys.length} lanes)`, "success");
+            if (typeof showToast === "function") showToast(`Golden trace stored in ${name} (${keys.length} lanes)`, "success");
           } else if (act === "show-trace") {
             const tabBtn = document.getElementById("logicAnalyzerView");
             if (tabBtn && tabBtn.scrollIntoView) tabBtn.scrollIntoView({ block: "nearest" });
@@ -460,7 +460,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
             window.simideRenderSerialPlotter();
           }
         } catch (err) {
-          if (typeof window.showToast === "function") window.showToast(`Scenario: ${(err && err.message) || err}`, "error");
+          if (typeof showToast === "function") showToast(`Scenario: ${(err && err.message) || err}`, "error");
         }
       });
       document.addEventListener("change", ev => {

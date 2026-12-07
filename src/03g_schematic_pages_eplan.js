@@ -1,9 +1,10 @@
 import "./03f_design_export_and_checks.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates, showToast } from "./03_canvas_svg_and_wiring.js";
 import { computeLiveErcSummary, isSchematicSymbolMode, simideClearErcHighlight, simideFocusErcMessage, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
 import { ensureSchematicPagesInitialized, getActiveSchemPageId, getPartSchemPageId, getSchemPageNumber, getSchematicPages, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 03g: EPLAN-style schematic pages (Phase 1)
 // ---------------------------------------------------------------------------------------------
 // Purpose: page frame with numbered columns / lettered rows drawn on every schematic (IEC) page, EPLAN cross-
@@ -35,7 +36,7 @@ import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_si
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       const isSchemMode = () => (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       const rootSchem = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       const pagesOf = s => (typeof getSchematicPages === "function") ? getSchematicPages(s) : [];
@@ -76,7 +77,7 @@ import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_si
         try {
           fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title_block: clean }) }).catch(() => {});
         } catch (e) { /* offline: localStorage keeps it */ }
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") window.renderActiveCadLayout();
         return clean;
       };

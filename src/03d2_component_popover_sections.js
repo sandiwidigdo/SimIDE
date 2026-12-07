@@ -1,10 +1,11 @@
 import "./03d_canvas_component_popovers.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { buildSchematicNetGraph, isRoleConnected, simideA, simideH, simideRafThrottle } from "./03_canvas_svg_and_wiring.js";
+import { appendSerialLog, buildSchematicNetGraph, isRoleConnected, showToast, simideA, simideH, simideRafThrottle } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { openComponentPopover } from "./03d_canvas_component_popovers.js";
 import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
 import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnectedMcuPinsForPart, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 03d2: per-part sections of the component popover (openComponentPopover in src/03d)
 // Moved out of one if/else-if chain without code changes (P147 CLEAN-3); each entry gets the same locals it read before.
     window.SIMIDE_POPOVER_SECTIONS = {
@@ -67,7 +68,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           part.attrs.sensorModel = "HC-SR04";
           if (part.label && part.label.includes("AJ-SR04M")) part.label = part.label.replace(/AJ-SR04M/g, "HC-SR04");
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           openComponentPopover(part.id, null, true);
         });
         document.getElementById("popBtnModelAjSr04m")?.addEventListener("click", () => {
@@ -76,7 +77,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           part.attrs.sensorModel = "AJ-SR04M";
           if (part.label && part.label.includes("HC-SR04")) part.label = part.label.replace(/HC-SR04/g, "AJ-SR04M");
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           openComponentPopover(part.id, null, true);
         });
 
@@ -87,7 +88,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
         // simulation step are coalesced into one per animation frame while dragging.
         const usLvlHeavy = simideRafThrottle(() => {
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           stepFirmwareSimulation(0.1);
         });
         slider.addEventListener("change", () => usLvlHeavy.flush());
@@ -128,7 +129,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
             part.attrs.fault = fault ? "1" : "0";
           }
           stepFirmwareSimulation(0.2);
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
         });
 
         document.getElementById("popBtnToggleUsWire")?.addEventListener("click", () => {
@@ -143,8 +144,8 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           if (isUs1) activeNode.us2_level_cm = activeNode.us1_level_cm;
           else activeNode.us1_level_cm = activeNode.us2_level_cm;
           activeNode.gl = activeNode.us1_level_cm;
-          window.showToast("Synchronized US1 and US2 level readings", "info");
-          window.renderSchematicCanvas();
+          showToast("Synchronized US1 and US2 level readings", "info");
+          renderSchematicCanvas();
         });
       } },
       slideSwitch({ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }) { {
@@ -518,7 +519,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
             activeNode.rtc_temp_c = 31.0;
           }
           stepFirmwareSimulation(0.1);
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           openComponentPopover(partId, null, true);
         });
       } },
@@ -666,9 +667,9 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           part.pins = builtPins;
 
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           openComponentPopover(partId, null, true);
-          window.showToast(`⚡ Configured ${numCh}-Channel Relay Module (${builtPins.length} terminals)!`, "success");
+          showToast(`⚡ Configured ${numCh}-Channel Relay Module (${builtPins.length} terminals)!`, "success");
         };
 
         bodyEl.querySelectorAll(".rly-ch-preset").forEach(btn => {
@@ -758,7 +759,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
             (part.pins || []).forEach((p, idx) => { p.side = "top"; p.offset = offsets[idx] || (28 + idx * 36); });
           }
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           openComponentPopover(partId, null, true);
         });
         bodyEl.querySelectorAll("[data-op-btn]").forEach(b => {
@@ -877,7 +878,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
             pinNames = window.buildPreservedTerminalPinList(part, reqCount, newBusMode, pinNames);
           }
           if (pinNames.length === 0) {
-            window.showToast("[WARN] Please specify at least 1 terminal pin name", "warn");
+            showToast("[WARN] Please specify at least 1 terminal pin name", "warn");
             return;
           }
           part.attrs = part.attrs || {};
@@ -928,7 +929,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           const rawCsv = (document.getElementById("popSubPinsCsvInput")?.value || "").trim();
           const pinNames = rawCsv.split(",").map(s => s.trim()).filter(Boolean);
           if (pinNames.length === 0) {
-            window.showToast("[WARN] Please specify at least 1 terminal pin", "warn");
+            showToast("[WARN] Please specify at least 1 terminal pin", "warn");
             return;
           }
           part.label = newTitle;
@@ -936,10 +937,10 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
           if (part.sub_schematic) part.sub_schematic.sub_file = newFile;
           window.applyPinListToParentSubAssemblyPart(part, pinNames);
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
           openComponentPopover(partId, null, true);
-          window.showToast(`[OK] Updated '${newTitle}' (${newFile}) & synced ${pinNames.length} pins!`, "success");
+          showToast(`[OK] Updated '${newTitle}' (${newFile}) & synced ${pinNames.length} pins!`, "success");
         });
       } },
       generic({ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }) { {
@@ -960,7 +961,7 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
             evaluateCanvasHardwarePeripherals(0.05, simState.mega1, simState.mega2, isMega2);
           }
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           if (keepPopover) openComponentPopover(partId, null, true);
         };
         // Slider drags (keepPopover=false) are coalesced into one refresh per animation frame;
@@ -1499,8 +1500,8 @@ import { checkPartPowerContinuity, evaluateCanvasHardwarePeripherals, findConnec
               simState.irBus.lastKey = k;
               simState.irBus.lastCode = code;
               simState.irBus.lastTs = Date.now();
-              if (typeof window.appendSerialLog === "function") {
-                window.appendSerialLog("MEGA_1", `[IR NEC RX] Key='${k}' Code=${code}`, "text-cyan-300");
+              if (typeof appendSerialLog === "function") {
+                appendSerialLog("MEGA_1", `[IR NEC RX] Key='${k}' Code=${code}`, "text-cyan-300");
               }
             }
             refreshSimAndPopover(true);

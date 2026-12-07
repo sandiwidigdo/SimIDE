@@ -2,10 +2,11 @@ import "./03b4_part_render_api_and_live_canvas.js";
 import { currentSchematic, getRootMainSchematic, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
 import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { ensureSchematicModePositionsInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, resolveSchematicModePartOverlaps } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, getConnModeWaypoints, getExpectedConnectionsForPreset, getPinCoordinates, hasConnModeCustomRoute, isActualPartPinMode, isRoleConnected, setConnModeWaypoints, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideH, simideObjToken, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideWireLayerState, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, getConnModeWaypoints, getExpectedConnectionsForPreset, getPinCoordinates, hasConnModeCustomRoute, isActualPartPinMode, isRoleConnected, setConnModeWaypoints, showToast, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideH, simideObjToken, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideWireLayerState, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
 import { handlePinTerminalClick, openWirePopover, simideSet__dragContext } from "./03d_canvas_component_popovers.js";
 import { getConnSchemDisplayMode, getCrossProbedNetInfo, getSchemWireDisplayMode, isSchematicSymbolMode, renderSchematicTargetPortFlagsSvg, simideApplyErcFocusToPartsDom, simideGetActiveVisualFocus } from "./03e_canvas_erc_crossprobe.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 Object.assign(window, { getArrangeConfig, saveArrangeConfig, _nudgePartXToAvoidPinCollisions, _nudgePartYToAvoidPinCollisions, _nudgeUnlockedPartClearOfLocked, _resolvePartOverlapsRespectingLocks, simideRouterCacheKey, simideArrangeSchematicWiresAndPartsImpl, computeOrthogonalWirePath, buildSvgPathFromPolylineWithJumpBridges, renderSchematicWires, startWireSegmentDrag });
 Object.defineProperties(window, {
   simideRouteDerivedMemo: { configurable: true, get: () => simideRouteDerivedMemo, set: (v) => simideWindowValue("simideRouteDerivedMemo", v) },
@@ -93,7 +94,7 @@ Object.defineProperties(window, {
       root.conductorStyle = window.simideNormalizeConductorStyle(o);
       if (typeof window.syncArrangeControlsUi === "function") window.syncArrangeControlsUi();
       if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("conductor-style", { canvas: "full", sync: true });
-      else if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       return root.conductorStyle;
     };
     // Surface the schematic canvas is drawn on: "white" when the page is paper-coloured (Paper look, or a light page
@@ -357,7 +358,7 @@ Object.defineProperties(window, {
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
       window.simideNotifySchematicChanged("conductor-lock", { sync: true });
       if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn);
-      if (typeof window.showToast === "function") window.showToast(locked ? "Conductor route locked — Auto-Arrange keeps it (and its two devices) in place." : "Conductor route unlocked — Auto-Arrange may re-route it.", "info");
+      if (typeof showToast === "function") showToast(locked ? "Conductor route locked — Auto-Arrange keeps it (and its two devices) in place." : "Conductor route unlocked — Auto-Arrange may re-route it.", "info");
       return true;
     };
     window.toggleSelectedConductorLock = function () {
@@ -2935,7 +2936,7 @@ Object.defineProperties(window, {
         });
         if (!options.skipRender) {
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
         }
         return;
       }
@@ -3016,7 +3017,7 @@ Object.defineProperties(window, {
         window.simideNotifySchematicChanged("arrange", { canvas: "full", sync: true });
       }
       if (!options.silent) {
-        window.showToast(`[Arrange] Wires & parts arranged (Wire Spacing: ${cfg.wireSpacing}px, Part Clearance: ${cfg.partClearance}px)`, "success");
+        showToast(`[Arrange] Wires & parts arranged (Wire Spacing: ${cfg.wireSpacing}px, Part Clearance: ${cfg.partClearance}px)`, "success");
       }
     };
 

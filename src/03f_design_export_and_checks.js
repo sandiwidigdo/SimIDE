@@ -1,6 +1,6 @@
 import "./03e_canvas_erc_crossprobe.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getIecDesignatorForPart, isMcuBoardPart, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
+import { getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
@@ -131,7 +131,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
       window.simideExportDesign = async function (kind, opts) {
         const o = opts || {};
         const design = window.simideCollectDesign(o);
-        if (!design) { if (typeof window.showToast === "function") window.showToast("No schematic to export.", "error"); return null; }
+        if (!design) { if (typeof showToast === "function") showToast("No schematic to export.", "error"); return null; }
         const date = new Date().toISOString().replace(/\.\d+Z$/, "Z");
         const base = safeName(design.title) + "_" + stamp();
         let text = "", filename = "", mime = "text/plain;charset=utf-8", label = "";
@@ -152,9 +152,9 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         const where = await saveExport(filename, text, mime);
         result.saved = where.saved;
         result.path = where.rel;
-        if (typeof window.showToast === "function") {
+        if (typeof showToast === "function") {
           const warn = result.warnings.length ? ` · ${result.warnings.length} warning(s): duplicate device tags renamed` : "";
-          window.showToast(where.saved ? `💾 ${label} saved to ${where.rel} (${result.components} devices, ${result.nets} nets)${warn}` : `💾 ${label} downloaded: ${filename}${warn}`, result.warnings.length ? "warning" : "success");
+          showToast(where.saved ? `💾 ${label} saved to ${where.rel} (${result.components} devices, ${result.nets} nets)${warn}` : `💾 ${label} downloaded: ${filename}${warn}`, result.warnings.length ? "warning" : "success");
         }
         return result;
       };
@@ -165,7 +165,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         if (!s || !Array.isArray(s.parts)) return [];
         const plan = window.simidePlanDeviceTagRenumber(s.parts, p => designatorOf(p, s));
         if (!plan.length) {
-          if (typeof window.showToast === "function") window.showToast("No duplicate device tags on this page.", "info");
+          if (typeof showToast === "function") showToast("No duplicate device tags on this page.", "info");
           return plan;
         }
         if (s === currentSchematic && typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Renumber device tags");
@@ -177,7 +177,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         });
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("device-tags", { sync: true });
         if (typeof evaluateCircuitVerification === "function") { try { evaluateCircuitVerification(); } catch (e) { /* panel refresh only */ } }
-        if (typeof window.showToast === "function") window.showToast(`🔢 Renumbered ${plan.length} device tag(s): ` + plan.map(x => `${x.partId} ${x.from}→${x.to}`).join(", "), "success");
+        if (typeof showToast === "function") showToast(`🔢 Renumbered ${plan.length} device tag(s): ` + plan.map(x => `${x.partId} ${x.from}→${x.to}`).join(", "), "success");
         return plan;
       };
 
@@ -249,7 +249,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         if (action === "renumber-tags") { window.simideRenumberDuplicateDeviceTags(); return; }
         if (action === "export-bom" || action === "export-kicad" || action === "export-spice") {
           window.simideExportDesign(action.slice(7)).catch(err => {
-            if (typeof window.showToast === "function") window.showToast(`Export failed: ${(err && err.message) || err}`, "error");
+            if (typeof showToast === "function") showToast(`Export failed: ${(err && err.message) || err}`, "error");
           });
         }
       });

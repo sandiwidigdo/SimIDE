@@ -552,28 +552,28 @@ src/00b_esm_modules.gen.js:4241                  const   SIMIDE_GLOBALS
 src/02f_example_schematics_data.js:5             window  window.SIMIDE_EXAMPLE_SCHEMATICS
 ```
 
-### `src/02_boards_and_subassembly_presets.js` — 1,427 lines
+### `src/02_boards_and_subassembly_presets.js` — 1,429 lines
 
 ```text
-src/02_boards_and_subassembly_presets.js:22      section 1. KATALOG LENGKAP 27 BOARD RESMI WOKWI
-src/02_boards_and_subassembly_presets.js:80      section 2. STATE ENGINE SIMULATOR & PER-SENSOR INDEPENDENT READINGS
-src/02_boards_and_subassembly_presets.js:281     section 3. DEFAULT INTERACTIVE SCHEMATICS (MEGA 1 & MEGA 2) + PIN DEFINITIONS
-src/02_boards_and_subassembly_presets.js:284     section 3B. HIERARCHICAL SUB-ASSEMBLY SCHEMATICS GENERATOR (DETAILED INTERNAL WIRING)
-src/02_boards_and_subassembly_presets.js:490     window  window.handleCrumbSubAssemblySelectChange
-src/02_boards_and_subassembly_presets.js:502     window  window.simideNameSubAssemblyPages
-src/02_boards_and_subassembly_presets.js:510     window  window.openSubAssemblyView
-src/02_boards_and_subassembly_presets.js:568     window  window.closeSubAssemblyView
-src/02_boards_and_subassembly_presets.js:628     window  window.upgradeSchematicWithPowerAndRs485Chain
-src/02_boards_and_subassembly_presets.js:768     section 2B. ARSITEKTUR 5 STORE TERPISAH (ZUSTAND-STYLE VANILLA + JSDOC CHECKJS)
-src/02_boards_and_subassembly_presets.js:792     const   MAX_HISTORY
-src/02_boards_and_subassembly_presets.js:1411    window  window.createSimIdeStore
-src/02_boards_and_subassembly_presets.js:1412    window  window.SimIdeStores
-src/02_boards_and_subassembly_presets.js:1413    window  window.useEditorStore
-src/02_boards_and_subassembly_presets.js:1414    window  window.useSimulatorStore
-src/02_boards_and_subassembly_presets.js:1415    window  window.useProjectStore
-src/02_boards_and_subassembly_presets.js:1416    window  window.useElectricalStore
-src/02_boards_and_subassembly_presets.js:1417    window  window.useVfsStore
-src/02_boards_and_subassembly_presets.js:1421    section 3B. FULL PINOUT GENERATOR (70+ PIN ARDUINO MEGA, ESP32, UNO, PICO)
+src/02_boards_and_subassembly_presets.js:24      section 1. KATALOG LENGKAP 27 BOARD RESMI WOKWI
+src/02_boards_and_subassembly_presets.js:82      section 2. STATE ENGINE SIMULATOR & PER-SENSOR INDEPENDENT READINGS
+src/02_boards_and_subassembly_presets.js:283     section 3. DEFAULT INTERACTIVE SCHEMATICS (MEGA 1 & MEGA 2) + PIN DEFINITIONS
+src/02_boards_and_subassembly_presets.js:286     section 3B. HIERARCHICAL SUB-ASSEMBLY SCHEMATICS GENERATOR (DETAILED INTERNAL WIRING)
+src/02_boards_and_subassembly_presets.js:492     window  window.handleCrumbSubAssemblySelectChange
+src/02_boards_and_subassembly_presets.js:504     window  window.simideNameSubAssemblyPages
+src/02_boards_and_subassembly_presets.js:512     window  window.openSubAssemblyView
+src/02_boards_and_subassembly_presets.js:570     window  window.closeSubAssemblyView
+src/02_boards_and_subassembly_presets.js:630     window  window.upgradeSchematicWithPowerAndRs485Chain
+src/02_boards_and_subassembly_presets.js:770     section 2B. ARSITEKTUR 5 STORE TERPISAH (ZUSTAND-STYLE VANILLA + JSDOC CHECKJS)
+src/02_boards_and_subassembly_presets.js:794     const   MAX_HISTORY
+src/02_boards_and_subassembly_presets.js:1413    window  window.createSimIdeStore
+src/02_boards_and_subassembly_presets.js:1414    window  window.SimIdeStores
+src/02_boards_and_subassembly_presets.js:1415    window  window.useEditorStore
+src/02_boards_and_subassembly_presets.js:1416    window  window.useSimulatorStore
+src/02_boards_and_subassembly_presets.js:1417    window  window.useProjectStore
+src/02_boards_and_subassembly_presets.js:1418    window  window.useElectricalStore
+src/02_boards_and_subassembly_presets.js:1419    window  window.useVfsStore
+src/02_boards_and_subassembly_presets.js:1423    section 3B. FULL PINOUT GENERATOR (70+ PIN ARDUINO MEGA, ESP32, UNO, PICO)
 ```
 
 ### `src/02c_wokwi_pin_catalog_and_layout.js` — 1,365 lines
@@ -596,34 +596,34 @@ src/02c_wokwi_pin_catalog_and_layout.js:1337     window  window.setPartModeCoord
 src/02c_wokwi_pin_catalog_and_layout.js:1364     window  window.DEFAULT_EPLAN_SCHEM_COORDS
 ```
 
-### `src/02d_schematic_pages_and_part_specs.js` — 1,677 lines
+### `src/02d_schematic_pages_and_part_specs.js` — 1,678 lines
 
 ```text
-src/02d_schematic_pages_and_part_specs.js:65     window  window.ensureSchematicPagesInitialized
-src/02d_schematic_pages_and_part_specs.js:70     window  window.getSchematicPages
-src/02d_schematic_pages_and_part_specs.js:78     window  window.getActiveSchemPageId
-src/02d_schematic_pages_and_part_specs.js:86     window  window.getActiveSchemPageObj
-src/02d_schematic_pages_and_part_specs.js:96     window  window.getPartSchemPageId
-src/02d_schematic_pages_and_part_specs.js:103    window  window.getSchemPageObjById
-src/02d_schematic_pages_and_part_specs.js:109    window  window.getSchemPageNumber
-src/02d_schematic_pages_and_part_specs.js:120    window  window.getVisiblePartsForSchematicMode
-src/02d_schematic_pages_and_part_specs.js:133    window  window.isConnectionCrossPageInSchematic
-src/02d_schematic_pages_and_part_specs.js:158    window  window.setActiveSchemPageId
-src/02d_schematic_pages_and_part_specs.js:159    window  window.selectSchematicPage
-src/02d_schematic_pages_and_part_specs.js:184    window  window.createNewSchematicPage
-src/02d_schematic_pages_and_part_specs.js:249    window  window.movePartToSchematicPage
-src/02d_schematic_pages_and_part_specs.js:266    window  window.renameSchematicPage
-src/02d_schematic_pages_and_part_specs.js:276    window  window.isWiringDerivedSchematicPart
-src/02d_schematic_pages_and_part_specs.js:284    window  window.getWiringDerivedPartsOnPage
-src/02d_schematic_pages_and_part_specs.js:312    window  window.canDeleteSchematicPage
-src/02d_schematic_pages_and_part_specs.js:352    window  window.deleteSchematicPage
-src/02d_schematic_pages_and_part_specs.js:409    window  window.resolveSchematicModePartOverlaps
-src/02d_schematic_pages_and_part_specs.js:446    window  window.ensureSchematicModePositionsInitialized
-src/02d_schematic_pages_and_part_specs.js:450    window  window.SIMIDE_IEC_SYMBOL
-src/02d_schematic_pages_and_part_specs.js:481    fn·     buildBoundarySpec
-src/02d_schematic_pages_and_part_specs.js:718    window  window.getIecSchematicEffectiveLayout
-src/02d_schematic_pages_and_part_specs.js:848    window  window.getEffectivePartLayout
-src/02d_schematic_pages_and_part_specs.js:1676   window  window.PART_CATALOG_SPECS
+src/02d_schematic_pages_and_part_specs.js:66     window  window.ensureSchematicPagesInitialized
+src/02d_schematic_pages_and_part_specs.js:71     window  window.getSchematicPages
+src/02d_schematic_pages_and_part_specs.js:79     window  window.getActiveSchemPageId
+src/02d_schematic_pages_and_part_specs.js:87     window  window.getActiveSchemPageObj
+src/02d_schematic_pages_and_part_specs.js:97     window  window.getPartSchemPageId
+src/02d_schematic_pages_and_part_specs.js:104    window  window.getSchemPageObjById
+src/02d_schematic_pages_and_part_specs.js:110    window  window.getSchemPageNumber
+src/02d_schematic_pages_and_part_specs.js:121    window  window.getVisiblePartsForSchematicMode
+src/02d_schematic_pages_and_part_specs.js:134    window  window.isConnectionCrossPageInSchematic
+src/02d_schematic_pages_and_part_specs.js:159    window  window.setActiveSchemPageId
+src/02d_schematic_pages_and_part_specs.js:160    window  window.selectSchematicPage
+src/02d_schematic_pages_and_part_specs.js:185    window  window.createNewSchematicPage
+src/02d_schematic_pages_and_part_specs.js:250    window  window.movePartToSchematicPage
+src/02d_schematic_pages_and_part_specs.js:267    window  window.renameSchematicPage
+src/02d_schematic_pages_and_part_specs.js:277    window  window.isWiringDerivedSchematicPart
+src/02d_schematic_pages_and_part_specs.js:285    window  window.getWiringDerivedPartsOnPage
+src/02d_schematic_pages_and_part_specs.js:313    window  window.canDeleteSchematicPage
+src/02d_schematic_pages_and_part_specs.js:353    window  window.deleteSchematicPage
+src/02d_schematic_pages_and_part_specs.js:410    window  window.resolveSchematicModePartOverlaps
+src/02d_schematic_pages_and_part_specs.js:447    window  window.ensureSchematicModePositionsInitialized
+src/02d_schematic_pages_and_part_specs.js:451    window  window.SIMIDE_IEC_SYMBOL
+src/02d_schematic_pages_and_part_specs.js:482    fn·     buildBoundarySpec
+src/02d_schematic_pages_and_part_specs.js:719    window  window.getIecSchematicEffectiveLayout
+src/02d_schematic_pages_and_part_specs.js:849    window  window.getEffectivePartLayout
+src/02d_schematic_pages_and_part_specs.js:1677   window  window.PART_CATALOG_SPECS
 ```
 
 ### `src/02e_ino_parser_and_wire_roles.js` — 1,200 lines
@@ -643,42 +643,44 @@ src/02b_wokwi_offline_svgs.js:12                 window  window.SIMIDE_WOKWI_OFF
 src/02b_wokwi_offline_svgs.js:13                 window  window.simideOfflinePartSvg
 ```
 
-### `src/03_canvas_svg_and_wiring.js` — 1,340 lines
+### `src/03_canvas_svg_and_wiring.js` — 1,365 lines
 
 ```text
-src/03_canvas_svg_and_wiring.js:39               section 0. SHARED RENDER CONTRACTS (used by canvas 03, Paper Layout 06 and PDF 06)
-src/03_canvas_svg_and_wiring.js:58               window  window.SIMIDE_WIRE_STYLE
-src/03_canvas_svg_and_wiring.js:117              window  window.simideRequestPaperRefresh
-src/03_canvas_svg_and_wiring.js:145              fn·     flushCanvas
-src/03_canvas_svg_and_wiring.js:153              window  window.simideNotifySchematicChanged
-src/03_canvas_svg_and_wiring.js:180              section 0B. SCHEMATIC REVISION KEYS + RENDER CACHES (performance)
-src/03_canvas_svg_and_wiring.js:236              window  window.simideSchematicGeometryKey
-src/03_canvas_svg_and_wiring.js:268              window  window.simideConnectivitySig
-src/03_canvas_svg_and_wiring.js:306              window  window.simideRafThrottle
-src/03_canvas_svg_and_wiring.js:322              window  window.simideApplyProIconsIfNeeded
-src/03_canvas_svg_and_wiring.js:323              window  window.simideClaimRenderedNodes
-src/03_canvas_svg_and_wiring.js:327              section 4. HELPER TOAST, CLIPBOARD & SERIAL LOG (Sandbox-safe)
-src/03_canvas_svg_and_wiring.js:390              section 5. NETLIST QUERY & CIRCUIT VERIFICATION ENGINE (ERC)
-src/03_canvas_svg_and_wiring.js:533              window  window.simideBuildDesignNetGraph
-src/03_canvas_svg_and_wiring.js:541              fn·     ufFind
-src/03_canvas_svg_and_wiring.js:546              fn·     ufUnion
-src/03_canvas_svg_and_wiring.js:809              window  window.getDynamicWireImpactForConnection
-src/03_canvas_svg_and_wiring.js:899              section 6. INTERACTIVE WOKWI SCHEMATIC RENDERER (PARTS + PINS + ORTHOGONAL WIRES)
-src/03_canvas_svg_and_wiring.js:917              window  window.isActualPartPinMode
-src/03_canvas_svg_and_wiring.js:924              window  window.isMcuBoardPart
-src/03_canvas_svg_and_wiring.js:934              window  window.getPinPadInset
-src/03_canvas_svg_and_wiring.js:944              window  window.getConnModeWaypoints
-src/03_canvas_svg_and_wiring.js:954              window  window.hasConnModeCustomRoute
-src/03_canvas_svg_and_wiring.js:974              window  window.setConnModeWaypoints
-src/03_canvas_svg_and_wiring.js:1073             window  window.simideSubAssemblyParentOfPage
-src/03_canvas_svg_and_wiring.js:1074             window  window.simideFindPageOfPart
-src/03_canvas_svg_and_wiring.js:1095             window  window.simideSubAssemblyXrefText
-src/03_canvas_svg_and_wiring.js:1221             window  window.simideEnforceIecDeviceTag
-src/03_canvas_svg_and_wiring.js:1328             window  window.simideNormalizeDeviceTag
-src/03_canvas_svg_and_wiring.js:1329             window  window.simideComputeDeviceTagMap
-src/03_canvas_svg_and_wiring.js:1330             window  window.simideSetPartDeviceTag
-src/03_canvas_svg_and_wiring.js:1331             window  window.simideIecLetterForType
-src/03_canvas_svg_and_wiring.js:1332             window  window.getIecDesignatorForPart
+src/03_canvas_svg_and_wiring.js:40               section 0. SHARED RENDER CONTRACTS (used by canvas 03, Paper Layout 06 and PDF 06)
+src/03_canvas_svg_and_wiring.js:59               window  window.SIMIDE_WIRE_STYLE
+src/03_canvas_svg_and_wiring.js:118              window  window.simideRequestPaperRefresh
+src/03_canvas_svg_and_wiring.js:146              fn·     flushCanvas
+src/03_canvas_svg_and_wiring.js:154              window  window.simideNotifySchematicChanged
+src/03_canvas_svg_and_wiring.js:181              section 0B. SCHEMATIC REVISION KEYS + RENDER CACHES (performance)
+src/03_canvas_svg_and_wiring.js:237              window  window.simideSchematicGeometryKey
+src/03_canvas_svg_and_wiring.js:269              window  window.simideConnectivitySig
+src/03_canvas_svg_and_wiring.js:307              window  window.simideRafThrottle
+src/03_canvas_svg_and_wiring.js:323              window  window.simideApplyProIconsIfNeeded
+src/03_canvas_svg_and_wiring.js:324              window  window.simideClaimRenderedNodes
+src/03_canvas_svg_and_wiring.js:328              section 4. HELPER TOAST, CLIPBOARD & SERIAL LOG (Sandbox-safe)
+src/03_canvas_svg_and_wiring.js:330              fn      showToast__base
+src/03_canvas_svg_and_wiring.js:375              fn      appendSerialLog__base
+src/03_canvas_svg_and_wiring.js:391              section 5. NETLIST QUERY & CIRCUIT VERIFICATION ENGINE (ERC)
+src/03_canvas_svg_and_wiring.js:534              window  window.simideBuildDesignNetGraph
+src/03_canvas_svg_and_wiring.js:542              fn·     ufFind
+src/03_canvas_svg_and_wiring.js:547              fn·     ufUnion
+src/03_canvas_svg_and_wiring.js:810              window  window.getDynamicWireImpactForConnection
+src/03_canvas_svg_and_wiring.js:900              section 6. INTERACTIVE WOKWI SCHEMATIC RENDERER (PARTS + PINS + ORTHOGONAL WIRES)
+src/03_canvas_svg_and_wiring.js:918              window  window.isActualPartPinMode
+src/03_canvas_svg_and_wiring.js:925              window  window.isMcuBoardPart
+src/03_canvas_svg_and_wiring.js:935              window  window.getPinPadInset
+src/03_canvas_svg_and_wiring.js:945              window  window.getConnModeWaypoints
+src/03_canvas_svg_and_wiring.js:955              window  window.hasConnModeCustomRoute
+src/03_canvas_svg_and_wiring.js:975              window  window.setConnModeWaypoints
+src/03_canvas_svg_and_wiring.js:1074             window  window.simideSubAssemblyParentOfPage
+src/03_canvas_svg_and_wiring.js:1075             window  window.simideFindPageOfPart
+src/03_canvas_svg_and_wiring.js:1096             window  window.simideSubAssemblyXrefText
+src/03_canvas_svg_and_wiring.js:1222             window  window.simideEnforceIecDeviceTag
+src/03_canvas_svg_and_wiring.js:1329             window  window.simideNormalizeDeviceTag
+src/03_canvas_svg_and_wiring.js:1330             window  window.simideComputeDeviceTagMap
+src/03_canvas_svg_and_wiring.js:1331             window  window.simideSetPartDeviceTag
+src/03_canvas_svg_and_wiring.js:1332             window  window.simideIecLetterForType
+src/03_canvas_svg_and_wiring.js:1333             window  window.getIecDesignatorForPart
 ```
 
 ### `src/03b_canvas_part_renderers.js` — 1,197 lines
@@ -733,7 +735,7 @@ src/03b3_part_visual_builder.js:399              window  window.simidePartRender
 
 ### `src/03b6_part_renderers_power_panels.js` — 1,020 lines
 
-### `src/03b4_part_render_api_and_live_canvas.js` — 916 lines
+### `src/03b4_part_render_api_and_live_canvas.js` — 928 lines
 
 ```text
 src/03b4_part_render_api_and_live_canvas.js:27   section 6B. ONE PART RENDERER — shared by Model canvas (03), Paper Layout + PDF (06)
@@ -751,6 +753,7 @@ src/03b4_part_render_api_and_live_canvas.js:423  fn·     walk
 src/03b4_part_render_api_and_live_canvas.js:501  window  window.simideVectorizePartVisual
 src/03b4_part_render_api_and_live_canvas.js:512  window  window.simideGetPartPdfSource
 src/03b4_part_render_api_and_live_canvas.js:541  window  window.simideRenderSnapshot
+src/03b4_part_render_api_and_live_canvas.js:616  fn      renderSchematicCanvas__base
 src/03b4_part_render_api_and_live_canvas.js:714  section 6B. LIVE CANVAS UPDATE (simulation ticks) — revision-based rendering
 src/03b4_part_render_api_and_live_canvas.js:728  window  window.simideCanvasRenderStats
 src/03b4_part_render_api_and_live_canvas.js:761  window  window.SIMIDE_RENDER_UNUSED_NODE_KEYS
@@ -759,111 +762,110 @@ src/03b4_part_render_api_and_live_canvas.js:831  window  window.simideInvalidate
 src/03b4_part_render_api_and_live_canvas.js:915  window  window.simideRenderLiveCanvas
 ```
 
-### `src/03c_canvas_wire_router.js` — 3,578 lines
+### `src/03c_canvas_wire_router.js` — 3,579 lines
 
 ```text
-src/03c_canvas_wire_router.js:22                 section 5A. AUTODESK INVENTOR-STYLE AUTO-ARRANGE ENGINE & WIRE JUMP/BRIDGE ROUTER
-src/03c_canvas_wire_router.js:63                 window  window.SIMIDE_CONDUCTOR_STYLE_IEC
-src/03c_canvas_wire_router.js:68                 window  window.simideNormalizeInterruptionStyle
-src/03c_canvas_wire_router.js:74                 window  window.simideNormalizeConductorStyle
-src/03c_canvas_wire_router.js:80                 window  window.simideInterruptionLeaderLength
-src/03c_canvas_wire_router.js:85                 window  window.simideConductorStyle
-src/03c_canvas_wire_router.js:89                 window  window.simideSetConductorStyle
-src/03c_canvas_wire_router.js:101                window  window.simideCanvasPlotStyle
-src/03c_canvas_wire_router.js:112                window  window.simideConductorStroke
-src/03c_canvas_wire_router.js:124                window  window.simideOpenConductorStyleDialog
-src/03c_canvas_wire_router.js:201                window  window.syncArrangeControlsUi
-src/03c_canvas_wire_router.js:228                window  window.updateArrangeConfig
-src/03c_canvas_wire_router.js:251                window  window.toggleArrangePopover
-src/03c_canvas_wire_router.js:337                window  window.isConductorLocked
-src/03c_canvas_wire_router.js:342                window  window.setConductorLocked
-src/03c_canvas_wire_router.js:363                window  window.toggleSelectedConductorLock
-src/03c_canvas_wire_router.js:369                window  window.syncWirePopoverLockUi
-src/03c_canvas_wire_router.js:381                window  window.isSchematicPartLocked
-src/03c_canvas_wire_router.js:484                window  window.autoArrangeSchematicParts
-src/03c_canvas_wire_router.js:836                window  window.computeAllArrangedWirePolylines
-src/03c_canvas_wire_router.js:882                fn·     _projectPinToPerimeter
-src/03c_canvas_wire_router.js:890                fn·     hCollidesPart
-src/03c_canvas_wire_router.js:908                fn·     vCollidesPart
-src/03c_canvas_wire_router.js:928                fn·     hConflictsWire
-src/03c_canvas_wire_router.js:940                fn·     vConflictsWire
-src/03c_canvas_wire_router.js:952                fn·     _buildCandidates
-src/03c_canvas_wire_router.js:955                fn·     addC
-src/03c_canvas_wire_router.js:990                fn·     findFreeHY
-src/03c_canvas_wire_router.js:994                fn·     legsPartOk
-src/03c_canvas_wire_router.js:1002               fn·     legsOk
-src/03c_canvas_wire_router.js:1085               fn·     findFreeVX
-src/03c_canvas_wire_router.js:1089               fn·     legsPartOk
-src/03c_canvas_wire_router.js:1097               fn·     legsOk
-src/03c_canvas_wire_router.js:1181               fn·     ufFind
-src/03c_canvas_wire_router.js:1186               fn·     ufUnion
-src/03c_canvas_wire_router.js:1195               fn·     buildPinEscapeAndBypass
-src/03c_canvas_wire_router.js:2148               window  window.simideRouteSegments
-src/03c_canvas_wire_router.js:2161               window  window.simideRouteSpacingViolations
-src/03c_canvas_wire_router.js:2172               window  window.simideStraightenRouteJogs
-src/03c_canvas_wire_router.js:2255               window  window.simideChannelRoutePass
-src/03c_canvas_wire_router.js:2369               window  window.simideFanInTrackPass
-src/03c_canvas_wire_router.js:2469               window  window.simideIsLabelPinPoint
-src/03c_canvas_wire_router.js:2474               window  window.simideRepairSpacingViolations
-src/03c_canvas_wire_router.js:2613               window  window.simideGapCongestionNeeds
-src/03c_canvas_wire_router.js:2655               window  window.simideFourWayJunctions
-src/03c_canvas_wire_router.js:2672               window  window.simideAvoidFourWayJunctions
-src/03c_canvas_wire_router.js:2737               window  window.simideRouterCacheStats
-src/03c_canvas_wire_router.js:2767               window  window.simideWidenSchematicCorridors
-src/03c_canvas_wire_router.js:2821               window  window.arrangeSchematicWiresAndParts
-src/03c_canvas_wire_router.js:3146               fn·     addJunctionDot
-src/03c_canvas_wire_router.js:3433               fn·     findPartOrPinUnderClientPoint
+src/03c_canvas_wire_router.js:23                 section 5A. AUTODESK INVENTOR-STYLE AUTO-ARRANGE ENGINE & WIRE JUMP/BRIDGE ROUTER
+src/03c_canvas_wire_router.js:64                 window  window.SIMIDE_CONDUCTOR_STYLE_IEC
+src/03c_canvas_wire_router.js:69                 window  window.simideNormalizeInterruptionStyle
+src/03c_canvas_wire_router.js:75                 window  window.simideNormalizeConductorStyle
+src/03c_canvas_wire_router.js:81                 window  window.simideInterruptionLeaderLength
+src/03c_canvas_wire_router.js:86                 window  window.simideConductorStyle
+src/03c_canvas_wire_router.js:90                 window  window.simideSetConductorStyle
+src/03c_canvas_wire_router.js:102                window  window.simideCanvasPlotStyle
+src/03c_canvas_wire_router.js:113                window  window.simideConductorStroke
+src/03c_canvas_wire_router.js:125                window  window.simideOpenConductorStyleDialog
+src/03c_canvas_wire_router.js:202                window  window.syncArrangeControlsUi
+src/03c_canvas_wire_router.js:229                window  window.updateArrangeConfig
+src/03c_canvas_wire_router.js:252                window  window.toggleArrangePopover
+src/03c_canvas_wire_router.js:338                window  window.isConductorLocked
+src/03c_canvas_wire_router.js:343                window  window.setConductorLocked
+src/03c_canvas_wire_router.js:364                window  window.toggleSelectedConductorLock
+src/03c_canvas_wire_router.js:370                window  window.syncWirePopoverLockUi
+src/03c_canvas_wire_router.js:382                window  window.isSchematicPartLocked
+src/03c_canvas_wire_router.js:485                window  window.autoArrangeSchematicParts
+src/03c_canvas_wire_router.js:837                window  window.computeAllArrangedWirePolylines
+src/03c_canvas_wire_router.js:883                fn·     _projectPinToPerimeter
+src/03c_canvas_wire_router.js:891                fn·     hCollidesPart
+src/03c_canvas_wire_router.js:909                fn·     vCollidesPart
+src/03c_canvas_wire_router.js:929                fn·     hConflictsWire
+src/03c_canvas_wire_router.js:941                fn·     vConflictsWire
+src/03c_canvas_wire_router.js:953                fn·     _buildCandidates
+src/03c_canvas_wire_router.js:956                fn·     addC
+src/03c_canvas_wire_router.js:991                fn·     findFreeHY
+src/03c_canvas_wire_router.js:995                fn·     legsPartOk
+src/03c_canvas_wire_router.js:1003               fn·     legsOk
+src/03c_canvas_wire_router.js:1086               fn·     findFreeVX
+src/03c_canvas_wire_router.js:1090               fn·     legsPartOk
+src/03c_canvas_wire_router.js:1098               fn·     legsOk
+src/03c_canvas_wire_router.js:1182               fn·     ufFind
+src/03c_canvas_wire_router.js:1187               fn·     ufUnion
+src/03c_canvas_wire_router.js:1196               fn·     buildPinEscapeAndBypass
+src/03c_canvas_wire_router.js:2149               window  window.simideRouteSegments
+src/03c_canvas_wire_router.js:2162               window  window.simideRouteSpacingViolations
+src/03c_canvas_wire_router.js:2173               window  window.simideStraightenRouteJogs
+src/03c_canvas_wire_router.js:2256               window  window.simideChannelRoutePass
+src/03c_canvas_wire_router.js:2370               window  window.simideFanInTrackPass
+src/03c_canvas_wire_router.js:2470               window  window.simideIsLabelPinPoint
+src/03c_canvas_wire_router.js:2475               window  window.simideRepairSpacingViolations
+src/03c_canvas_wire_router.js:2614               window  window.simideGapCongestionNeeds
+src/03c_canvas_wire_router.js:2656               window  window.simideFourWayJunctions
+src/03c_canvas_wire_router.js:2673               window  window.simideAvoidFourWayJunctions
+src/03c_canvas_wire_router.js:2738               window  window.simideRouterCacheStats
+src/03c_canvas_wire_router.js:2768               window  window.simideWidenSchematicCorridors
+src/03c_canvas_wire_router.js:2822               window  window.arrangeSchematicWiresAndParts
+src/03c_canvas_wire_router.js:3147               fn·     addJunctionDot
+src/03c_canvas_wire_router.js:3434               fn·     findPartOrPinUnderClientPoint
 ```
 
-### `src/03d_canvas_component_popovers.js` — 2,284 lines
+### `src/03d_canvas_component_popovers.js` — 2,286 lines
 
 ```text
-src/03d_canvas_component_popovers.js:28          section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
-src/03d_canvas_component_popovers.js:87          window  window.cancelActiveWireRouting
-src/03d_canvas_component_popovers.js:320         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
-src/03d_canvas_component_popovers.js:369         window  window.updateComponentPopoverLockBtnUI
-src/03d_canvas_component_popovers.js:404         window  window.toggleSchematicPartLock
-src/03d_canvas_component_popovers.js:435         window  window.rotateSchematicPartById
-src/03d_canvas_component_popovers.js:480         window  window.duplicateSchematicPartById
-src/03d_canvas_component_popovers.js:510         window  window.deleteSchematicPartById
-src/03d_canvas_component_popovers.js:636         window  window.simideCommitPopoverDeviceTag
-src/03d_canvas_component_popovers.js:650         window  window.openComponentPopover
-src/03d_canvas_component_popovers.js:912         window  window.WOKWI_WIRE_COLOR_PALETTE
-src/03d_canvas_component_popovers.js:914         window  window.setSelectedWireColor
-src/03d_canvas_component_popovers.js:1030        window  window.getInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1052        window  window.saveInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1058        window  window.updateInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1067        window  window.selectAllInoAutoGenExtras
-src/03d_canvas_component_popovers.js:1234        window  window.syncInoAutoGenPopoverUi
-src/03d_canvas_component_popovers.js:1265        window  window.toggleInoAutoGenPopover
-src/03d_canvas_component_popovers.js:1287        window  window.generateSchematicFromActiveIno
-src/03d_canvas_component_popovers.js:1998        window  window.generateSchematicFromNodeIno
-src/03d_canvas_component_popovers.js:2014        window  window.simideClearCanvasSelection
-src/03d_canvas_component_popovers.js:2030        window  window.simideSelectedPartIds
-src/03d_canvas_component_popovers.js:2036        window  window.simideIsPartSelected
-src/03d_canvas_component_popovers.js:2041        window  window.simideSetSelection
-src/03d_canvas_component_popovers.js:2048        window  window.simideClearSelection
-src/03d_canvas_component_popovers.js:2054        window  window.simidePartClick
-src/03d_canvas_component_popovers.js:2072        fn      groupRun
-src/03d_canvas_component_popovers.js:2075        window  window.pushSchematicHistory
-src/03d_canvas_component_popovers.js:2076        window  window.showToast
-src/03d_canvas_component_popovers.js:2085        fn      install
-src/03d_canvas_component_popovers.js:2153        const   EMPTY
-src/03d_canvas_component_popovers.js:2159        const   SC_DEFAULT
-src/03d_canvas_component_popovers.js:2160        const   MODS
-src/03d_canvas_component_popovers.js:2161        window  window.SIMIDE_SHORTCUT_DEFAULTS
-src/03d_canvas_component_popovers.js:2162        window  window.simideShortcuts
-src/03d_canvas_component_popovers.js:2166        window  window.simideSaveShortcuts
-src/03d_canvas_component_popovers.js:2175        window  window.simideShortcutMod
-src/03d_canvas_component_popovers.js:2194        window  window.simideRenderShortcutSettings
-src/03d_canvas_component_popovers.js:2226        window  window.simideToggleCanvasSelectMode
-src/03d_canvas_component_popovers.js:2262        window  window.simideSelectInRect
+src/03d_canvas_component_popovers.js:30          section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
+src/03d_canvas_component_popovers.js:89          window  window.cancelActiveWireRouting
+src/03d_canvas_component_popovers.js:322         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
+src/03d_canvas_component_popovers.js:371         window  window.updateComponentPopoverLockBtnUI
+src/03d_canvas_component_popovers.js:406         window  window.toggleSchematicPartLock
+src/03d_canvas_component_popovers.js:437         window  window.rotateSchematicPartById
+src/03d_canvas_component_popovers.js:482         window  window.duplicateSchematicPartById
+src/03d_canvas_component_popovers.js:512         window  window.deleteSchematicPartById
+src/03d_canvas_component_popovers.js:638         window  window.simideCommitPopoverDeviceTag
+src/03d_canvas_component_popovers.js:652         window  window.openComponentPopover
+src/03d_canvas_component_popovers.js:914         window  window.WOKWI_WIRE_COLOR_PALETTE
+src/03d_canvas_component_popovers.js:916         window  window.setSelectedWireColor
+src/03d_canvas_component_popovers.js:1032        window  window.getInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1054        window  window.saveInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1060        window  window.updateInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1069        window  window.selectAllInoAutoGenExtras
+src/03d_canvas_component_popovers.js:1236        window  window.syncInoAutoGenPopoverUi
+src/03d_canvas_component_popovers.js:1267        window  window.toggleInoAutoGenPopover
+src/03d_canvas_component_popovers.js:1289        window  window.generateSchematicFromActiveIno
+src/03d_canvas_component_popovers.js:2000        window  window.generateSchematicFromNodeIno
+src/03d_canvas_component_popovers.js:2016        window  window.simideClearCanvasSelection
+src/03d_canvas_component_popovers.js:2032        window  window.simideSelectedPartIds
+src/03d_canvas_component_popovers.js:2038        window  window.simideIsPartSelected
+src/03d_canvas_component_popovers.js:2043        window  window.simideSetSelection
+src/03d_canvas_component_popovers.js:2050        window  window.simideClearSelection
+src/03d_canvas_component_popovers.js:2056        window  window.simidePartClick
+src/03d_canvas_component_popovers.js:2074        fn      groupRun
+src/03d_canvas_component_popovers.js:2077        window  window.pushSchematicHistory
+src/03d_canvas_component_popovers.js:2087        fn      install
+src/03d_canvas_component_popovers.js:2155        const   EMPTY
+src/03d_canvas_component_popovers.js:2161        const   SC_DEFAULT
+src/03d_canvas_component_popovers.js:2162        const   MODS
+src/03d_canvas_component_popovers.js:2163        window  window.SIMIDE_SHORTCUT_DEFAULTS
+src/03d_canvas_component_popovers.js:2164        window  window.simideShortcuts
+src/03d_canvas_component_popovers.js:2168        window  window.simideSaveShortcuts
+src/03d_canvas_component_popovers.js:2177        window  window.simideShortcutMod
+src/03d_canvas_component_popovers.js:2196        window  window.simideRenderShortcutSettings
+src/03d_canvas_component_popovers.js:2228        window  window.simideToggleCanvasSelectMode
+src/03d_canvas_component_popovers.js:2264        window  window.simideSelectInRect
 ```
 
-### `src/03d2_component_popover_sections.js` — 1,575 lines
+### `src/03d2_component_popover_sections.js` — 1,576 lines
 
 ```text
-src/03d2_component_popover_sections.js:10        window  window.SIMIDE_POPOVER_SECTIONS
+src/03d2_component_popover_sections.js:11        window  window.SIMIDE_POPOVER_SECTIONS
 ```
 
 ### `src/03e_canvas_erc_crossprobe.js` — 1,714 lines
@@ -935,120 +937,119 @@ src/03f_design_export_and_checks.js:206          fn·     simideSubAssemblyIecRu
 src/03f_design_export_and_checks.js:240          window  window.simideSubAssemblyIecRule
 ```
 
-### `src/03g_schematic_pages_eplan.js` — 396 lines
+### `src/03g_schematic_pages_eplan.js` — 397 lines
 
 ```text
-src/03g_schematic_pages_eplan.js:29              marker  @@SIMIDE_PAGES_BEGIN
-src/03g_schematic_pages_eplan.js:31              marker  @@SIMIDE_PAGES_END
-src/03g_schematic_pages_eplan.js:45              window  window.simideWithSchemPage
-src/03g_schematic_pages_eplan.js:59              window  window.simideGetProjectTitleBlock
-src/03g_schematic_pages_eplan.js:68              window  window.simideSetProjectTitleBlock
-src/03g_schematic_pages_eplan.js:84              window  window.simideEditTitleBlock
-src/03g_schematic_pages_eplan.js:102             window  window.simideTitleBlockDate
-src/03g_schematic_pages_eplan.js:104             window  window.simideTitleBlockNodeName
-src/03g_schematic_pages_eplan.js:115             window  window.simidePageTitleBlockCells
-src/03g_schematic_pages_eplan.js:129             window  window.simideRenderPageFrameSvg
-src/03g_schematic_pages_eplan.js:156             window  window.simideXrefForPin
-src/03g_schematic_pages_eplan.js:169             fn·     centerOn
-src/03g_schematic_pages_eplan.js:177             window  window.simideGotoXref
-src/03g_schematic_pages_eplan.js:194             window  window.simideGotoDevice
-src/03g_schematic_pages_eplan.js:214             fn·     afterPageEdit
-src/03g_schematic_pages_eplan.js:220             fn·     history
-src/03g_schematic_pages_eplan.js:221             window  window.simideReorderPage
-src/03g_schematic_pages_eplan.js:247             window  window.simideMovePage
-src/03g_schematic_pages_eplan.js:252             window  window.simideDuplicatePage
-src/03g_schematic_pages_eplan.js:272             window  window.simideEditPageDescription
-src/03g_schematic_pages_eplan.js:284             window  window.simideSetPageFrameVisible
-src/03g_schematic_pages_eplan.js:291             window  window.simidePageCheckCounts
+src/03g_schematic_pages_eplan.js:30              marker  @@SIMIDE_PAGES_BEGIN
+src/03g_schematic_pages_eplan.js:32              marker  @@SIMIDE_PAGES_END
+src/03g_schematic_pages_eplan.js:46              window  window.simideWithSchemPage
+src/03g_schematic_pages_eplan.js:60              window  window.simideGetProjectTitleBlock
+src/03g_schematic_pages_eplan.js:69              window  window.simideSetProjectTitleBlock
+src/03g_schematic_pages_eplan.js:85              window  window.simideEditTitleBlock
+src/03g_schematic_pages_eplan.js:103             window  window.simideTitleBlockDate
+src/03g_schematic_pages_eplan.js:105             window  window.simideTitleBlockNodeName
+src/03g_schematic_pages_eplan.js:116             window  window.simidePageTitleBlockCells
+src/03g_schematic_pages_eplan.js:130             window  window.simideRenderPageFrameSvg
+src/03g_schematic_pages_eplan.js:157             window  window.simideXrefForPin
+src/03g_schematic_pages_eplan.js:170             fn·     centerOn
+src/03g_schematic_pages_eplan.js:178             window  window.simideGotoXref
+src/03g_schematic_pages_eplan.js:195             window  window.simideGotoDevice
+src/03g_schematic_pages_eplan.js:215             fn·     afterPageEdit
+src/03g_schematic_pages_eplan.js:221             fn·     history
+src/03g_schematic_pages_eplan.js:222             window  window.simideReorderPage
+src/03g_schematic_pages_eplan.js:248             window  window.simideMovePage
+src/03g_schematic_pages_eplan.js:253             window  window.simideDuplicatePage
+src/03g_schematic_pages_eplan.js:273             window  window.simideEditPageDescription
+src/03g_schematic_pages_eplan.js:285             window  window.simideSetPageFrameVisible
+src/03g_schematic_pages_eplan.js:292             window  window.simidePageCheckCounts
 ```
 
-### `src/03h_schematic_tree.js` — 662 lines
+### `src/03h_schematic_tree.js` — 663 lines
 
 ```text
-src/03h_schematic_tree.js:28                     marker  @@SIMIDE_SCHEM_TREE_BEGIN
-src/03h_schematic_tree.js:30                     marker  @@SIMIDE_SCHEM_TREE_END
-src/03h_schematic_tree.js:48                     fn·     parseNodeSchem
-src/03h_schematic_tree.js:65                     fn·     schemOfNode
-src/03h_schematic_tree.js:69                     fn·     applyCounts
-src/03h_schematic_tree.js:92                     window  window.simideSchematicIndex
-src/03h_schematic_tree.js:104                    fn·     cfgNow
-src/03h_schematic_tree.js:106                    fn·     saveCfg
-src/03h_schematic_tree.js:116                    window  window.simideSaveTreeConfigNow
-src/03h_schematic_tree.js:118                    window  window.simideGetTreeModel
-src/03h_schematic_tree.js:125                    fn·     numberingModel
-src/03h_schematic_tree.js:148                    fn·     pageKey
-src/03h_schematic_tree.js:154                    window  window.simideDisplayPageNumber
-src/03h_schematic_tree.js:163                    window  window.simideDisplayPageInfo
-src/03h_schematic_tree.js:175                    fn·     openPage
-src/03h_schematic_tree.js:181                    window  window.simideOpenTreePage
-src/03h_schematic_tree.js:182                    fn·     openSub
-src/03h_schematic_tree.js:189                    fn·     badge
-src/03h_schematic_tree.js:193                    fn·     pageRow
-src/03h_schematic_tree.js:203                    fn·     nodeRow
-src/03h_schematic_tree.js:220                    fn·     projectDocsRow
-src/03h_schematic_tree.js:229                    fn·     groupRow
-src/03h_schematic_tree.js:246                    fn·     renderBody
-src/03h_schematic_tree.js:259                    window  window.simideRenderSchematicTree
-src/03h_schematic_tree.js:277                    fn·     rerender
-src/03h_schematic_tree.js:281                    fn·     setCfg
-src/03h_schematic_tree.js:283                    window  window.simideSetPageNumbering
-src/03h_schematic_tree.js:284                    window  window.simidePageNumberingMode
-src/03h_schematic_tree.js:288                    window  window.simideExportTreePdf
-src/03h_schematic_tree.js:340                    window  window.simideExportTreeBom
-src/03h_schematic_tree.js:368                    fn·     closePageActionMenu
-src/03h_schematic_tree.js:371                    fn·     pageSheetMeta
-src/03h_schematic_tree.js:388                    fn·     openPageActionMenu
-src/03h_schematic_tree.js:447                    fn·     runTreePageCmd
-src/03h_schematic_tree.js:494                    fn·     closeExportMenu
-src/03h_schematic_tree.js:498                    fn·     openExportMenu
-src/03h_schematic_tree.js:546                    window  window.simideOpenExportPopover
-src/03h_schematic_tree.js:547                    window  window.simideCloseExportPopover
-src/03h_schematic_tree.js:548                    fn·     runExportMenuCmd
-src/03h_schematic_tree.js:617                    fn·     isOpenKey
-src/03h_schematic_tree.js:646                    window  window.simideTreeDrop
+src/03h_schematic_tree.js:29                     marker  @@SIMIDE_SCHEM_TREE_BEGIN
+src/03h_schematic_tree.js:31                     marker  @@SIMIDE_SCHEM_TREE_END
+src/03h_schematic_tree.js:49                     fn·     parseNodeSchem
+src/03h_schematic_tree.js:66                     fn·     schemOfNode
+src/03h_schematic_tree.js:70                     fn·     applyCounts
+src/03h_schematic_tree.js:93                     window  window.simideSchematicIndex
+src/03h_schematic_tree.js:105                    fn·     cfgNow
+src/03h_schematic_tree.js:107                    fn·     saveCfg
+src/03h_schematic_tree.js:117                    window  window.simideSaveTreeConfigNow
+src/03h_schematic_tree.js:119                    window  window.simideGetTreeModel
+src/03h_schematic_tree.js:126                    fn·     numberingModel
+src/03h_schematic_tree.js:149                    fn·     pageKey
+src/03h_schematic_tree.js:155                    window  window.simideDisplayPageNumber
+src/03h_schematic_tree.js:164                    window  window.simideDisplayPageInfo
+src/03h_schematic_tree.js:176                    fn·     openPage
+src/03h_schematic_tree.js:182                    window  window.simideOpenTreePage
+src/03h_schematic_tree.js:183                    fn·     openSub
+src/03h_schematic_tree.js:190                    fn·     badge
+src/03h_schematic_tree.js:194                    fn·     pageRow
+src/03h_schematic_tree.js:204                    fn·     nodeRow
+src/03h_schematic_tree.js:221                    fn·     projectDocsRow
+src/03h_schematic_tree.js:230                    fn·     groupRow
+src/03h_schematic_tree.js:247                    fn·     renderBody
+src/03h_schematic_tree.js:260                    window  window.simideRenderSchematicTree
+src/03h_schematic_tree.js:278                    fn·     rerender
+src/03h_schematic_tree.js:282                    fn·     setCfg
+src/03h_schematic_tree.js:284                    window  window.simideSetPageNumbering
+src/03h_schematic_tree.js:285                    window  window.simidePageNumberingMode
+src/03h_schematic_tree.js:289                    window  window.simideExportTreePdf
+src/03h_schematic_tree.js:341                    window  window.simideExportTreeBom
+src/03h_schematic_tree.js:369                    fn·     closePageActionMenu
+src/03h_schematic_tree.js:372                    fn·     pageSheetMeta
+src/03h_schematic_tree.js:389                    fn·     openPageActionMenu
+src/03h_schematic_tree.js:448                    fn·     runTreePageCmd
+src/03h_schematic_tree.js:495                    fn·     closeExportMenu
+src/03h_schematic_tree.js:499                    fn·     openExportMenu
+src/03h_schematic_tree.js:547                    window  window.simideOpenExportPopover
+src/03h_schematic_tree.js:548                    window  window.simideCloseExportPopover
+src/03h_schematic_tree.js:549                    fn·     runExportMenuCmd
+src/03h_schematic_tree.js:618                    fn·     isOpenKey
+src/03h_schematic_tree.js:647                    window  window.simideTreeDrop
 ```
 
-### `src/03i_title_block_editor.js` — 604 lines
+### `src/03i_title_block_editor.js` — 605 lines
 
 ```text
-src/03i_title_block_editor.js:27                 marker  @@SIMIDE_TB_TEMPLATE_BEGIN
-src/03i_title_block_editor.js:29                 marker  @@SIMIDE_TB_TEMPLATE_END
-src/03i_title_block_editor.js:41                 window  window.simideGetTitleBlockTemplate
-src/03i_title_block_editor.js:45                 window  window.simideSetTitleBlockTemplate
-src/03i_title_block_editor.js:58                 fn·     previewValues
-src/03i_title_block_editor.js:76                 fn·     pushHist
-src/03i_title_block_editor.js:77                 fn·     newId
-src/03i_title_block_editor.js:78                 fn·     keyOptions
-src/03i_title_block_editor.js:89                 fn·     renderStage
-src/03i_title_block_editor.js:110                fn·     projectDraft
-src/03i_title_block_editor.js:112                fn·     renderProps
-src/03i_title_block_editor.js:135                fn·     renderValues
-src/03i_title_block_editor.js:150                fn·     renderToolbar
-src/03i_title_block_editor.js:157                fn·     refresh
-src/03i_title_block_editor.js:159                window  window.simideOpenTitleBlockEditor
-src/03i_title_block_editor.js:214                window  window.simideCloseTitleBlockEditor
-src/03i_title_block_editor.js:218                window  window.simideTitleBlockEditorState
-src/03i_title_block_editor.js:220                fn·     save
-src/03i_title_block_editor.js:233                fn·     toMm
-src/03i_title_block_editor.js:240                fn·     cornerAt
-src/03i_title_block_editor.js:387                fn·     libSave
-src/03i_title_block_editor.js:405                fn·     renderLib
-src/03i_title_block_editor.js:418                fn·     libOpen
-src/03i_title_block_editor.js:427                fn·     libAction
-src/03i_title_block_editor.js:453                window  window.simideTitleBlockLibrary
-src/03i_title_block_editor.js:455                fn·     undo
-src/03i_title_block_editor.js:456                fn·     delSel
-src/03i_title_block_editor.js:484                window  window.simideOpenTitleBlockProperties
-src/03i_title_block_editor.js:523                window  window.simideCloseTitleBlockProperties
-src/03i_title_block_editor.js:527                fn·     propsOk
+src/03i_title_block_editor.js:28                 marker  @@SIMIDE_TB_TEMPLATE_BEGIN
+src/03i_title_block_editor.js:30                 marker  @@SIMIDE_TB_TEMPLATE_END
+src/03i_title_block_editor.js:42                 window  window.simideGetTitleBlockTemplate
+src/03i_title_block_editor.js:46                 window  window.simideSetTitleBlockTemplate
+src/03i_title_block_editor.js:59                 fn·     previewValues
+src/03i_title_block_editor.js:77                 fn·     pushHist
+src/03i_title_block_editor.js:78                 fn·     newId
+src/03i_title_block_editor.js:79                 fn·     keyOptions
+src/03i_title_block_editor.js:90                 fn·     renderStage
+src/03i_title_block_editor.js:111                fn·     projectDraft
+src/03i_title_block_editor.js:113                fn·     renderProps
+src/03i_title_block_editor.js:136                fn·     renderValues
+src/03i_title_block_editor.js:151                fn·     renderToolbar
+src/03i_title_block_editor.js:158                fn·     refresh
+src/03i_title_block_editor.js:160                window  window.simideOpenTitleBlockEditor
+src/03i_title_block_editor.js:215                window  window.simideCloseTitleBlockEditor
+src/03i_title_block_editor.js:219                window  window.simideTitleBlockEditorState
+src/03i_title_block_editor.js:221                fn·     save
+src/03i_title_block_editor.js:234                fn·     toMm
+src/03i_title_block_editor.js:241                fn·     cornerAt
+src/03i_title_block_editor.js:388                fn·     libSave
+src/03i_title_block_editor.js:406                fn·     renderLib
+src/03i_title_block_editor.js:419                fn·     libOpen
+src/03i_title_block_editor.js:428                fn·     libAction
+src/03i_title_block_editor.js:454                window  window.simideTitleBlockLibrary
+src/03i_title_block_editor.js:456                fn·     undo
+src/03i_title_block_editor.js:457                fn·     delSel
+src/03i_title_block_editor.js:485                window  window.simideOpenTitleBlockProperties
+src/03i_title_block_editor.js:524                window  window.simideCloseTitleBlockProperties
+src/03i_title_block_editor.js:528                fn·     propsOk
 ```
 
 ### `src/03j_sheets_and_viewports.js` — 895 lines
 
 ```text
-src/03j_sheets_and_viewports.js:34               marker  @@SIMIDE_SHEETS_BEGIN
-src/03j_sheets_and_viewports.js:36               marker  @@SIMIDE_SHEETS_END
-src/03j_sheets_and_viewports.js:74               window  window.renderSchematicCanvas
+src/03j_sheets_and_viewports.js:35               marker  @@SIMIDE_SHEETS_BEGIN
+src/03j_sheets_and_viewports.js:37               marker  @@SIMIDE_SHEETS_END
 src/03j_sheets_and_viewports.js:78               window  window.simideProjectSheetFormat
 src/03j_sheets_and_viewports.js:81               window  window.simideSetProjectSheetFormat
 src/03j_sheets_and_viewports.js:90               window  window.simideSetPageSheetFormat
@@ -1310,34 +1311,33 @@ src/04_json_sync_and_firmware_sim.js:4929        section 15. SERIAL COMMAND PARS
 src/04_json_sync_and_firmware_sim.js:5044        window  window.SIMIDE_SERIAL_COMMANDS
 ```
 
-### `src/04b_signal_trace_and_bus_timing.js` — 363 lines
+### `src/04b_signal_trace_and_bus_timing.js` — 364 lines
 
 ```text
-src/04b_signal_trace_and_bus_timing.js:35        window  window.simideTrace
-src/04b_signal_trace_and_bus_timing.js:36        window  window.simideTraceClock
-src/04b_signal_trace_and_bus_timing.js:37        const   LIVE_ATTRS
-src/04b_signal_trace_and_bus_timing.js:39        fn·     pinLabelMap
-src/04b_signal_trace_and_bus_timing.js:61        window  window.simideSampleTrace
-src/04b_signal_trace_and_bus_timing.js:98        window  window.simideAfterSimStep
-src/04b_signal_trace_and_bus_timing.js:125       window  window.appendSerialLog
-src/04b_signal_trace_and_bus_timing.js:129       fn·     activeNode
-src/04b_signal_trace_and_bus_timing.js:133       fn·     busEndpoints
-src/04b_signal_trace_and_bus_timing.js:150       fn·     busState
-src/04b_signal_trace_and_bus_timing.js:158       window  window.simideBusReport
-src/04b_signal_trace_and_bus_timing.js:159       fn·     simideBusTimingRule
-src/04b_signal_trace_and_bus_timing.js:164       window  window.SIMIDE_ERC_RULES
-src/04b_signal_trace_and_bus_timing.js:168       const   COLORS
-src/04b_signal_trace_and_bus_timing.js:169       window  window.simideAnalyzerState
-src/04b_signal_trace_and_bus_timing.js:171       fn·     currentTrace
-src/04b_signal_trace_and_bus_timing.js:175       fn·     defaultDigitalLanes
-src/04b_signal_trace_and_bus_timing.js:181       fn·     defaultPlotLanes
-src/04b_signal_trace_and_bus_timing.js:190       fn·     timeWindow
-src/04b_signal_trace_and_bus_timing.js:196       window  window.simideRenderLogicAnalyzer
-src/04b_signal_trace_and_bus_timing.js:243       fn·     traceValueSafe
-src/04b_signal_trace_and_bus_timing.js:245       window  window.simideRenderSerialPlotter
-src/04b_signal_trace_and_bus_timing.js:284       window  window.simideRenderBusTiming
-src/04b_signal_trace_and_bus_timing.js:337       window  window.simideRefreshAnalyzerLive
-src/04b_signal_trace_and_bus_timing.js:347       window  window.simideDownloadTrace
+src/04b_signal_trace_and_bus_timing.js:36        window  window.simideTrace
+src/04b_signal_trace_and_bus_timing.js:37        window  window.simideTraceClock
+src/04b_signal_trace_and_bus_timing.js:38        const   LIVE_ATTRS
+src/04b_signal_trace_and_bus_timing.js:40        fn·     pinLabelMap
+src/04b_signal_trace_and_bus_timing.js:62        window  window.simideSampleTrace
+src/04b_signal_trace_and_bus_timing.js:99        window  window.simideAfterSimStep
+src/04b_signal_trace_and_bus_timing.js:130       fn·     activeNode
+src/04b_signal_trace_and_bus_timing.js:134       fn·     busEndpoints
+src/04b_signal_trace_and_bus_timing.js:151       fn·     busState
+src/04b_signal_trace_and_bus_timing.js:159       window  window.simideBusReport
+src/04b_signal_trace_and_bus_timing.js:160       fn·     simideBusTimingRule
+src/04b_signal_trace_and_bus_timing.js:165       window  window.SIMIDE_ERC_RULES
+src/04b_signal_trace_and_bus_timing.js:169       const   COLORS
+src/04b_signal_trace_and_bus_timing.js:170       window  window.simideAnalyzerState
+src/04b_signal_trace_and_bus_timing.js:172       fn·     currentTrace
+src/04b_signal_trace_and_bus_timing.js:176       fn·     defaultDigitalLanes
+src/04b_signal_trace_and_bus_timing.js:182       fn·     defaultPlotLanes
+src/04b_signal_trace_and_bus_timing.js:191       fn·     timeWindow
+src/04b_signal_trace_and_bus_timing.js:197       window  window.simideRenderLogicAnalyzer
+src/04b_signal_trace_and_bus_timing.js:244       fn·     traceValueSafe
+src/04b_signal_trace_and_bus_timing.js:246       window  window.simideRenderSerialPlotter
+src/04b_signal_trace_and_bus_timing.js:285       window  window.simideRenderBusTiming
+src/04b_signal_trace_and_bus_timing.js:338       window  window.simideRefreshAnalyzerLive
+src/04b_signal_trace_and_bus_timing.js:348       window  window.simideDownloadTrace
 ```
 
 ### `src/04c_scenario_runner.js` — 486 lines
@@ -1379,51 +1379,51 @@ src/04c_scenario_runner.js:401                   fn·     scenarioLanes
 src/04c_scenario_runner.js:458                   window  window.simideTraceClock
 ```
 
-### `src/04d_ble_virtual.js` — 544 lines
+### `src/04d_ble_virtual.js` — 545 lines
 
 ```text
-src/04d_ble_virtual.js:22                        fn      stripComments
-src/04d_ble_virtual.js:23                        fn      cString
-src/04d_ble_virtual.js:28                        window  window.simideBleProfileFromIno
-src/04d_ble_virtual.js:90                        fn      firmwareInitialValues
-src/04d_ble_virtual.js:108                       fn      initialValueOf
-src/04d_ble_virtual.js:133                       window  window.simideBleInitialValueOf
-src/04d_ble_virtual.js:136                       fn      topLevelArgs
-src/04d_ble_virtual.js:150                       fn      linkOf
-src/04d_ble_virtual.js:175                       window  window.simideBleCanvasValue
-src/04d_ble_virtual.js:201                       window  window.simideBleFormatFields
-src/04d_ble_virtual.js:210                       window  window.simideBleRenderFormat
-src/04d_ble_virtual.js:223                       window  window.SIMIDE_BLE_SHIM_JS
-src/04d_ble_virtual.js:225                       fn      call
-src/04d_ble_virtual.js:231                       fn      dv
-src/04d_ble_virtual.js:232                       fn      bytesOf
-src/04d_ble_virtual.js:238                       fn      Emitter
-src/04d_ble_virtual.js:242                       fn      Char
-src/04d_ble_virtual.js:253                       fn      Service
-src/04d_ble_virtual.js:262                       fn      Server
-src/04d_ble_virtual.js:267                       fn      Device
-src/04d_ble_virtual.js:284                       window  window.simideBleShimHtml
-src/04d_ble_virtual.js:295                       window  window.simideBleDevice
-src/04d_ble_virtual.js:296                       fn      log
-src/04d_ble_virtual.js:302                       fn      post
-src/04d_ble_virtual.js:303                       fn      sendFormat
-src/04d_ble_virtual.js:315                       fn      canvasValues
-src/04d_ble_virtual.js:321                       fn      pollCanvas
-src/04d_ble_virtual.js:330                       window  window.simideBlePollCanvas
-src/04d_ble_virtual.js:335                       fn      twinRunning
-src/04d_ble_virtual.js:336                       fn      twinSend
-src/04d_ble_virtual.js:337                       fn      twinOnEvent
-src/04d_ble_virtual.js:363                       fn      twinStart
-src/04d_ble_virtual.js:381                       window  window.simideBleTwinState
-src/04d_ble_virtual.js:382                       fn      ackFormatIndex
-src/04d_ble_virtual.js:388                       fn      handleWrite
-src/04d_ble_virtual.js:407                       fn      onMessage
-src/04d_ble_virtual.js:439                       fn      renderLog
-src/04d_ble_virtual.js:443                       fn      twinPanelHtml
-src/04d_ble_virtual.js:456                       fn      renderPanel
-src/04d_ble_virtual.js:475                       fn      serverViews
-src/04d_ble_virtual.js:488                       window  window.simideCloseBleDashboard
-src/04d_ble_virtual.js:501                       window  window.simideOpenBleDashboard
+src/04d_ble_virtual.js:23                        fn      stripComments
+src/04d_ble_virtual.js:24                        fn      cString
+src/04d_ble_virtual.js:29                        window  window.simideBleProfileFromIno
+src/04d_ble_virtual.js:91                        fn      firmwareInitialValues
+src/04d_ble_virtual.js:109                       fn      initialValueOf
+src/04d_ble_virtual.js:134                       window  window.simideBleInitialValueOf
+src/04d_ble_virtual.js:137                       fn      topLevelArgs
+src/04d_ble_virtual.js:151                       fn      linkOf
+src/04d_ble_virtual.js:176                       window  window.simideBleCanvasValue
+src/04d_ble_virtual.js:202                       window  window.simideBleFormatFields
+src/04d_ble_virtual.js:211                       window  window.simideBleRenderFormat
+src/04d_ble_virtual.js:224                       window  window.SIMIDE_BLE_SHIM_JS
+src/04d_ble_virtual.js:226                       fn      call
+src/04d_ble_virtual.js:232                       fn      dv
+src/04d_ble_virtual.js:233                       fn      bytesOf
+src/04d_ble_virtual.js:239                       fn      Emitter
+src/04d_ble_virtual.js:243                       fn      Char
+src/04d_ble_virtual.js:254                       fn      Service
+src/04d_ble_virtual.js:263                       fn      Server
+src/04d_ble_virtual.js:268                       fn      Device
+src/04d_ble_virtual.js:285                       window  window.simideBleShimHtml
+src/04d_ble_virtual.js:296                       window  window.simideBleDevice
+src/04d_ble_virtual.js:297                       fn      log
+src/04d_ble_virtual.js:303                       fn      post
+src/04d_ble_virtual.js:304                       fn      sendFormat
+src/04d_ble_virtual.js:316                       fn      canvasValues
+src/04d_ble_virtual.js:322                       fn      pollCanvas
+src/04d_ble_virtual.js:331                       window  window.simideBlePollCanvas
+src/04d_ble_virtual.js:336                       fn      twinRunning
+src/04d_ble_virtual.js:337                       fn      twinSend
+src/04d_ble_virtual.js:338                       fn      twinOnEvent
+src/04d_ble_virtual.js:364                       fn      twinStart
+src/04d_ble_virtual.js:382                       window  window.simideBleTwinState
+src/04d_ble_virtual.js:383                       fn      ackFormatIndex
+src/04d_ble_virtual.js:389                       fn      handleWrite
+src/04d_ble_virtual.js:408                       fn      onMessage
+src/04d_ble_virtual.js:440                       fn      renderLog
+src/04d_ble_virtual.js:444                       fn      twinPanelHtml
+src/04d_ble_virtual.js:457                       fn      renderPanel
+src/04d_ble_virtual.js:476                       fn      serverViews
+src/04d_ble_virtual.js:489                       window  window.simideCloseBleDashboard
+src/04d_ble_virtual.js:502                       window  window.simideOpenBleDashboard
 ```
 
 ### `src/04e_live_circuit_fx.js` — 914 lines
@@ -1598,146 +1598,146 @@ src/05_project_tree_and_node_bundle.js:3068      window  window.simideOpenSettin
 src/05_project_tree_and_node_bundle.js:3074      window  window.simideCloseSettings
 ```
 
-### `src/05b_project_tree_sidebar.js` — 2,198 lines
+### `src/05b_project_tree_sidebar.js` — 2,199 lines
 
 ```text
-src/05b_project_tree_sidebar.js:11               window  window.simide05InitProjectTree
-src/05b_project_tree_sidebar.js:15               fn·     startPythonDashboardNow
-src/05b_project_tree_sidebar.js:16               fn·     getServerWs
-src/05b_project_tree_sidebar.js:20               const   LOCAL_STORAGE_TREE_KEY
-src/05b_project_tree_sidebar.js:21               window  window.LOCAL_STORAGE_TREE_KEY
-src/05b_project_tree_sidebar.js:22               window  window.applySidebarVisibility
-src/05b_project_tree_sidebar.js:23               window  window.loadNodeIntoWorkspace
-src/05b_project_tree_sidebar.js:24               window  window.renderProjectTreeSidebar
-src/05b_project_tree_sidebar.js:25               window  window.syncPresetSelectDropdownFromTree
-src/05b_project_tree_sidebar.js:30               fn·     extractServerTargetsFromPyCode
-src/05b_project_tree_sidebar.js:102              fn·     getDynamicServerTargets
-src/05b_project_tree_sidebar.js:131              window  window.getDynamicServerTargets
-src/05b_project_tree_sidebar.js:133              fn·     getDynamicTargetLabelMap
-src/05b_project_tree_sidebar.js:140              window  window.getDynamicTargetLabelMap
-src/05b_project_tree_sidebar.js:142              const   NODE_TARGET_LABELS
-src/05b_project_tree_sidebar.js:150              const   BOARD_FQBN_MAP
-src/05b_project_tree_sidebar.js:168              window  window.BOARD_FQBN_MAP
-src/05b_project_tree_sidebar.js:170              fn·     detectInoTargetBoard
-src/05b_project_tree_sidebar.js:328              window  window.detectInoTargetBoard
-src/05b_project_tree_sidebar.js:332              fn·     simideNodeHasRealAvrMain
-src/05b_project_tree_sidebar.js:342              fn·     classifyInoRoleAndBoard
-src/05b_project_tree_sidebar.js:350              window  window.classifyInoRoleAndBoard
-src/05b_project_tree_sidebar.js:352              fn·     getNodeInoFwKey
-src/05b_project_tree_sidebar.js:355              window  window.getNodeInoFwKey
-src/05b_project_tree_sidebar.js:357              fn·     ensureNodeInoFiles
-src/05b_project_tree_sidebar.js:424              window  window.ensureNodeInoFiles
-src/05b_project_tree_sidebar.js:426              fn·     syncFirmwareSourceDropdownFromTree
-src/05b_project_tree_sidebar.js:508              window  window.syncFirmwareSourceDropdownFromTree
-src/05b_project_tree_sidebar.js:510              fn·     getDefaultProjectTreeState
-src/05b_project_tree_sidebar.js:663              fn·     saveTreeToLocalStorage
-src/05b_project_tree_sidebar.js:668              window  window.saveTreeToLocalStorage
-src/05b_project_tree_sidebar.js:670              fn·     persistNodeStateToBackend
-src/05b_project_tree_sidebar.js:693              fn·     applySidebarVisibility
-src/05b_project_tree_sidebar.js:769              window  window.handleSidebarTabClick
-src/05b_project_tree_sidebar.js:793              window  window.toggleSidebarCollapse
-src/05b_project_tree_sidebar.js:800              window  window.handleCrumbNodeSelectChange
-src/05b_project_tree_sidebar.js:813              const   DISPLAY_THEME_STORAGE_KEY
-src/05b_project_tree_sidebar.js:814              const   THEME_LABELS
-src/05b_project_tree_sidebar.js:820              window  window.setSimIdeDisplayTheme
-src/05b_project_tree_sidebar.js:868              const   SIM_ENGINE_STORAGE_KEY
-src/05b_project_tree_sidebar.js:869              const   SIM_ENGINE_LABELS
-src/05b_project_tree_sidebar.js:874              window  window.setSimIdeSimulationEngine
-src/05b_project_tree_sidebar.js:922              window  window.compileAndLoadAvr8Hex
-src/05b_project_tree_sidebar.js:961              fn·     syncPresetSelectDropdownFromTree
-src/05b_project_tree_sidebar.js:977              fn·     loadNodeIntoWorkspace
-src/05b_project_tree_sidebar.js:1110             window  window.switchPagesSubTab
-src/05b_project_tree_sidebar.js:1144             window  window.switchProjectSubTab
-src/05b_project_tree_sidebar.js:1160             window  window.handleAddSchematicPageFromSidebar
-src/05b_project_tree_sidebar.js:1173             window  window.handleRenameSchematicPageFromSidebar
-src/05b_project_tree_sidebar.js:1186             window  window.renderProjectSchematicSubTab
-src/05b_project_tree_sidebar.js:1313             fn·     renderProjectTreeSidebar
-src/05b_project_tree_sidebar.js:1618             window  window.handleTreeToggleSection
-src/05b_project_tree_sidebar.js:1626             window  window.addOrUpdateNodeInoFile
-src/05b_project_tree_sidebar.js:1707             window  window.handleTreeOpenIno
-src/05b_project_tree_sidebar.js:1720             window  window.handleTreeSetActiveIno
-src/05b_project_tree_sidebar.js:1754             window  window.handleTreeSetMainIno
-src/05b_project_tree_sidebar.js:1782             window  window.handleTreeDeleteIno
-src/05b_project_tree_sidebar.js:1830             window  window.handleDeleteSelectedDropdownIno
-src/05b_project_tree_sidebar.js:1843             window  window.handleTreeNodeClick
-src/05b_project_tree_sidebar.js:1847             window  window.handleTreeMainSchematicClick
-src/05b_project_tree_sidebar.js:1856             window  window.handleTreeSubAssemblyClick
-src/05b_project_tree_sidebar.js:1864             window  window.handleTreeToggleExpand
-src/05b_project_tree_sidebar.js:1872             window  window.handleTreeTargetChange
-src/05b_project_tree_sidebar.js:1884             window  window.handleTreeRenameNode
-src/05b_project_tree_sidebar.js:1911             window  window.handleTreeClearOrDeleteNode
-src/05b_project_tree_sidebar.js:1952             window  window.handleTreeSelectFile
+src/05b_project_tree_sidebar.js:12               window  window.simide05InitProjectTree
+src/05b_project_tree_sidebar.js:16               fn·     startPythonDashboardNow
+src/05b_project_tree_sidebar.js:17               fn·     getServerWs
+src/05b_project_tree_sidebar.js:21               const   LOCAL_STORAGE_TREE_KEY
+src/05b_project_tree_sidebar.js:22               window  window.LOCAL_STORAGE_TREE_KEY
+src/05b_project_tree_sidebar.js:23               window  window.applySidebarVisibility
+src/05b_project_tree_sidebar.js:24               window  window.loadNodeIntoWorkspace
+src/05b_project_tree_sidebar.js:25               window  window.renderProjectTreeSidebar
+src/05b_project_tree_sidebar.js:26               window  window.syncPresetSelectDropdownFromTree
+src/05b_project_tree_sidebar.js:31               fn·     extractServerTargetsFromPyCode
+src/05b_project_tree_sidebar.js:103              fn·     getDynamicServerTargets
+src/05b_project_tree_sidebar.js:132              window  window.getDynamicServerTargets
+src/05b_project_tree_sidebar.js:134              fn·     getDynamicTargetLabelMap
+src/05b_project_tree_sidebar.js:141              window  window.getDynamicTargetLabelMap
+src/05b_project_tree_sidebar.js:143              const   NODE_TARGET_LABELS
+src/05b_project_tree_sidebar.js:151              const   BOARD_FQBN_MAP
+src/05b_project_tree_sidebar.js:169              window  window.BOARD_FQBN_MAP
+src/05b_project_tree_sidebar.js:171              fn·     detectInoTargetBoard
+src/05b_project_tree_sidebar.js:329              window  window.detectInoTargetBoard
+src/05b_project_tree_sidebar.js:333              fn·     simideNodeHasRealAvrMain
+src/05b_project_tree_sidebar.js:343              fn·     classifyInoRoleAndBoard
+src/05b_project_tree_sidebar.js:351              window  window.classifyInoRoleAndBoard
+src/05b_project_tree_sidebar.js:353              fn·     getNodeInoFwKey
+src/05b_project_tree_sidebar.js:356              window  window.getNodeInoFwKey
+src/05b_project_tree_sidebar.js:358              fn·     ensureNodeInoFiles
+src/05b_project_tree_sidebar.js:425              window  window.ensureNodeInoFiles
+src/05b_project_tree_sidebar.js:427              fn·     syncFirmwareSourceDropdownFromTree
+src/05b_project_tree_sidebar.js:509              window  window.syncFirmwareSourceDropdownFromTree
+src/05b_project_tree_sidebar.js:511              fn·     getDefaultProjectTreeState
+src/05b_project_tree_sidebar.js:664              fn·     saveTreeToLocalStorage
+src/05b_project_tree_sidebar.js:669              window  window.saveTreeToLocalStorage
+src/05b_project_tree_sidebar.js:671              fn·     persistNodeStateToBackend
+src/05b_project_tree_sidebar.js:694              fn·     applySidebarVisibility
+src/05b_project_tree_sidebar.js:770              window  window.handleSidebarTabClick
+src/05b_project_tree_sidebar.js:794              window  window.toggleSidebarCollapse
+src/05b_project_tree_sidebar.js:801              window  window.handleCrumbNodeSelectChange
+src/05b_project_tree_sidebar.js:814              const   DISPLAY_THEME_STORAGE_KEY
+src/05b_project_tree_sidebar.js:815              const   THEME_LABELS
+src/05b_project_tree_sidebar.js:821              window  window.setSimIdeDisplayTheme
+src/05b_project_tree_sidebar.js:869              const   SIM_ENGINE_STORAGE_KEY
+src/05b_project_tree_sidebar.js:870              const   SIM_ENGINE_LABELS
+src/05b_project_tree_sidebar.js:875              window  window.setSimIdeSimulationEngine
+src/05b_project_tree_sidebar.js:923              window  window.compileAndLoadAvr8Hex
+src/05b_project_tree_sidebar.js:962              fn·     syncPresetSelectDropdownFromTree
+src/05b_project_tree_sidebar.js:978              fn·     loadNodeIntoWorkspace
+src/05b_project_tree_sidebar.js:1111             window  window.switchPagesSubTab
+src/05b_project_tree_sidebar.js:1145             window  window.switchProjectSubTab
+src/05b_project_tree_sidebar.js:1161             window  window.handleAddSchematicPageFromSidebar
+src/05b_project_tree_sidebar.js:1174             window  window.handleRenameSchematicPageFromSidebar
+src/05b_project_tree_sidebar.js:1187             window  window.renderProjectSchematicSubTab
+src/05b_project_tree_sidebar.js:1314             fn·     renderProjectTreeSidebar
+src/05b_project_tree_sidebar.js:1619             window  window.handleTreeToggleSection
+src/05b_project_tree_sidebar.js:1627             window  window.addOrUpdateNodeInoFile
+src/05b_project_tree_sidebar.js:1708             window  window.handleTreeOpenIno
+src/05b_project_tree_sidebar.js:1721             window  window.handleTreeSetActiveIno
+src/05b_project_tree_sidebar.js:1755             window  window.handleTreeSetMainIno
+src/05b_project_tree_sidebar.js:1783             window  window.handleTreeDeleteIno
+src/05b_project_tree_sidebar.js:1831             window  window.handleDeleteSelectedDropdownIno
+src/05b_project_tree_sidebar.js:1844             window  window.handleTreeNodeClick
+src/05b_project_tree_sidebar.js:1848             window  window.handleTreeMainSchematicClick
+src/05b_project_tree_sidebar.js:1857             window  window.handleTreeSubAssemblyClick
+src/05b_project_tree_sidebar.js:1865             window  window.handleTreeToggleExpand
+src/05b_project_tree_sidebar.js:1873             window  window.handleTreeTargetChange
+src/05b_project_tree_sidebar.js:1885             window  window.handleTreeRenameNode
+src/05b_project_tree_sidebar.js:1912             window  window.handleTreeClearOrDeleteNode
+src/05b_project_tree_sidebar.js:1953             window  window.handleTreeSelectFile
 ```
 
-### `src/05c_server_workspace_dashboard.js` — 2,202 lines
+### `src/05c_server_workspace_dashboard.js` — 2,203 lines
 
 ```text
-src/05c_server_workspace_dashboard.js:7          window  window.simide05InitServerWorkspace
-src/05c_server_workspace_dashboard.js:19         fn·     getDefaultServerWorkspace
-src/05c_server_workspace_dashboard.js:38         fn·     getServerWs
-src/05c_server_workspace_dashboard.js:49         const   VAR_TO_HTML_TEMPLATE_MAP
-src/05c_server_workspace_dashboard.js:56         fn·     extractPythonMultilineVar
-src/05c_server_workspace_dashboard.js:75         fn·     normalizeRelPath
-src/05c_server_workspace_dashboard.js:79         fn·     getFileIconByPath
-src/05c_server_workspace_dashboard.js:90         fn·     appendServerConsole
-src/05c_server_workspace_dashboard.js:98         fn·     normalizeEntryRoute
-src/05c_server_workspace_dashboard.js:107        fn·     serverBridgeRequest
-src/05c_server_workspace_dashboard.js:137        fn·     syncServerWorkspaceToBridge
-src/05c_server_workspace_dashboard.js:159        window  window.resolveWorkspaceFileLinkInBrowser
-src/05c_server_workspace_dashboard.js:204        window  window.discoverPythonHtmlRoutesAndTemplates
-src/05c_server_workspace_dashboard.js:359        window  window.scanPythonWorkspaceDependencies
-src/05c_server_workspace_dashboard.js:383        fn·     buildMissingTemplatePlaceholder
-src/05c_server_workspace_dashboard.js:414        window  window.autoDiscoverAndGenerateHtmlForMainPy
-src/05c_server_workspace_dashboard.js:428        fn·     addWorkspaceFileIfMissing
-src/05c_server_workspace_dashboard.js:506        fn·     serverFileTimestampMs
-src/05c_server_workspace_dashboard.js:518        fn·     hydrateServerWorkspaceFromBridge
-src/05c_server_workspace_dashboard.js:647        window  window.simideBleStatusChanged
-src/05c_server_workspace_dashboard.js:657        fn·     updateServerFloatingAndHeaderUi
-src/05c_server_workspace_dashboard.js:751        window  window.updateServerFloatingAndHeaderUi
-src/05c_server_workspace_dashboard.js:753        window  window.renderServerTabWorkspace
-src/05c_server_workspace_dashboard.js:991        window  window.toggleServerEditorMaximize
-src/05c_server_workspace_dashboard.js:1033       fn·     buildServerFileRowHtml
-src/05c_server_workspace_dashboard.js:1061       fn·     onServerTreeClick
-src/05c_server_workspace_dashboard.js:1083       window  window.serverOpenBleDashboard
-src/05c_server_workspace_dashboard.js:1092       window  window.serverSelectFolder
-src/05c_server_workspace_dashboard.js:1099       window  window.serverToggleFolderExpand
-src/05c_server_workspace_dashboard.js:1108       window  window.serverCreateSubfolder
-src/05c_server_workspace_dashboard.js:1136       window  window.serverCreateBlankFile
-src/05c_server_workspace_dashboard.js:1202       window  window.serverTriggerImportFiles
-src/05c_server_workspace_dashboard.js:1214       window  window.serverTriggerImportFolder
-src/05c_server_workspace_dashboard.js:1303       window  window.serverSelectFile
-src/05c_server_workspace_dashboard.js:1323       fn·     flushServerEditorBuffer
-src/05c_server_workspace_dashboard.js:1336       window  window.serverSetMainPy
-src/05c_server_workspace_dashboard.js:1410       window  window.serverChangeMainPyFromDropdown
-src/05c_server_workspace_dashboard.js:1415       window  window.serverSetActiveEditorFileAsMain
-src/05c_server_workspace_dashboard.js:1420       fn·     readServerPortAndRouteInputs
-src/05c_server_workspace_dashboard.js:1427       window  window.serverUpdatePortAndRoute
-src/05c_server_workspace_dashboard.js:1438       window  window.serverSaveCurrentFile
-src/05c_server_workspace_dashboard.js:1455       window  window.serverDownloadCurrentFile
-src/05c_server_workspace_dashboard.js:1468       fn·     applyMainPyAfterDelete
-src/05c_server_workspace_dashboard.js:1482       window  window.serverDeleteFile
-src/05c_server_workspace_dashboard.js:1512       window  window.serverDeleteFolder
-src/05c_server_workspace_dashboard.js:1563       fn·     jsonForInlineScript
-src/05c_server_workspace_dashboard.js:1571       fn·     getServerPreviewStateSnapshot
-src/05c_server_workspace_dashboard.js:1579       fn·     buildServerPreviewNoticeHtml
-src/05c_server_workspace_dashboard.js:1586       fn·     buildFallbackLiveDashboardSrcdoc
-src/05c_server_workspace_dashboard.js:1651       fn      buildLiveSimPayload
-src/05c_server_workspace_dashboard.js:1763       fn      makeJsonResp
-src/05c_server_workspace_dashboard.js:1771       window  window.fetch
-src/05c_server_workspace_dashboard.js:1900       window  window.toggleServerThreeDotMenu
-src/05c_server_workspace_dashboard.js:1917       window  window.openRunningServerInBrowser
-src/05c_server_workspace_dashboard.js:1942       window  window.handleServerMenuAction
-src/05c_server_workspace_dashboard.js:1963       const   SERVER_IFRAME_SANDBOX_LIVE
-src/05c_server_workspace_dashboard.js:1964       const   SERVER_IFRAME_SANDBOX_SRCDOC
-src/05c_server_workspace_dashboard.js:1968       fn·     postServerPreviewState
-src/05c_server_workspace_dashboard.js:1975       fn·     stopServerPreviewStateFeed
-src/05c_server_workspace_dashboard.js:1981       fn·     startServerPreviewStateFeed
-src/05c_server_workspace_dashboard.js:1993       fn·     rewriteServerPreviewHtmlInBrowser
-src/05c_server_workspace_dashboard.js:2011       fn·     rewriteServerPreviewHtmlOffline
-src/05c_server_workspace_dashboard.js:2026       window  window.reloadRunningServerIframe
-src/05c_server_workspace_dashboard.js:2053       window  window.startPythonServerWorkspace
-src/05c_server_workspace_dashboard.js:2143       window  window.stopPythonServerWorkspace
-src/05c_server_workspace_dashboard.js:2166       window  window.toggleServerPlayStop
+src/05c_server_workspace_dashboard.js:8          window  window.simide05InitServerWorkspace
+src/05c_server_workspace_dashboard.js:20         fn·     getDefaultServerWorkspace
+src/05c_server_workspace_dashboard.js:39         fn·     getServerWs
+src/05c_server_workspace_dashboard.js:50         const   VAR_TO_HTML_TEMPLATE_MAP
+src/05c_server_workspace_dashboard.js:57         fn·     extractPythonMultilineVar
+src/05c_server_workspace_dashboard.js:76         fn·     normalizeRelPath
+src/05c_server_workspace_dashboard.js:80         fn·     getFileIconByPath
+src/05c_server_workspace_dashboard.js:91         fn·     appendServerConsole
+src/05c_server_workspace_dashboard.js:99         fn·     normalizeEntryRoute
+src/05c_server_workspace_dashboard.js:108        fn·     serverBridgeRequest
+src/05c_server_workspace_dashboard.js:138        fn·     syncServerWorkspaceToBridge
+src/05c_server_workspace_dashboard.js:160        window  window.resolveWorkspaceFileLinkInBrowser
+src/05c_server_workspace_dashboard.js:205        window  window.discoverPythonHtmlRoutesAndTemplates
+src/05c_server_workspace_dashboard.js:360        window  window.scanPythonWorkspaceDependencies
+src/05c_server_workspace_dashboard.js:384        fn·     buildMissingTemplatePlaceholder
+src/05c_server_workspace_dashboard.js:415        window  window.autoDiscoverAndGenerateHtmlForMainPy
+src/05c_server_workspace_dashboard.js:429        fn·     addWorkspaceFileIfMissing
+src/05c_server_workspace_dashboard.js:507        fn·     serverFileTimestampMs
+src/05c_server_workspace_dashboard.js:519        fn·     hydrateServerWorkspaceFromBridge
+src/05c_server_workspace_dashboard.js:648        window  window.simideBleStatusChanged
+src/05c_server_workspace_dashboard.js:658        fn·     updateServerFloatingAndHeaderUi
+src/05c_server_workspace_dashboard.js:752        window  window.updateServerFloatingAndHeaderUi
+src/05c_server_workspace_dashboard.js:754        window  window.renderServerTabWorkspace
+src/05c_server_workspace_dashboard.js:992        window  window.toggleServerEditorMaximize
+src/05c_server_workspace_dashboard.js:1034       fn·     buildServerFileRowHtml
+src/05c_server_workspace_dashboard.js:1062       fn·     onServerTreeClick
+src/05c_server_workspace_dashboard.js:1084       window  window.serverOpenBleDashboard
+src/05c_server_workspace_dashboard.js:1093       window  window.serverSelectFolder
+src/05c_server_workspace_dashboard.js:1100       window  window.serverToggleFolderExpand
+src/05c_server_workspace_dashboard.js:1109       window  window.serverCreateSubfolder
+src/05c_server_workspace_dashboard.js:1137       window  window.serverCreateBlankFile
+src/05c_server_workspace_dashboard.js:1203       window  window.serverTriggerImportFiles
+src/05c_server_workspace_dashboard.js:1215       window  window.serverTriggerImportFolder
+src/05c_server_workspace_dashboard.js:1304       window  window.serverSelectFile
+src/05c_server_workspace_dashboard.js:1324       fn·     flushServerEditorBuffer
+src/05c_server_workspace_dashboard.js:1337       window  window.serverSetMainPy
+src/05c_server_workspace_dashboard.js:1411       window  window.serverChangeMainPyFromDropdown
+src/05c_server_workspace_dashboard.js:1416       window  window.serverSetActiveEditorFileAsMain
+src/05c_server_workspace_dashboard.js:1421       fn·     readServerPortAndRouteInputs
+src/05c_server_workspace_dashboard.js:1428       window  window.serverUpdatePortAndRoute
+src/05c_server_workspace_dashboard.js:1439       window  window.serverSaveCurrentFile
+src/05c_server_workspace_dashboard.js:1456       window  window.serverDownloadCurrentFile
+src/05c_server_workspace_dashboard.js:1469       fn·     applyMainPyAfterDelete
+src/05c_server_workspace_dashboard.js:1483       window  window.serverDeleteFile
+src/05c_server_workspace_dashboard.js:1513       window  window.serverDeleteFolder
+src/05c_server_workspace_dashboard.js:1564       fn·     jsonForInlineScript
+src/05c_server_workspace_dashboard.js:1572       fn·     getServerPreviewStateSnapshot
+src/05c_server_workspace_dashboard.js:1580       fn·     buildServerPreviewNoticeHtml
+src/05c_server_workspace_dashboard.js:1587       fn·     buildFallbackLiveDashboardSrcdoc
+src/05c_server_workspace_dashboard.js:1652       fn      buildLiveSimPayload
+src/05c_server_workspace_dashboard.js:1764       fn      makeJsonResp
+src/05c_server_workspace_dashboard.js:1772       window  window.fetch
+src/05c_server_workspace_dashboard.js:1901       window  window.toggleServerThreeDotMenu
+src/05c_server_workspace_dashboard.js:1918       window  window.openRunningServerInBrowser
+src/05c_server_workspace_dashboard.js:1943       window  window.handleServerMenuAction
+src/05c_server_workspace_dashboard.js:1964       const   SERVER_IFRAME_SANDBOX_LIVE
+src/05c_server_workspace_dashboard.js:1965       const   SERVER_IFRAME_SANDBOX_SRCDOC
+src/05c_server_workspace_dashboard.js:1969       fn·     postServerPreviewState
+src/05c_server_workspace_dashboard.js:1976       fn·     stopServerPreviewStateFeed
+src/05c_server_workspace_dashboard.js:1982       fn·     startServerPreviewStateFeed
+src/05c_server_workspace_dashboard.js:1994       fn·     rewriteServerPreviewHtmlInBrowser
+src/05c_server_workspace_dashboard.js:2012       fn·     rewriteServerPreviewHtmlOffline
+src/05c_server_workspace_dashboard.js:2027       window  window.reloadRunningServerIframe
+src/05c_server_workspace_dashboard.js:2054       window  window.startPythonServerWorkspace
+src/05c_server_workspace_dashboard.js:2144       window  window.stopPythonServerWorkspace
+src/05c_server_workspace_dashboard.js:2167       window  window.toggleServerPlayStop
 ```
 
 ### `src/06_cad_paper_layout_and_custom_parts.js` — 5,092 lines

@@ -2,12 +2,12 @@ import "./05c_server_workspace_dashboard.js";
 import { WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
 import { buildFullMcuPins, getBoardProportionalSpec, getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getActiveSchemPageObj, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, copyTextSafe, getPinCoordinates, simideApplyProIconsIfNeeded, simideClaimRenderedNodes } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, copyTextSafe, getPinCoordinates, showToast, simideApplyProIconsIfNeeded, simideClaimRenderedNodes } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
 import { buildSvgPathFromPolylineWithJumpBridges, computeOrthogonalWirePath, getArrangeConfig } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, getConnSchemDisplayMode, getSchemWireDisplayMode, isSchematicSymbolMode, renderSchematicTargetPortFlagsSvg, setCanvasViewMode, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, toggleCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
 import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchematicObject, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
-import { simideComputeCutPinSet, simideGetPartPdfSource, simideRenderPartElementHtml } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderSchematicCanvas, simideComputeCutPinSet, simideGetPartPdfSource, simideRenderPartElementHtml } from "./03b4_part_render_api_and_live_canvas.js";
 import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_component_popovers.js";
 // SimIDE Studio v3.0 — Module 06: AutoCAD Paper Space Layout, PDF Plotter, Pinch-Zoom & EPLAN Custom Parts
     window.addEventListener("DOMContentLoaded", () => {
@@ -294,7 +294,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       window.switchCanvasSpaceMode = function(mode = "model", layoutId = null) {
         // Paper Layout was replaced by pages = sheets (Request 35): paper space can no longer be entered.
         if (mode === "paper") {
-          window.showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
+          showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
           mode = "model";
         }
         ensureCadLayoutsInitialized();
@@ -351,7 +351,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           if (btnSideModel) btnSideModel.className = "px-2.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[11px] transition cursor-pointer shadow";
           if (btnSidePaper) btnSidePaper.className = "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-[11px] transition cursor-pointer";
 
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           renderBottomFloatingLayoutTabs();
         }
         window.toggleBottomLayoutBarCollapse(simState.bottomLayoutBarOpen !== false);
@@ -1098,7 +1098,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         };
         layouts.push(newLayout);
         window.selectCadLayout(newId);
-        window.showToast(`➕ Created new layout '${name}'`, "success");
+        showToast(`➕ Created new layout '${name}'`, "success");
         return newLayout;
       };
 
@@ -1110,7 +1110,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         copy.name = `${cur.name} (Copy)`;
         simState.projectTree.layouts.push(copy);
         window.selectCadLayout(copy.id);
-        window.showToast(`📑 Duplicated layout '${copy.name}'`, "success");
+        showToast(`📑 Duplicated layout '${copy.name}'`, "success");
       };
 
       window.renameCadLayout = function(layoutId) {
@@ -1121,7 +1121,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         lay.name = nextName.trim();
         lay.drawingTitle = nextName.trim().toUpperCase();
         window.renderActiveCadLayout();
-        window.showToast(`✏️ Renamed layout to '${lay.name}'`, "info");
+        showToast(`✏️ Renamed layout to '${lay.name}'`, "info");
       };
 
       window.deleteCadLayout = function(layoutId) {
@@ -1133,7 +1133,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           simState.projectTree.layouts = [getDefaultCadLayouts()[0]];
           simState.projectTree.active_layout_id = simState.projectTree.layouts[0].id;
           window.renderActiveCadLayout();
-          window.showToast("🔄 Reset last remaining layout to default Layout 1", "info");
+          showToast("🔄 Reset last remaining layout to default Layout 1", "info");
           return;
         }
         simState.projectTree.layouts = layouts.filter(l => l.id !== layoutId);
@@ -1141,7 +1141,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           simState.projectTree.active_layout_id = simState.projectTree.layouts[0].id;
         }
         window.renderActiveCadLayout();
-        window.showToast(`🗑️ Deleted layout '${target.name}'`, "warn");
+        showToast(`🗑️ Deleted layout '${target.name}'`, "warn");
       };
 
       // ======================================================================
@@ -1181,7 +1181,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        window.showToast(`💾 Saved & downloaded ${node.layouts_file} (${payloadObj.layouts.length} layouts) for '${node.name}'`, "success");
+        showToast(`💾 Saved & downloaded ${node.layouts_file} (${payloadObj.layouts.length} layouts) for '${node.name}'`, "success");
       };
 
       window.buildNodeMasterBundleObject = function(nodeId = null) {
@@ -1264,7 +1264,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        window.showToast(`💾 Downloaded Master Node Bundle '${filename}' (Includes .ino, diagram.json, ${bundle.manifest.sub_assembly_files.length} sub-assemblies & ${bundle.files.layouts.length} CAD layouts)`, "success");
+        showToast(`💾 Downloaded Master Node Bundle '${filename}' (Includes .ino, diagram.json, ${bundle.manifest.sub_assembly_files.length} sub-assemblies & ${bundle.files.layouts.length} CAD layouts)`, "success");
       };
 
       window.applyNodeMasterBundleObjectToNode = function(targetNodeId, parsedObj, sourceFilename = "node_project.simide.json") {
@@ -1317,7 +1317,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
 
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          window.showToast(`📦 Loaded Master Node '${node.name}' from '${sourceFilename}' (.ino + diagram.json + ${Object.keys(node.sub_files_content || {}).length} sub-assemblies + ${(node.layouts || []).length} layouts)!`, "success");
+          showToast(`📦 Loaded Master Node '${node.name}' from '${sourceFilename}' (.ino + diagram.json + ${Object.keys(node.sub_files_content || {}).length} sub-assemblies + ${(node.layouts || []).length} layouts)!`, "success");
           return;
         }
 
@@ -1337,7 +1337,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           node.diagram_content = JSON.stringify(parsedObj, null, 2);
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          window.showToast(`📂 Loaded Node Schematic '${sourceFilename}' (${parsedObj.parts.length} parts, ${Object.keys(node.sub_files_content).length} sub-assemblies, ${(node.layouts || []).length} layouts)!`, "success");
+          showToast(`📂 Loaded Node Schematic '${sourceFilename}' (${parsedObj.parts.length} parts, ${Object.keys(node.sub_files_content).length} sub-assemblies, ${(node.layouts || []).length} layouts)!`, "success");
           return;
         }
 
@@ -1348,7 +1348,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           node.layouts_file = sourceFilename;
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          window.showToast(`📐 Loaded ${node.layouts.length} CAD Layouts from '${sourceFilename}'!`, "success");
+          showToast(`📐 Loaded ${node.layouts.length} CAD Layouts from '${sourceFilename}'!`, "success");
         }
       };
 
@@ -1369,7 +1369,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
             const parsed = JSON.parse(txt);
             window.applyNodeMasterBundleObjectToNode(pendingBundleNodeId, parsed, f.name);
           } catch (err) {
-            window.showToast(`❌ Could not parse JSON file '${f.name}': ${err.message}`, "error");
+            showToast(`❌ Could not parse JSON file '${f.name}': ${err.message}`, "error");
           }
         });
       }
@@ -1478,7 +1478,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
 
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          window.showToast(`📁 Auto-loaded ${loadedCount} files from folder into node '${node.name}'!`, "success");
+          showToast(`📁 Auto-loaded ${loadedCount} files from folder into node '${node.name}'!`, "success");
         });
       }
 
@@ -1509,7 +1509,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         lay.viewports.push(newVp);
         simState.selectedViewportId = newVp.id;
         window.renderActiveCadLayout();
-        window.showToast(`➕ Added new Viewport (VP-${lay.viewports.length}) capturing '${chosenSource}'`, "success");
+        showToast(`➕ Added new Viewport (VP-${lay.viewports.length}) capturing '${chosenSource}'`, "success");
         return newVp;
       };
 
@@ -1519,7 +1519,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (!vp) return;
         if (pageId) vp.pageId = String(pageId); else delete vp.pageId;
         window.renderActiveCadLayout();
-        window.showToast(pageId ? `📐 Viewport locked to page ${pageId}` : "📐 Viewport follows the active page", "info");
+        showToast(pageId ? `📐 Viewport locked to page ${pageId}` : "📐 Viewport follows the active page", "info");
       };
 
       window.handleViewportSourceChange = function(vpId, newSourceKey) {
@@ -1529,7 +1529,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         vp.sourceKey = newSourceKey;
         window.renderActiveCadLayout();
         const resolved = resolveSchematicBySourceKey(newSourceKey);
-        window.showToast(`📐 Viewport now capturing entire canvas: ${resolved?.shortLabel || newSourceKey}`, "info");
+        showToast(`📐 Viewport now capturing entire canvas: ${resolved?.shortLabel || newSourceKey}`, "info");
       };
 
       window.deleteLayoutViewport = function(vpId) {
@@ -1538,7 +1538,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         lay.viewports = (lay.viewports || []).filter(v => v.id !== vpId);
         if (simState.selectedViewportId === vpId) simState.selectedViewportId = null;
         window.renderActiveCadLayout();
-        window.showToast("🗑️ Removed viewport from layout sheet", "info");
+        showToast("🗑️ Removed viewport from layout sheet", "info");
       };
 
       window.selectCadViewport = function(vpId) {
@@ -1602,7 +1602,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
             }
           ];
           window.renderActiveCadLayout();
-          window.showToast("🔲 Applied Single Full-Sheet Viewport layout", "success");
+          showToast("🔲 Applied Single Full-Sheet Viewport layout", "success");
           return;
         }
 
@@ -1632,7 +1632,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           };
         });
         window.renderActiveCadLayout();
-        window.showToast(`⊞ Arranged ${lay.viewports.length} Viewports (Main Schematic + All Sub-Assemblies) on sheet!`, "success");
+        showToast(`⊞ Arranged ${lay.viewports.length} Viewports (Main Schematic + All Sub-Assemblies) on sheet!`, "success");
       };
 
       window.toggleLayoutTitleBlock = function(show) {
@@ -1681,7 +1681,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
 
       window.fitAllViewportsInActiveLayout = function() {
         window.renderActiveCadLayout();
-        window.showToast("🎯 All viewports fitted to capture 100% of their schematic canvases!", "success");
+        showToast("🎯 All viewports fitted to capture 100% of their schematic canvases!", "success");
       };
 
       // Interactive Drag & Resize for CAD Viewports + Paper Desk Panning & Cursor-Centered Pinch-In/Out Zoom!
@@ -1828,7 +1828,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (simState.canvasSpaceMode !== "paper") window.switchCanvasSpaceMode("paper");
         window.fitLayoutPaperToScreen(true);
         window.renderActiveCadLayout();
-        window.showToast(`📐 Paper size set to ${PAPER_SIZES_SPECS[lay.paperSize]?.name || lay.paperSize}`, "info");
+        showToast(`📐 Paper size set to ${PAPER_SIZES_SPECS[lay.paperSize]?.name || lay.paperSize}`, "info");
       });
 
       document.getElementById("layoutOrientationSelect")?.addEventListener("change", (e) => {
@@ -1838,7 +1838,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (simState.canvasSpaceMode !== "paper") window.switchCanvasSpaceMode("paper");
         window.fitLayoutPaperToScreen(true);
         window.renderActiveCadLayout();
-        window.showToast(`🔄 Paper orientation set to ${lay.orientation.toUpperCase()}`, "info");
+        showToast(`🔄 Paper orientation set to ${lay.orientation.toUpperCase()}`, "info");
       });
 
       document.getElementById("layoutPlotStyleSelect")?.addEventListener("change", (e) => {
@@ -2988,7 +2988,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           if (resp.ok) {
             const j = await resp.json();
             if (j && j.status === "cancelled") {
-              window.showToast("Vector PDF save cancelled.", "info");
+              showToast("Vector PDF save cancelled.", "info");
               return null;
             }
             if (j && j.status === "success") {
@@ -3015,7 +3015,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
               savedViaBridge = true;
             } catch (err) {
               if (err && err.name === "AbortError") {
-                window.showToast("Vector PDF save cancelled.", "info");
+                showToast("Vector PDF save cancelled.", "info");
                 return null;
               }
             }
@@ -3043,10 +3043,10 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           savedFolder: savedViaBridge ? savedRelFolder : "~/Downloads/"
         };
         if (savedViaBridge) {
-          window.appendSerialLog("PDF_PLOT", `Saved 100% Vector PDF '${savedFilename}' to ${savedRelFolder}`, "text-emerald-300");
-          window.showToast(`Saved Vector PDF '${savedFilename}' → ${savedRelFolder}`, "success");
+          appendSerialLog("PDF_PLOT", `Saved 100% Vector PDF '${savedFilename}' to ${savedRelFolder}`, "text-emerald-300");
+          showToast(`Saved Vector PDF '${savedFilename}' → ${savedRelFolder}`, "success");
         } else {
-          window.showToast(`Converted & downloaded Vector PDF '${savedFilename}'`, "success");
+          showToast(`Converted & downloaded Vector PDF '${savedFilename}'`, "success");
         }
         return simState.lastExportedPdfMeta;
       }
@@ -3114,7 +3114,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       window.simideExportPagePdf = async function(pageIds, options = {}) {
         const ids = (pageIds == null || pageIds === "all") ? [] : [].concat(pageIds);
         const out = window.simidePlotPageSheets(ids, options);
-        if (!out.length) { window.showToast("No schematic pages to plot.", "warning"); return null; }
+        if (!out.length) { showToast("No schematic pages to plot.", "warning"); return null; }
         const bytes = window.simidePdfAssemble(out, { outline: true });
         if (options.save === false) return { bytes, pages: out.length, titles: out.map(p => p.title) };
         const node = window.simideTitleBlockNodeName(getRootMainSchematic()) || "node";
@@ -3149,7 +3149,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
             `<div style="position:relative;overflow:hidden;width:${dim.w}px;height:${dim.h}px;transform:scale(${cssScale.toFixed(5)});transform-origin:0 0;background:#ffffff">` +
             `<div style="position:absolute;left:${m}px;top:${m}px;width:${dim.w - 2 * m}px;height:${dim.h - 2 * m}px">${html}</div></div></section>` };
         }));
-        if (!built.length) { window.showToast("No schematic pages to print.", "warning"); return null; }
+        if (!built.length) { showToast("No schematic pages to print.", "warning"); return null; }
         const box = document.createElement("div");
         box.id = "simidePrintSheets";
         box.innerHTML = built.map(b => b.html).join("");
@@ -3192,11 +3192,11 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
               x: 8, y: 8, w: dim.w - 48, h: dim.h - 48, scaleMode: "fit", customScale: 1.0, showHeader: true, showGrid: false }]
           };
         });
-        if (!made) { window.showToast("No schematic page to place on a layout.", "warning"); return null; }
+        if (!made) { showToast("No schematic page to place on a layout.", "warning"); return null; }
         simState.projectTree.layouts.push(made);
         window.selectCadLayout(made.id);
         if (simState.canvasSpaceMode !== "paper" && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode("paper");
-        window.showToast(`Layout '${made.name}' created from the page`, "success");
+        showToast(`Layout '${made.name}' created from the page`, "success");
         return made;
       };
 
@@ -3224,10 +3224,10 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       window.simideExportAllPagesPdf = async function(options = {}) {
         if (options.via !== "layout") return window.simideExportPagePdf("all", options);
         const lay = getActiveCadLayout();
-        if (!lay) { window.showToast("No Paper Layout to plot with — create one in the Layout tab first.", "warning"); return null; }
+        if (!lay) { showToast("No Paper Layout to plot with — create one in the Layout tab first.", "warning"); return null; }
         const out = window.simidePlotActiveNodePages(lay, { via: "layout" });
         if (typeof window.renderActiveCadLayout === "function" && simState.canvasSpaceMode === "paper") window.renderActiveCadLayout();
-        if (!out.length) { window.showToast("No schematic pages to plot.", "warning"); return null; }
+        if (!out.length) { showToast("No schematic pages to plot.", "warning"); return null; }
         const bytes = window.simidePdfAssemble(out, { outline: true });
         if (options.save === false) return { bytes, pages: out.length, titles: out.map(p => p.title) };
         const cleanName = lay.name.replace(/[^a-zA-Z0-9_\-]/g, "_");
@@ -3300,7 +3300,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       function applyHistorySnapshot(fromStack, toStack, rec, verbLabel) {
         const snap = fromStack[fromStack.length - 1];
         if (!snap || snap.ctx !== rec.ctxId) {
-          window.showToast(`ℹ️ ${verbLabel} refused: the snapshot belongs to another page (${snap ? snap.ctx : "none"})`, "warn");
+          showToast(`ℹ️ ${verbLabel} refused: the snapshot belongs to another page (${snap ? snap.ctx : "none"})`, "warn");
           return false;
         }
         fromStack.pop();
@@ -3315,7 +3315,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         syncDiagramJsonTextFromSchematic();
         evaluateCircuitVerification();
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged(verbLabel.toLowerCase(), { sync: true });
-        else window.renderSchematicCanvas();
+        else renderSchematicCanvas();
         const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
         if (actNode && typeof window.saveAllNodeJsonFiles === "function") window.saveAllNodeJsonFiles(actNode.id, false);
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
@@ -3383,22 +3383,22 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       window.undoSchematicAction = function() {
         const rec = getHistoryStacks();
         if (rec.undo.length === 0) {
-          window.showToast("ℹ️ Nothing to undo on this page", "info");
+          showToast("ℹ️ Nothing to undo on this page", "info");
           return;
         }
         const label = rec.undo[rec.undo.length - 1].label;
-        if (applyHistorySnapshot(rec.undo, rec.redo, rec, "Undo")) window.showToast(`↩️ Undo applied: ${label}`, "info");
+        if (applyHistorySnapshot(rec.undo, rec.redo, rec, "Undo")) showToast(`↩️ Undo applied: ${label}`, "info");
         updateUndoRedoMenuState();
       };
 
       window.redoSchematicAction = function() {
         const rec = getHistoryStacks();
         if (rec.redo.length === 0) {
-          window.showToast("ℹ️ Nothing to redo on this page", "info");
+          showToast("ℹ️ Nothing to redo on this page", "info");
           return;
         }
         const label = rec.redo[rec.redo.length - 1].label;
-        if (applyHistorySnapshot(rec.redo, rec.undo, rec, "Redo")) window.showToast(`↪️ Redo applied: ${label}`, "info");
+        if (applyHistorySnapshot(rec.redo, rec.undo, rec, "Redo")) showToast(`↪️ Redo applied: ${label}`, "info");
         updateUndoRedoMenuState();
       };
 
@@ -3451,7 +3451,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
 
       window.fitSchematicToViewport = function() {
         window.centerViewportOnSchematic(true);
-        window.showToast(`🔲 Fit to viewport (${Math.round(simState.zoom * 100)}%)`, "info");
+        showToast(`🔲 Fit to viewport (${Math.round(simState.zoom * 100)}%)`, "info");
       };
 
       // Make #componentPopover and #wirePopover freely draggable anywhere inside #canvasStageCard!
@@ -3535,7 +3535,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         simState.gridVisible = !simState.gridVisible;
         vp.classList.toggle("canvas-grid", simState.gridVisible);
         if (plane) plane.classList.toggle("canvas-grid", simState.gridVisible);
-        window.showToast(simState.gridVisible ? "▦ Schematic Grid: ON" : "▢ Schematic Grid: OFF", "info");
+        showToast(simState.gridVisible ? "▦ Schematic Grid: ON" : "▢ Schematic Grid: OFF", "info");
       };
 
       window.addComponentByTypeToCanvas = function(type) {
@@ -3582,11 +3582,11 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         });
         ensureSubAssembliesInitializedOnSchematic( getRootMainSchematic(), simState.activePreset === "mega2" ? "mega2" : "mega1" );
         syncDiagramJsonTextFromSchematic();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         evaluateCircuitVerification();
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         document.getElementById("floatingAddPartMenu")?.classList.add("hidden");
-        window.showToast(`➕ Placed ${cleanLabel} on schematic`, "success");
+        showToast(`➕ Placed ${cleanLabel} on schematic`, "success");
       };
 
       // ======================================================================
@@ -3929,7 +3929,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
         const macro = (simState.customPartLibrary || []).find(m => m.macro_id === macroId);
         if (!macro) {
-          window.showToast(`Custom Part '${macroId}' not found in library`, "warn");
+          showToast(`Custom Part '${macroId}' not found in library`, "warn");
           return null;
         }
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(`Place Custom Part ${macro.shortName || macro.name}`);
@@ -3978,11 +3978,11 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         currentSchematic.parts.push(newPart);
         simState.selectedPartId = newPart.id;
         syncDiagramJsonTextFromSchematic();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         evaluateCircuitVerification();
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         document.getElementById("floatingAddPartMenu")?.classList.add("hidden");
-        window.showToast(`⭐ Placed Custom Part '${newPart.label}' (Independent copy ready to customize!)`, "success");
+        showToast(`⭐ Placed Custom Part '${newPart.label}' (Independent copy ready to customize!)`, "success");
         return newPart;
       };
 
@@ -3991,7 +3991,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
         const part = (currentSchematic.parts || []).find(p => p.id === partId);
         if (!part) {
-          window.showToast("Select a component on the canvas first", "warn");
+          showToast("Select a component on the canvas first", "warn");
           return null;
         }
         const defaultName = customTitleOverride || part.label || part.id;
@@ -4034,7 +4034,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         simState.customPartLibrary.unshift(newMacro);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        window.showToast(`⭐ Saved '${newMacro.name}' to Custom Part Library!`, "success");
+        showToast(`⭐ Saved '${newMacro.name}' to Custom Part Library!`, "success");
         return newMacro;
       };
 
@@ -4138,7 +4138,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         simState.customPartLibrary.unshift(newMacro);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        window.showToast(`⭐ Saved entire sheet as Custom Part '${newMacro.name}' (${clonedSheet.parts.length} parts, ${clonedSheet.connections.length} nets)!`, "success");
+        showToast(`⭐ Saved entire sheet as Custom Part '${newMacro.name}' (${clonedSheet.parts.length} parts, ${clonedSheet.connections.length} nets)!`, "success");
         return newMacro;
       };
 
@@ -4149,7 +4149,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         simState.customPartLibrary = simState.customPartLibrary.filter(m => m.macro_id !== macroId);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        window.showToast(`🗑️ Removed '${target.name}' from Custom Part Library`, "info");
+        showToast(`🗑️ Removed '${target.name}' from Custom Part Library`, "info");
       };
 
       window.downloadCustomPartsLibraryJson = function() {
@@ -4171,7 +4171,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        window.showToast(`💾 Downloaded custom_parts_library.json (${simState.customPartLibrary.length} Custom Parts & Macros)`, "success");
+        showToast(`💾 Downloaded custom_parts_library.json (${simState.customPartLibrary.length} Custom Parts & Macros)`, "success");
       };
 
       window.triggerImportCustomPartsLibrary = function() {
@@ -4188,7 +4188,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           const parsed = JSON.parse(await f.text());
           const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.macros) ? parsed.macros : (parsed?.macro_id ? [parsed] : []));
           if (arr.length === 0) {
-            window.showToast("❌ Invalid Custom Part Library JSON file", "error");
+            showToast("❌ Invalid Custom Part Library JSON file", "error");
             return;
           }
           if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
@@ -4202,9 +4202,9 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           });
           persistCustomPartsLibrary();
           renderSearchablePartLists("", "both");
-          window.showToast(`📂 Imported ${added} Custom Part Macro(s) from '${f.name}'!`, "success");
+          showToast(`📂 Imported ${added} Custom Part Macro(s) from '${f.name}'!`, "success");
         } catch (err) {
-          window.showToast(`❌ Failed to parse '${f.name}': ${err.message}`, "error");
+          showToast(`❌ Failed to parse '${f.name}': ${err.message}`, "error");
         }
       });
 
@@ -4219,7 +4219,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
                 lbl.textContent = `🟢 Desktop Native Disk Sync: ${res.folder_path}`;
                 lbl.className = "text-[9px] text-emerald-300 font-bold truncate";
               }
-              window.showToast(`🟢 Mounted native disk folder: ${res.folder_path}`, "success");
+              showToast(`🟢 Mounted native disk folder: ${res.folder_path}`, "success");
             }
             return;
           } catch (e) {}
@@ -4241,14 +4241,14 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
               await window.writeTextToMountedFolder(`projects/${actBundle.folder}/diagram.json`, JSON.stringify(actBundle.files.diagram, null, 2));
               await window.writeTextToMountedFolder(`projects/${actBundle.folder}/layouts.json`, JSON.stringify({ version: 1, layouts: actBundle.files.layouts }, null, 2));
             }
-            window.showToast(`🟢 Direct Disk Sync active on folder '${dirHandle.name}/'! All saves now write directly to disk.`, "success");
+            showToast(`🟢 Direct Disk Sync active on folder '${dirHandle.name}/'! All saves now write directly to disk.`, "success");
           } catch (err) {
             if (err.name !== "AbortError") {
-              window.showToast(`ℹ️ Could not mount folder: ${err.message}`, "warn");
+              showToast(`ℹ️ Could not mount folder: ${err.message}`, "warn");
             }
           }
         } else {
-          window.showToast("ℹ️ Direct Folder Mount requires Chromium (Chrome/Edge) or running simide_desktop.py (PyWebView).", "info");
+          showToast("ℹ️ Direct Folder Mount requires Chromium (Chrome/Edge) or running simide_desktop.py (PyWebView).", "info");
         }
       };
 
@@ -4535,7 +4535,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           window.handleSidebarTabClick("verify", false);
           const badgeTxt = document.getElementById("ercSummaryBadge")?.textContent || "";
           const hasFault = badgeTxt.includes("FAULT") || badgeTxt.includes("ERROR");
-          window.showToast(!hasFault ? `✅ ERC PASSED: ${badgeTxt}` : `⚠️ ERC ALERT: ${badgeTxt}`, !hasFault ? "success" : "warn");
+          showToast(!hasFault ? `✅ ERC PASSED: ${badgeTxt}` : `⚠️ ERC ALERT: ${badgeTxt}`, !hasFault ? "success" : "warn");
         } else if (action === "undo") {
           window.undoSchematicAction();
         } else if (action === "redo") {
@@ -4554,12 +4554,12 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
             localStorage.setItem("simide_reverse_scroll", simState.reverseScrollDirection ? "1" : "0");
           } catch (e) {}
           updateUndoRedoMenuState();
-          window.showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
+          showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
         } else if (action === "toggle_connection_highlight") {
           const nextState = (typeof simideIsConnectionHighlightEnabled === "function") ? !simideIsConnectionHighlightEnabled() : false;
           if (typeof simideSetConnectionHighlightEnabled === "function") simideSetConnectionHighlightEnabled(nextState);
           updateUndoRedoMenuState();
-          window.showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
+          showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
         } else if (action === "fit") {
           window.fitSchematicToViewport();
         } else if (action === "zoom_in") {
@@ -4580,7 +4580,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           } catch (e) {}
           updateUndoRedoMenuState();
           window.simideNotifySchematicChanged("pin-mode", { canvas: "full", sync: true });
-          window.showToast(
+          showToast(
             simState.pinPlacementMode === "actual"
               ? "📌 Pin Mode: Actual Part (Wokwi direct, no bounding box)"
               : "▢ Pin Mode: Bounding Box (ECAD frame with symmetric 4-side margin)",
@@ -4680,7 +4680,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
           simState.selectedPartIds = [];
           simState.selectedWireIdx = null;
           if (simState.canvasSelectMode && typeof window.simideToggleCanvasSelectMode === "function") window.simideToggleCanvasSelectMode(false); // P108: Esc = back to pan mode
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           return;
         }
 
@@ -4828,22 +4828,22 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         document.getElementById("bridgeModal").classList.add("hidden");
         document.getElementById("bridgeModal").classList.remove("flex");
         pushTelemetryToLocalDashboard();
-        window.showToast("Saved HIL Bridge URL configuration", "success");
+        showToast("Saved HIL Bridge URL configuration", "success");
       });
       document.getElementById("btnTestBridgeConn").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
-        window.showToast(simState.bridgeConnected ? "✅ Connected to simide_bridge.py!" : "ℹ️ Running in Browser Mode (Run start_simide.bat/command for HIL bridge mode)", "info");
+        showToast(simState.bridgeConnected ? "✅ Connected to simide_bridge.py!" : "ℹ️ Running in Browser Mode (Run start_simide.bat/command for HIL bridge mode)", "info");
       });
       document.getElementById("btnPushDashboardNow").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
         const m1 = simState.mega1;
-        window.appendSerialLog("HTTP_POST", `POST /api/data -> {"node_id":"${m1.node_id}","location":"${m1.location}","gl":${m1.gl},"override_state":"${m1.override_state}"}`, "text-cyan-300");
-        window.showToast("📤 Transmitted JSON telemetry payload for all nodes to /api/data", "success");
+        appendSerialLog("HTTP_POST", `POST /api/data -> {"node_id":"${m1.node_id}","location":"${m1.location}","gl":${m1.gl},"override_state":"${m1.override_state}"}`, "text-cyan-300");
+        showToast("📤 Transmitted JSON telemetry payload for all nodes to /api/data", "success");
       });
       document.getElementById("btnAllNodesOnline").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
         renderClusterCards();
-        window.showToast("✅ Synchronized all 7 nodes to SCADA Dashboard", "success");
+        showToast("✅ Synchronized all 7 nodes to SCADA Dashboard", "success");
       });
 
       // Main 1-second simulation loop
@@ -4860,7 +4860,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
         if (simState.uptimeSec % 5 === 0) {
           const n = simState.activePreset === "mega2" ? simState.mega2 : simState.mega1;
           if (n.uart_connected) {
-            window.appendSerialLog("UART_TX", JSON.stringify({
+            appendSerialLog("UART_TX", JSON.stringify({
               node_id: n.node_id,
               location: n.location,
               gl: n.gl,
@@ -4871,7 +4871,7 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
               error_messages: n.error_messages
             }), "text-slate-400");
           } else {
-            window.appendSerialLog("UART_ERR", "⚠️ UART TX2/RX2 link (Pins 16/17) open-circuit! ESP32 is not receiving JSON frames from Mega.", "text-rose-400");
+            appendSerialLog("UART_ERR", "⚠️ UART TX2/RX2 link (Pins 16/17) open-circuit! ESP32 is not receiving JSON frames from Mega.", "text-rose-400");
           }
         }
 
@@ -5083,9 +5083,9 @@ import { WOKWI_WIRE_COLOR_PALETTE, openComponentPopover } from "./03d_canvas_com
       }
 
       syncDiagramJsonTextFromSchematic();
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       if (typeof window.centerViewportOnSchematic === "function") {
         window.centerViewportOnSchematic(false);
       }
-      window.showToast("🔄 Rotated entire schematic layout 90° clockwise", "info");
+      showToast("🔄 Rotated entire schematic layout 90° clockwise", "info");
     };

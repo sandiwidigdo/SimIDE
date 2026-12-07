@@ -1,6 +1,7 @@
 import "./05b_project_tree_sidebar.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
 import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
+import { showToast } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 05c: Python server workspace and live dashboard engine (Tab 4)
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
@@ -146,12 +147,12 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         if (res.ok) {
           sw.last_synced_at = Date.now();
           saveTreeToLocalStorage();
-          if (!silent) window.showToast("💾 Server workspace saved to disk (server_workspace/)", "success");
+          if (!silent) showToast("💾 Server workspace saved to disk (server_workspace/)", "success");
         } else if (res.offline) {
-          if (!silent) window.showToast("⚠️ Saved in browser storage only — SimIDE bridge not reachable", "warn");
+          if (!silent) showToast("⚠️ Saved in browser storage only — SimIDE bridge not reachable", "warn");
         } else {
           appendServerConsole(`❌ Saving server workspace to disk failed: ${res.error}`);
-          if (!silent) window.showToast(`❌ Save failed: ${res.error}`, "error");
+          if (!silent) showToast(`❌ Save failed: ${res.error}`, "error");
         }
         return res;
       }
@@ -1115,7 +1116,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         if (!rawName || !rawName.trim()) return null;
         const cleanSub = window.simideSafeRelPath(rawName.trim());
         if (!cleanSub) {
-          window.showToast("⚠️ Invalid folder name (absolute paths and '..' are not allowed)", "warn");
+          showToast("⚠️ Invalid folder name (absolute paths and '..' are not allowed)", "warn");
           return null;
         }
         const fullFolder = baseFolder ? `${baseFolder}/${cleanSub}` : cleanSub;
@@ -1129,7 +1130,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         sw.selected_folder = fullFolder;
         syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
-        window.showToast(`📁 Created subfolder /${fullFolder}/`, "success");
+        showToast(`📁 Created subfolder /${fullFolder}/`, "success");
         return fullFolder;
       };
 
@@ -1143,7 +1144,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         if (!rawName || !rawName.trim()) return null;
         const cleanName = window.simideSafeRelPath(rawName.trim());
         if (!cleanName) {
-          window.showToast("⚠️ Invalid file name (absolute paths and '..' are not allowed)", "warn");
+          showToast("⚠️ Invalid file name (absolute paths and '..' are not allowed)", "warn");
           return null;
         }
         const fullPath = normalizeRelPath(destFolder ? `${destFolder}/${cleanName}` : cleanName);
@@ -1153,7 +1154,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           sw.editing_file = existing.path;
           saveTreeToLocalStorage();
           window.renderServerTabWorkspace();
-          window.showToast(`ℹ️ ${fullPath} already exists — opened it (not overwritten)`, "info");
+          showToast(`ℹ️ ${fullPath} already exists — opened it (not overwritten)`, "info");
           return existing.path;
         }
         const parts = fullPath.split("/");
@@ -1192,7 +1193,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         sw.editing_file = fullPath;
         syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
-        window.showToast(`📄 Created file ${fullPath}`, "success");
+        showToast(`📄 Created file ${fullPath}`, "success");
         if (fName.toLowerCase().endsWith(".py") && !sw.main_py) {
           appendServerConsole(`ℹ️ ${fullPath} created. No main Python file is selected yet — click 🎯 Set Main to use it as the server entry point.`);
         }
@@ -1252,7 +1253,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         window.renderServerTabWorkspace();
         if (replaced.length) appendServerConsole(`📥 Import replaced existing file(s): ${replaced.join(", ")}`);
         if (importedPy && !sw.main_py) appendServerConsole("ℹ️ No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
-        window.showToast(`📂 Imported ${fileList.length} file(s) into /${destFolder || ""}`, "success");
+        showToast(`📂 Imported ${fileList.length} file(s) into /${destFolder || ""}`, "success");
       });
 
       document.getElementById("inputServerFolderUpload")?.addEventListener("change", async (e) => {
@@ -1297,7 +1298,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         await syncServerWorkspaceToBridge(true);
         window.renderServerTabWorkspace();
         if (firstPy && !sw.main_py) appendServerConsole("ℹ️ Folder imported. No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
-        window.showToast(`📦 Imported ${importedCount} files & folder structure into Server Workspace!`, "success");
+        showToast(`📦 Imported ${importedCount} files & folder structure into Server Workspace!`, "success");
       });
 
       window.serverSelectFile = function(filePath) {
@@ -1337,16 +1338,16 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         const sw = getServerWs();
         const fp = normalizeRelPath(filePath);
         if (!fp || !fp.toLowerCase().endsWith(".py")) {
-          window.showToast("⚠️ Only Python (.py) files can be set as the main file", "warn");
+          showToast("⚠️ Only Python (.py) files can be set as the main file", "warn");
           return false;
         }
         const pyFileObj = (sw.files || []).find(f => normalizeRelPath(f.path) === fp);
         if (!pyFileObj) {
-          window.showToast(`⚠️ ${fp} is not in the server workspace`, "warn");
+          showToast(`⚠️ ${fp} is not in the server workspace`, "warn");
           return false;
         }
         if (_serverSetMainInFlight) {
-          window.showToast("⏳ Set Main is already in progress…", "info");
+          showToast("⏳ Set Main is already in progress…", "info");
           return false;
         }
         _serverSetMainInFlight = true;
@@ -1363,13 +1364,13 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
               bridgeData = res.data || {};
             } else if (!res.offline) {
               appendServerConsole(`❌ Set Main rejected by the bridge (HTTP ${res.status}): ${res.error}. Main Python file unchanged${sw.main_py ? ` (${sw.main_py})` : " (none selected)"}.`);
-              window.showToast(`❌ Set Main failed: ${res.error}`, "error");
+              showToast(`❌ Set Main failed: ${res.error}`, "error");
               window.renderServerTabWorkspace();
               return false;
             }
           } else if (!syncRes.offline) {
             appendServerConsole(`❌ Set Main aborted: the workspace could not be written to disk (${syncRes.error}). Main Python file unchanged.`);
-            window.showToast(`❌ Set Main failed: ${syncRes.error}`, "error");
+            showToast(`❌ Set Main failed: ${syncRes.error}`, "error");
             window.renderServerTabWorkspace();
             return false;
           }
@@ -1395,7 +1396,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           appendServerConsole(`   generated (placeholder for missing template): ${disc.generatedNames.length ? disc.generatedNames.join(", ") : "none"}`);
           if (disc.inlineRoutes.length) appendServerConsole(`   inline templates (preview only, not written to disk): ${disc.inlineRoutes.join(", ")}`);
           if (linkedDeps.length) appendServerConsole(`   linked files: ${linkedDeps.join(", ")}`);
-          window.showToast(`🎯 Main Python: ${confirmedMain} · ${(disc.routes || []).length} route(s)` + (bridgeData ? "" : " (bridge offline)"), bridgeData ? "success" : "warn");
+          showToast(`🎯 Main Python: ${confirmedMain} · ${(disc.routes || []).length} route(s)` + (bridgeData ? "" : " (bridge offline)"), bridgeData ? "success" : "warn");
 
           if (simState.serverRunning) {
             await window.startPythonServerWorkspace();
@@ -1408,7 +1409,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
 
       // #serverMainPySelect is a disabled, read-only indicator; selection happens only via 🎯 Set Main.
       window.serverChangeMainPyFromDropdown = function() {
-        window.showToast("ℹ️ Use 🎯 Set Main in the file tree or editor header to select the main Python file", "info");
+        showToast("ℹ️ Use 🎯 Set Main in the file tree or editor header to select the main Python file", "info");
         window.renderServerTabWorkspace();
       };
 
@@ -1491,7 +1492,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         const res = await serverBridgeRequest("/sim/server/delete_file", { path: fp });
         if (!res.ok && !res.offline && res.status !== 404) {
           appendServerConsole(`❌ Delete failed for '${fp}': ${res.error}`);
-          window.showToast(`❌ Delete failed: ${res.error}`, "error");
+          showToast(`❌ Delete failed: ${res.error}`, "error");
           return false;
         }
         sw.files = (sw.files || []).filter(f => normalizeRelPath(f.path) !== fp);
@@ -1501,10 +1502,10 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         window.renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted '${fp}' from the browser copy only — SimIDE bridge not reachable, the file still exists on disk.`);
-          window.showToast(`🗑️ Deleted ${fp} (browser copy only)`, "warn");
+          showToast(`🗑️ Deleted ${fp} (browser copy only)`, "warn");
         } else {
           appendServerConsole(`🗑️ Deleted '${fp}' from server_workspace/.`);
-          window.showToast(`🗑️ Deleted ${fp}`, "info");
+          showToast(`🗑️ Deleted ${fp}`, "info");
         }
         return true;
       };
@@ -1531,7 +1532,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
             const r = await serverBridgeRequest("/sim/server/delete_file", { path: normalizeRelPath(f.path) });
             if (!r.ok && !r.offline && r.status !== 404) {
               appendServerConsole(`❌ Delete failed for '${f.path}': ${r.error}`);
-              window.showToast(`❌ Delete failed: ${r.error}`, "error");
+              showToast(`❌ Delete failed: ${r.error}`, "error");
               return false;
             }
             lastRes = r;
@@ -1539,7 +1540,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           res = (lastRes && lastRes.ok) ? lastRes : { ok: true, offline: false, status: 200, data: {}, error: "" };
         } else if (!res.ok && !res.offline) {
           appendServerConsole(`❌ Delete failed for folder '/${fp}/': ${res.error}`);
-          window.showToast(`❌ Delete failed: ${res.error}`, "error");
+          showToast(`❌ Delete failed: ${res.error}`, "error");
           return false;
         }
         sw.folders = (sw.folders || []).filter(f => !inFolder(f));
@@ -1551,10 +1552,10 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         window.renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted folder '/${fp}/' from the browser copy only — SimIDE bridge not reachable, it still exists on disk.`);
-          window.showToast(`🗑️ Deleted folder /${fp} (browser copy only)`, "warn");
+          showToast(`🗑️ Deleted folder /${fp} (browser copy only)`, "warn");
         } else {
           appendServerConsole(`🗑️ Deleted folder '/${fp}/' from server_workspace/.`);
-          window.showToast(`🗑️ Deleted folder /${fp}`, "info");
+          showToast(`🗑️ Deleted folder /${fp}`, "info");
         }
         return true;
       };
@@ -1921,7 +1922,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           if (!started) return;
         }
         if (!simState._serverBridgeLiveReachable) {
-          window.showToast("⚠️ Python server is not running (Embedded Preview only) — start simide_bridge.py to open it in a browser", "warn");
+          showToast("⚠️ Python server is not running (Embedded Preview only) — start simide_bridge.py to open it in a browser", "warn");
           return;
         }
         const port = sw.port || 5050;
@@ -1931,12 +1932,12 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         // 1. Ask local Python bridge to open the URL in the OS default browser (works inside macOS WKWebView & Windows App mode!)
         const res = await serverBridgeRequest("/sim/open_browser", { url: targetUrl, port: port, entry_route: route });
         if (res.ok && res.data.status === "success") {
-          window.showToast(`↗ Opened ${targetUrl} in external browser`, "success");
+          showToast(`↗ Opened ${targetUrl} in external browser`, "success");
           return;
         }
         // 2. Fallback: always open http://127.0.0.1:<port><route> (never blob:null/...)
         window.open(targetUrl, "_blank", "noopener");
-        window.showToast(`↗ Opening ${targetUrl} in browser tab`, "info");
+        showToast(`↗ Opening ${targetUrl} in browser tab`, "info");
       };
 
       window.handleServerMenuAction = async function(action) {
@@ -1948,7 +1949,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
             await window.startPythonServerWorkspace();
           } else {
             await window.reloadRunningServerIframe();
-            window.showToast("↻ Reloaded Python Dashboard view", "info");
+            showToast("↻ Reloaded Python Dashboard view", "info");
           }
         } else if (action === "open_tab") {
           await window.openRunningServerInBrowser();
@@ -2061,13 +2062,13 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         if (!mainPy || !(sw.files || []).some(f => normalizeRelPath(f.path) === mainPy)) {
           const why = mainPy ? `main Python file '${mainPy}' is not in the server workspace` : "no main Python file selected";
           appendServerConsole(`⛔ Start blocked: ${why}. Select the .py file that starts your server and click 🎯 Set Main.`);
-          window.showToast(`⛔ Start blocked — ${why}. Use 🎯 Set Main first.`, "warn");
+          showToast(`⛔ Start blocked — ${why}. Use 🎯 Set Main first.`, "warn");
           if (lblStatus) lblStatus.textContent = "⛔ No main Python file selected";
           updateServerFloatingAndHeaderUi();
           return false;
         }
         if (_serverStartInFlight) {
-          window.showToast("⏳ Server start already in progress…", "info");
+          showToast("⏳ Server start already in progress…", "info");
           return false;
         }
         _serverStartInFlight = true;
@@ -2078,7 +2079,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           const syncRes = await syncServerWorkspaceToBridge(true);
           if (!syncRes.ok && !syncRes.offline) {
             appendServerConsole(`❌ Start aborted: the server workspace could not be written to disk (${syncRes.error}).`);
-            window.showToast(`❌ Server start failed: ${syncRes.error}`, "error");
+            showToast(`❌ Server start failed: ${syncRes.error}`, "error");
             if (lblStatus) lblStatus.textContent = "❌ Start failed";
             return false;
           }
@@ -2103,10 +2104,10 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
               simState._serverBridgeLiveReachable = false;
               if (res.status === 409) {
                 appendServerConsole(`⛔ Start blocked by the bridge: ${msg}`);
-                window.showToast(`⛔ ${msg}`, "warn");
+                showToast(`⛔ ${msg}`, "warn");
               } else {
                 appendServerConsole(`❌ Server start failed${res.status ? ` (HTTP ${res.status})` : ""}: ${msg}`);
-                window.showToast(`❌ Server start failed: ${msg}`, "error");
+                showToast(`❌ Server start failed: ${msg}`, "error");
               }
               if (lblStatus) lblStatus.textContent = "❌ Start failed";
               return false;
@@ -2129,10 +2130,10 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
           }
           if (live) {
             if (lblStatus) lblStatus.textContent = `🟢 Running ${mainPy} on port ${sw.port}`;
-            window.showToast(`🟢 Python server started: ${mainPy} (port ${sw.port})`, "success");
+            showToast(`🟢 Python server started: ${mainPy} (port ${sw.port})`, "success");
           } else {
             if (lblStatus) lblStatus.textContent = `👁 Embedded Preview (${mainPy}) — Python not running`;
-            window.showToast(`👁 Embedded Preview of ${mainPy} — bridge not reachable, Python is not running`, "warn");
+            showToast(`👁 Embedded Preview of ${mainPy} — bridge not reachable, Python is not running`, "warn");
           }
           return true;
         } finally {
@@ -2160,7 +2161,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         appendServerConsole(`⏹ Stopped Python server (${sw.main_py || "no main file"}). Returned to File & Folder Workspace.`);
         updateServerFloatingAndHeaderUi();
         window.renderServerTabWorkspace();
-        window.showToast(`⏹ Python server stopped — displaying File & Folder structure`, "info");
+        showToast(`⏹ Python server stopped — displaying File & Folder structure`, "info");
       };
 
       window.toggleServerPlayStop = async function() {
@@ -2191,7 +2192,7 @@ import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
         linkDashEl.addEventListener("click", async (e) => {
           if (!simState.dashboardRunning) {
             e.preventDefault();
-            window.showToast(`⏳ Starting Python Dashboard server (port ${getServerWs().port || 5050})...`, "info");
+            showToast(`⏳ Starting Python Dashboard server (port ${getServerWs().port || 5050})...`, "info");
             await startPythonDashboardNow(true);
           }
         });
