@@ -834,6 +834,11 @@ The `DOMContentLoaded` handler in `src/05` (325 KB) is split: the Project Tree s
 * CLEAN-3 continued: sample data `createDefaultSchematic`/`createDefaultSubAssemblySchematic` (817/700 lines) → `src/02f`; PDF helpers → `src/06b`. Evidence: two bridges (old commit version vs new) — the 12-page PDF has the same hash, all sample schematics & sub-assemblies are the same. Guard: ESLint `max-lines-per-function` 300 in the lint ratchet (19 old functions in the baseline, including file wrappers handled by CLEAN-4; `stepFirmwareSimulation` is deliberately not split because it is on the tick path).
 
 
+### Update 7 Dec 2026 (Request 174 — FND-13 Windows portability)
+* `assets/hostsim/simide_host.h` holds the only OS-specific time helpers (`simide_localtime/gmtime/timegm/utc_offset`); `simide_net.h` the only socket layer (winsock2 vs POSIX). Other shims must not call POSIX-only APIs (guard in `tests/test_hostsim_portable_time.py`).
+* `bridge_parts/b30_host_firmware_twin.py`: `find_host_cxx_all()` orders compilers (g++ first on Windows) and the build falls through on `compile_error`; `-lws2_32` on Windows.
+* `.github/workflows/windows-qa.yml`: full gate on `windows-latest`, `workflow_dispatch` only.
+
 ### Update 5 Dec 2026 (Request 147 — CLEAN-4, ES modules pilot)
 
 * New code may be written as native ES modules in `src/modules/*.mjs` (subset: `import {a as b} from "./x.mjs"`, `export function/class/const/let`, `export {…}`). `tools/build_esm_modules.py` (dependency-free) links them in topological order into a single classic script `src/00b_esm_modules.gen.js`, so file:// WKWebView and the single-file bundle keep working offline.

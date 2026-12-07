@@ -77,3 +77,9 @@ Build a fast, deterministic in-browser regression test suite (`R1..Rn`) paired w
 ## Leave no browser data behind (verified, SimIDE P169)
 - Never fall back silently to the system default browser for automated runs: WebKit/Safari stores website data per origin (host + port), so a random-port local server leaves one `127.0.0.1:<port>` folder per run, inside a TCC-protected container that scripts cannot clean. Fail with an install hint instead; allow the default browser only by explicit opt-in.
 - Use a fresh temp profile for headless Chromium and delete it after the run; also delete on SIGINT/SIGTERM/SIGHUP, and purge leftovers of killed runs (temp dirs matching your prefix, older than ~1 h) at the next start.
+
+## Cross-platform (Windows) gate — lessons
+- Add `.gitattributes` (`* text=auto eol=lf`, CRLF only for .bat/.cmd, binaries marked) before comparing hashes or formatter output on Windows checkouts.
+- Any path written into a baseline, report or key must be POSIX: `path.relative(...).split(path.sep).join("/")` (JS), `.replace(os.sep, "/")` (Python).
+- Host C++ shims: wrap `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff`/sockets in one portability header (`localtime_s`, `_mkgmtime`, winsock2 + `ws2_32`). On Windows prefer MinGW g++ over clang++ (clang pairs with the MSVC STL) and fall through to the next compiler on a compile error.
+- Keep the Windows job `workflow_dispatch`-only when runner minutes matter; run it on request.

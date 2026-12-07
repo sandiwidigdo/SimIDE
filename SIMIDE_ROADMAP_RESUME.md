@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 7 Dec 2026
-* **Implementation Baseline:** Request 173 / Batch 159 (`?v=0.1.0-97052df6`)
-* **QA Gate v2 Status:** **204 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
+* **Implementation Baseline:** Request 174 / Batch 160 (`?v=0.1.0-97052df6`)
+* **QA Gate v2 Status:** **203 PASS · 0 FAIL · 1 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
 
@@ -215,7 +215,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-11** | License: project `LICENSE` file + third-party NOTICE/SBOM. | P2 | 2 | ½ session | `DONE` (P166) | Open-core like Wokwi (`docs/LICENSING.md`): `assets/hostsim/` + `src/modules/` MIT, everything else proprietary with paid license only (owner: Sandi Widigdo, no free tier); `LICENSE`, `LICENSES/MIT.txt`, `NOTICE` (3 JS vendor + 8 Python packages); QA S5.31. Open: EULA text by a lawyer. |
 | **LIC-OSS** | Publish the MIT parts (`assets/hostsim`, `src/modules`) as separate public GitHub repos/packages, like `wokwi/avr8js`; sync from the private repo. | P3 | 3 | ½ session | `DEFERRED` (P167) | User (P167): "later; for now keep it private and focus on foundation and features". Repo stays private; protection advice (DJKI copyright record + trademark, lawyer-drafted EULA, ship built app only) noted in `docs/LICENSING.md`. |
 | **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `DONE` (P164) | `VERSION` (0.1.0), `CHANGELOG.md` (Keep a Changelog), tag `v0.1.0`; `?v=` = `<semver>-<sha256(src/)[:8]>` written by `tools/version.py --stamp`, checked by QA S5.29; `--release patch|minor|major` bumps version + changelog. |
-| **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `PENDING APPROVAL` | A Parallels Windows VM is available (see VER-2). |
+| **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `DONE` (P174) | Manual workflow `.github/workflows/windows-qa.yml` (`workflow_dispatch` only, never automatic): full gate on `windows-latest` 202 PASS / 0 FAIL. Fixed: hostsim `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff` and POSIX sockets (portable `simide_host.h` + `simide_net.h`), g++-first host compiler with fallback, `.gitattributes` LF, POSIX paths in lint baseline + `drive_dup_check`. Open: WebView2 desktop shell check on a real Windows PC. |
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `PENDING APPROVAL` | Not yet audited in depth. |
 | **FND-15** | A single source of agent rules: `AGENTS.md` is the source, `CLAUDE.md`/`GEMINI.md` only reference it; current rules separated from history (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 session | `PENDING APPROVAL` | Reduces onboarding burden and duplication. |
 | **FND-16** | Documents for humans: `CONTRIBUTING`, a concise architecture diagram (C4), Definition of Done in one place; the large log/ARCHITECTURE trimmed. | P2 | 3 | 1 session | `PENDING APPROVAL` |  |
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 139)** — Request 174: FND-13 `DONE` — Windows QA on request only (`workflow_dispatch`), hostsim portable to Windows (real user bug: firmware twin failed to compile on Windows), `.gitattributes` LF, path separators fixed; Windows gate 202 PASS / 0 FAIL.
 * **7 Dec 2026 (Rev 138)** — Request 173: release manifest no longer allowed to lag the context log (`STALE`, QA S5.13); QA S5.32 keeps this history in descending Rev order; Rev 114–116 moved back into place.
 * **7 Dec 2026 (Rev 137)** — Request 172: strict rule Drive folder = GitHub `main` (`tools/drive_mirror_check.py`, run by every sync); stale root `server_workspace/`, `logs_sim/`, `exports_pdf/`, `part_library.json`, `__pycache__` cleaned; `cacert.pem` and the social-preview image added to git.
 * **7 Dec 2026 (Rev 136)** — Request 171: root `Dashboard_V13_36.py` / `dashboard_config.json` (restored by Google Drive on 5 Dec) trashed again; `drive_dup_check.py` now also fails when deleted root files return.

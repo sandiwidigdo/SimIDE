@@ -6,13 +6,14 @@
 
 ## In progress
 
-(none — P173 DONE; next: remaining FND items, each needs the user's approval)
+(none — P174 DONE; next: remaining FND items, each needs the user's approval)
 
 ## Drive sync PENDING
 
 (none) — format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
+- **7 Dec 2026 — P174:** FND-13 Windows QA: manual workflow `windows-qa.yml` (workflow_dispatch only, per user); hostsim time + socket calls made portable (`simide_host.h`, `simide_net.h`), g++-first compiler fallback on Windows, `.gitattributes` (LF), POSIX paths in `lint.js` baseline keys and `drive_dup_check.py`; test `tests/test_hostsim_portable_time.py`. Windows gate 12 FAIL → 0 FAIL (202 PASS). Branch `claude/fnd-13-windows`.
 - **7 Dec 2026 — P173:** three findings confirmed and fixed: `release_manifest.json` was stuck at P162 (`--write` missed since P163) → rewritten; `release_manifest.py --check` now fails `STALE` when the context log is ahead of the manifest (also in CI); checkpoint "In progress" said P163; roadmap Rev 114–116 moved to their place; new QA S5.32 (Rev order + checkpoint request). Telegram token rotation stays a user action.
 - **7 Dec 2026 — P172:** Drive = git (strict). Removed from Drive: root `server_workspace/` (unique Dashboard_V13_28-claude/36/41 + its `dashboard_config.json` archived as `_prev_20261207mirror_server_workspace__*`), root `logs_sim/` (archived whole as `_prev_20261207mirror_logs_sim`), `exports_pdf/`, `part_library.json`, 12 `__pycache__` → `~/.Trash/SimIDE_mirror_20261207`; empty dirs removed. Git: `vendor_packages/certifi/cacert.pem` (was hidden by `*.pem`), `assets/simide_github_social_preview_1280x640.png` added; two `* 2.bak2` removed; `projects/.simide/` ignored.
 - **7 Dec 2026 — P171:** root `Dashboard_V13_36.py` + `dashboard_config.json` came back (same Drive IDs, metadata changed 5 Dec 07:47 UTC = Drive restore, not SimIDE code) → Trash again; guard `FORBIDDEN_ROOT` in `tools/drive_dup_check.py`.

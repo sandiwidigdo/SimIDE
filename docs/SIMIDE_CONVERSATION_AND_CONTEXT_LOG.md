@@ -1507,3 +1507,8 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 
 - CLEAN-4b moved the generated file to `src/00b_esm_modules.gen.js` (loaded second; owned by `tools/build_esm_modules.py`, do not edit).
 - CLEAN-5 stage 1: the user's condition was met (no new product problems after CLEAN-4b, no additional CLEAN tasks needed). The QA text-pin ratchet (`tools/qa_text_pins.js`, S5.24) went 139→121; pins covered by behaviour tests were removed; new R33.1. The remaining 121 pins → CLEAN-5b (`PENDING APPROVAL`).
+
+### Request 174 — Windows QA on request, hostsim portable (7 Dec 2026)
+**User:** "Jalankan tes di environment cloud anda versi windows", then "Job windows-qa permanen ke CI jangan dijalankan otomatis, ini hanya jalan saat saya minta saja. Jalankan: 1. bug localtime_r; 2. .gitattributes; 3. menyelidiki sisa kegagalan"
+**Findings:** first Windows run 190 PASS / 12 FAIL: CRLF checkout drift (hashes/format), hostsim used POSIX-only `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff` and `sys/socket.h` (real bug: the firmware twin cannot compile for Windows users), clang++ paired with the MSVC STL (STL1000), backslash paths in lint baseline keys and `drive_dup_check` output.
+**Solution:** `.gitattributes` (`* text=auto eol=lf`, CRLF for .bat/.cmd, binaries); portable helpers in `assets/hostsim/simide_host.h` + new `simide_net.h` (winsock2); `b30` tries g++ first on Windows and falls through to the next compiler on a compile error, links `ws2_32`; POSIX paths in `tools/lint.js` and `tools/drive_dup_check.py`; `.github/workflows/windows-qa.yml` runs only via workflow_dispatch. Windows: 202 PASS / 0 FAIL / 1 WARN.

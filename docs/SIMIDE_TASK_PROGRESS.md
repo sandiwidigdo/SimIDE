@@ -1,14 +1,14 @@
 # SimIDE — Microcontroller & IoT Simulation: Task Breakdown & Progress Tracker
 
 > **MULTI-AGENT NOTICE (SINGLE SOURCE OF TRUTH):**
-> Since 18 Nov 2026, the entire conversation history, latest architecture, guardrail rules, and complaint-resolution playbook are actively maintained in **`docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md`** (SimIDE root folder). This document is a per-batch summary (Batch 1–159); the root cause & solution details for each batch are in that log.
+> Since 18 Nov 2026, the entire conversation history, latest architecture, guardrail rules, and complaint-resolution playbook are actively maintained in **`docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md`** (SimIDE root folder). This document is a per-batch summary (Batch 1–160); the root cause & solution details for each batch are in that log.
 
 ---
 
-## Current Status Summary (5 Dec 2026)
+## Current Status Summary (7 Dec 2026)
 * **Active Application Version**: `SimIDE - Microcontroller Studio v3.2 (Hardened Bridge + Universal Server Tab + 1:1 Renderer + Firmware-Driven Simulator + QA Gate v2)`
 * **Main Folder Location on Google Drive**: `SimIDE — Microcontroller & IoT Simulation` (`1piDXFbOdqyFfEzuLEK1kv4rWvlAQrL5_`)
-* **Runtime QA Status**: **PASSED — 204 PASS · 0 FAIL · 0 WARN · 0 SKIP** (7 Dec 2026, latest run 146.7 s; median tick 15.2 ms, cache-buster `0.1.0-97052df6`) (`node run_full_simide_qa.js --write-banners`, FND-17).
+* **Runtime QA Status**: **PASSED — 203 PASS · 0 FAIL · 1 WARN · 0 SKIP** (7 Dec 2026, latest run 193.5 s; median tick 27.2 ms, cache-buster `0.1.0-97052df6`) (`node run_full_simide_qa.js --write-banners`, FND-17).
 
 ---
 
@@ -167,3 +167,4 @@
 * **[DONE] Batch 157 (5 Dec 2026)**: Request 154 — CLEAN-10 (46 unused variables removed, `no-unused-vars`/F841/F401 zero tolerance, lint 1249 → 1203) and CLEAN-9 (`tools/coverage.js`, line+branch coverage ratchet, QA S5.25).
 * **[DONE] Batch 158 (5 Dec 2026)**: Request 155 — CLEAN-8 pure core: `src/modules/*.mjs` 0 `tsc --checkJs` errors (32 → 0) and zero tolerance; total 810 → 779.
 * **[DONE] Batch 159 (5 Dec 2026)**: Request 163 — FOUNDATION Phase 2a: FND-3 headless runtime QA locally + CI job `runtime-qa`; FND-8 `--perf` check (tick/startup ratio vs `tools/perf_baseline.json`) + S5.28 bundle budget, R11.1 WARN in the main gate; FND-17 `--write-banners`; false save conflict for parallel saves fixed (R22.5).
+* **[DONE] Batch 160 (7 Dec 2026)**: Request 174 — FND-13 Windows QA (manual `windows-qa.yml`), hostsim portable time/sockets, compiler fallback, `.gitattributes`, POSIX path fixes; Windows gate 202 PASS / 0 FAIL.
