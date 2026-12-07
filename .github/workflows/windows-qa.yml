@@ -28,16 +28,8 @@ jobs:
       - name: Devtools location
         run: echo "SIMIDE_DEVTOOLS=$RUNNER_TEMP/devtools" >> "$GITHUB_ENV"
       - name: Install pinned developer tools
-        continue-on-error: true
         run: python tools/setup_devtools.py
-      - name: Python unit tests
-        continue-on-error: true
-        run: python -m unittest discover -s tests 2>&1 | tail -40
-      - name: Node unit tests
-        continue-on-error: true
-        run: for t in tests_js/*.js; do node "$t" > /dev/null 2>&1 && echo "PASS $t" || echo "FAIL $t"; done
       - name: Full QA gate (static + unit + runtime, headless Chrome)
-        continue-on-error: true
         env:
           PYTHON: python
         run: node run_full_simide_qa.js --timeout=900 --json="$RUNNER_TEMP/qa_report.json"
