@@ -1,9 +1,19 @@
 import "./00_simide_core_utils.js";
 import "./00b_esm_modules.gen.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_EXAMPLE_SCHEMATICS;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_EXAMPLE_SCHEMATICS":
+      SIMIDE_EXAMPLE_SCHEMATICS = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 02f: built-in example schematic data (Groundtank sample: Mega 1 / Mega 2 nodes and their sub-assemblies)
 // Moved out of createDefaultSchematic (02_boards_and_subassembly_presets.js) without changes (P147 CLEAN-3); each entry returns a fresh object.
-    window.SIMIDE_EXAMPLE_SCHEMATICS = window.SIMIDE_EXAMPLE_SCHEMATICS || {};
-    window.SIMIDE_EXAMPLE_SCHEMATICS["mega2"] = () => ({
+    window.SIMIDE_EXAMPLE_SCHEMATICS = simideBind__("SIMIDE_EXAMPLE_SCHEMATICS", SIMIDE_EXAMPLE_SCHEMATICS || {});
+    SIMIDE_EXAMPLE_SCHEMATICS["mega2"] = () => ({
           version: 1,
           author: "Sandi Widigdo - SimIDE — Microcontroller Studio (Mega 2 Toren Lt.5 v26)",
           editor: "simide",
@@ -263,7 +273,7 @@ import "./00b_esm_modules.gen.js";
             ["mcu1:4", "esp_bridge:DE4", "#f59e0b", [], { id: "w_rs485_de", label: "RS485 DE/RE (Pin 4)", role: "rs485_de", cut: false }]
           ]
         });
-    window.SIMIDE_EXAMPLE_SCHEMATICS["mega1"] = () => ({
+    SIMIDE_EXAMPLE_SCHEMATICS["mega1"] = () => ({
         version: 1,
         author: "Sandi Widigdo - SimIDE — Microcontroller & IoT Simulation (Mega 1 Ground Tank v22.8)",
         editor: "simide",
@@ -808,8 +818,8 @@ import "./00b_esm_modules.gen.js";
 
 // Sub-assembly sample schematics
 // Moved out of createDefaultSubAssemblySchematic (02_boards_and_subassembly_presets.js) without changes (P147 CLEAN-3); each entry returns a fresh object.
-    window.SIMIDE_EXAMPLE_SCHEMATICS = window.SIMIDE_EXAMPLE_SCHEMATICS || {};
-    window.SIMIDE_EXAMPLE_SCHEMATICS["sub_operator_panel"] = ({ subKey, isMega2 }) => ({
+    window.SIMIDE_EXAMPLE_SCHEMATICS = simideBind__("SIMIDE_EXAMPLE_SCHEMATICS", SIMIDE_EXAMPLE_SCHEMATICS || {});
+    SIMIDE_EXAMPLE_SCHEMATICS["sub_operator_panel"] = ({ subKey, isMega2 }) => ({
           version: 1,
           author: "Sandi Widigdo - SimIDE Sub-Assembly (Operator Pushbutton & Pilot Station)",
           editor: "simide",
@@ -1098,7 +1108,7 @@ import "./00b_esm_modules.gen.js";
             ["led_ovr:C", "tb_door:GND", "#64748b", [], { id: "sub_w_lovr_gnd", label: "LED_OVR Cathode -> GND", role: "sub_led_gnd", cut: false }]
           ]
         });
-    window.SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_pumps"] = ({ isMega2 }) => ({
+    SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_pumps"] = ({ isMega2 }) => ({
           version: 1,
           author: "Sandi Widigdo - SimIDE Sub-Assembly (Pump Contactor & Motor Power Panel)",
           editor: "simide",
@@ -1309,7 +1319,7 @@ import "./00b_esm_modules.gen.js";
             ["km_pump_sub:T1", "motor_pump_sub:L", "#22d3ee", [], { id: "sub_rp_msub", label: "KM3 T1 -> Submersible Motor", role: "sub_motor_sub", cut: false }]
           ]
         });
-    window.SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_failover"] = () => ({
+    SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_failover"] = () => ({
           version: 1,
           author: "Sandi Widigdo - SimIDE Sub-Assembly (3x Failover Interlock Relay Matrix)",
           editor: "simide",
@@ -1430,7 +1440,7 @@ import "./00b_esm_modules.gen.js";
             ["rly_seri_31:NC", "km_bypass_b:A2", "#ef4444", [], { id: "sub_fo_loop2", label: "K_SERI NC -> KM2 Loop Return", role: "sub_seri_nc", cut: false }]
           ]
         });
-    window.SIMIDE_EXAMPLE_SCHEMATICS["sub_power_supply"] = ({ subKey }) => ({
+    SIMIDE_EXAMPLE_SCHEMATICS["sub_power_supply"] = ({ subKey }) => ({
         version: 1,
         author: "Sandi Widigdo - SimIDE Sub-Assembly (Industrial Multi-Rail DC Power Supply)",
         editor: "simide",

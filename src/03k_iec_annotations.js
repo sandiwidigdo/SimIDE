@@ -1,11 +1,204 @@
 import "./03j_sheets_and_viewports.js";
-import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { createNewSchematicPage, ensureSchematicPagesInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, isMcuBoardPart, showToast } from "./03_canvas_svg_and_wiring.js";
-import { getArrangeConfig } from "./03c_canvas_wire_router.js";
+import { closeSubAssemblyView, currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { SIMIDE_IEC_SYMBOL, createNewSchematicPage, ensureSchematicPagesInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, isMcuBoardPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
+import { computeAllArrangedWirePolylines, getArrangeConfig, simideConductorStyle } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, getConnSchemDisplayMode, isSchematicSymbolMode, simideUpdateErcMenuButton } from "./03e_canvas_erc_crossprobe.js";
 import { simideIecPinDisplayName } from "./03b2_board_svgs_and_iec_symbols.js";
 import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideGetProjectTitleBlock, simideReorderPage, simideSetProjectTitleBlock, simideTitleBlockNodeName, simideXrefForPin } from "./03g_schematic_pages_eplan.js";
+import { simideGetTitleBlockTemplate } from "./03i_title_block_editor.js";
+import { simideDisplayPageNumber, simideGetTreeModel, simideSchematicIndex, simideSetPageNumbering } from "./03h_schematic_tree.js";
+import { loadNodeIntoWorkspace, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { simideSaveNow } from "./03j_sheets_and_viewports.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_COMMON_ABBREVIATIONS, SIMIDE_IEC_COLOUR_CODES, SIMIDE_REPORT_PAGE_ORDER, simideAbbreviationRows, simideAddReportPage, simideAddTocPage, simideApplyTocMode, simideCableAnnotSvg, simideCableListRows, simideCableUsage, simideCablesOf, simideCloseCoverProperties, simideConductorAnnotRects, simideConductorDataText, simideContactMirrorRects, simideContactMirrorRows, simideCoverColourRows, simideCoverData, simideCoverPageSvg, simideCoverPropertiesOk, simideDeleteCable, simideDeviceAnnotSvg, simideFillConductorCableForm, simideFillConductorDataForm, simideFirmwareDeviceProposals, simideIoListRows, simideIsReportPage, simideIsTocPage, simideMcuPinIo, simideMechLinks, simideNextCableTag, simideNormalizeTerminalRef, simideOpenCablesDialog, simideOpenCoverProperties, simideOpenFirmwareGenerator, simideOrderReportPages, simidePartsListRows, simideProjectAbbreviations, simideRefreshAbbrCheck, simideRenderAbbrSettings, simideRenderCoverSettings, simideRenderIecAnnotationsSvg, simideReportDocType, simideReportKindOf, simideReportPageSvg, simideSaveCoverData, simideSaveProjectAbbreviations, simideSetCable, simideSetConductorCable, simideSetConductorData, simideSetPartAbbreviation, simideSetPartFunctionAndLink, simideSyncReportPages, simideTerminalRows, simideTocMode, simideTocPageSvg, simideTocPdfPages, simideTocRows, simideTocRowsOfShownSystem, simideTocScopeOf;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_COMMON_ABBREVIATIONS":
+      SIMIDE_COMMON_ABBREVIATIONS = value;
+      break;
+    case "SIMIDE_IEC_COLOUR_CODES":
+      SIMIDE_IEC_COLOUR_CODES = value;
+      break;
+    case "SIMIDE_REPORT_PAGE_ORDER":
+      SIMIDE_REPORT_PAGE_ORDER = value;
+      break;
+    case "simideAbbreviationRows":
+      simideAbbreviationRows = value;
+      break;
+    case "simideAddReportPage":
+      simideAddReportPage = value;
+      break;
+    case "simideAddTocPage":
+      simideAddTocPage = value;
+      break;
+    case "simideApplyTocMode":
+      simideApplyTocMode = value;
+      break;
+    case "simideCableAnnotSvg":
+      simideCableAnnotSvg = value;
+      break;
+    case "simideCableListRows":
+      simideCableListRows = value;
+      break;
+    case "simideCableUsage":
+      simideCableUsage = value;
+      break;
+    case "simideCablesOf":
+      simideCablesOf = value;
+      break;
+    case "simideCloseCoverProperties":
+      simideCloseCoverProperties = value;
+      break;
+    case "simideConductorAnnotRects":
+      simideConductorAnnotRects = value;
+      break;
+    case "simideConductorDataText":
+      simideConductorDataText = value;
+      break;
+    case "simideContactMirrorRects":
+      simideContactMirrorRects = value;
+      break;
+    case "simideContactMirrorRows":
+      simideContactMirrorRows = value;
+      break;
+    case "simideCoverColourRows":
+      simideCoverColourRows = value;
+      break;
+    case "simideCoverData":
+      simideCoverData = value;
+      break;
+    case "simideCoverPageSvg":
+      simideCoverPageSvg = value;
+      break;
+    case "simideCoverPropertiesOk":
+      simideCoverPropertiesOk = value;
+      break;
+    case "simideDeleteCable":
+      simideDeleteCable = value;
+      break;
+    case "simideDeviceAnnotSvg":
+      simideDeviceAnnotSvg = value;
+      break;
+    case "simideFillConductorCableForm":
+      simideFillConductorCableForm = value;
+      break;
+    case "simideFillConductorDataForm":
+      simideFillConductorDataForm = value;
+      break;
+    case "simideFirmwareDeviceProposals":
+      simideFirmwareDeviceProposals = value;
+      break;
+    case "simideIoListRows":
+      simideIoListRows = value;
+      break;
+    case "simideIsReportPage":
+      simideIsReportPage = value;
+      break;
+    case "simideIsTocPage":
+      simideIsTocPage = value;
+      break;
+    case "simideMcuPinIo":
+      simideMcuPinIo = value;
+      break;
+    case "simideMechLinks":
+      simideMechLinks = value;
+      break;
+    case "simideNextCableTag":
+      simideNextCableTag = value;
+      break;
+    case "simideNormalizeTerminalRef":
+      simideNormalizeTerminalRef = value;
+      break;
+    case "simideOpenCablesDialog":
+      simideOpenCablesDialog = value;
+      break;
+    case "simideOpenCoverProperties":
+      simideOpenCoverProperties = value;
+      break;
+    case "simideOpenFirmwareGenerator":
+      simideOpenFirmwareGenerator = value;
+      break;
+    case "simideOrderReportPages":
+      simideOrderReportPages = value;
+      break;
+    case "simidePartsListRows":
+      simidePartsListRows = value;
+      break;
+    case "simideProjectAbbreviations":
+      simideProjectAbbreviations = value;
+      break;
+    case "simideRefreshAbbrCheck":
+      simideRefreshAbbrCheck = value;
+      break;
+    case "simideRenderAbbrSettings":
+      simideRenderAbbrSettings = value;
+      break;
+    case "simideRenderCoverSettings":
+      simideRenderCoverSettings = value;
+      break;
+    case "simideRenderIecAnnotationsSvg":
+      simideRenderIecAnnotationsSvg = value;
+      break;
+    case "simideReportDocType":
+      simideReportDocType = value;
+      break;
+    case "simideReportKindOf":
+      simideReportKindOf = value;
+      break;
+    case "simideReportPageSvg":
+      simideReportPageSvg = value;
+      break;
+    case "simideSaveCoverData":
+      simideSaveCoverData = value;
+      break;
+    case "simideSaveProjectAbbreviations":
+      simideSaveProjectAbbreviations = value;
+      break;
+    case "simideSetCable":
+      simideSetCable = value;
+      break;
+    case "simideSetConductorCable":
+      simideSetConductorCable = value;
+      break;
+    case "simideSetConductorData":
+      simideSetConductorData = value;
+      break;
+    case "simideSetPartAbbreviation":
+      simideSetPartAbbreviation = value;
+      break;
+    case "simideSetPartFunctionAndLink":
+      simideSetPartFunctionAndLink = value;
+      break;
+    case "simideSyncReportPages":
+      simideSyncReportPages = value;
+      break;
+    case "simideTerminalRows":
+      simideTerminalRows = value;
+      break;
+    case "simideTocMode":
+      simideTocMode = value;
+      break;
+    case "simideTocPageSvg":
+      simideTocPageSvg = value;
+      break;
+    case "simideTocPdfPages":
+      simideTocPdfPages = value;
+      break;
+    case "simideTocRows":
+      simideTocRows = value;
+      break;
+    case "simideTocRowsOfShownSystem":
+      simideTocRowsOfShownSystem = value;
+      break;
+    case "simideTocScopeOf":
+      simideTocScopeOf = value;
+      break;
+  }
+  return value;
+}
 // SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
@@ -23,20 +216,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
-  const IEC = () => window.SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, grid: 32 };
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+  const IEC = () => SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, grid: 32 };
 
   // IEC 60757 conductor colour codes
-  window.SIMIDE_IEC_COLOUR_CODES = ["BK", "BN", "RD", "OG", "YE", "GN", "BU", "VT", "GY", "WH", "PK", "TQ", "GNYE"];
+  window.SIMIDE_IEC_COLOUR_CODES = simideBind__("SIMIDE_IEC_COLOUR_CODES", ["BK", "BN", "RD", "OG", "YE", "GN", "BU", "VT", "GY", "WH", "PK", "TQ", "GNYE"]);
 
   // ---------------------------------------------------------------- BENCH-5 conductor data
   const clean = (v, n) => String(v == null ? "" : v).replace(/[<>"'`]/g, "").trim().slice(0, n);
-  window.simideConductorDataText = function (conn) {
+  window.simideConductorDataText = simideBind__("simideConductorDataText", function (conn) {
     const m = (conn && conn[4]) || {};
     return [clean(m.xsec, 16), clean(m.ctype, 24), clean(m.ccode, 6)].filter(Boolean).join(" ");
-  };
+  });
   // "-x10:47" / "X10 47" / "x10.47" -> "-X10:47"; "" when not a strip + terminal
-  window.simideNormalizeTerminalRef = function (raw) {
+  window.simideNormalizeTerminalRef = simideBind__("simideNormalizeTerminalRef", function (raw) {
     const t = String(raw == null ? "" : raw).trim();
     if (!t) return "";
     const m = t.match(/^([-=+]?[A-Za-z][A-Za-z0-9.+=-]*?)\s*[:.\s]\s*([A-Za-z0-9]+)$/);
@@ -44,9 +237,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     let strip = m[1].toUpperCase();
     if (!/^[-=+]/.test(strip)) strip = "-" + strip;
     return `${strip}:${m[2]}`;
-  };
+  });
   // Writes conductor data on a connection (undo + sync). data: { xsec, ctype, ccode, terminal }
-  window.simideSetConductorData = function (idx, data) {
+  window.simideSetConductorData = simideBind__("simideSetConductorData", function (idx, data) {
     const s = currentSchematic;
     const conn = s && s.connections && s.connections[idx];
     if (!conn) return null;
@@ -56,11 +249,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const set = (k, v) => { if (v) conn[4][k] = v; else delete conn[4][k]; };
     if ("xsec" in d) set("xsec", clean(d.xsec, 16));
     if ("ctype" in d) set("ctype", clean(d.ctype, 24));
-    if ("ccode" in d) set("ccode", window.SIMIDE_IEC_COLOUR_CODES.indexOf(String(d.ccode || "").toUpperCase()) !== -1 ? String(d.ccode).toUpperCase() : "");
-    if ("terminal" in d) set("terminal", window.simideNormalizeTerminalRef(d.terminal));
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("conductor-data", { canvas: "full", sync: true });
+    if ("ccode" in d) set("ccode", SIMIDE_IEC_COLOUR_CODES.indexOf(String(d.ccode || "").toUpperCase()) !== -1 ? String(d.ccode).toUpperCase() : "");
+    if ("terminal" in d) set("terminal", simideNormalizeTerminalRef(d.terminal));
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("conductor-data", { canvas: "full", sync: true });
     return conn[4];
-  };
+  });
 
   // longest segment of a polyline [[x,y],...] -> { a, b, len, vertical }
   function longestSeg(pts) {
@@ -74,7 +267,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 
   // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Request 69):
   // [{ x1, y1, x2, y2, connIdx, partId, kind: "cdata" | "terminal", flag: true }]. polylines = router result.
-  window.simideConductorAnnotRects = function (schem, polylines) {
+  window.simideConductorAnnotRects = simideBind__("simideConductorAnnotRects", function (schem, polylines) {
     const s = schem || currentSchematic;
     const K = IEC(), fs = K.textMin || 14.4, fsT = K.textPin || 20, lh = fs * 1.15, cw = 0.62;
     const out = [];
@@ -101,7 +294,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       }
     });
     return out;
-  };
+  });
 
   // ---------------------------------------------------------------- BENCH-4 contact mirror
   const isSwitching = t => /contactor|relay/.test(t);
@@ -130,7 +323,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     return out;
   }
   // Rows of the mirror: { kind, label: "13-14", ref: "-Y1 /2.5" | "", used }
-  window.simideContactMirrorRows = function (schem, part) {
+  window.simideContactMirrorRows = simideBind__("simideContactMirrorRows", function (schem, part) {
     const s = schem || currentSchematic;
     const pairs = contactPairs(part);
     if (!pairs.length) return [];
@@ -149,13 +342,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
         const op = (s.parts || []).find(q => q && String(q.id) === oid);
         if (!op) continue;
         const tag = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(op, s).code : oid;
-        const xr = (typeof window.simideXrefForPin === "function") ? window.simideXrefForPin(s, op, opin) : null;
+        const xr = (typeof simideXrefForPin === "function") ? simideXrefForPin(s, op, opin) : null;
         ref = `${tag}${xr ? " " + xr.text : ""}`;
         break;
       }
       return { kind: p.kind, label: [disp(p.a), disp(p.b)].filter(Boolean).join("-"), ref, used: !!ref, main: !!p.main };
     });
-  };
+  });
   function mirrorGeom(part, rows) {
     const K = IEC();
     const fs = K.textMin || 14.4, rowH = fs * 1.5;
@@ -174,39 +367,39 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     return { x, y, w, h: rows.length * rowH + 6, fs, rowH };
   }
   // Obstacles for the router / Auto-Arrange (same geometry as the drawing). Kind "mirror".
-  window.simideContactMirrorRects = function (schem) {
+  window.simideContactMirrorRects = simideBind__("simideContactMirrorRects", function (schem) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.parts)) return [];
     const parts = (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
     const out = [];
     parts.forEach(p => {
       if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
-      const rows = window.simideContactMirrorRows(s, p);
+      const rows = simideContactMirrorRows(s, p);
       if (!rows.length) return;
       const g = mirrorGeom(p, rows);
       out.push({ x1: g.x, x2: g.x + g.w, y1: g.y, y2: g.y + g.h, id: `mirror:${p.id}`, flag: true, kind: "mirror", partId: p.id, pin: null });
     });
     return out;
-  };
+  });
 
   // ---------------------------------------------------------------- renderer (canvas + Paper + PDF)
-  window.simideRenderIecAnnotationsSvg = function (schemObj, plotStyle) {
+  window.simideRenderIecAnnotationsSvg = simideBind__("simideRenderIecAnnotationsSvg", function (schemObj, plotStyle) {
     const s = schemObj || currentSchematic;
     if (!s || !Array.isArray(s.parts) || typeof isSchematicSymbolMode !== "function" || !isSchematicSymbolMode()) return "";
     const light = plotStyle === "white" || plotStyle === "monochrome";
     const ink = light ? "#0f172a" : "#e2e8f0", sub = light ? "#334155" : "#94a3b8", accent = light ? "#0f172a" : "#fbbf24";
     const K = IEC(), fs = K.textMin || 14.4, fsT = K.textPin || 20;
-    let svg = (typeof window.simideTocPageSvg === "function") ? window.simideTocPageSvg(s, plotStyle) : ""; // table-of-contents page
-    if (typeof window.simideReportPageSvg === "function") svg += window.simideReportPageSvg(s, plotStyle); // BENCH-12 report pages (P96)
-    if (typeof window.simideCableAnnotSvg === "function") svg += window.simideCableAnnotSvg(s, plotStyle); // BENCH-6 cables -W (P97)
-    if (typeof window.simideDeviceAnnotSvg === "function") svg += window.simideDeviceAnnotSvg(s, plotStyle); // BENCH-10 mechanical link + function text (P101)
+    let svg = (typeof simideTocPageSvg === "function") ? simideTocPageSvg(s, plotStyle) : ""; // table-of-contents page
+    if (typeof simideReportPageSvg === "function") svg += simideReportPageSvg(s, plotStyle); // BENCH-12 report pages (P96)
+    if (typeof simideCableAnnotSvg === "function") svg += simideCableAnnotSvg(s, plotStyle); // BENCH-6 cables -W (P97)
+    if (typeof simideDeviceAnnotSvg === "function") svg += simideDeviceAnnotSvg(s, plotStyle); // BENCH-10 mechanical link + function text (P101)
 
     // conductor data + inline terminals
     const conns = s.connections || [];
     const want = conns.some(c => c && c[4] && (c[4].xsec || c[4].ctype || c[4].ccode || c[4].terminal));
-    if (want && typeof window.computeAllArrangedWirePolylines === "function") {
+    if (want && typeof computeAllArrangedWirePolylines === "function") {
       let res = null;
-      try { res = window.computeAllArrangedWirePolylines(s, typeof getArrangeConfig === "function" ? getArrangeConfig() : {}); } catch (e) { res = null; }
+      try { res = computeAllArrangedWirePolylines(s, typeof getArrangeConfig === "function" ? getArrangeConfig() : {}); } catch (e) { res = null; }
       const polys = (res && res.polylines) || [];
       conns.forEach((c, idx) => {
         const m = (c && c[4]) || {};
@@ -214,7 +407,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
         if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
         const seg = longestSeg(polys[idx]);
         if (!seg || seg.len < 24) return;
-        const txt = window.simideConductorDataText(c);
+        const txt = simideConductorDataText(c);
         const mx = (seg.a[0] + seg.b[0]) / 2, my = (seg.a[1] + seg.b[1]) / 2;
         // terminal at 1/3 of the segment, conductor data at 2/3 (both when present)
         const at = f => [seg.a[0] + (seg.b[0] - seg.a[0]) * f, seg.a[1] + (seg.b[1] - seg.a[1]) * f];
@@ -253,7 +446,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const parts = (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
     parts.forEach(p => {
       if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
-      const rows = window.simideContactMirrorRows(s, p);
+      const rows = simideContactMirrorRows(s, p);
       if (!rows.length) return;
       const g = mirrorGeom(p, rows);
       svg += `<g class="iec-contact-mirror" data-mirror-part="${H(p.id)}">`;
@@ -271,24 +464,24 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 
     // project default conductor note (bottom right, above the title block)
     let note = "";
-    try { note = String((window.simideConductorStyle && window.simideConductorStyle().defaultNote) || ""); } catch (e) { note = ""; }
+    try { note = String((simideConductorStyle && simideConductorStyle().defaultNote) || ""); } catch (e) { note = ""; }
     if (note && typeof window.simidePageFrameOf === "function") {
       const fr = window.simidePageFrameOf(s);
       if (fr && fr.show) {
         const padX = typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0, padY = typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0;
         let ty = padY + fr.originY + fr.height - 6;
-        try { if (typeof window.simideTitleBlockRect === "function" && typeof window.simideGetTitleBlockTemplate === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, window.simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) ty = tr.y - 6; } } catch (e) { /* frame only */ }
+        try { if (typeof window.simideTitleBlockRect === "function" && typeof simideGetTitleBlockTemplate === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) ty = tr.y - 6; } } catch (e) { /* frame only */ }
         svg += `<text data-iec-default-note="1" x="${(padX + fr.originX + fr.width - 8).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="end" fill="${ink}" font-family="monospace" font-size="${fsT}">${H(note)}</text>`;
       }
     }
     return svg;
-  };
+  });
 
   // ---------------------------------------------------------------- BENCH-2 table of contents (PDF)
   const pdfStr = v => String(v == null ? "" : v).replace(/[→]/g, "->").replace(/[←]/g, "<-").replace(/[—–]/g, "-").replace(/[⇄↔]/g, "<->")
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   // entries: [{ title: "P.3 Main Circuit", path: ["Group", "Node", ...], ptW, ptH }] -> PDF page objects for simidePdfAssemble
-  window.simideTocPdfPages = function (entries, opts) {
+  window.simideTocPdfPages = simideBind__("simideTocPdfPages", function (entries, opts) {
     const o = opts || {};
     const list = (entries || []).filter(Boolean);
     if (!list.length) return [];
@@ -318,7 +511,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       pages.push({ content: c, ptW, ptH, title: `Table of contents${Math.ceil(list.length / perPage) > 1 ? " " + (p + 1) : ""}`, path: [], toc: true });
     }
     return pages;
-  };
+  });
 })();
 
 // Wire popover form (BENCH-5 / BENCH-7) and Check run rule ERC-TRM-001 (Request 68)
@@ -326,20 +519,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   "use strict";
   if (typeof document === "undefined") return;
   let curIdx = null;
-  window.simideFillConductorDataForm = function (idx) {
+  window.simideFillConductorDataForm = simideBind__("simideFillConductorDataForm", function (idx) {
     curIdx = idx;
     const c = currentSchematic && currentSchematic.connections && currentSchematic.connections[idx];
     const m = (c && c[4]) || {};
     const set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
     set("popWireXsec", m.xsec); set("popWireCtype", m.ctype); set("popWireCcode", m.ccode); set("popWireTerminal", m.terminal);
-  };
+  });
   document.addEventListener("change", e => {
     const id = e.target && e.target.id;
     const map = { popWireXsec: "xsec", popWireCtype: "ctype", popWireCcode: "ccode", popWireTerminal: "terminal" };
     if (!map[id] || curIdx == null) return;
-    const res = window.simideSetConductorData(curIdx, { [map[id]]: e.target.value });
+    const res = simideSetConductorData(curIdx, { [map[id]]: e.target.value });
     if (id === "popWireTerminal" && e.target.value && !(res && res.terminal) && typeof showToast === "function") showToast("Terminal must be <strip>:<number>, e.g. -X10:47", "warning");
-    window.simideFillConductorDataForm(curIdx);
+    simideFillConductorDataForm(curIdx);
   }, true);
 
   // ERC-TRM-001: the same inline terminal (strip:number) used by two conductors of different nets on one page set
@@ -366,7 +559,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   // [{ num, title, where, pageId, sub }] of the shown node: root pages, then each sub-assembly's pages
   // Request 69: the whole project (every system of the Schematic Tree, its pages and its sub-assembly pages, in the
   // project page numbering); falls back to the shown system when the tree is not available.
@@ -374,18 +567,18 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   //   "system"  — the system (=) the ToC page sits in, its pages and the sub-assemblies below it (default);
   //   "project" — every system of the project.
   // opts: { scope, nodeId } (default: scope of the shown ToC page, the active system)
-  window.simideTocScopeOf = function (schem, pageId) {
+  window.simideTocScopeOf = simideBind__("simideTocScopeOf", function (schem, pageId) {
     const s = schem || currentSchematic;
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === (pageId || (typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null)));
     return (pg && pg.tocScope === "project") ? "project" : "system";
-  };
-  window.simideTocRows = function (opts) {
+  });
+  window.simideTocRows = simideBind__("simideTocRows", function (opts) {
     const o = opts || {};
-    const scope = o.scope || window.simideTocScopeOf();
+    const scope = o.scope || simideTocScopeOf();
     const activeNode = o.nodeId || (simState.projectTree && simState.projectTree.active_node_id) || "";
     try {
-      if (typeof window.simideSchematicIndex === "function" && typeof window.simideGetTreeModel === "function") {
-        const idx = window.simideSchematicIndex({ counts: false }), model = window.simideGetTreeModel({ counts: false });
+      if (typeof simideSchematicIndex === "function" && typeof simideGetTreeModel === "function") {
+        const idx = simideSchematicIndex({ counts: false }), model = simideGetTreeModel({ counts: false });
         const nums = (model && model.numbers) || {};
         const order = (model && Array.isArray(model.nodeOrder) && model.nodeOrder.length) ? model.nodeOrder : idx.nodes.map(n => n.id);
         const rows = [];
@@ -413,14 +606,14 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
         }
       }
     } catch (e) { /* fall back below */ }
-    return window.simideTocRowsOfShownSystem();
-  };
-  window.simideTocRowsOfShownSystem = function () {
+    return simideTocRowsOfShownSystem();
+  });
+  window.simideTocRowsOfShownSystem = simideBind__("simideTocRowsOfShownSystem", function () {
     const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
     if (!root) return [];
     const pages = s => (typeof getSchematicPages === "function" ? getSchematicPages(s) : (s.schemPages || []));
-    const num = (s, pg) => (typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num);
-    const node = (typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName(root)) || "";
+    const num = (s, pg) => (typeof simideDisplayPageNumber === "function" ? simideDisplayPageNumber(s, pg.id, pg.num) : pg.num);
+    const node = (typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(root)) || "";
     const out = [];
     pages(root).forEach(pg => out.push({ num: num(root, pg), title: pg.title || "", where: node, pageId: pg.id, kind: pg.kind || "" }));
     (root.parts || []).forEach(h => {
@@ -431,30 +624,30 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       pages(h.sub_schematic).forEach(pg => out.push({ num: num(h.sub_schematic, pg), title: shownTitle(pg), where: `${node} > ${tag} ${h.label || ""}`.trim(), pageId: pg.id, sub: h.id }));
     });
     return out.sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0));
-  };
-  window.simideIsTocPage = function (schem, pageId) {
+  });
+  window.simideIsTocPage = simideBind__("simideIsTocPage", function (schem, pageId) {
     const s = schem || currentSchematic;
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === pageId);
     return !!(pg && pg.kind === "toc");
-  };
+  });
   // Creates (or opens) the table-of-contents page of the shown node, placed first.
-  window.simideAddTocPage = function () {
+  window.simideAddTocPage = simideBind__("simideAddTocPage", function () {
     const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
-    if (simState.activeSubAssemblyId && typeof window.closeSubAssemblyView === "function") window.closeSubAssemblyView();
+    if (simState.activeSubAssemblyId && typeof closeSubAssemblyView === "function") closeSubAssemblyView();
     const s = currentSchematic;
     let pg = (s.schemPages || []).find(p => p && p.kind === "toc");
     if (!pg) {
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents page");
       pg = createNewSchematicPage("Table of contents", s);
       pg.kind = "toc";
-      if (typeof window.simideReorderPage === "function") window.simideReorderPage(pg.id, 0, { system: true });
+      if (typeof simideReorderPage === "function") simideReorderPage(pg.id, 0, { system: true });
       if (typeof showToast === "function") showToast("📑 Table of contents page added (first page)", "success");
     }
     setActiveSchemPageId(pg.id, s, true);
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-page", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("toc-page", { canvas: "full", sync: true });
     void root;
     return pg.id;
-  };
+  });
   // Sets the scope of the ToC page of the shown system ("system" | "project"); undo + save.
   window.simideSetTocScope = function (scope) {
     const s = currentSchematic;
@@ -464,7 +657,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     if ((pg.tocScope || "system") === v) return v;
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents scope");
     if (v === "project") pg.tocScope = "project"; else delete pg.tocScope;
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-scope", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("toc-scope", { canvas: "full", sync: true });
     // P76: the page moves between PROJECT documents and its system in the Schematic Tree — redraw the tree / page bar
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     return v;
@@ -473,28 +666,28 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   //   "system"  — every system gets its own ToC page as its first page (its pages + sub-assemblies);
   //   "project" — one ToC at the project level (PROJECT documents), kept in the first system; the others are removed.
   // Systems without a schematic are skipped. Each changed system is saved; the shown system is restored at the end.
-  window.simideTocMode = function () { const t = simState.projectTree || {}; return t.toc_mode === "project" ? "project" : "system"; };
-  window.simideApplyTocMode = async function (mode, opts) {
+  window.simideTocMode = simideBind__("simideTocMode", function () { const t = simState.projectTree || {}; return t.toc_mode === "project" ? "project" : "system"; });
+  window.simideApplyTocMode = simideBind__("simideApplyTocMode", async function (mode, opts) {
     const o = opts || {};
     const want = mode === "project" ? "project" : "system";
     const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
     tree.toc_mode = want;
     // Request 77 (IEC 61355 / IEC 61082-1: sheets are numbered within a document): ToC per system = one document set per
     // system -> page numbers restart at 1 in every system; Whole project = one document -> numbered 1..N through the project.
-    if (typeof window.simideSetPageNumbering === "function") window.simideSetPageNumbering(want === "project" ? "project" : "node");
-    if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+    if (typeof simideSetPageNumbering === "function") simideSetPageNumbering(want === "project" ? "project" : "node");
+    if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
     try { fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toc_mode: want }) }).catch(() => {}); } catch (e) { /* offline */ }
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const model = (typeof window.simideGetTreeModel === "function") ? window.simideGetTreeModel({ counts: false }) : null;
-    const idx = (typeof window.simideSchematicIndex === "function") ? window.simideSchematicIndex({ counts: false }) : { nodes: [] };
+    const model = (typeof simideGetTreeModel === "function") ? simideGetTreeModel({ counts: false }) : null;
+    const idx = (typeof simideSchematicIndex === "function") ? simideSchematicIndex({ counts: false }) : { nodes: [] };
     const order = (model && model.nodeOrder) || idx.nodes.map(n => n.id);
     const withSchem = order.filter(id => { const n = idx.nodes.find(x => x.id === id); return n && n.hasDiagram; });
     const orig = tree.active_node_id;
-    if (simState.activeSubAssemblyId && typeof window.closeSubAssemblyView === "function") window.closeSubAssemblyView();
+    if (simState.activeSubAssemblyId && typeof closeSubAssemblyView === "function") closeSubAssemblyView();
     const changed = [];
     for (let i = 0; i < withSchem.length; i++) {
       const id = withSchem[i];
-      if (tree.active_node_id !== id) { await window.loadNodeIntoWorkspace(id, false); for (let w = 0; w < 40 && tree.active_node_id !== id; w++) await sleep(100); await sleep(o.loadWait || 600); }
+      if (tree.active_node_id !== id) { await loadNodeIntoWorkspace(id, false); for (let w = 0; w < 40 && tree.active_node_id !== id; w++) await sleep(100); await sleep(o.loadWait || 600); }
       const S = currentSchematic;
       if (!S || !Array.isArray(S.schemPages)) continue;
       const tocs = S.schemPages.filter(p => p && p.kind === "toc");
@@ -502,7 +695,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       if (want === "system" || i === 0) {
         let pg = tocs[0];
         if (!pg) { pg = createNewSchematicPage("Table of contents", S); pg.kind = "toc"; touched = true; }
-        if (typeof window.simideReorderPage === "function" && S.schemPages[0] !== pg) { window.simideReorderPage(pg.id, 0, { system: true }); touched = true; }
+        if (typeof simideReorderPage === "function" && S.schemPages[0] !== pg) { simideReorderPage(pg.id, 0, { system: true }); touched = true; }
         if (want === "project" && pg.tocScope !== "project") { pg.tocScope = "project"; touched = true; }
         if (want === "system" && pg.tocScope) { delete pg.tocScope; touched = true; }
         tocs.slice(1).forEach(x => { S.schemPages = S.schemPages.filter(p => p !== x); touched = true; });
@@ -513,23 +706,23 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
         touched = true;
       }
       if (touched) {
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-mode", { canvas: "full", sync: true });
-        if (typeof window.simideSaveNow === "function") { try { await window.simideSaveNow(); } catch (e) { /* reported by the save button */ } }
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("toc-mode", { canvas: "full", sync: true });
+        if (typeof simideSaveNow === "function") { try { await simideSaveNow(); } catch (e) { /* reported by the save button */ } }
         changed.push(id);
       }
     }
-    if (orig && tree.active_node_id !== orig) { await window.loadNodeIntoWorkspace(orig, false); for (let w = 0; w < 40 && tree.active_node_id !== orig; w++) await sleep(100); }
+    if (orig && tree.active_node_id !== orig) { await loadNodeIntoWorkspace(orig, false); for (let w = 0; w < 40 && tree.active_node_id !== orig; w++) await sleep(100); }
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     if (typeof showToast === "function") showToast(want === "project" ? "📑 One table of contents for the whole project (PROJECT documents)" : `📑 Table of contents in every system (${withSchem.length})`, "success");
     return { mode: want, systems: withSchem.length, changed };
-  };
+  });
   // "☰ Contents" button: opens / creates the ToC page; on the ToC page it offers the scope.
   window.simideTocButton = function (btn) {
     const s = currentSchematic;
     const pid = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
-    if (!window.simideIsTocPage(s, pid)) return window.simideAddTocPage();
+    if (!simideIsTocPage(s, pid)) return simideAddTocPage();
     document.getElementById("simideTocScopeMenu")?.remove();
-    const cur = window.simideTocMode(); // P76: project-wide choice
+    const cur = simideTocMode(); // P76: project-wide choice
     const m = document.createElement("div");
     m.id = "simideTocScopeMenu";
     const r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 200, top: 400 };
@@ -539,39 +732,39 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     m.innerHTML = `<div style="color:#fbbf24;font-weight:bold;padding:2px 4px">Table of contents shows</div>` +
       opt("system", "This system only — in every system", "each system gets its own ToC (its pages + sub-assemblies); IEC: one document set per system") +
       opt("project", "Whole project", "one ToC at the project level (PROJECT documents)");
-    m.addEventListener("change", e => { if (e.target && e.target.name === "tocScope") { m.remove(); window.simideApplyTocMode(e.target.value); } });
+    m.addEventListener("change", e => { if (e.target && e.target.name === "tocScope") { m.remove(); simideApplyTocMode(e.target.value); } });
     setTimeout(() => document.addEventListener("pointerdown", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("pointerdown", off, true); } }, true), 0);
     document.body.appendChild(m);
     return m;
   };
   // SVG of the table inside the page frame (plane coordinates)
-  window.simideTocPageSvg = function (schem, plotStyle) {
+  window.simideTocPageSvg = simideBind__("simideTocPageSvg", function (schem, plotStyle) {
     const s = schem || currentSchematic;
     const pid = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
-    if (!window.simideIsTocPage(s, pid) || typeof window.simidePageFrameOf !== "function") return "";
+    if (!simideIsTocPage(s, pid) || typeof window.simidePageFrameOf !== "function") return "";
     const fr = window.simidePageFrameOf(s, pid);
     if (!fr) return "";
     const padX = typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0, padY = typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0;
     const light = plotStyle === "white" || plotStyle === "monochrome";
     const ink = light ? "#0f172a" : "#e2e8f0", line = light ? "#475569" : "#475569", head = light ? "#0f172a" : "#fbbf24";
-    const K = window.SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28 };
+    const K = SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28 };
     const fs = K.textPin || 20, rowH = fs * 1.6;
     const x0 = padX + fr.originX + fr.width * 0.04, x1 = padX + fr.originX + fr.width * 0.96;
     let y = padY + fr.originY + fr.height * 0.08;
     let tbTop = padY + fr.originY + fr.height - 8;
-    try { if (typeof window.simideTitleBlockRect === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, window.simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) tbTop = tr.y - 8; } } catch (e) { /* no title block */ }
+    try { if (typeof window.simideTitleBlockRect === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) tbTop = tr.y - 8; } } catch (e) { /* no title block */ }
     const cPage = x0 + 8, cDesc = x0 + (x1 - x0) * 0.1, cWhere = x0 + (x1 - x0) * 0.6;
     let svg = `<g data-iec-toc-page="1">`;
-    const scope = window.simideTocScopeOf(s, pid);
-    const sysName = (typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName((typeof getRootMainSchematic === "function" && getRootMainSchematic()) || s)) || "";
+    const scope = simideTocScopeOf(s, pid);
+    const sysName = (typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName((typeof getRootMainSchematic === "function" && getRootMainSchematic()) || s)) || "";
     let projName = "";
-    try { projName = (window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock().project) || ""; } catch (e) { projName = ""; }
+    try { projName = (simideGetProjectTitleBlock && simideGetProjectTitleBlock().project) || ""; } catch (e) { projName = ""; }
     const heading = scope === "project" ? `Table of contents — project ${projName || ""}`.trim() : `Table of contents — system =${sysName}`;
     svg += `<text data-toc-scope="${scope}" x="${x0}" y="${y}" fill="${head}" font-family="monospace" font-weight="bold" font-size="${K.textTag || 28}">${H(heading)}</text>`;
     y += rowH * 1.4;
     svg += `<text x="${cPage}" y="${y}" fill="${ink}" font-family="monospace" font-weight="bold" font-size="${fs}">Page</text><text x="${cDesc}" y="${y}" fill="${ink}" font-family="monospace" font-weight="bold" font-size="${fs}">Description</text>${scope === "project" ? `<text x="${cWhere}" y="${y}" fill="${ink}" font-family="monospace" font-weight="bold" font-size="${fs}">Structure (=)</text>` : ""}`;
     svg += `<line x1="${x0}" y1="${y + fs * 0.5}" x2="${x1}" y2="${y + fs * 0.5}" stroke="${line}" stroke-width="1.2"/>`;
-    const rows = window.simideTocRows({ scope });
+    const rows = simideTocRows({ scope });
     let shown = 0;
     for (const r of rows) {
       if (y + rowH * 2 > tbTop) { svg += `<text x="${cDesc}" y="${y + rowH}" fill="${ink}" font-family="monospace" font-size="${fs}">… ${rows.length - shown} more page(s)</text>`; break; }
@@ -585,7 +778,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       shown++;
     }
     return svg + `</g>`;
-  };
+  });
 })();
 
 // BENCH-12 (Request 96): report pages like EPLAN — "Parts list" and "Terminal diagram" are schematic pages with
@@ -595,7 +788,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   const KINDS = {
     cover: { title: "Cover sheet", doc: "Cover sheet" },
     partslist: { title: "Parts list", doc: "Parts list" },
@@ -607,13 +800,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   window.SIMIDE_REPORT_KINDS = KINDS;
   const pageOf = (s, pid) => ((s && s.schemPages) || []).find(p => p && p.id === pid);
   const activeId = s => (typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null);
-  window.simideReportKindOf = function (schem, pageId) {
+  window.simideReportKindOf = simideBind__("simideReportKindOf", function (schem, pageId) {
     const s = schem || currentSchematic, pg = pageOf(s, pageId || activeId(s));
     return pg && (pg.kind === "toc" || KINDS[pg.kind]) ? pg.kind : "";
-  };
+  });
   // any generated report page (ToC, parts list, terminal diagram): no devices by design
-  window.simideIsReportPage = function (schem, pageId) { return !!window.simideReportKindOf(schem, pageId); };
-  window.simideReportDocType = function (pg) { return pg && pg.kind === "toc" ? "Table of contents" : (pg && KINDS[pg.kind] ? KINDS[pg.kind].doc : "Circuit diagram"); };
+  window.simideIsReportPage = simideBind__("simideIsReportPage", function (schem, pageId) { return !!simideReportKindOf(schem, pageId); });
+  window.simideReportDocType = simideBind__("simideReportDocType", function (pg) { return pg && pg.kind === "toc" ? "Table of contents" : (pg && KINDS[pg.kind] ? KINDS[pg.kind].doc : "Circuit diagram"); });
 
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
   const tagOf = (p, s) => { try { return (typeof getIecDesignatorForPart === "function" && getIecDesignatorForPart(p, s)) || {}; } catch (e) { return {}; } };
@@ -621,7 +814,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const pid = typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : null;
     const pg = pageOf(s, pid);
     if (!pg) return "";
-    const n = typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
+    const n = typeof simideDisplayPageNumber === "function" ? simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
     return n ? "/" + n : "";
   };
   // devices of the shown system: main sheet + every sub-assembly (tag prefixed by its parent, IEC 81346)
@@ -635,7 +828,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       if (sub && Array.isArray(sub.parts)) sub.parts.forEach(q => { if (q && !/^sub-?terminal|harness/i.test(String(q.type || ""))) fn(q, sub, tagOf(p, root).code || p.id); });
     });
   }
-  window.simidePartsListRows = function () {
+  window.simidePartsListRows = simideBind__("simidePartsListRows", function () {
     const rows = [];
     eachDevice((p, s, parentTag) => {
       const d = tagOf(p, s), a = p.attrs || {};
@@ -657,9 +850,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       });
     });
     return rows.sort((x, y) => String(x.tag).localeCompare(String(y.tag), undefined, { numeric: true }));
-  };
+  });
   // one row per terminal of every terminal strip (part-terminal-block): what is connected on each side
-  window.simideTerminalRows = function () {
+  window.simideTerminalRows = simideBind__("simideTerminalRows", function () {
     const rows = [];
     eachDevice((p, s, parentTag) => {
       if (!p || p.type !== "part-terminal-block" || !Array.isArray(p.pins)) return;
@@ -678,11 +871,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       });
     });
     return rows;
-  };
+  });
   // Creates (or opens) a report page of the shown system, placed after the circuit pages.
-  window.simideAddReportPage = function (kind) {
+  window.simideAddReportPage = simideBind__("simideAddReportPage", function (kind) {
     if (!KINDS[kind]) return null;
-    if (simState.activeSubAssemblyId && typeof window.closeSubAssemblyView === "function") window.closeSubAssemblyView();
+    if (simState.activeSubAssemblyId && typeof closeSubAssemblyView === "function") closeSubAssemblyView();
     const s = currentSchematic;
     let pg = (s.schemPages || []).find(p => p && p.kind === kind && !p.reportIndex);
     if (!pg) {
@@ -691,12 +884,12 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       pg.kind = kind;
       if (typeof showToast === "function") showToast(`📋 ${KINDS[kind].title} page added`, "success");
     }
-    window.simideSyncReportPages(kind, s);
+    simideSyncReportPages(kind, s);
     setActiveSchemPageId(pg.id, s, true);
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("report-page", { canvas: "full", sync: true });
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     return pg.id;
-  };
+  });
   // "📋 Reports ▾" menu of the page bar
   window.simideReportsButton = function (btn) {
     document.getElementById("simideReportsMenu")?.remove();
@@ -709,9 +902,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     m.innerHTML = Object.keys(KINDS).map(k => `<button type="button" data-report-kind="${k}" style="display:flex;justify-content:space-between;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'"><span>${H(KINDS[k].title)}</span><span style="color:#94a3b8">${has(k) ? "open" : "+ add"}</span></button>`).join("");
     m.innerHTML += `<div style="border-top:1px solid #475569;margin:3px 0"></div><button type="button" data-open-cables="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">Cables (-W)…</button><button type="button" data-open-fwgen="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">⚙ Generate from firmware…</button>`;
     m.addEventListener("click", e => {
-      if (e.target.closest && e.target.closest("[data-open-cables]")) { m.remove(); window.simideOpenCablesDialog && window.simideOpenCablesDialog(); return; }
-      if (e.target.closest && e.target.closest("[data-open-fwgen]")) { m.remove(); window.simideOpenFirmwareGenerator && window.simideOpenFirmwareGenerator(); return; }
-      const b = e.target.closest && e.target.closest("[data-report-kind]"); if (b) { m.remove(); window.simideAddReportPage(b.getAttribute("data-report-kind")); } });
+      if (e.target.closest && e.target.closest("[data-open-cables]")) { m.remove(); simideOpenCablesDialog && simideOpenCablesDialog(); return; }
+      if (e.target.closest && e.target.closest("[data-open-fwgen]")) { m.remove(); simideOpenFirmwareGenerator && simideOpenFirmwareGenerator(); return; }
+      const b = e.target.closest && e.target.closest("[data-report-kind]"); if (b) { m.remove(); simideAddReportPage(b.getAttribute("data-report-kind")); } });
     setTimeout(() => document.addEventListener("pointerdown", function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("pointerdown", off, true); } }, true), 0);
     document.body.appendChild(m);
     return m;
@@ -720,20 +913,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const fr = window.simidePageFrameOf(s, pid);
     if (!fr) return null;
     const padX = typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0, padY = typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0;
-    const K = window.SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28 };
+    const K = SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28 };
     const fs = K.textPin || 20, rowH = fs * 1.6;
     const yTop = padY + fr.originY + fr.height * 0.08;
     let tbTop = padY + fr.originY + fr.height - 8;
-    try { if (typeof window.simideTitleBlockRect === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, window.simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) tbTop = tr.y - 8; } } catch (e) { /* no title block */ }
+    try { if (typeof window.simideTitleBlockRect === "function") { const tr = window.simideTitleBlockRect(fr, padX, padY, simideGetTitleBlockTemplate()); if (tr && Number.isFinite(tr.y)) tbTop = tr.y - 8; } } catch (e) { /* no title block */ }
     const firstRow = yTop + rowH * 1.4;
     return { fr, padX, padY, K, fs, rowH, yTop, tbTop, cap: Math.max(1, Math.floor((tbTop - rowH - firstRow) / rowH)) };
   }
-  const rowsOf = kind => kind === "partslist" ? window.simidePartsListRows() : (kind === "cables" ? window.simideCableListRows() : (kind === "abbrev" ? (typeof window.simideAbbreviationRows === "function" ? window.simideAbbreviationRows() : []) : (kind === "iolist" ? (typeof window.simideIoListRows === "function" ? window.simideIoListRows() : []) : window.simideTerminalRows())));
+  const rowsOf = kind => kind === "partslist" ? simidePartsListRows() : (kind === "cables" ? simideCableListRows() : (kind === "abbrev" ? (typeof simideAbbreviationRows === "function" ? simideAbbreviationRows() : []) : (kind === "iolist" ? (typeof simideIoListRows === "function" ? simideIoListRows() : []) : simideTerminalRows())));
   // one row per cable (main sheet + sub-assemblies): tag, type, cores used / total, shield, from -> to devices, length, pages
-  window.simideCableListRows = function () {
+  window.simideCableListRows = simideBind__("simideCableListRows", function () {
     const root = rootOf(), rows = [];
     const add = (s, parentTag) => {
-      const usage = typeof window.simideCableUsage === "function" ? window.simideCableUsage(s) : {};
+      const usage = typeof simideCableUsage === "function" ? simideCableUsage(s) : {};
       const defs = (s && Array.isArray(s.cables)) ? s.cables : [];
       const tags = Array.from(new Set(defs.map(c => c.tag).concat(Object.keys(usage))));
       tags.forEach(tag => {
@@ -748,9 +941,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       (root.parts || []).forEach(p => { if (p && p.sub_schematic) add(p.sub_schematic, tagOf(p, root).code || p.id); });
     }
     return rows.sort((a, b) => String(a.tag).localeCompare(String(b.tag), undefined, { numeric: true }));
-  };
+  });
   // EPLAN-like continuation pages: as many pages of a report kind as its rows need ("Parts list", "Parts list (2)" …)
-  window.simideSyncReportPages = function (kind, schem) {
+  window.simideSyncReportPages = simideBind__("simideSyncReportPages", function (kind, schem) {
     const s = schem || currentSchematic;
     if (!KINDS[kind] || !s || !Array.isArray(s.schemPages)) return [];
     let pages = s.schemPages.filter(p => p && p.kind === kind);
@@ -763,7 +956,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       const last = pages[pages.length - 1];
       const np = createNewSchematicPage(`${KINDS[kind].title} (${pages.length + 1})`, s);
       np.kind = kind; np.reportIndex = pages.length;
-      if (typeof window.simideReorderPage === "function") window.simideReorderPage(np.id, s.schemPages.indexOf(last) + 1, { system: true });
+      if (typeof simideReorderPage === "function") simideReorderPage(np.id, s.schemPages.indexOf(last) + 1, { system: true });
       pages.push(np); changed = true;
     }
     if (pages.length > need) {
@@ -772,14 +965,14 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       if (drop.has(s.activeSchemPageId)) s.activeSchemPageId = pages[0].id;
       pages = pages.slice(0, need); changed = true;
     }
-    if (changed && typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-pages", { canvas: "full", sync: true });
+    if (changed && typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("report-pages", { canvas: "full", sync: true });
     return pages.map(p => p.id);
-  };
+  });
   // SVG table of a report page inside the page frame (plane coordinates) — same metrics as the ToC page
-  window.simideReportPageSvg = function (schem, plotStyle) {
+  window.simideReportPageSvg = simideBind__("simideReportPageSvg", function (schem, plotStyle) {
     const s = schem || currentSchematic, pid = activeId(s), pg = pageOf(s, pid);
     if (!pg || !KINDS[pg.kind] || typeof window.simidePageFrameOf !== "function") return "";
-    if (pg.kind === "cover") return typeof window.simideCoverPageSvg === "function" ? window.simideCoverPageSvg(s, plotStyle) : "";
+    if (pg.kind === "cover") return typeof simideCoverPageSvg === "function" ? simideCoverPageSvg(s, plotStyle) : "";
     const g = reportGeom(s, pid);
     if (!g) return "";
     const { fr, padX, K, fs, rowH } = g;
@@ -787,7 +980,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const ink = light ? "#0f172a" : "#e2e8f0", line = "#475569", head = light ? "#0f172a" : "#fbbf24";
     const x0 = padX + fr.originX + fr.width * 0.04, x1 = padX + fr.originX + fr.width * 0.96, W = x1 - x0;
     let y = g.yTop;
-    const sysName = (typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName(rootOf() || s)) || "";
+    const sysName = (typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(rootOf() || s)) || "";
     const all = rowsOf(pg.kind);
     const sameKind = (s.schemPages || []).filter(p => p && p.kind === pg.kind);
     const idx = Math.max(0, sameKind.indexOf(pg)), total = Math.max(1, sameKind.length);
@@ -817,7 +1010,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     if (rest > 0 && idx === total - 1) { y += rowH; svg += T(x0 + 8, `… ${rest} more row(s) — 📋 Reports › ${KINDS[pg.kind].title} adds continuation pages`); }
     else if (rest > 0) { y += rowH; svg += T(x0 + 8, `→ continued on the next ${KINDS[pg.kind].title} page`); }
     return svg + "</g>";
-  };
+  });
 })();
 
 // BENCH-6 (Request 97): cables -W (IEC 81346-2 class W, as EPLAN cable definition).
@@ -829,17 +1022,17 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   const clean = (v, n) => String(v == null ? "" : v).replace(/[<>"'`]/g, "").trim().slice(0, n);
   const normTag = t => { let v = clean(t, 16).toUpperCase().replace(/\s+/g, ""); if (!v) return ""; if (!/^[-=+]/.test(v)) v = "-" + v; return /^-W\d+[A-Z0-9.]*$/.test(v) ? v : ""; };
   window.simideNormalizeCableTag = normTag;
-  window.simideCablesOf = function (schem) { const s = schem || currentSchematic; return (s && Array.isArray(s.cables)) ? s.cables : []; };
-  window.simideNextCableTag = function (schem) {
-    const used = window.simideCablesOf(schem).map(c => Number(String(c.tag).replace(/^-W/, "")) || 0);
+  window.simideCablesOf = simideBind__("simideCablesOf", function (schem) { const s = schem || currentSchematic; return (s && Array.isArray(s.cables)) ? s.cables : []; });
+  window.simideNextCableTag = simideBind__("simideNextCableTag", function (schem) {
+    const used = simideCablesOf(schem).map(c => Number(String(c.tag).replace(/^-W/, "")) || 0);
     return "-W" + (used.length ? Math.max.apply(null, used) + 1 : 1);
-  };
+  });
   // Adds / updates a cable definition (undo + sync). Returns the stored cable or null when the tag is invalid.
-  window.simideSetCable = function (data, schem) {
+  window.simideSetCable = simideBind__("simideSetCable", function (data, schem) {
     const s = schem || currentSchematic;
     const d = data || {};
     const tag = normTag(d.tag);
@@ -857,20 +1050,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     c.length = clean(d.length != null ? d.length : c.length, 12);
     ["type", "length"].forEach(k => { if (!c[k]) delete c[k]; });
     if (!c.shield) delete c.shield;
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("cable", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("cable", { canvas: "full", sync: true });
     return c;
-  };
-  window.simideDeleteCable = function (tag, schem) {
+  });
+  window.simideDeleteCable = simideBind__("simideDeleteCable", function (tag, schem) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.cables)) return false;
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Delete cable " + tag);
     s.cables = s.cables.filter(c => c && c.tag !== tag);
     (s.connections || []).forEach(k => { if (k && k[4] && k[4].cable === tag) { delete k[4].cable; delete k[4].core; } });
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("cable", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("cable", { canvas: "full", sync: true });
     return true;
-  };
+  });
   // conductor -> cable / core (undo + sync)
-  window.simideSetConductorCable = function (idx, cableTag, core) {
+  window.simideSetConductorCable = simideBind__("simideSetConductorCable", function (idx, cableTag, core) {
     const s = currentSchematic, conn = s && s.connections && s.connections[idx];
     if (!conn) return null;
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Conductor cable");
@@ -878,15 +1071,15 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const tag = cableTag ? normTag(cableTag) : "";
     if (tag) conn[4].cable = tag; else { delete conn[4].cable; delete conn[4].core; }
     if (tag && core != null) { const v = clean(core, 6).toUpperCase(); if (v) conn[4].core = v; else delete conn[4].core; }
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("conductor-cable", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("conductor-cable", { canvas: "full", sync: true });
     return conn[4];
-  };
+  });
   // conductors of each cable: { "-W1": [{ idx, core, from, to }] }
-  window.simideCableUsage = function (schem) {
+  window.simideCableUsage = simideBind__("simideCableUsage", function (schem) {
     const s = schem || currentSchematic, out = {};
     ((s && s.connections) || []).forEach((c, idx) => { const m = c && c[4]; if (m && m.cable) (out[m.cable] = out[m.cable] || []).push({ idx, core: m.core || "", from: c[0], to: c[1] }); });
     return out;
-  };
+  });
 
   // ---- drawing (called from simideRenderIecAnnotationsSvg) and obstacle rects
   function longestSeg(pts) {
@@ -898,11 +1091,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     return best;
   }
   function cableGeometry(s) {
-    const usage = window.simideCableUsage(s);
+    const usage = simideCableUsage(s);
     const tags = Object.keys(usage);
-    if (!tags.length || typeof window.computeAllArrangedWirePolylines !== "function") return [];
+    if (!tags.length || typeof computeAllArrangedWirePolylines !== "function") return [];
     let res = null;
-    try { res = window.computeAllArrangedWirePolylines(s, typeof getArrangeConfig === "function" ? getArrangeConfig() : {}); } catch (e) { res = null; }
+    try { res = computeAllArrangedWirePolylines(s, typeof getArrangeConfig === "function" ? getArrangeConfig() : {}); } catch (e) { res = null; }
     const polys = (res && res.polylines) || [];
     const out = [];
     tags.forEach(tag => {
@@ -928,16 +1121,16 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
           ? { x: A[0], y: shared ? k : A[1] + (B[1] - A[1]) * f, core: x.core, idx: x.idx }
           : { x: shared ? k : A[0] + (B[0] - A[0]) * f, y: A[1], core: x.core, idx: x.idx };
       });
-      out.push({ tag, pts, vert, cable: window.simideCablesOf(s).find(c => c.tag === tag) || { tag } });
+      out.push({ tag, pts, vert, cable: simideCablesOf(s).find(c => c.tag === tag) || { tag } });
     });
     return out;
   }
-  window.simideCableAnnotSvg = function (schem, plotStyle) {
+  window.simideCableAnnotSvg = simideBind__("simideCableAnnotSvg", function (schem, plotStyle) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.connections)) return "";
     const light = plotStyle === "white" || plotStyle === "monochrome";
     const ink = light ? "#0f172a" : "#e2e8f0", accent = light ? "#0f172a" : "#fbbf24";
-    const K = window.SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4 };
+    const K = SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4 };
     const fs = K.textMin || 14.4, fsT = K.textPin || 20;
     let svg = "";
     cableGeometry(s).forEach(g => {
@@ -967,13 +1160,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       svg += `</g>`;
     });
     return svg;
-  };
+  });
 
   // ---- Check run
   function cableRule(ctx) {
     const s = ctx && ctx.schematic;
     if (!s) return [];
-    const out = [], cables = window.simideCablesOf(s), usage = window.simideCableUsage(s);
+    const out = [], cables = simideCablesOf(s), usage = simideCableUsage(s);
     Object.keys(usage).forEach(tag => {
       const c = cables.find(x => x.tag === tag), list = usage[tag];
       if (!c) { out.push({ severity: "warning", code: "ERC-CBL-003", text: `Conductor(s) assigned to cable ${tag}, which is not defined — define it in Cables… (📋 Reports).` }); return; }
@@ -988,21 +1181,21 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === cableRule.ruleId)) window.SIMIDE_ERC_RULES.push(cableRule);
 
   // ---- Cables dialog (EPLAN-style, decorated by src/00): define / edit / delete -W
-  window.simideOpenCablesDialog = function () {
+  window.simideOpenCablesDialog = simideBind__("simideOpenCablesDialog", function () {
     document.getElementById("simideCablesDialog")?.remove();
     const s = currentSchematic;
-    const usage = window.simideCableUsage(s);
+    const usage = simideCableUsage(s);
     const div = document.createElement("div");
     div.id = "simideCablesDialog";
     div.setAttribute("style", "position:fixed;inset:0;z-index:99970;display:flex;align-items:center;justify-content:center");
     const inp = "padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px";
     const row = c => `<tr data-cable-row="${H(c.tag)}"><td><input data-cf="tag" value="${H(c.tag)}" style="${inp};width:70px"></td><td><input data-cf="type" value="${H(c.type || "")}" placeholder="e.g. LiYCY 4x0,75" style="${inp};width:170px"></td><td><input data-cf="cores" type="number" min="1" max="200" value="${H(c.cores || "")}" style="${inp};width:60px"></td><td style="text-align:center"><input data-cf="shield" type="checkbox" ${c.shield ? "checked" : ""}></td><td><input data-cf="length" value="${H(c.length || "")}" placeholder="m" style="${inp};width:70px"></td><td style="color:#94a3b8;padding:0 8px">${(usage[c.tag] || []).length}</td><td><button type="button" data-cable-del="${H(c.tag)}" style="padding:2px 8px;background:#334155;border:1px solid #64748b;color:#fca5a5;cursor:pointer">Delete</button></td></tr>`;
     const draw = () => {
-      const cs = window.simideCablesOf(currentSchematic);
+      const cs = simideCablesOf(currentSchematic);
       div.querySelector("tbody").innerHTML = cs.length ? cs.map(row).join("") : `<tr><td colspan="7" style="padding:10px;color:#94a3b8">No cables yet. Add one, then assign conductors in the conductor popover (Cable / Core).</td></tr>`;
     };
     div.innerHTML = `<div style="width:min(720px,94vw);max-height:86vh;display:flex;flex-direction:column">
-      <div>Cables (-W) — system ${H((typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName(s)) || "")}</div>
+      <div>Cables (-W) — system ${H((typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(s)) || "")}</div>
       <div style="padding:10px 12px;overflow:auto"><table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr style="text-align:left;color:#cbd5e1"><th>Tag</th><th>Type</th><th>Cores</th><th>Shield</th><th>Length</th><th>Used</th><th></th></tr></thead><tbody></tbody></table></div>
       <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:#2b3442;border-top:1px solid #475569">
         <button type="button" data-cable-add="1" style="padding:4px 12px;background:#334155;border:1px solid #64748b;color:#f1f5f9;cursor:pointer">+ Add cable</button>
@@ -1013,19 +1206,19 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       const tr = e.target.closest && e.target.closest("[data-cable-row]");
       if (!tr) return;
       const v = k => tr.querySelector(`[data-cf="${k}"]`);
-      const res = window.simideSetCable({ oldTag: tr.getAttribute("data-cable-row"), tag: v("tag").value, type: v("type").value, cores: v("cores").value, shield: v("shield").checked, length: v("length").value });
+      const res = simideSetCable({ oldTag: tr.getAttribute("data-cable-row"), tag: v("tag").value, type: v("type").value, cores: v("cores").value, shield: v("shield").checked, length: v("length").value });
       if (!res && typeof showToast === "function") showToast("Cable tag must be -W<number>, e.g. -W3", "warning");
       draw();
     });
     div.addEventListener("click", e => {
       const t = e.target;
       if (t === div || (t.closest && t.closest("[data-cable-close]"))) { div.remove(); return; }
-      if (t.closest && t.closest("[data-cable-add]")) { window.simideSetCable({ tag: window.simideNextCableTag(currentSchematic) }); draw(); return; }
+      if (t.closest && t.closest("[data-cable-add]")) { simideSetCable({ tag: simideNextCableTag(currentSchematic) }); draw(); return; }
       const del = t.closest && t.closest("[data-cable-del]");
-      if (del) { window.simideDeleteCable(del.getAttribute("data-cable-del")); draw(); }
+      if (del) { simideDeleteCable(del.getAttribute("data-cable-del")); draw(); }
     });
     return div;
-  };
+  });
 })();
 
 // Wire popover: Cable / Core fields (BENCH-6)
@@ -1033,35 +1226,35 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   "use strict";
   if (typeof document === "undefined") return;
   let curIdx = null;
-  window.simideFillConductorCableForm = function (idx) {
+  window.simideFillConductorCableForm = simideBind__("simideFillConductorCableForm", function (idx) {
     curIdx = idx;
     const c = currentSchematic && currentSchematic.connections && currentSchematic.connections[idx];
     const m = (c && c[4]) || {};
     const sel = document.getElementById("popWireCable"), core = document.getElementById("popWireCore");
     if (sel && document.activeElement !== sel) {
-      const H = window.simideEscapeHtml || String;
-      sel.innerHTML = `<option value="">—</option>` + window.simideCablesOf(currentSchematic).map(k => `<option value="${H(k.tag)}">${H(k.tag)}${k.type ? " " + H(k.type) : ""}</option>`).join("") + `<option value="__new__">+ New cable…</option>`;
+      const H = simideEscapeHtml || String;
+      sel.innerHTML = `<option value="">—</option>` + simideCablesOf(currentSchematic).map(k => `<option value="${H(k.tag)}">${H(k.tag)}${k.type ? " " + H(k.type) : ""}</option>`).join("") + `<option value="__new__">+ New cable…</option>`;
       sel.value = m.cable || "";
     }
     if (core && document.activeElement !== core) core.value = m.core || "";
-  };
+  });
   document.addEventListener("change", e => {
     const id = e.target && e.target.id;
     if ((id !== "popWireCable" && id !== "popWireCore") || curIdx == null) return;
     if (id === "popWireCable" && e.target.value === "__new__") {
-      const c = window.simideSetCable({ tag: window.simideNextCableTag(currentSchematic) });
-      window.simideSetConductorCable(curIdx, c && c.tag, document.getElementById("popWireCore")?.value || "");
-      window.simideFillConductorCableForm(curIdx);
-      window.simideOpenCablesDialog();
+      const c = simideSetCable({ tag: simideNextCableTag(currentSchematic) });
+      simideSetConductorCable(curIdx, c && c.tag, document.getElementById("popWireCore")?.value || "");
+      simideFillConductorCableForm(curIdx);
+      simideOpenCablesDialog();
       return;
     }
-    window.simideSetConductorCable(curIdx, document.getElementById("popWireCable")?.value || "", document.getElementById("popWireCore")?.value || "");
-    window.simideFillConductorCableForm(curIdx);
+    simideSetConductorCable(curIdx, document.getElementById("popWireCable")?.value || "", document.getElementById("popWireCore")?.value || "");
+    simideFillConductorCableForm(curIdx);
   }, true);
-  const prev = window.simideFillConductorDataForm;
+  const prev = simideFillConductorDataForm;
   if (typeof prev === "function" && !prev.__cable) {
-    window.simideFillConductorDataForm = function (idx) { prev(idx); try { window.simideFillConductorCableForm(idx); } catch (e) { /* form not open */ } };
-    window.simideFillConductorDataForm.__cable = true;
+    window.simideFillConductorDataForm = simideBind__("simideFillConductorDataForm", function (idx) { prev(idx); try { simideFillConductorCableForm(idx); } catch (e) { /* form not open */ } });
+    simideFillConductorDataForm.__cable = true;
   }
 })();
 
@@ -1075,25 +1268,25 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   const cleanAbbr = v => String(v == null ? "" : v).replace(/[^A-Za-z0-9_./+-]/g, "").slice(0, 12);
   const cleanText = v => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 120);
-  window.SIMIDE_COMMON_ABBREVIATIONS = ["AC", "DC", "GND", "PE", "VCC", "VIN", "VOUT", "MCU", "PSU", "SMPS", "LED", "OLED", "LCD", "RTC", "SD", "USB",
+  window.SIMIDE_COMMON_ABBREVIATIONS = simideBind__("SIMIDE_COMMON_ABBREVIATIONS", ["AC", "DC", "GND", "PE", "VCC", "VIN", "VOUT", "MCU", "PSU", "SMPS", "LED", "OLED", "LCD", "RTC", "SD", "USB",
     "UART", "SPI", "TTL", "CMOS", "PWM", "ADC", "DAC", "IO", "TX", "RX", "NO", "NC", "COM", "ON", "OFF", "OK", "IN", "OUT", "ID", "IEC", "EN", "IP",
-    "WIFI", "BLE", "MOSFET", "GPIO", "MCC", "CPU", "RAM", "PCB", "NTC", "PTC", "IR", "RF", "AUTO", "MANUAL", "MAX", "MIN"];
-  window.simideProjectAbbreviations = function () { const t = simState.projectTree || {}; return Array.isArray(t.abbreviations) ? t.abbreviations : []; };
-  window.simideSaveProjectAbbreviations = function (list) {
+    "WIFI", "BLE", "MOSFET", "GPIO", "MCC", "CPU", "RAM", "PCB", "NTC", "PTC", "IR", "RF", "AUTO", "MANUAL", "MAX", "MIN"]);
+  window.simideProjectAbbreviations = simideBind__("simideProjectAbbreviations", function () { const t = simState.projectTree || {}; return Array.isArray(t.abbreviations) ? t.abbreviations : []; });
+  window.simideSaveProjectAbbreviations = simideBind__("simideSaveProjectAbbreviations", function (list) {
     const seen = new Set(), clean = [];
     (list || []).forEach(x => { const a = cleanAbbr(x && x.abbr); if (!a || seen.has(a.toUpperCase())) return; seen.add(a.toUpperCase()); clean.push({ abbr: a, meaning: cleanText(x.meaning) }); });
     const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
     tree.abbreviations = clean;
-    if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+    if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
     try { fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ abbreviations: clean }) }).catch(() => {}); } catch (e) { /* offline */ }
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("abbreviations", { canvas: "full", sync: false });
-    if (typeof window.simideRefreshAbbrCheck === "function") window.simideRefreshAbbrCheck();
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("abbreviations", { canvas: "full", sync: false });
+    if (typeof simideRefreshAbbrCheck === "function") simideRefreshAbbrCheck();
     return clean;
-  };
-  window.simideSetPartAbbreviation = function (part, abbr, meaning) {
+  });
+  window.simideSetPartAbbreviation = simideBind__("simideSetPartAbbreviation", function (part, abbr, meaning) {
     if (!part) return null;
     const a = cleanAbbr(abbr), m = cleanText(meaning);
     const at = part.attrs || (part.attrs = {});
@@ -1101,16 +1294,16 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Abbreviation " + (a || ""));
     if (a) at.abbr = a; else delete at.abbr;
     if (m) at.abbrMeaning = m; else delete at.abbrMeaning;
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("abbreviation", { canvas: "full", sync: true });
-    if (typeof window.simideRefreshAbbrCheck === "function") window.simideRefreshAbbrCheck();
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("abbreviation", { canvas: "full", sync: true });
+    if (typeof simideRefreshAbbrCheck === "function") simideRefreshAbbrCheck();
     return at;
-  };
+  });
   // Check run messages depend on the abbreviation lists -> re-run the verification (Verify panel + menu-bar ERC button)
   function refreshCheckRun() {
     try { if (typeof evaluateCircuitVerification === "function") evaluateCircuitVerification(); } catch (e) { /* not ready */ }
     try { if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton(); } catch (e) { /* not ready */ }
   }
-  window.simideRefreshAbbrCheck = refreshCheckRun;
+  window.simideRefreshAbbrCheck = simideBind__("simideRefreshAbbrCheck", refreshCheckRun);
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
   const tagOf = (p, s) => { try { return ((typeof getIecDesignatorForPart === "function" && getIecDesignatorForPart(p, s)) || {}).code || p.id; } catch (e) { return p.id; } };
   function eachPart(fn) {
@@ -1120,10 +1313,10 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   }
   const tokensOf = label => (String(label || "").match(/(?<![A-Za-z0-9_-])[A-Z]{2,6}(?![A-Za-z0-9_-])/g) || []);
   // [{ abbr, meaning, used: "-S3, -R1", source: "project" | "device" }] sorted by abbreviation
-  window.simideAbbreviationRows = function () {
+  window.simideAbbreviationRows = simideBind__("simideAbbreviationRows", function () {
     const map = new Map();
     const put = (abbr, meaning, source) => { const k = abbr.toUpperCase(); const r = map.get(k) || { abbr, meaning: "", used: new Set(), source }; if (meaning && !r.meaning) r.meaning = meaning; map.set(k, r); return r; };
-    window.simideProjectAbbreviations().forEach(x => put(x.abbr, x.meaning, "project"));
+    simideProjectAbbreviations().forEach(x => put(x.abbr, x.meaning, "project"));
     eachPart((p, s, parentTag) => { const at = p.attrs || {}; if (at.abbr) put(at.abbr, at.abbrMeaning || "", "device"); });
     eachPart((p, s, parentTag) => {
       const tag = (parentTag && tagOf(p, s).indexOf(parentTag) !== 0 ? parentTag : "") + tagOf(p, s);
@@ -1132,12 +1325,12 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     });
     return Array.from(map.values()).map(r => ({ abbr: r.abbr, meaning: r.meaning, used: Array.from(r.used).sort().join(", "), source: r.source }))
       .sort((a, b) => a.abbr.localeCompare(b.abbr));
-  };
+  });
   // Check run ERC-ABR-001: abbreviations used in labels but not explained
   function abbrRule(ctx) {
     const s = ctx && ctx.schematic;
     if (!s || !Array.isArray(s.parts)) return [];
-    const known = new Set(window.SIMIDE_COMMON_ABBREVIATIONS.concat(window.simideAbbreviationRows().filter(r => r.meaning).map(r => r.abbr.toUpperCase())));
+    const known = new Set(SIMIDE_COMMON_ABBREVIATIONS.concat(simideAbbreviationRows().filter(r => r.meaning).map(r => r.abbr.toUpperCase())));
     const miss = new Map();
     const scan = (parts, sch) => (parts || []).forEach(p => {
       if (!p) return;
@@ -1153,11 +1346,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === abbrRule.ruleId)) window.SIMIDE_ERC_RULES.push(abbrRule);
 
   // ⚙ Settings › Project › Abbreviations
-  window.simideRenderAbbrSettings = function () {
+  window.simideRenderAbbrSettings = simideBind__("simideRenderAbbrSettings", function () {
     const box = document.getElementById("settingsAbbrTools");
     if (!box) return;
-    const list = window.simideProjectAbbreviations();
-    const dev = window.simideAbbreviationRows().filter(r => r.source === "device");
+    const list = simideProjectAbbreviations();
+    const dev = simideAbbreviationRows().filter(r => r.source === "device");
     const inp = "padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px";
     const row = (x, i) => `<tr data-abbr-row="${i}"><td><input data-af="abbr" value="${H(x.abbr)}" maxlength="12" style="${inp};width:90px;font-family:monospace"></td><td><input data-af="meaning" value="${H(x.meaning)}" maxlength="120" style="${inp};width:100%"></td><td style="width:70px"><button type="button" data-abbr-del="${i}" style="padding:2px 8px;background:#334155;border:1px solid #64748b;color:#fca5a5;cursor:pointer;border-radius:3px">Delete</button></td></tr>`;
     box.innerHTML = `<div class="text-[13px] font-semibold text-slate-100">Abbreviations</div>
@@ -1166,20 +1359,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       <tbody>${list.map(row).join("") || `<tr><td colspan="3" style="color:#94a3b8;padding:6px 0">No project abbreviations yet.</td></tr>`}</tbody></table>
       <button type="button" data-abbr-add="1" style="padding:3px 12px;background:#334155;border:1px solid #64748b;color:#f1f5f9;cursor:pointer;border-radius:3px">+ Add abbreviation</button>
       ${dev.length ? `<div class="text-[12px] font-semibold text-slate-200 pt-2">Defined on devices</div><div class="text-[11px] text-slate-400">${dev.map(r => `<span class="mono text-amber-200">${H(r.abbr)}</span> ${H(r.meaning || "— meaning missing")} <span class="text-slate-500">(${H(r.used)})</span>`).join("<br>")}</div>` : ""}
-      <div class="text-[11px] text-slate-500 pt-2">Not reported: ${H(window.SIMIDE_COMMON_ABBREVIATIONS.join(", "))}</div>`;
+      <div class="text-[11px] text-slate-500 pt-2">Not reported: ${H(SIMIDE_COMMON_ABBREVIATIONS.join(", "))}</div>`;
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
       box.addEventListener("change", e => {
         const tr = e.target.closest && e.target.closest("[data-abbr-row]");
         if (!tr) return;
-        const L = window.simideProjectAbbreviations().slice(), i = Number(tr.getAttribute("data-abbr-row"));
+        const L = simideProjectAbbreviations().slice(), i = Number(tr.getAttribute("data-abbr-row"));
         L[i] = { abbr: tr.querySelector('[data-af="abbr"]').value, meaning: tr.querySelector('[data-af="meaning"]').value };
-        window.simideSaveProjectAbbreviations(L.filter(x => cleanAbbr(x.abbr)));
-        window.simideRenderAbbrSettings();
+        simideSaveProjectAbbreviations(L.filter(x => cleanAbbr(x.abbr)));
+        simideRenderAbbrSettings();
       });
       box.addEventListener("click", e => {
         const del = e.target.closest && e.target.closest("[data-abbr-del]");
-        if (del) { const L = window.simideProjectAbbreviations().slice(); L.splice(Number(del.getAttribute("data-abbr-del")), 1); window.simideSaveProjectAbbreviations(L); window.simideRenderAbbrSettings(); return; }
+        if (del) { const L = simideProjectAbbreviations().slice(); L.splice(Number(del.getAttribute("data-abbr-del")), 1); simideSaveProjectAbbreviations(L); simideRenderAbbrSettings(); return; }
         if (e.target.closest && e.target.closest("[data-abbr-add]")) {
           const tb = box.querySelector("tbody");
           if (tb.querySelector("[data-abbr-new]")) return;
@@ -1189,13 +1382,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
           tr.addEventListener("change", ev => {
             ev.stopPropagation();
             const ab = cleanAbbr(a.value); if (!ab) return;
-            window.simideSaveProjectAbbreviations(window.simideProjectAbbreviations().concat([{ abbr: ab, meaning: tr.querySelector('[data-af="meaning"]').value }]));
-            window.simideRenderAbbrSettings();
+            simideSaveProjectAbbreviations(simideProjectAbbreviations().concat([{ abbr: ab, meaning: tr.querySelector('[data-af="meaning"]').value }]));
+            simideRenderAbbrSettings();
           });
         }
       });
     }
-  };
+  });
 })();
 
 // BENCH-9 (Request 101): distributed PLC / MCU I/O points (EPLAN "PLC connection point" with address) —
@@ -1208,8 +1401,8 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
-  const K = () => window.SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, header: 56, lead: 16 };
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
+  const K = () => SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, header: 56, lead: 16 };
   const padX = () => (CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
   const padY = () => (CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
@@ -1233,7 +1426,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     return u;
   }
   // { kind: "DI" | "DO" | "AI" | "AO" | "UART" …, symbol } of an MCU pin, or null when the firmware does not use it
-  window.simideMcuPinIo = function (part, pin) {
+  window.simideMcuPinIo = simideBind__("simideMcuPinIo", function (part, pin) {
     if (!part || !isMcu(part)) return null;
     const u = usageFor(part);
     if (!u || !u.pins) return null;
@@ -1248,8 +1441,8 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     else if (m.includes("INPUT") || m.includes("INPUT_PULLUP") || e.reads) kind = "DI";
     else if ((e.buses || []).length) kind = String(e.buses[0]).toUpperCase().slice(0, 6);
     return kind ? { kind, symbol: (e.symbols || [])[0] || "" } : null;
-  };
-  window.simideIoListRows = function () {
+  });
+  window.simideIoListRows = simideBind__("simideIoListRows", function () {
     const root = rootOf(), rows = [];
     if (!root) return rows;
     const scan = (s, parentTag) => (s.parts || []).forEach(p => {
@@ -1258,13 +1451,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       if (!isMcu(p)) return;
       const tag = (parentTag && tagOf(p, s).indexOf(parentTag) !== 0 ? parentTag : "") + tagOf(p, s);
       (getEffectivePartLayout(p).pins || []).forEach(pin => {
-        const io = window.simideMcuPinIo(p, pin.name);
+        const io = simideMcuPinIo(p, pin.name);
         const key = `${p.id}:${pin.name}`;
         const peers = (s.connections || []).filter(c => c && (c[0] === key || c[1] === key)).map(c => {
           const o = c[0] === key ? c[1] : c[0], [pid, pn] = String(o).split(":");
           const q = (s.parts || []).find(x => x && x.id === pid);
           let ref = "";
-          try { if (q && typeof window.simideXrefForPin === "function") ref = window.simideXrefForPin(s, q, pn).text; } catch (e) { ref = ""; }
+          try { if (q && typeof simideXrefForPin === "function") ref = simideXrefForPin(s, q, pn).text; } catch (e) { ref = ""; }
           return { dev: (q ? tagOf(q, s) : pid) + ":" + pn, ref };
         });
         if (!io && !peers.length) return;
@@ -1273,7 +1466,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     });
     scan(root, "");
     return rows.sort((a, b) => (a.mcu.localeCompare(b.mcu)) || String(a.pin).localeCompare(String(b.pin), undefined, { numeric: true }));
-  };
+  });
 
   // ---------------- BENCH-10
   function box(part) {
@@ -1294,7 +1487,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const xs = cA[0] < cB[0] ? A.x2 : A.x1, ye = cA[1] < cB[1] ? B.y1 : B.y2;
     return [[xs, cA[1]], [cB[0], cA[1]], [cB[0], ye]];
   }
-  window.simideMechLinks = function (schem) {
+  window.simideMechLinks = simideBind__("simideMechLinks", function (schem) {
     const s = schem || currentSchematic, vis = visible(s), out = [];
     vis.forEach(p => {
       const id = p && p.attrs && p.attrs.mechLink;
@@ -1306,13 +1499,13 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       out.push({ a: p, b: q, pts: linkPath(p, q) });
     });
     return out;
-  };
-  window.simideDeviceAnnotSvg = function (schem, plotStyle) {
+  });
+  window.simideDeviceAnnotSvg = simideBind__("simideDeviceAnnotSvg", function (schem, plotStyle) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.parts)) return "";
     const light = plotStyle === "white" || plotStyle === "monochrome", ink = light ? "#0f172a" : "#e2e8f0", sub = light ? "#334155" : "#94a3b8";
     let svg = "";
-    window.simideMechLinks(s).forEach(l => {
+    simideMechLinks(s).forEach(l => {
       svg += `<polyline data-iec-mechlink="${H(l.a.id)}|${H(l.b.id)}" points="${l.pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.1" stroke-dasharray="7 4"/>`;
     });
     visible(s).forEach(p => {
@@ -1321,21 +1514,21 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       svg += `<text data-iec-functext="${H(p.id)}" x="${g.x.toFixed(1)}" y="${g.y.toFixed(1)}" fill="${sub}" font-family="monospace" font-style="italic" font-size="${g.fs}">${H(p.attrs.funcText)}</text>`;
     });
     return svg;
-  };
-  const prevRects = window.simideContactMirrorRects;
+  });
+  const prevRects = simideContactMirrorRects;
   if (typeof prevRects === "function" && !prevRects.__dev) {
-    window.simideContactMirrorRects = function (schem) {
+    window.simideContactMirrorRects = simideBind__("simideContactMirrorRects", function (schem) {
       const out = prevRects(schem) || [];
       const s = schem || currentSchematic;
       try {
         visible(s).forEach(p => { if (p && p.attrs && p.attrs.funcText) { const g = funcGeom(p); out.push({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, id: `functext:${p.id}`, partId: p.id, kind: "functext", flag: true }); } });
-        window.simideMechLinks(s).forEach((l, i) => l.pts.slice(1).forEach((q, k) => { const a = l.pts[k]; out.push({ x1: Math.min(a[0], q[0]) - 3, x2: Math.max(a[0], q[0]) + 3, y1: Math.min(a[1], q[1]) - 3, y2: Math.max(a[1], q[1]) + 3, id: `mechlink:${i}:${k}`, partId: l.a.id, kind: "mechlink", flag: true }); }));
+        simideMechLinks(s).forEach((l, i) => l.pts.slice(1).forEach((q, k) => { const a = l.pts[k]; out.push({ x1: Math.min(a[0], q[0]) - 3, x2: Math.max(a[0], q[0]) + 3, y1: Math.min(a[1], q[1]) - 3, y2: Math.max(a[1], q[1]) + 3, id: `mechlink:${i}:${k}`, partId: l.a.id, kind: "mechlink", flag: true }); }));
       } catch (e) { /* layout not ready */ }
       return out;
-    };
-    window.simideContactMirrorRects.__dev = true;
+    });
+    simideContactMirrorRects.__dev = true;
   }
-  window.simideSetPartFunctionAndLink = function (part, funcText, linkId) {
+  window.simideSetPartFunctionAndLink = simideBind__("simideSetPartFunctionAndLink", function (part, funcText, linkId) {
     if (!part) return null;
     const at = part.attrs || (part.attrs = {});
     const ft = String(funcText == null ? (at.funcText || "") : funcText).replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 60);
@@ -1349,9 +1542,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     (currentSchematic.parts || []).forEach(q => { if (!q || q === part || !q.attrs) return; if (q.id === old && q.attrs.mechLink === part.id && old !== at.mechLink) delete q.attrs.mechLink; });
     const peer = at.mechLink && (currentSchematic.parts || []).find(q => q && q.id === at.mechLink);
     if (peer) { peer.attrs = peer.attrs || {}; peer.attrs.mechLink = part.id; }
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("device-annot", { canvas: "full", sync: true });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("device-annot", { canvas: "full", sync: true });
     return at;
-  };
+  });
 })();
 
 // Request 101 (user: "generate data yang diperlukan untuk bench 9 dan bench 10 secara otomatis dari file firmware"):
@@ -1365,7 +1558,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   const WORDS = { BTN: "Button", PB: "Pushbutton", SW: "Switch", SEL: "Selector", LED: "LED", LAMP: "Lamp", BZ: "Buzzer", BUZ: "Buzzer",
     TRIG: "Trigger", ECHO: "Echo", FLOW: "Flow switch", FLOAT: "Float switch", LVL: "Level", PUMP: "Pump", FAN: "Fan", RLY: "Relay",
     RELAY: "Relay", TEMP: "Temperature", ESTOP: "Emergency stop", EMG: "Emergency", ERR: "Error", ALM: "Alarm", OVR: "Override", MOT: "Motor" };
@@ -1384,7 +1577,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     return m ? String(m[1] || m[2] || "").trim().replace(/\s+/g, " ").slice(0, 60) : "";
   }
   const PAIRS = [["NO", "NC"], ["ON", "OFF"], ["AUTO", "MAN"], ["AUTO", "MANUAL"], ["UP", "DOWN"], ["OPEN", "CLOSE"], ["START", "STOP"], ["FWD", "REV"]];
-  window.simideFirmwareDeviceProposals = function () {
+  window.simideFirmwareDeviceProposals = simideBind__("simideFirmwareDeviceProposals", function () {
     const s = currentSchematic, code = firmwareText();
     const mcus = (s.parts || []).filter(p => typeof isMcuBoardPart === "function" && isMcuBoardPart(p));
     const bySym = {}, func = [];
@@ -1396,7 +1589,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       const other = mine === a ? b : a, [pid, pin] = other.split(":");
       const dev = (s.parts || []).find(x => x && x.id === pid);
       if (!dev || (typeof isMcuBoardPart === "function" && isMcuBoardPart(dev))) return;
-      const io = typeof window.simideMcuPinIo === "function" ? window.simideMcuPinIo(m, mine.split(":")[1]) : null;
+      const io = typeof simideMcuPinIo === "function" ? simideMcuPinIo(m, mine.split(":")[1]) : null;
       if (!io || !io.symbol || /^Serial|^Wire|^SPI/i.test(io.symbol)) return;
       if (func.some(f => f.partId === dev.id)) return;
       const text = commentOf(code, io.symbol) || human(io.symbol);
@@ -1414,10 +1607,10 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       }
     }));
     return { func, links, firmware: !!code };
-  };
-  window.simideOpenFirmwareGenerator = function () {
+  });
+  window.simideOpenFirmwareGenerator = simideBind__("simideOpenFirmwareGenerator", function () {
     document.getElementById("simideFwGenDialog")?.remove();
-    const P = window.simideFirmwareDeviceProposals(), s = currentSchematic;
+    const P = simideFirmwareDeviceProposals(), s = currentSchematic;
     const tag = id => { const p = (s.parts || []).find(x => x.id === id); try { return (getIecDesignatorForPart(p, s) || {}).code || id; } catch (e) { return id; } };
     const inp = "padding:2px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;width:100%";
     const fRows = P.func.map((f, i) => `<tr><td><input type="checkbox" data-fg-func="${i}" ${f.existing ? "" : "checked"} ${f.existing ? "disabled" : ""}></td><td style="font-family:monospace">${H(tag(f.partId))}</td><td style="font-family:monospace;color:#94a3b8">${H(f.symbol)}</td><td>${f.existing ? `<span style="color:#94a3b8">kept: ${H(f.existing)}</span>` : `<input data-fg-text="${i}" value="${H(f.text)}" maxlength="60" style="${inp}">`}</td></tr>`).join("");
@@ -1458,12 +1651,12 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
         if (!cb || !cb.checked || !A || !B || (A.attrs && A.attrs.mechLink)) return;
         A.attrs = A.attrs || {}; B.attrs = B.attrs || {}; A.attrs.mechLink = B.id; B.attrs.mechLink = A.id; nL++;
       });
-      if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("firmware-generate", { canvas: "full", sync: true });
+      if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("firmware-generate", { canvas: "full", sync: true });
       if (typeof showToast === "function") showToast(`⚙ From firmware: ${nF} function text(s), ${nL} mechanical link(s) applied`, "success");
       div.remove();
     });
     return div;
-  };
+  });
 })();
 
 // Request 102: report pages always sit where an IEC 61355 / EPLAN document set expects them —
@@ -1474,10 +1667,10 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   "use strict";
   if (typeof window === "undefined") return;
   const RANK = { cover: -1, toc: 0, abbrev: 1, "": 2, iolist: 3, terminals: 4, cables: 5, partslist: 6 };
-  window.SIMIDE_REPORT_PAGE_ORDER = RANK;
+  window.SIMIDE_REPORT_PAGE_ORDER = simideBind__("SIMIDE_REPORT_PAGE_ORDER", RANK);
   const rank = pg => (pg && Object.prototype.hasOwnProperty.call(RANK, pg.kind || "")) ? RANK[pg.kind || ""] : 2;
   let busy = false;
-  window.simideOrderReportPages = function (schem, opts) {
+  window.simideOrderReportPages = simideBind__("simideOrderReportPages", function (schem, opts) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.schemPages) || busy) return false;
     const cur = s.schemPages.slice();
@@ -1487,11 +1680,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     try {
       s.schemPages.splice(0, sorted.length, ...sorted); // in place (references stay valid)
       if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
-      if (!(opts && opts.silent) && typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page-order", { canvas: "full", sync: true });
+      if (!(opts && opts.silent) && typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("report-page-order", { canvas: "full", sync: true });
       ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     } finally { busy = false; }
     return true;
-  };
+  });
   const wrap = (name, after) => {
     const orig = window[name];
     if (typeof orig !== "function" || orig.__reportOrder) return;
@@ -1499,9 +1692,9 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     window[name].__reportOrder = true;
   };
   // a new circuit page goes before the back-matter reports, a dragged page cannot push reports out of place
-  wrap("simideReorderPage", () => window.simideOrderReportPages(currentSchematic));
-  wrap("simideSyncReportPages", (args) => window.simideOrderReportPages(args[1] || currentSchematic));
-  wrap("simideAddReportPage", () => window.simideOrderReportPages(currentSchematic));
+  wrap("simideReorderPage", () => simideOrderReportPages(currentSchematic));
+  wrap("simideSyncReportPages", (args) => simideOrderReportPages(args[1] || currentSchematic));
+  wrap("simideAddReportPage", () => simideOrderReportPages(currentSchematic));
 })();
 
 // BENCH-1 (Request 103): cover sheet (kind "cover", first page of the document set, locked like the other report pages).
@@ -1511,7 +1704,7 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
   const FIELDS = [["supply", "Supply", "e.g. 3/N/PE AC 400 V"], ["frequency", "Frequency", "e.g. 50 Hz"],
     ["control_voltage", "Control volt.", "e.g. DC 24 V / AC 230 V"], ["rated_current", "Rated current", "e.g. 32 A"],
     ["sccr", "Short-circuit", "e.g. Icc 10 kA"], ["earthing", "Earthing system", "e.g. TN-S"],
@@ -1519,25 +1712,25 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
   window.SIMIDE_COVER_FIELDS = FIELDS;
   const COLOUR = { BK: "black", BN: "brown", RD: "red", OG: "orange", YE: "yellow", GN: "green", BU: "blue", VT: "violet", GY: "grey", WH: "white", PK: "pink", TQ: "turquoise", GNYE: "green-yellow" };
   const MEANING = { GNYE: "Protective conductor PE (IEC 60445: exclusively)", BU: "Neutral / mid-point conductor (IEC 60445, where present)" };
-  window.simideCoverData = function () { const t = simState.projectTree || {}; return (t.cover && typeof t.cover === "object") ? t.cover : {}; };
-  window.simideSaveCoverData = function (data) {
+  window.simideCoverData = simideBind__("simideCoverData", function () { const t = simState.projectTree || {}; return (t.cover && typeof t.cover === "object") ? t.cover : {}; });
+  window.simideSaveCoverData = simideBind__("simideSaveCoverData", function (data) {
     const clean = {};
     FIELDS.forEach(([k]) => { const v = String((data || {})[k] == null ? "" : data[k]).replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, k === "notes" ? 200 : 60); if (v) clean[k] = v; });
     const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
     tree.cover = clean;
-    if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+    if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
     try { fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cover: clean }) }).catch(() => {}); } catch (e) { /* offline */ }
-    if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("cover", { canvas: "full", sync: false });
+    if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("cover", { canvas: "full", sync: false });
     return clean;
-  };
+  });
   // IEC 60757 codes on the conductors of the system (main sheet + sub-assemblies) -> [{ code, name, meaning, count }]
-  window.simideCoverColourRows = function () {
+  window.simideCoverColourRows = simideBind__("simideCoverColourRows", function () {
     const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic, n = {};
     const scan = s => { ((s && s.connections) || []).forEach(c => { const k = c && c[4] && c[4].ccode; if (k) n[k] = (n[k] || 0) + 1; }); ((s && s.parts) || []).forEach(p => p && p.sub_schematic && scan(p.sub_schematic)); };
     scan(root);
     return Object.keys(n).sort().map(k => ({ code: k, name: COLOUR[k] || "", meaning: MEANING[k] || "—", count: n[k] }));
-  };
-  window.simideCoverPageSvg = function (schem, plotStyle) {
+  });
+  window.simideCoverPageSvg = simideBind__("simideCoverPageSvg", function (schem, plotStyle) {
     const s = schem || currentSchematic, pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === pid);
     if (!pg || pg.kind !== "cover" || typeof window.simidePageFrameOf !== "function") return "";
@@ -1546,12 +1739,12 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const padX = typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0, padY = typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0;
     const light = plotStyle === "white" || plotStyle === "monochrome";
     const ink = light ? "#0f172a" : "#e2e8f0", sub = light ? "#334155" : "#94a3b8", head = light ? "#0f172a" : "#fbbf24", line = "#475569";
-    const K = window.SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28, textMin: 14.4 };
+    const K = SIMIDE_IEC_SYMBOL || { textPin: 20, textTag: 28, textMin: 14.4 };
     const fs = K.textPin || 20, rowH = fs * 1.55;
     const X0 = padX + fr.originX + fr.width * 0.05, X1 = padX + fr.originX + fr.width * 0.95, W = X1 - X0, colB = X0 + W * 0.53;
-    let tb = {}; try { tb = (window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock()) || {}; } catch (e) { tb = {}; }
+    let tb = {}; try { tb = (simideGetProjectTitleBlock && simideGetProjectTitleBlock()) || {}; } catch (e) { tb = {}; }
     const ex = tb.extra || {};
-    const sys = (typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName((typeof getRootMainSchematic === "function" && getRootMainSchematic()) || s)) || "";
+    const sys = (typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName((typeof getRootMainSchematic === "function" && getRootMainSchematic()) || s)) || "";
     const T = (x, y, t, o) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${(o && o.fill) || ink}" font-family="monospace" font-size="${(o && o.size) || fs}"${o && o.bold ? ' font-weight="bold"' : ""}${o && o.anchor ? ` text-anchor="${o.anchor}"` : ""}>${H(t)}</text>`;
     let svg = `<g data-iec-cover-page="1"><title>Double-click to edit the cover sheet</title>`;
     let y = padY + fr.originY + fr.height * 0.12;
@@ -1571,40 +1764,40 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     [["Owner", ex.owner], ["Doc. no.", ex.doc_no], ["Drawn by", tb.drawn_by], ["Approved", ex.approved], ["Revision", tb.revision], ["Location (+)", ex.location]].forEach(([k, v]) => { svg += kv(X0, yl, k, v); yl += rowH; });
     yl += rowH * 0.5;
     svg += section(X0, yl, "Rated data"); yl += rowH;
-    const cv = window.simideCoverData();
+    const cv = simideCoverData();
     FIELDS.filter(f => f[0] !== "notes").forEach(([k, label]) => { svg += kv(X0, yl, label, cv[k]); yl += rowH; });
     if (cv.notes) { svg += kv(X0, yl, "Notes", cv.notes.slice(0, 60)); yl += rowH; }
     // right: conductor colours (P104: the applied-standards list was dropped — not required on an IEC 61355 cover sheet)
     let yr = y;
     svg += section(colB, yr, "Conductor colours (IEC 60757)"); yr += rowH;
-    const cr = window.simideCoverColourRows();
+    const cr = simideCoverColourRows();
     if (!cr.length) { svg += T(colB, yr, "No colour codes on conductors yet.", { fill: sub }); yr += rowH; }
     cr.forEach(r => { svg += T(colB, yr, r.code, { bold: true }) + T(colB + W * 0.07, yr, r.name) + T(colB + W * 0.18, yr, r.meaning.length > 30 ? r.meaning.slice(0, 29) + "…" : r.meaning, { fill: sub }) + T(colB + W * 0.43, yr, String(r.count), { fill: sub, anchor: "end" }); yr += rowH; });
     return svg + `</g>`;
-  };
+  });
   // P104: double-click on the cover sheet (outside the title block) -> "Cover sheet properties", like the title block.
   //   Project data is the title block's data (one source: saved through simideSetProjectTitleBlock, shown on every page);
   //   rated data is projectTree.cover (same store as ⚙ Settings › Project › Cover page).
   const PROJ = [["project", "Project", "f"], ["owner", "Owner", "x"], ["doc_no", "Doc. no.", "x"], ["drawn_by", "Drawn by", "f"],
     ["approved", "Approved", "x"], ["revision", "Revision", "f"], ["location", "Location (+)", "x"]];
   window.SIMIDE_COVER_PROJECT_FIELDS = PROJ;
-  window.simideCloseCoverProperties = function () { const o = document.getElementById("simideCoverProps"); if (o) o.remove(); };
-  window.simideCoverPropertiesOk = function () {
+  window.simideCloseCoverProperties = simideBind__("simideCloseCoverProperties", function () { const o = document.getElementById("simideCoverProps"); if (o) o.remove(); });
+  window.simideCoverPropertiesOk = simideBind__("simideCoverPropertiesOk", function () {
     const box = document.getElementById("simideCoverProps");
     if (!box) return false;
-    const P = (window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock()) || {};
+    const P = (simideGetProjectTitleBlock && simideGetProjectTitleBlock()) || {};
     const next = { project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra: Object.assign({}, P.extra || {}) };
     box.querySelectorAll("[data-cover-proj]").forEach(el => { const k = el.getAttribute("data-cover-proj"), f = PROJ.find(x => x[0] === k); if (f && f[2] === "f") next[k] = el.value.trim(); else next.extra[k] = el.value.trim(); });
-    if (typeof window.simideSetProjectTitleBlock === "function") window.simideSetProjectTitleBlock(next);
+    if (typeof simideSetProjectTitleBlock === "function") simideSetProjectTitleBlock(next);
     const d = {}; box.querySelectorAll("[data-cover]").forEach(el => { d[el.getAttribute("data-cover")] = el.value; });
-    window.simideSaveCoverData(d);
-    window.simideCloseCoverProperties();
+    simideSaveCoverData(d);
+    simideCloseCoverProperties();
     if (typeof showToast === "function") showToast("Cover sheet saved (project data is shared with the title block).", "success");
     return true;
-  };
-  window.simideOpenCoverProperties = function () {
-    window.simideCloseCoverProperties();
-    const P = (window.simideGetProjectTitleBlock && window.simideGetProjectTitleBlock()) || {}, ex = P.extra || {}, cv = window.simideCoverData();
+  });
+  window.simideOpenCoverProperties = simideBind__("simideOpenCoverProperties", function () {
+    simideCloseCoverProperties();
+    const P = (simideGetProjectTitleBlock && simideGetProjectTitleBlock()) || {}, ex = P.extra || {}, cv = simideCoverData();
     const inp = "padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;width:100%";
     const row = (attr, k, label, v, ph, max) => `<tr><td style="padding:3px 8px 3px 0;color:#cbd5e1;white-space:nowrap;width:130px">${H(label)}</td><td><input ${attr}="${k}" value="${H(v || "")}" placeholder="${H(ph || "")}" maxlength="${max || 60}" style="${inp}"></td></tr>`;
     const head = t => `<tr><td colspan="2" style="padding:8px 0 3px;font-weight:600;color:#fbbf24">${H(t)}</td></tr>`;
@@ -1619,11 +1812,11 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
       ${head("Rated data")}${FIELDS.map(([k, l, ph]) => row("data-cover", k, l, cv[k], ph, k === "notes" ? 200 : 60)).join("")}</table></div>
       <div style="display:flex;gap:6px;justify-content:flex-end;padding:8px 10px;border-top:1px solid #1e293b"><button type="button" data-cover-cmd="cancel" style="${btn}">Cancel</button><button type="button" data-cover-cmd="ok" style="${on}">OK</button></div></div>`;
     document.body.appendChild(o);
-    o.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-cover-cmd]"); if (b) { if (b.getAttribute("data-cover-cmd") === "ok") window.simideCoverPropertiesOk(); else window.simideCloseCoverProperties(); } else if (ev.target === o) window.simideCloseCoverProperties(); });
-    o.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Escape") { ev.preventDefault(); window.simideCloseCoverProperties(); } else if (ev.key === "Enter") { ev.preventDefault(); window.simideCoverPropertiesOk(); } });
+    o.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-cover-cmd]"); if (b) { if (b.getAttribute("data-cover-cmd") === "ok") simideCoverPropertiesOk(); else simideCloseCoverProperties(); } else if (ev.target === o) simideCloseCoverProperties(); });
+    o.addEventListener("keydown", ev => { ev.stopPropagation(); if (ev.key === "Escape") { ev.preventDefault(); simideCloseCoverProperties(); } else if (ev.key === "Enter") { ev.preventDefault(); simideCoverPropertiesOk(); } });
     const first = o.querySelector("input"); if (first) first.focus();
     return o;
-  };
+  });
   if (typeof document !== "undefined") document.addEventListener("dblclick", ev => {
     // bubble phase: a double-click on the title block is taken first by src/03i (capture phase, stops propagation)
     if (!ev.target || !ev.target.closest || !ev.target.closest("#schematicPlane") || simState.canvasViewMode !== "schematic") return;
@@ -1631,20 +1824,20 @@ import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_lay
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === pid);
     if (!pg || pg.kind !== "cover" || document.getElementById("simideTbProps")) return;
     ev.preventDefault();
-    window.simideOpenCoverProperties();
+    simideOpenCoverProperties();
   });
   // ⚙ Settings › Project › Cover page
-  window.simideRenderCoverSettings = function () {
+  window.simideRenderCoverSettings = simideBind__("simideRenderCoverSettings", function () {
     const box = document.getElementById("settingsCoverTools");
     if (!box) return;
-    const cv = window.simideCoverData();
+    const cv = simideCoverData();
     const inp = "padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;width:100%";
     box.innerHTML = `<div class="text-[13px] font-semibold text-slate-100">Cover page</div>
       <div class="text-[11px] text-slate-400 -mt-1">Rated data shown on the cover sheet (📋 Reports › Cover sheet). Also editable by double-clicking the cover sheet; project data comes from the title block.</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">${FIELDS.map(([k, label, ph]) => `<tr><td style="padding:3px 8px 3px 0;color:#cbd5e1;white-space:nowrap;width:170px">${H(label)}</td><td><input data-cover="${k}" value="${H(cv[k] || "")}" placeholder="${H(ph)}" maxlength="${k === "notes" ? 200 : 60}" style="${inp}"></td></tr>`).join("")}</table>`;
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
-      box.addEventListener("change", () => { const d = {}; box.querySelectorAll("[data-cover]").forEach(el => { d[el.getAttribute("data-cover")] = el.value; }); window.simideSaveCoverData(d); });
+      box.addEventListener("change", () => { const d = {}; box.querySelectorAll("[data-cover]").forEach(el => { d[el.getAttribute("data-cover")] = el.value; }); simideSaveCoverData(d); });
     }
-  };
+  });
 })();

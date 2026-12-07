@@ -1,5 +1,6 @@
 import "./02d_schematic_pages_and_part_specs.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
+import { simideSafeRelPath } from "./00_simide_core_utils.js";
 Object.assign(window, { parseAndCompileInoInBrowser, _fastHashStr, extractLiveInoAndDashboardMeta, formatInoAndPyErrorBlock, buildRoleDynamicImpact, analyzeUniversalInoAndPyForWire });
 Object.defineProperties(window, {
   BROWSER_MACRO_TO_ROLE: { configurable: true, get: () => BROWSER_MACRO_TO_ROLE, set: (v) => simideWindowValue("BROWSER_MACRO_TO_ROLE", v) },
@@ -1167,7 +1168,7 @@ export function parseAndCompileInoInBrowser(filename, boardId, code) {
   "use strict";
   window.simideLoadExampleAsset = function simideLoadExampleAsset(relPath) {
     return new Promise(function (resolve, reject) {
-      var safe = (typeof window.simideSafeRelPath === "function") ? window.simideSafeRelPath(relPath) : "";
+      var safe = (typeof simideSafeRelPath === "function") ? simideSafeRelPath(relPath) : "";
       if (!safe) {
         reject(new Error("simideLoadExampleAsset: unsafe or empty path"));
         return;

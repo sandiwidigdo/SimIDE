@@ -7,6 +7,25 @@ import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { WOKWI_DIRECT_NATURAL_SIZES, _liveWokwiSpecCache, getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
+import { SimIdeProIcons, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideDisplayPageNumber } from "./03h_schematic_tree.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_WIRE_STYLE, simideNotifySchematicChanged, simideRequestPaperRefresh;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_WIRE_STYLE":
+      SIMIDE_WIRE_STYLE = value;
+      break;
+    case "simideNotifySchematicChanged":
+      simideNotifySchematicChanged = value;
+      break;
+    case "simideRequestPaperRefresh":
+      simideRequestPaperRefresh = value;
+      break;
+  }
+  return value;
+}
 Object.assign(window, { simideH, simideA, simideJsArg, simideObjToken, simideGeometryPartView, simideSchematicGeometryKey, simideWokwiSpecFingerprint, simideConnectivitySig, simideDefaultPresetConnections, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, showToast, copyTextSafe, fallbackCopy, appendSerialLog, simideExpectedConnectionsKey, getExpectedConnectionsForPreset, simideComputeExpectedConnectionsForPreset, buildSchematicNetGraph, simideBuildDesignNetGraph, simideBuildSchematicNetGraphUncached, isPinPairConnected, getDynamicWireImpactForConnection, isRoleConnected, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideLocalDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyParentTag, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideDeviceTagPages, simideFindPageOfPart, simideComputeDeviceTagMap, simideDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag, simideAutoDesignatorForPart });
 Object.defineProperties(window, {
   SIMIDE_LIVE_ATTR_KEYS: { configurable: true, get: () => SIMIDE_LIVE_ATTR_KEYS, set: (v) => simideWindowValue("SIMIDE_LIVE_ATTR_KEYS", v) },
@@ -44,19 +63,19 @@ Object.defineProperties(window, {
     //    - window.SIMIDE_ERC_RULES          : pluggable Check run rules, executed by computeLiveErcSummary
     // ========================================================================
     export function simideH(value) {
-      if (typeof window.simideEscapeHtml === "function") return window.simideEscapeHtml(value);
+      if (typeof simideEscapeHtml === "function") return simideEscapeHtml(value);
       if (value === null || value === undefined) return "";
       return String(value).replace(/[&<>"'`]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[ch]));
     }
     export function simideA(value) {
-      return (typeof window.simideEscapeAttr === "function") ? window.simideEscapeAttr(value) : simideH(value);
+      return (typeof simideEscapeAttr === "function") ? simideEscapeAttr(value) : simideH(value);
     }
     // Inline handler argument: JSON string literal, then attribute-escaped (safe inside onclick="...").
     export function simideJsArg(value) {
       return simideA(JSON.stringify(value === null || value === undefined ? "" : String(value)));
     }
 
-    window.SIMIDE_WIRE_STYLE = Object.freeze({
+    window.SIMIDE_WIRE_STYLE = simideBind__("SIMIDE_WIRE_STYLE", Object.freeze({
       strokeWidth: 3.2,            // conductor stroke (canvas .wire-path)
       hoverStrokeWidth: 5.2,
       hitStrokeWidth: 14,
@@ -93,10 +112,10 @@ Object.defineProperties(window, {
       pinLabelFill: "rgba(9, 13, 22, 0.90)",
       pinLabelStroke: "rgba(51, 65, 85, 0.75)",
       pinLabelColor: "#cbd5e1"
-    });
+    }));
     (function syncSimideWireStyleCssVars() {
       try {
-        const ws = window.SIMIDE_WIRE_STYLE;
+        const ws = SIMIDE_WIRE_STYLE;
         const st = document.documentElement.style;
         st.setProperty("--simide-wire-stroke-width", String(ws.strokeWidth));
         st.setProperty("--simide-wire-hover-stroke-width", String(ws.hoverStrokeWidth));
@@ -115,7 +134,7 @@ Object.defineProperties(window, {
     // a timeout fallback keeps it working while the tab is in the background (rAF paused).
     (function () {
       let pending = false;
-      window.simideRequestPaperRefresh = function (reason = "") {
+      window.simideRequestPaperRefresh = simideBind__("simideRequestPaperRefresh", function (reason = "") {
         if (typeof simState === "undefined" || !simState) return false;
         if (simState.canvasSpaceMode !== "paper") {
           simState._paperRefreshDirty = true;
@@ -127,15 +146,15 @@ Object.defineProperties(window, {
         const run = () => {
           if (!pending) return;
           pending = false;
-          if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") {
+          if (simState.canvasSpaceMode === "paper" && typeof renderActiveCadLayout === "function") {
             simState._paperRefreshDirty = false;
-            window.renderActiveCadLayout();
+            renderActiveCadLayout();
           }
         };
         if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
         setTimeout(run, 120);
         return true;
-      };
+      });
 
       // Single entry point after any model edit (arrange, conductor drag / colour / display, pin mode,
       // part edits): re-renders the Model canvas and, when Paper Space is active, the Paper Layout.
@@ -151,7 +170,7 @@ Object.defineProperties(window, {
         if (mode === "wires") renderSchematicWires();
         else if (mode) renderSchematicCanvas();
       }
-      window.simideNotifySchematicChanged = function (reason = "", opts = {}) {
+      window.simideNotifySchematicChanged = simideBind__("simideNotifySchematicChanged", function (reason = "", opts = {}) {
         const mode = (opts.canvas === undefined) ? "full" : opts.canvas;
         if (mode) {
           if (opts.sync) {
@@ -166,9 +185,9 @@ Object.defineProperties(window, {
             }
           }
         }
-        const paperScheduled = window.simideRequestPaperRefresh(reason);
+        const paperScheduled = simideRequestPaperRefresh(reason);
         return { reason: String(reason || ""), canvas: mode || false, sync: !!opts.sync, paper: paperScheduled };
-      };
+      });
     })();
 
     // Check run (ERC) rule registry. Contract for rule authors (e.g. src/04 firmware-vs-diagram):
@@ -310,11 +329,11 @@ Object.defineProperties(window, {
     // apply it themselves, only to markup that contains a colour emoji / brand text, and claim the
     // nodes they insert so the page-wide MutationObserver does not re-scan ~20k canvas nodes per render.
     export function simideClaimRenderedNodes(nodes) {
-      const pi = window.SimIdeProIcons;
+      const pi = SimIdeProIcons;
       if (pi && typeof pi.claim === "function") pi.claim(nodes);
     }
     export function simideApplyProIconsIfNeeded(rootEl, markup) {
-      const pi = window.SimIdeProIcons;
+      const pi = SimIdeProIcons;
       if (!rootEl || !pi || typeof pi.run !== "function" || typeof pi.needsFix !== "function") return false;
       if (!pi.needsFix(markup)) return false;
       pi.run(rootEl);
@@ -1077,7 +1096,7 @@ Object.defineProperties(window, {
     // "↑ -K1 /M" on an interface terminal strip inside a sub-assembly (page of the parent symbol). "" otherwise.
     export function simideSubAssemblyXrefText(part) {
       if (!part) return "";
-      const pageNo = (schem, pageId, localNum) => (typeof window.simideDisplayPageNumber === "function") ? window.simideDisplayPageNumber(schem, pageId, localNum) : localNum;
+      const pageNo = (schem, pageId, localNum) => (typeof simideDisplayPageNumber === "function") ? simideDisplayPageNumber(schem, pageId, localNum) : localNum;
       try {
         const sub = part.sub_schematic;
         if (sub && Array.isArray(sub.parts) && sub.parts.length) {
@@ -1243,7 +1262,7 @@ Object.defineProperties(window, {
         const to = p ? getIecDesignatorForPart(p, page).code : from;
         if (to !== from) displaced.push({ partId: id, from, to });
       });
-      if (opts.notify !== false && typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("device-tag", { sync: true });
+      if (opts.notify !== false && typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("device-tag", { sync: true });
       return { ok: true, changed: true, code: getIecDesignatorForPart(part, page).code, conflictWith: twin ? String(twin.id) : null, displaced };
     }
 

@@ -1,15 +1,19 @@
 import "./03b6_part_renderers_power_panels.js";
 import { WOKWI_BOARDS, currentSchematic, getRootMainSchematic, simState, updateSubAssemblyBreadcrumbBar, useEditorStore, useProjectStore } from "./02_boards_and_subassembly_presets.js";
 import { getActiveSchemPageId, getActiveSchemPageObj, getEffectivePartLayout, getVisiblePartsForSchematicMode } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, getExpectedConnectionsForPreset, getPinPadInset, isActualPartPinMode, isMcuBoardPart, isRoleConnected, simideA, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideConnectivitySig, simideExpectedConnectionsKey, simideH, simideObjToken, simideObjTokenSeq, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideSet__simideObjTokenSeq, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_WIRE_STYLE, buildSchematicNetGraph, getExpectedConnectionsForPreset, getPinPadInset, isActualPartPinMode, isMcuBoardPart, isRoleConnected, simideA, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideConnectivitySig, simideExpectedConnectionsKey, simideH, simideObjToken, simideObjTokenSeq, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideSet__simideObjTokenSeq, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType, syncLiveWokwiElementScales } from "./03b_canvas_part_renderers.js";
 import { simideIecPinDisplayName, simideSymbolTextScale } from "./03b2_board_svgs_and_iec_symbols.js";
 import { buildPartVisualInner } from "./03b3_part_visual_builder.js";
-import { renderSchematicWires } from "./03c_canvas_wire_router.js";
-import { attachSchematicPartEvents } from "./03d_canvas_component_popovers.js";
+import { isSchematicPartLocked, renderSchematicWires, simideCanvasPlotStyle, simideConductorStyle } from "./03c_canvas_wire_router.js";
+import { attachSchematicPartEvents, generateSchematicFromActiveIno, simideIsPartSelected, toggleInoAutoGenPopover } from "./03d_canvas_component_popovers.js";
 import { isSchematicSymbolMode, simideApplyErcFocusToPartsDom, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
 import { drawOledScreen, updateCodeAndConfigEditors } from "./04_json_sync_and_firmware_sim.js";
 import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { simideScopeSvgIds } from "./00_simide_core_utils.js";
+import { getActiveCadLayoutForQa, simideBuildViewportCapture } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideIsReportPage, simideIsTocPage } from "./03k_iec_annotations.js";
+import { simideCanvasTextScale } from "./03j_sheets_and_viewports.js";
 Object.assign(window, { simidePartScope, simideViewKind, simideRecordPartVisual, simideIsDirectBoardPart, simideGetPartRotation, simideComputeCutPinSet, simideRenderPartVisualDetailed, simideRenderPartVisual, simideRenderPartPinsHtml, simideRenderPartElementHtml, simideBuildPartPinsSvg, simideGetVectorHost, simideCssColor, simideCssGradientMidColor, simideBakeSvgClone, simideTextLinesForNode, simideVectorizePartVisual, simideGetPartPdfSource, simideNormalizeVisualMarkup, simideFindPartAnywhere, syncTargetBoardFromCanvas, renderSchematicCanvas, simideCanvasStructureSig, simideNodeStateJson, simideLivePartInputsSig, simideLiveCanvasAdopt, simideLiveCanvasCommit, simideParseSingleElement, simideRenderLiveCanvas });
 Object.defineProperties(window, {
   SIMIDE_LEGACY_GLOBAL_PART_IDS: { configurable: true, get: () => SIMIDE_LEGACY_GLOBAL_PART_IDS, set: (v) => simideWindowValue("SIMIDE_LEGACY_GLOBAL_PART_IDS", v) },
@@ -96,7 +100,7 @@ Object.defineProperties(window, {
       const scope = simidePartScope(view, part.id);
       const scopeOpts = (simideViewKind(view) === "canvas") ? { keep: SIMIDE_LEGACY_GLOBAL_PART_IDS } : null;
       const rawUnscoped = buildPartVisualInner(part, ctx.plotStyle || null);
-      const raw = (typeof window.simideScopeSvgIds === "function") ? window.simideScopeSvgIds(rawUnscoped, scope, scopeOpts) : rawUnscoped;
+      const raw = (typeof simideScopeSvgIds === "function") ? simideScopeSvgIds(rawUnscoped, scope, scopeOpts) : rawUnscoped;
       let html = raw;
       if (rot === 90 || rot === 270) {
         html = `<div style="position:absolute; left:50%; top:50%; width:${eff.h}px; height:${eff.w}px; transform:translate(-50%, -50%) rotate(${rot}deg); transform-origin:center center;">${raw}</div>`;
@@ -113,7 +117,7 @@ Object.defineProperties(window, {
 
     export function simideRenderPartPinsHtml(part, eff, ctx = {}) {
       const e = eff || getEffectivePartLayout(part);
-      const ws = window.SIMIDE_WIRE_STYLE;
+      const ws = SIMIDE_WIRE_STYLE;
       const interactive = !!ctx.interactive;
       const isDirect = (ctx.isDirect !== undefined) ? ctx.isDirect : simideIsDirectBoardPart(part, e);
       const cutPins = ctx.cutPins || null;
@@ -181,10 +185,10 @@ Object.defineProperties(window, {
       let cls = `schem-part ${isDirect ? 'wokwi-direct-board' : ''} pointer-events-none`;
       let idAttr = "";
       if (interactive) {
-        const isSelected = (typeof window.simideIsPartSelected === "function" ? window.simideIsPartSelected(part.id) : simState.selectedPartId === part.id);
+        const isSelected = (typeof simideIsPartSelected === "function" ? simideIsPartSelected(part.id) : simState.selectedPartId === part.id);
         cls = `schem-part ${isDirect ? 'wokwi-direct-board' : ''} pointer-events-auto cursor-grab active:cursor-grabbing ${isSelected ? 'selected-part' : ''}`;
         idAttr = `id="schem-part-${idA}"`;
-        const isPartLocked = typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(part);
+        const isPartLocked = typeof isSchematicPartLocked === "function" && isSchematicPartLocked(part);
         if (isPartLocked) {
           lockBadgeHtml = `
           <div title="Locked — Fixed position during Auto-Arrange" style="position:absolute; top:4px; right:4px; z-index:35; background:rgba(15,23,42,0.92); border:1px solid rgba(251,191,36,0.75); border-radius:5px; padding:2px 4px; display:flex; align-items:center; gap:2px; box-shadow:0 2px 6px rgba(0,0,0,0.6);" class="pointer-events-none select-none">
@@ -214,7 +218,7 @@ Object.defineProperties(window, {
     export function simideBuildPartPinsSvg(part, eff, ctx = {}) {
       const e = eff || getEffectivePartLayout(part);
       if (simideIsDirectBoardPart(part, e)) return null;
-      const ws = window.SIMIDE_WIRE_STYLE;
+      const ws = SIMIDE_WIRE_STYLE;
       const cutPins = ctx.cutPins || null;
       const W = e.w;
       const H = e.h;
@@ -551,10 +555,10 @@ Object.defineProperties(window, {
         renderSchematicCanvas();
         tick.canvasDone = true;
       }
-      const layout = (typeof window.getActiveCadLayoutForQa === "function") ? window.getActiveCadLayoutForQa() : null;
+      const layout = (typeof getActiveCadLayoutForQa === "function") ? getActiveCadLayoutForQa() : null;
       const plotStyle = (opts.plotStyle) || (layout && layout.plotStyle) || "blueprint";
-      if (!tick.paperDone.has(schematic) && typeof window.simideBuildViewportCapture === "function") {
-        window.simideBuildViewportCapture(schematic, 900, 640, plotStyle, true, { view: "paper-qa" });
+      if (!tick.paperDone.has(schematic) && typeof simideBuildViewportCapture === "function") {
+        simideBuildViewportCapture(schematic, 900, 640, plotStyle, true, { view: "paper-qa" });
         tick.paperDone.add(schematic);
       }
       const pdfSrc = simideGetPartPdfSource(part, { plotStyle });
@@ -650,11 +654,11 @@ Object.defineProperties(window, {
         threeDotMenuEl.insertBefore(genRow, threeDotMenuEl.firstChild);
         document.getElementById("btnMenuAutoGenIno")?.addEventListener("click", () => {
           threeDotMenuEl.classList.add("hidden");
-          window.generateSchematicFromActiveIno();
+          generateSchematicFromActiveIno();
         });
         document.getElementById("menuBtnInoAutoGenDots")?.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          window.toggleInoAutoGenPopover(ev);
+          toggleInoAutoGenPopover(ev);
         });
       }
 
@@ -675,7 +679,7 @@ Object.defineProperties(window, {
       const visibleCanvasParts = (typeof getVisiblePartsForSchematicMode === "function")
         ? getVisiblePartsForSchematicMode(currentSchematic)
         : currentSchematic.parts;
-      const isTocPg = (typeof getActiveSchemPageId === "function") && (typeof window.simideIsReportPage === "function" ? window.simideIsReportPage(currentSchematic, getActiveSchemPageId(currentSchematic)) : (typeof window.simideIsTocPage === "function" && window.simideIsTocPage(currentSchematic, getActiveSchemPageId(currentSchematic)))); // P68/P96: report page, empty by design
+      const isTocPg = (typeof getActiveSchemPageId === "function") && (typeof simideIsReportPage === "function" ? simideIsReportPage(currentSchematic, getActiveSchemPageId(currentSchematic)) : (typeof simideIsTocPage === "function" && simideIsTocPage(currentSchematic, getActiveSchemPageId(currentSchematic)))); // P68/P96: report page, empty by design
       if (isSchematicSymbolMode() && visibleCanvasParts.length === 0 && !isTocPg) {
         const actPgObj = (typeof getActiveSchemPageObj === "function") ? getActiveSchemPageObj(currentSchematic) : { num: 1, title: "Page" };
         const emptyPageHtml = `
@@ -690,7 +694,7 @@ Object.defineProperties(window, {
         layer.innerHTML = emptyPageHtml;
         simideLiveCanvasAdopt(layer, "empty-page", [], [], emptyPageHtml);
       } else {
-        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
+        const canvasPlotStyle = (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
         const partHtmlList = visibleCanvasParts.map(part => simideRenderPartElementHtml(part, { view: "canvas", interactive: true, cutPins, plotStyle: canvasPlotStyle }));
         layer.innerHTML = partHtmlList.join("");
         simideLiveCanvasAdopt(layer, "parts", visibleCanvasParts, partHtmlList);
@@ -744,7 +748,7 @@ Object.defineProperties(window, {
         simState.activeSubAssemblyId || "", simState.canvasViewMode || "", simState.pinPlacementMode || "", !!simState.showAllBoardPins,
         simState.schemWireDisplayMode || "", simState.showRatsnest !== false, simState.activePreset || "", simState.activeBoardId || "",
         tree ? (tree.active_node_id || "") : "", nodes, de ? de.className : "", de ? (de.getAttribute("data-theme") || "") : "", rootParts,
-        (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null) || "", typeof window.simideConductorStyle === "function" ? JSON.stringify(window.simideConductorStyle()) : ""
+        (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null) || "", typeof simideConductorStyle === "function" ? JSON.stringify(simideConductorStyle()) : ""
       ]) + "\u0000" + simideSymbolTextScale() + "\u0000" + simideWokwiSpecFingerprint() + "\u0000" + simideSchematicGeometryKey(schem); // P68: header layout depends on the annotative text scale
     }
 
@@ -869,7 +873,7 @@ Object.defineProperties(window, {
           const inputsChanged = inputsSig !== st.partInputsSig;
           if (inputsChanged) simideCanvasRenderStats.inputsChanged++;
           const cutPins = inputsChanged ? simideComputeCutPinSet(currentSchematic) : null;
-          const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null);
+          const canvasPlotStyle = (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null);
           const replaced = [];
           if (inputsChanged) for (const part of visible) {
             const id = String(part.id);
@@ -898,7 +902,7 @@ Object.defineProperties(window, {
             }
             if (els.some(el => el.querySelector("canvas"))) drawOledScreen();
             simideCanvasRenderStats.patchedParts += replaced.length;
-            if (typeof window.simideCanvasTextScale === "function") window.simideCanvasTextScale(); // annotative text (src/03j)
+            if (typeof simideCanvasTextScale === "function") simideCanvasTextScale(); // annotative text (src/03j)
           }
         }
         renderSchematicWires();

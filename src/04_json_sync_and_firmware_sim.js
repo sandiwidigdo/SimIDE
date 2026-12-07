@@ -1,15 +1,109 @@
 import "./03k_iec_annotations.js";
-import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, simState, useElectricalStore, useSimulatorStore } from "./02_boards_and_subassembly_presets.js";
+import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, closeSubAssemblyView, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, openSubAssemblyView, simState, useElectricalStore, useSimulatorStore } from "./02_boards_and_subassembly_presets.js";
 import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
 import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, buildSchematicNetGraph, copyTextSafe, getIecDesignatorForPart, isMcuBoardPart, isRoleConnected, showToast } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag, sanitizeSimIdeType, syncLiveWokwiElementProps } from "./03b_canvas_part_renderers.js";
 import { renderOfflineBoardSvg } from "./03b2_board_svgs_and_iec_symbols.js";
-import { getArrangeConfig } from "./03c_canvas_wire_router.js";
+import { computeAllArrangedWirePolylines, getArrangeConfig } from "./03c_canvas_wire_router.js";
 import { dragContext } from "./03d_canvas_component_popovers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { renderSchematicCanvas, simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { BOARD_FQBN_MAP, classifyInoRoleAndBoard, detectInoTargetBoard, getDynamicServerTargets, handleTreeNodeClick, loadNodeIntoWorkspace, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { simideMarkDiagramDirty } from "./03j_sheets_and_viewports.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideTwin, simideTwinApplyPartAttrs } from "./04e_live_circuit_fx.js";
+import { syncPlayPauseButtonUi } from "./05_project_tree_and_node_bundle.js";
+import { simideAfterSimStep } from "./04b_signal_trace_and_bus_timing.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SimIdeAvr8Engine, applyPinListToParentSubAssemblyPart, buildPreservedTerminalPinList, closeCreateSubAssemblyModal, createNewCustomSubAssembly, downloadSchematicJsonFile, esp32SignalRouter, jumpToCodeEditorLine, openCreateSubAssemblyModal, pinManager, saveAllNodeJsonFiles, signalRouterMap, simideApplyModelFirmwareDefaults, simideFirmwareDisplayProfile, simideModelFirmware, simideModelParams, simideModelPinActive, simideModelSignalPin, simidePostDiagramSave, simideShowSaveProblem, syncAllFirmwareGutters, syncCodeEditorGutter, syncCodeErrorOverlayScroll, syncFwTargetBoardUi, syncPartLibraryJsonEditor, syncTerminalBlockPinsToParentSubAssembly, toggleFirmwareWindowMaximize;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SimIdeAvr8Engine":
+      SimIdeAvr8Engine = value;
+      break;
+    case "applyPinListToParentSubAssemblyPart":
+      applyPinListToParentSubAssemblyPart = value;
+      break;
+    case "buildPreservedTerminalPinList":
+      buildPreservedTerminalPinList = value;
+      break;
+    case "closeCreateSubAssemblyModal":
+      closeCreateSubAssemblyModal = value;
+      break;
+    case "createNewCustomSubAssembly":
+      createNewCustomSubAssembly = value;
+      break;
+    case "downloadSchematicJsonFile":
+      downloadSchematicJsonFile = value;
+      break;
+    case "esp32SignalRouter":
+      esp32SignalRouter = value;
+      break;
+    case "jumpToCodeEditorLine":
+      jumpToCodeEditorLine = value;
+      break;
+    case "openCreateSubAssemblyModal":
+      openCreateSubAssemblyModal = value;
+      break;
+    case "pinManager":
+      pinManager = value;
+      break;
+    case "saveAllNodeJsonFiles":
+      saveAllNodeJsonFiles = value;
+      break;
+    case "signalRouterMap":
+      signalRouterMap = value;
+      break;
+    case "simideApplyModelFirmwareDefaults":
+      simideApplyModelFirmwareDefaults = value;
+      break;
+    case "simideFirmwareDisplayProfile":
+      simideFirmwareDisplayProfile = value;
+      break;
+    case "simideModelFirmware":
+      simideModelFirmware = value;
+      break;
+    case "simideModelParams":
+      simideModelParams = value;
+      break;
+    case "simideModelPinActive":
+      simideModelPinActive = value;
+      break;
+    case "simideModelSignalPin":
+      simideModelSignalPin = value;
+      break;
+    case "simidePostDiagramSave":
+      simidePostDiagramSave = value;
+      break;
+    case "simideShowSaveProblem":
+      simideShowSaveProblem = value;
+      break;
+    case "syncAllFirmwareGutters":
+      syncAllFirmwareGutters = value;
+      break;
+    case "syncCodeEditorGutter":
+      syncCodeEditorGutter = value;
+      break;
+    case "syncCodeErrorOverlayScroll":
+      syncCodeErrorOverlayScroll = value;
+      break;
+    case "syncFwTargetBoardUi":
+      syncFwTargetBoardUi = value;
+      break;
+    case "syncPartLibraryJsonEditor":
+      syncPartLibraryJsonEditor = value;
+      break;
+    case "syncTerminalBlockPinsToParentSubAssembly":
+      syncTerminalBlockPinsToParentSubAssembly = value;
+      break;
+    case "toggleFirmwareWindowMaximize":
+      toggleFirmwareWindowMaximize = value;
+      break;
+  }
+  return value;
+}
 Object.assign(window, { simideSerializeConnMeta, serializeCleanSchematicObject, refreshJsonSheetSelectDropdown, syncDiagramJsonTextFromSchematic, simidePostDiagramSaveNow, applyDiagramJsonStringToSchematic, ledcSignalForChannel, rmtSignalForChannel, signalNameFromId, checkPartPowerContinuity, findConnectedMcuPinsForPart, evaluateCanvasHardwarePeripherals, stepFirmwareSimulation, simideOledMcuPartId, simideOledPinStateText, drawGenericOledPages, drawOledScreen, initBoardsDropdown, renderWokwiBoardElement, renderMega2LampBanks, updateHardwareUI, simideSetUiText, simideSetUiShown, syncFirmwareDrivenStatusPanel, isNodeTargetOnlineInTree, renderClusterCards, updateCodeAndConfigEditors, updateDashLinkUi, pushTelemetryToLocalDashboard, executeSerialCommand, syncFaultCheckboxes });
 Object.defineProperties(window, {
   simideDiagramSaveChains: { configurable: true, get: () => simideDiagramSaveChains, set: (v) => simideWindowValue("simideDiagramSaveChains", v) },
@@ -106,8 +200,8 @@ Object.defineProperties(window, {
         const memo = modelMemo[memoKey];
         if (memo && memo.code === code && memo.filename === filename && memo.nodeBoard === node.board_id) return memo;
         let boardId = isBridge ? ((item && item.board_id) || "") : (node.board_id || (typeof simState !== "undefined" ? simState.activeBoardId : "") || "");
-        if (isBridge && !boardId && typeof window.classifyInoRoleAndBoard === "function") {
-          try { boardId = (window.classifyInoRoleAndBoard(filename, code, node.board_id) || {}).board_id || ""; } catch (e) { boardId = ""; }
+        if (isBridge && !boardId && typeof classifyInoRoleAndBoard === "function") {
+          try { boardId = (classifyInoRoleAndBoard(filename, code, node.board_id) || {}).board_id || ""; } catch (e) { boardId = ""; }
         }
         const usage = window.simideExtractFirmwarePinUsage(code, boardId);
         const rec = { code, filename, boardId, nodeBoard: node.board_id, usage };
@@ -256,15 +350,15 @@ Object.defineProperties(window, {
         modelMemo[memoKey] = { usage, view };
         return view;
       }
-      window.simideFirmwareDisplayProfile = firmwareDisplayProfile;
+      window.simideFirmwareDisplayProfile = simideBind__("simideFirmwareDisplayProfile", firmwareDisplayProfile);
 
-      window.simideModelFirmware = modelFirmware;
+      window.simideModelFirmware = simideBind__("simideModelFirmware", modelFirmware);
       window.simideModelFirmwareUsage = modelFirmwareUsage;
-      window.simideModelSignalPin = modelSignalPin;
-      window.simideModelPinActive = modelPinActive;
+      window.simideModelSignalPin = simideBind__("simideModelSignalPin", modelSignalPin);
+      window.simideModelPinActive = simideBind__("simideModelPinActive", modelPinActive);
       window.simideModelFirmwareNumber = modelFirmwareNumber;
-      window.simideModelParams = modelParams;
-      window.simideApplyModelFirmwareDefaults = applyModelFirmwareDefaults;
+      window.simideModelParams = simideBind__("simideModelParams", modelParams);
+      window.simideApplyModelFirmwareDefaults = simideBind__("simideApplyModelFirmwareDefaults", applyModelFirmwareDefaults);
 
       // Check run rule (registry consumed by computeLiveErcSummary in src/03).
       // ERC-FW-001 wired-but-undeclared, ERC-FW-002 declared-but-unwired, ERC-FW-003 invalid/flash pin.
@@ -407,7 +501,7 @@ Object.defineProperties(window, {
       return out;
     }
 
-    window.applyPinListToParentSubAssemblyPart = function(parentPart, pinNames) {
+    window.applyPinListToParentSubAssemblyPart = simideBind__("applyPinListToParentSubAssemblyPart", function(parentPart, pinNames) {
       if (!parentPart || !Array.isArray(pinNames) || pinNames.length === 0) return;
       const half = Math.ceil(pinNames.length / 2);
       const newH = Math.max(150, half * 36 + 44);
@@ -436,9 +530,9 @@ Object.defineProperties(window, {
           }));
         }
       }
-    };
+    });
 
-    window.buildPreservedTerminalPinList = function(tbPart, targetCount, busMode = "split_5v_gnd", seedPinNames = null) {
+    window.buildPreservedTerminalPinList = simideBind__("buildPreservedTerminalPinList", function(tbPart, targetCount, busMode = "split_5v_gnd", seedPinNames = null) {
       const n = Math.max(1, Math.min(48, parseInt(targetCount, 10) || 8));
       const existingNames = Array.isArray(seedPinNames) && seedPinNames.length > 0
         ? seedPinNames.slice()
@@ -510,9 +604,9 @@ Object.defineProperties(window, {
         }
         return out;
       }
-    };
+    });
 
-    window.syncTerminalBlockPinsToParentSubAssembly = function(tbPartId, pinNames, newStripName = null) {
+    window.syncTerminalBlockPinsToParentSubAssembly = simideBind__("syncTerminalBlockPinsToParentSubAssembly", function(tbPartId, pinNames, newStripName = null) {
       const tbPart = (currentSchematic.parts || []).find(p => p.id === tbPartId);
       if (!tbPart) return;
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Sync Terminal Pins");
@@ -610,8 +704,8 @@ Object.defineProperties(window, {
       });
 
       // Re-compute wire polylines so all connected wires cleanly attach to the updated terminal rows!
-      if (typeof window.computeAllArrangedWirePolylines === "function") {
-        const routeRes = window.computeAllArrangedWirePolylines(currentSchematic, getArrangeConfig());
+      if (typeof computeAllArrangedWirePolylines === "function") {
+        const routeRes = computeAllArrangedWirePolylines(currentSchematic, getArrangeConfig());
         const padX = typeof CANVAS_PAD_X === "number" ? CANVAS_PAD_X : 10000;
         const padY = typeof CANVAS_PAD_Y === "number" ? CANVAS_PAD_Y : 7500;
         (currentSchematic.connections || []).forEach((conn, idx) => {
@@ -625,7 +719,7 @@ Object.defineProperties(window, {
         const rootSchem = getRootMainSchematic();
         const parentPart = (rootSchem.parts || []).find(p => p.id === simState.activeSubAssemblyId);
         if (parentPart) {
-          window.applyPinListToParentSubAssemblyPart(parentPart, pinNames);
+          applyPinListToParentSubAssemblyPart(parentPart, pinNames);
           showToast(`Synced ${pinNames.length} terminal pins on '${tbPart.id}' ⇄ Parent '${parentPart.label || parentPart.id}' on Main Schematic!`, "success");
         }
       } else {
@@ -635,7 +729,7 @@ Object.defineProperties(window, {
       renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
-    };
+    });
 
     export function refreshJsonSheetSelectDropdown() {
       const sel = document.getElementById("jsonSheetSelect");
@@ -685,7 +779,7 @@ Object.defineProperties(window, {
 
       const areaTab = document.getElementById("diagramJsonArea");
       const areaLive = document.getElementById("liveDiagramJsonInput");
-      if (areaTab) { areaTab.value = tabJsonStr; if (typeof window.syncCodeEditorGutter === "function") window.syncCodeEditorGutter("diagramJsonArea"); }
+      if (areaTab) { areaTab.value = tabJsonStr; if (typeof syncCodeEditorGutter === "function") syncCodeEditorGutter("diagramJsonArea"); }
       if (areaLive) areaLive.value = liveJsonStr;
 
       if (simState.projectTree && Array.isArray(simState.projectTree.nodes)) {
@@ -705,12 +799,12 @@ Object.defineProperties(window, {
             sp.sub_file = fn;
             actNode.sub_files_content[fn] = JSON.stringify(serializeCleanSchematicObject(sp.sub_schematic, false), null, 2);
           });
-          if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+          if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
         }
       }
     }
 
-    window.downloadSchematicJsonFile = async function(nodeId = null, targetSheet = "current") {
+    window.downloadSchematicJsonFile = simideBind__("downloadSchematicJsonFile", async function(nodeId = null, targetSheet = "current") {
       let targetNode = null;
       if (simState.projectTree && Array.isArray(simState.projectTree.nodes)) {
         const lookupId = nodeId || simState.projectTree.active_node_id;
@@ -788,19 +882,19 @@ Object.defineProperties(window, {
       a.remove();
       URL.revokeObjectURL(url);
       showToast(`Save Saved & downloaded ${filename}`, "success");
-    };
+    });
 
     // POST one diagram save with base_rev; resolves { status: ok|conflict|suspicious|newer_schema|invalid|offline }.
     // FND-3 (R22.5): saves of one node run one after another. Two saves in flight at once (auto-save after an
     // undo + a manual save) both sent the same base_rev, so the second one was refused as a false conflict.
     export const simideDiagramSaveChains = {};
-    window.simidePostDiagramSave = function(targetNode, rootSchem, mainJsonStr, force) {
+    window.simidePostDiagramSave = simideBind__("simidePostDiagramSave", function(targetNode, rootSchem, mainJsonStr, force) {
       const key = String(targetNode && targetNode.id);
       const prev = simideDiagramSaveChains[key] || Promise.resolve();
       const run = prev.catch(() => null).then(() => simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force));
       simideDiagramSaveChains[key] = run;
       return run;
-    };
+    });
     export async function simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force) {
       // base_rev lives in simState.diagramRevs (not in the schematic: undo snapshots would roll it back)
       simState.diagramRevs = simState.diagramRevs || {};
@@ -819,7 +913,7 @@ Object.defineProperties(window, {
         });
         try { data = await resp.json(); } catch (e) { data = {}; }
       } catch (e) {
-        if (typeof window.simideMarkDiagramDirty === "function") window.simideMarkDiagramDirty(true, targetNode.id);
+        if (typeof simideMarkDiagramDirty === "function") simideMarkDiagramDirty(true, targetNode.id);
         return { status: "offline" };
       }
       if (resp.ok) {
@@ -828,18 +922,18 @@ Object.defineProperties(window, {
           if (rootSchem) rootSchem.rev = Number(data.saved_rev);
           try { const d = JSON.parse(targetNode.diagram_content); d.rev = Number(data.saved_rev); targetNode.diagram_content = JSON.stringify(d, null, 2); } catch (e) { /* keep */ }
         }
-        if (typeof window.simideMarkDiagramDirty === "function") window.simideMarkDiagramDirty(false, targetNode.id);
+        if (typeof simideMarkDiagramDirty === "function") simideMarkDiagramDirty(false, targetNode.id);
         return { status: "ok", rev: simState.diagramRevs[targetNode.id] };
       }
       const status = data.status || "error";
-      if (typeof window.simideMarkDiagramDirty === "function") window.simideMarkDiagramDirty(true, targetNode.id);
-      if (typeof window.simideShowSaveProblem === "function") window.simideShowSaveProblem(targetNode, rootSchem, mainJsonStr, data, resp.status);
+      if (typeof simideMarkDiagramDirty === "function") simideMarkDiagramDirty(true, targetNode.id);
+      if (typeof simideShowSaveProblem === "function") simideShowSaveProblem(targetNode, rootSchem, mainJsonStr, data, resp.status);
       return Object.assign({ status }, data);
     }
     // Dialog for a refused save: conflict -> Reload / Overwrite / Save as copy; suspicious -> Save anyway / Cancel.
-    window.simideShowSaveProblem = function(targetNode, rootSchem, mainJsonStr, data, httpStatus) {
+    window.simideShowSaveProblem = simideBind__("simideShowSaveProblem", function(targetNode, rootSchem, mainJsonStr, data, httpStatus) {
       document.getElementById("simideSaveProblem")?.remove();
-      const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v));
+      const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v));
       const status = data.status || "error";
       const btn = "padding:4px 10px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:11px monospace;cursor:pointer";
       const primary = "padding:4px 10px;border-radius:5px;border:1px solid #f59e0b;background:#78350f;color:#fde68a;font:11px monospace;cursor:pointer";
@@ -869,7 +963,7 @@ Object.defineProperties(window, {
         if (!b) return;
         const act = b.getAttribute("data-sp");
         div.remove();
-        if (act === "force") { const r = await window.simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, true); if (r.status === "ok") showToast(`Saved '${targetNode.name}' (rev ${r.rev}).`, "success"); }
+        if (act === "force") { const r = await simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, true); if (r.status === "ok") showToast(`Saved '${targetNode.name}' (rev ${r.rev}).`, "success"); }
         else if (act === "copy") {
           const rel = `projects/${targetNode.folder || targetNode.name}/diagram.conflict-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
           try {
@@ -882,15 +976,15 @@ Object.defineProperties(window, {
             const tree = await r.json();
             const fresh = (tree.nodes || []).find(n => n.id === targetNode.id);
             if (fresh) { targetNode.diagram_content = fresh.diagram_content; targetNode.sub_files_content = fresh.sub_files_content || targetNode.sub_files_content; }
-            window.loadNodeIntoWorkspace(targetNode.id, false);
+            loadNodeIntoWorkspace(targetNode.id, false);
             showToast(`Reloaded '${targetNode.name}' from disk.`, "info");
           } catch (err) { showToast("Bridge not reachable.", "error"); }
         }
       });
       return div;
-    };
+    });
 
-    window.saveAllNodeJsonFiles = async function(nodeId = null, downloadAll = false, silent = false) {
+    window.saveAllNodeJsonFiles = simideBind__("saveAllNodeJsonFiles", async function(nodeId = null, downloadAll = false, silent = false) {
       syncDiagramJsonTextFromSchematic();
       const lookupId = nodeId || simState.projectTree?.active_node_id;
       const targetNode = (simState.projectTree?.nodes || []).find(n => n.id === lookupId);
@@ -915,7 +1009,7 @@ Object.defineProperties(window, {
         targetNode.sub_files_content[fn] = JSON.stringify(serializeCleanSchematicObject(sp.sub_schematic, false), null, 2);
       });
 
-      if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+      if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
 
       // Persist diagram.json + all child sub_*.json files to simide_bridge.py (projects/<node_folder>/).
       // Safe persistence (Request 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
@@ -924,21 +1018,21 @@ Object.defineProperties(window, {
         showToast(`'${targetNode.name}' is open read-only (saved by a newer SimIDE). Nothing was written.`, "warning");
         return { status: "read_only" };
       }
-      const saveResult = await window.simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, false);
+      const saveResult = await simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, false);
       if (saveResult && saveResult.status !== "ok") return saveResult;
 
       if (downloadAll) {
-        await window.downloadSchematicJsonFile(targetNode.id, "main");
+        await downloadSchematicJsonFile(targetNode.id, "main");
       }
       const childNames = Object.keys(targetNode.sub_files_content);
       if (!silent) {
         showToast(`Save Saved ${targetNode.diagram_file} + ${childNames.length} child Sub-Assembly JSON file(s) (${childNames.join(", ")}) for node '${targetNode.name}'!`, "success");
       }
-    };
+    });
 
     export let pendingCreateSubNodeId = null;
 
-    window.openCreateSubAssemblyModal = function(nodeId = null) {
+    window.openCreateSubAssemblyModal = simideBind__("openCreateSubAssemblyModal", function(nodeId = null) {
       pendingCreateSubNodeId = nodeId || simState.projectTree?.active_node_id || "node_mega1";
       const targetNode = (simState.projectTree?.nodes || []).find(n => n.id === pendingCreateSubNodeId);
       const rootSchem = getRootMainSchematic();
@@ -963,24 +1057,24 @@ Object.defineProperties(window, {
         modal.classList.add("flex");
         setTimeout(() => inpTitle?.focus(), 40);
       }
-    };
+    });
 
-    window.closeCreateSubAssemblyModal = function() {
+    window.closeCreateSubAssemblyModal = simideBind__("closeCreateSubAssemblyModal", function() {
       const modal = document.getElementById("createSubAssemblyModal");
       if (modal) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
       }
-    };
+    });
 
-    window.createNewCustomSubAssembly = function(opts = {}) {
+    window.createNewCustomSubAssembly = simideBind__("createNewCustomSubAssembly", function(opts = {}) {
       const targetNodeId = opts.nodeId || pendingCreateSubNodeId || simState.projectTree?.active_node_id;
       if (targetNodeId && simState.projectTree?.active_node_id !== targetNodeId) {
-        if (typeof window.handleTreeNodeClick === "function") window.handleTreeNodeClick(targetNodeId);
+        if (typeof handleTreeNodeClick === "function") handleTreeNodeClick(targetNodeId);
       }
       // Always add new Sub-Assembly to the Root Main Schematic (diagram.json)
       if (simState.activeSubAssemblyId) {
-        window.closeSubAssemblyView();
+        closeSubAssemblyView();
       }
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Create New Sub-Assembly");
 
@@ -1033,24 +1127,24 @@ Object.defineProperties(window, {
       };
 
       rootSchem.parts.push(newSubPart);
-      window.closeCreateSubAssemblyModal();
+      closeCreateSubAssemblyModal();
       syncDiagramJsonTextFromSchematic();
       renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
 
       // Persist immediately to node & backend
-      window.saveAllNodeJsonFiles(targetNodeId, false);
+      saveAllNodeJsonFiles(targetNodeId, false);
 
       const openNow = (opts.openImmediately !== undefined)
         ? Boolean(opts.openImmediately)
         : Boolean(document.getElementById("chkOpenNewSubImmediately")?.checked);
       if (openNow) {
-        window.openSubAssemblyView(baseId);
+        openSubAssemblyView(baseId);
       }
       showToast(`Created Sub-Assembly '${rawTitle}' (${filename}) with ${pinNames.length} synced harness terminals!`, "success");
       return newSubPart;
-    };
+    });
 
     export function applyDiagramJsonStringToSchematic(rawJson) {
       try {
@@ -1124,7 +1218,7 @@ Object.defineProperties(window, {
         // Sync ultrasonic distance attributes if edited in JSON
         const isMega2 = (simState.activePreset === "mega2");
         const activeNode = isMega2 ? simState.mega2 : simState.mega1;
-        const maxTank = (typeof window.simideModelParams === "function") ? window.simideModelParams(isMega2 ? "mega2" : "mega1").tankHeightCm : (isMega2 ? 200 : 260);
+        const maxTank = (typeof simideModelParams === "function") ? simideModelParams(isMega2 ? "mega2" : "mega1").tankHeightCm : (isMega2 ? 200 : 260);
         currentSchematic.parts.forEach(p => {
           if (p.id === "us1" && p.attrs) {
             if (p.attrs.waterLevelCm !== undefined) activeNode.us1_level_cm = parseFloat(p.attrs.waterLevelCm) || activeNode.us1_level_cm;
@@ -1166,7 +1260,7 @@ Object.defineProperties(window, {
     // ========================================================================
     // 9B. OFFLINE AVR8JS EMULATOR CORE (ATmega2560 / ATmega328P .hex Executor)
     // ========================================================================
-    window.SimIdeAvr8Engine = (function() {
+    window.SimIdeAvr8Engine = simideBind__("SimIdeAvr8Engine", (function() {
       const FLASH_WORDS = 131072; // 256 KB Flash (ATmega2560)
       const DATA_BYTES  = 0x2200; // 32 Regs + 64 IO + 416 Ext IO + 8192 SRAM
 
@@ -1207,7 +1301,7 @@ Object.defineProperties(window, {
         { key: "RELAY_PAR_B", legacy: "42", on: (m1, w) => m1.relay_paralel_b_closed && w.wireRelParBOk }
       ];
       function avrSignalPin(sig) {
-        return (typeof window.simideModelSignalPin === "function") ? window.simideModelSignalPin("mega1", "mcu", sig.key, sig.legacy) : sig.legacy;
+        return (typeof simideModelSignalPin === "function") ? simideModelSignalPin("mega1", "mcu", sig.key, sig.legacy) : sig.legacy;
       }
 
       // SRAM Shared Telemetry Mailbox for AVR8 Firmware Routine
@@ -1600,7 +1694,7 @@ Object.defineProperties(window, {
         const espCoreLbl = document.getElementById("lblEsp32QemuCoreName");
         const hexLbl = document.getElementById("lblAvr8HexStatus");
         const regRow = document.getElementById("avr8RegisterReadoutRow");
-        const list = (window.simideTwin && typeof window.simideTwin.list === "function") ? window.simideTwin.list() : [];
+        const list = (simideTwin && typeof simideTwin.list === "function") ? simideTwin.list() : [];
         const label = t => !t ? null : (t.state !== "running" ? (t.state === "building" ? "building…" : (t.state === "failed" ? "not available — behavioural model" : t.state))
           : (t.engine === "avr8js" ? "avr8js — real AVR binary" + (t.mhz ? ` (${t.mhz} of 16 MHz)` : "") : "Firmware twin (built for this computer)"));
         const mcu = list.find(t => t.role === "mcu"), bridge = list.find(t => t.role === "bridge");
@@ -1629,7 +1723,7 @@ Object.defineProperties(window, {
         stepAvr8CycleBatch,
         updateAvr8TelemetryUi
       };
-    })();
+    })());
 
 
     // ========================================================================
@@ -1895,11 +1989,11 @@ Object.defineProperties(window, {
       }
     }
     window.SimIdeSignalRouter = SimIdeSignalRouter;
-    window.signalRouterMap = {
+    window.signalRouterMap = simideBind__("signalRouterMap", {
       esp_bridge: new SimIdeSignalRouter("esp_bridge", 40),
       mcu1: new SimIdeSignalRouter("mcu1", 70)
-    };
-    window.esp32SignalRouter = window.signalRouterMap.esp_bridge;
+    });
+    window.esp32SignalRouter = simideBind__("esp32SignalRouter", signalRouterMap.esp_bridge);
 
     export class SimIdePinManager {
       constructor() {
@@ -2041,7 +2135,7 @@ Object.defineProperties(window, {
        * to all mapped physical pins with ZERO broadcast and full multi-pin fan-out support!
        */
       updateLedcDuty(boardId = "esp_bridge", channel = 0, dutyPct = 0, extra = {}) {
-        const router = window.signalRouterMap?.[boardId] || window.esp32SignalRouter;
+        const router = signalRouterMap?.[boardId] || esp32SignalRouter;
         if (!router) return [];
         const ch = Math.max(0, Math.min(15, parseInt(channel, 10) || 0));
         const pct = Math.max(0, Math.min(100, Number(dutyPct) || 0));
@@ -2071,7 +2165,7 @@ Object.defineProperties(window, {
        * Routes an ESP32 RMT WS2812 RGB pixel frame through SignalRouter to the mapped GPIO pin(s).
        */
       updateRmtWs2812Frame(boardId = "esp_bridge", channel = 0, pixels = []) {
-        const router = window.signalRouterMap?.[boardId] || window.esp32SignalRouter;
+        const router = signalRouterMap?.[boardId] || esp32SignalRouter;
         if (!router) return [];
         const sigId = rmtSignalForChannel(channel);
         const targetPins = router.pinsForSignal(sigId);
@@ -2150,7 +2244,7 @@ Object.defineProperties(window, {
       }
     }
     window.SimIdePinManager = SimIdePinManager;
-    window.pinManager = new SimIdePinManager();
+    window.pinManager = simideBind__("pinManager", new SimIdePinManager());
 
     // ========================================================================
     // 10A-2. PLUGIN-BASED `PartSimulationRegistry` (Velxio Architecture Pattern)
@@ -2192,7 +2286,7 @@ Object.defineProperties(window, {
         const h = this.getHandler(part);
         if (h && typeof h.attachEvents === "function") {
           domElement._simideEventsAttached = true;
-          h.attachEvents(domElement, part, window.pinManager);
+          h.attachEvents(domElement, part, pinManager);
         }
       }
     };
@@ -2218,8 +2312,8 @@ Object.defineProperties(window, {
         const echoPeers = mcuMap["ECHO"] || [];
         if (!isUs1 && !isUs2) {
           const fwT = ctx.isMega2 ? "mega2" : "mega1";
-          if (echoPeers.includes("mcu1:23") && window.simideModelPinActive(fwT, "mcu", "23", "read")) activeNode.us1_level_cm = lvl;
-          if (echoPeers.includes("mcu1:25") && window.simideModelPinActive(fwT, "mcu", "25", "read")) activeNode.us2_level_cm = lvl;
+          if (echoPeers.includes("mcu1:23") && simideModelPinActive(fwT, "mcu", "23", "read")) activeNode.us1_level_cm = lvl;
+          if (echoPeers.includes("mcu1:25") && simideModelPinActive(fwT, "mcu", "25", "read")) activeNode.us2_level_cm = lvl;
         }
         telem.summary = `Level: ${lvl.toFixed(1)} cm · Dist: ${distCm.toFixed(1)} cm (${echoUs} µs)`;
       }
@@ -2384,9 +2478,9 @@ Object.defineProperties(window, {
         if (part.id === "sw_flow_a") isOn = !!(isMega2 ? m2.flow_tr_lab_a : m1.flow_a);
         else if (part.id === "sw_flow_b") isOn = !!(isMega2 ? m2.flow_tr_lab_b : m1.flow_b);
         else if (part.id === "sw_flow_c") isOn = !!m1.flow_c;
-        else if (part.id === "sw_toren_radar" && window.simideModelParams("mega1").legacyFloat) isOn = !!m1.toren_kosong;
+        else if (part.id === "sw_toren_radar" && simideModelParams("mega1").legacyFloat) isOn = !!m1.toren_kosong;
         else if (part.id === "sw_press") isOn = !!m2.pressure_switch;
-        if (part.id === "sw_toren_radar" && !window.simideModelParams("mega1").legacyFloat) {
+        if (part.id === "sw_toren_radar" && !simideModelParams("mega1").legacyFloat) {
           // Firmware no longer reads this contact (v23.0): it is a plain manual switch. Mirror its position into
           // toren_kosong so every view (part renderer, popover) shows the same state; a toggle from the popover wins.
           if (simideTorenSwitchMirror.last !== undefined && m1.toren_kosong !== simideTorenSwitchMirror.last) isOn = !!m1.toren_kosong;
@@ -2425,7 +2519,7 @@ Object.defineProperties(window, {
         if (pressed) {
           const allPeers = Object.values(mcuMap).flat();
           const fwT = isMega2 ? "mega2" : "mega1";
-          const btnOn = pin => allPeers.includes(`mcu1:${pin}`) && window.simideModelPinActive(fwT, "mcu", pin, "read");
+          const btnOn = pin => allPeers.includes(`mcu1:${pin}`) && simideModelPinActive(fwT, "mcu", pin, "read");
           if (btnOn("31")) activeNode.mode = (activeNode.mode === "AUTO" ? "MANUAL" : "AUTO");
           if (btnOn("41") && !isMega2) m1.primary_pump = (m1.primary_pump === "A" ? "B" : "A");
           if (btnOn("42") && !isMega2) { m1.perm_a = 0; m1.retry_a = 0; m1.state_a = "NORM"; }
@@ -3037,9 +3131,9 @@ Object.defineProperties(window, {
     export function evaluateCanvasHardwarePeripherals(dt, m1, m2, isMega2) {
       const activeNode = isMega2 ? m2 : m1;
       const fwTarget = isMega2 ? "mega2" : "mega1";
-      const maxTank = window.simideModelParams(fwTarget).tankHeightCm;
+      const maxTank = simideModelParams(fwTarget).tankHeightCm;
       // Firmware-bound model pins (null = the loaded firmware does not use the signal -> never read/drive it)
-      const sigPin = (role, key, legacy) => window.simideModelSignalPin(fwTarget, role, key, legacy);
+      const sigPin = (role, key, legacy) => simideModelSignalPin(fwTarget, role, key, legacy);
       if (!simState.mcuPinStates) simState.mcuPinStates = {};
       if (!simState.peripheralTelemetry) simState.peripheralTelemetry = {};
       if (!simState.irBus) simState.irBus = { lastCode: "0x00FF629D", lastKey: "OK", lastTs: 0, activePulse: false };
@@ -3052,14 +3146,14 @@ Object.defineProperties(window, {
 
       // Sync ESP32 SignalRouter from active .ino source if present (Hybrid Mode)
       const actNodeObj = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
-      if (actNodeObj && window.esp32SignalRouter) {
+      if (actNodeObj && esp32SignalRouter) {
         const combinedIno = (actNodeObj.ino_content || "") + "\n" + (actNodeObj.companion_ino_content || "");
-        if (combinedIno.trim()) window.esp32SignalRouter.syncFromInoSource(combinedIno);
+        if (combinedIno.trim()) esp32SignalRouter.syncFromInoSource(combinedIno);
       }
       // Drop the router's built-in default routes (GPIO4/3/8/6) that the loaded bridge firmware does not use.
-      if (window.esp32SignalRouter) {
-        const router = window.esp32SignalRouter;
-        const brgFw = window.simideModelFirmware(fwTarget, "bridge");
+      if (esp32SignalRouter) {
+        const router = esp32SignalRouter;
+        const brgFw = simideModelFirmware(fwTarget, "bridge");
         const gateKey = brgFw ? brgFw.usage.hash : "";
         if (router.__simideGateKey !== gateKey) {
           router.__simideGateKey = gateKey;
@@ -3076,7 +3170,7 @@ Object.defineProperties(window, {
       }
 
       const mcuOut = simState.mcuPinStates;
-      const pm = window.pinManager;
+      const pm = pinManager;
       const setMcuOut = (pin, dig, pwmVal = null, roleDesc = "") => {
         if (pm) {
           pm.setPinState(pin, dig ? 1 : 0, {
@@ -3111,12 +3205,12 @@ Object.defineProperties(window, {
       driveModelOut("HEARTBEAT_LED", "13", (simState.uptimeSec % 2 < 1) ? 1 : 0, null, "HEARTBEAT_L");
       driveModelOut("PANEL_FAN", "46", activeNode.fan_on ? 1 : 0, activeNode.fan_on ? 255 : 0, "PANEL_FAN");
 
-      if (pm && window.esp32SignalRouter) {
-        const ch0Duty = (window.esp32SignalRouter.manualLedcCh0Pct !== undefined)
-          ? window.esp32SignalRouter.manualLedcCh0Pct
+      if (pm && esp32SignalRouter) {
+        const ch0Duty = (esp32SignalRouter.manualLedcCh0Pct !== undefined)
+          ? esp32SignalRouter.manualLedcCh0Pct
           : ((simState.uptimeSec % 2 < 1) ? 0 : 100);
-        const ch1Duty = (window.esp32SignalRouter.manualLedcCh1Pct !== undefined)
-          ? window.esp32SignalRouter.manualLedcCh1Pct
+        const ch1Duty = (esp32SignalRouter.manualLedcCh1Pct !== undefined)
+          ? esp32SignalRouter.manualLedcCh1Pct
           : (activeNode.esp32_fan_on ? 100 : 0);
         pm.updateLedcDuty("esp_bridge", 0, ch0Duty, { role: "ESP32C3_STATUS_LED" });
         pm.updateLedcDuty("esp_bridge", 1, ch1Duty, { role: "ESP32_FAN_PWM" });
@@ -3246,7 +3340,7 @@ Object.defineProperties(window, {
       });
 
       // P133: while the firmware twin runs, its real GPIO outputs decide the part states (overrides the behavioural model)
-      if (typeof window.simideTwinApplyPartAttrs === "function") window.simideTwinApplyPartAttrs(schem);
+      if (typeof simideTwinApplyPartAttrs === "function") simideTwinApplyPartAttrs(schem);
       if (typeof syncLiveWokwiElementProps === "function") {
         syncLiveWokwiElementProps();
       }
@@ -3263,7 +3357,7 @@ Object.defineProperties(window, {
       if (simState.firmwareCompileError) {
         if (simState.running) {
           simState.running = false;
-          if (typeof window.syncPlayPauseButtonUi === "function") window.syncPlayPauseButtonUi();
+          if (typeof syncPlayPauseButtonUi === "function") syncPlayPauseButtonUi();
         }
         return;
       }
@@ -3277,10 +3371,10 @@ Object.defineProperties(window, {
 
       // Firmware-driven model: parameters, thresholds and capabilities come from the firmware loaded for
       // each MCU (see section 8C). Without a firmware source the legacy literals below are used.
-      const fwP1 = window.simideModelParams("mega1");
-      const fwP2 = window.simideModelParams("mega2");
-      window.simideApplyModelFirmwareDefaults("mega1", m1);
-      window.simideApplyModelFirmwareDefaults("mega2", m2);
+      const fwP1 = simideModelParams("mega1");
+      const fwP2 = simideModelParams("mega2");
+      simideApplyModelFirmwareDefaults("mega1", m1);
+      simideApplyModelFirmwareDefaults("mega2", m2);
 
       // Evaluasi status seluruh kabel (Sinyal + VCC + GND) dari Schematic aktif
       if (!isMega2) {
@@ -3868,9 +3962,9 @@ Object.defineProperties(window, {
 
       evaluateCanvasHardwarePeripherals(dt, m1, m2, isMega2);
 
-      const realFirmwareRuns = !!(window.simideTwin && typeof window.simideTwin.list === "function" && window.simideTwin.list().some(t => t.state === "running" || t.state === "building"));
-      if (simState.simEngine === "avr8js" && window.SimIdeAvr8Engine && !realFirmwareRuns) { // P136: never next to the real firmware
-        window.SimIdeAvr8Engine.stepAvr8CycleBatch(dt, m1, m2, isMega2, {
+      const realFirmwareRuns = !!(simideTwin && typeof simideTwin.list === "function" && simideTwin.list().some(t => t.state === "running" || t.state === "building"));
+      if (simState.simEngine === "avr8js" && SimIdeAvr8Engine && !realFirmwareRuns) { // P136: never next to the real firmware
+        SimIdeAvr8Engine.stepAvr8CycleBatch(dt, m1, m2, isMega2, {
           wirePumpAOk,
           wirePumpBOk,
           wirePumpSubOk,
@@ -3881,8 +3975,8 @@ Object.defineProperties(window, {
       }
 
       // Signal trace / scenario runner hook (src/04b, src/04c): samples pins, model fields and part attrs.
-      if (typeof window.simideAfterSimStep === "function") {
-        try { window.simideAfterSimStep(dt); } catch (e) { /* recording never breaks the simulation */ }
+      if (typeof simideAfterSimStep === "function") {
+        try { simideAfterSimStep(dt); } catch (e) { /* recording never breaks the simulation */ }
       }
       if (window.__simideScenarioContext && window.__simideScenarioContext.fast) return;
 
@@ -3913,7 +4007,7 @@ Object.defineProperties(window, {
       return hit ? hit.id : "mcu1";
     }
     export function simideOledPinStateText(mcuId, io) {
-      const pm = window.pinManager;
+      const pm = pinManager;
       const keys = [`${mcuId}:${io.label}`, `${mcuId}:${io.pin}`, `${mcuId}:D${io.pin}`, `${mcuId}:GPIO${io.pin}`];
       let st = null;
       if (pm && pm.pins) for (const k of keys) { if (pm.pins.has(k)) { st = pm.pins.get(k); break; } }
@@ -3970,7 +4064,7 @@ Object.defineProperties(window, {
 
       const isMega2 = (simState.activePreset === "mega2");
       const node = isMega2 ? simState.mega2 : simState.mega1;
-      const view = window.simideFirmwareDisplayProfile(isMega2 ? "mega2" : "mega1");
+      const view = simideFirmwareDisplayProfile(isMega2 ? "mega2" : "mega1");
       const pins = view.pins;
       const badgeEl = document.getElementById("oledPageBadge");
       const setBadge = (idx, count) => {
@@ -4118,7 +4212,7 @@ Object.defineProperties(window, {
     export function initBoardsDropdown() {
       const sel = document.getElementById("boardSelect");
       const fwBoardSel = document.getElementById("fwTargetBoardSelect");
-      const fqbnMap = window.BOARD_FQBN_MAP || {
+      const fqbnMap = BOARD_FQBN_MAP || {
         "simide-arduino-mega": "arduino:avr:mega",
         "simide-arduino-uno": "arduino:avr:uno",
         "simide-arduino-nano": "arduino:avr:nano",
@@ -4168,7 +4262,7 @@ Object.defineProperties(window, {
       }
     }
 
-    window.syncFwTargetBoardUi = function(detected, isManual = false) {
+    window.syncFwTargetBoardUi = simideBind__("syncFwTargetBoardUi", function(detected, isManual = false) {
       if (!detected) return;
       const fwBoardSel = document.getElementById("fwTargetBoardSelect");
       const badge = document.getElementById("lblInoAutoDetectBadge");
@@ -4192,22 +4286,22 @@ Object.defineProperties(window, {
         reasonLbl.textContent = txt;
         reasonLbl.title = txt;
       }
-    };
+    });
 
     window.autoDetectAndApplyInoBoard = function(showToastMsg = false) {
       const fileKey = document.getElementById("codeFileSelect")?.value || "";
       const fwEntry = simState.firmwareFiles[fileKey];
       const codeText = document.getElementById("codeEditorArea")?.value || (fwEntry ? fwEntry.code : "");
       const fname = fwEntry ? fwEntry.filename : `${fileKey}.ino`;
-      if (typeof window.detectInoTargetBoard !== "function") return null;
-      const det = window.detectInoTargetBoard(fname, codeText, simState.activeBoardId);
+      if (typeof detectInoTargetBoard !== "function") return null;
+      const det = detectInoTargetBoard(fname, codeText, simState.activeBoardId);
       if (fwEntry) {
         fwEntry.board_id = det.board_id;
         fwEntry.chip_label = det.chip_label;
         fwEntry.role = det.role;
         fwEntry.board_locked = false;
       }
-      window.syncFwTargetBoardUi(det, false);
+      syncFwTargetBoardUi(det, false);
       if (showToastMsg) {
         showToast(`🔍 Auto-Detected Board: ${det.board_name} (${det.fqbn}) via [${(det.reasons || []).join(", ")}]`, "success");
       }
@@ -4218,13 +4312,13 @@ Object.defineProperties(window, {
       const fileKey = document.getElementById("codeFileSelect")?.value || "";
       const fwEntry = simState.firmwareFiles[fileKey];
       const boardObj = WOKWI_BOARDS.find(x => x.id === newBoardId) || WOKWI_BOARDS[0];
-      const fqbnMap = window.BOARD_FQBN_MAP || {};
+      const fqbnMap = BOARD_FQBN_MAP || {};
       const fqbn = fqbnMap[boardObj.id] || (boardObj.family.includes("ESP32") ? "esp32:esp32:esp32" : "arduino:avr:mega");
       if (fwEntry) {
         fwEntry.board_id = boardObj.id;
         fwEntry.board_locked = true;
       }
-      window.syncFwTargetBoardUi({
+      syncFwTargetBoardUi({
         board_id: boardObj.id,
         board_name: boardObj.name,
         fqbn,
@@ -4352,9 +4446,9 @@ Object.defineProperties(window, {
       if (el.style.display !== d) el.style.display = d;
     }
     export function syncFirmwareDrivenStatusPanel(m1, isMega2) {
-      const v1 = window.simideFirmwareDisplayProfile("mega1");
-      const vAct = isMega2 ? window.simideFirmwareDisplayProfile("mega2") : v1;
-      const v2 = window.simideFirmwareDisplayProfile("mega2");
+      const v1 = simideFirmwareDisplayProfile("mega1");
+      const vAct = isMega2 ? simideFirmwareDisplayProfile("mega2") : v1;
+      const v2 = simideFirmwareDisplayProfile("mega2");
       const tagOf = view => {
         try {
           const root = (typeof getRootMainSchematic === "function") ? (getRootMainSchematic() || currentSchematic) : currentSchematic;
@@ -4448,8 +4542,8 @@ Object.defineProperties(window, {
       const ex = simState.extraNodes;
 
       const builtInCardMap = {
-        mega1: { key: "mega1", title: "GROUND TANK (Mega 1 + ESP32-C3)", loc: m1.location, level: `${m1.gl.toFixed(1)} / ${window.simideModelParams("mega1").tankHeightCm} cm`, sub: `Pumps: SUB=${m1.pump_sub ? "ON" : "OFF"} | TRA=${m1.pump_tr_a || m1.relay_paralel_a_closed ? "ON" : "OFF"} | TRB=${m1.pump_tr_b || m1.relay_paralel_b_closed ? "ON" : "OFF"}`, badge: m1.override_state, err: m1.error_messages },
-        mega2: { key: "mega2", title: "TOREN LANTAI 5 (Mega 2 + DevKit V1)", loc: m2.location, level: `${m2.gl.toFixed(1)} / ${window.simideModelParams("mega2").tankHeightCm} cm`, sub: `Lab Pumps: A=${m2.pump_tr_lab_a ? "ON" : "OFF"} | B=${m2.pump_tr_lab_b ? "ON" : "OFF"} | PressSw=${m2.pressure_switch ? "ON" : "OFF"}`, badge: m2.mode, err: m2.error_messages },
+        mega1: { key: "mega1", title: "GROUND TANK (Mega 1 + ESP32-C3)", loc: m1.location, level: `${m1.gl.toFixed(1)} / ${simideModelParams("mega1").tankHeightCm} cm`, sub: `Pumps: SUB=${m1.pump_sub ? "ON" : "OFF"} | TRA=${m1.pump_tr_a || m1.relay_paralel_a_closed ? "ON" : "OFF"} | TRB=${m1.pump_tr_b || m1.relay_paralel_b_closed ? "ON" : "OFF"}`, badge: m1.override_state, err: m1.error_messages },
+        mega2: { key: "mega2", title: "TOREN LANTAI 5 (Mega 2 + DevKit V1)", loc: m2.location, level: `${m2.gl.toFixed(1)} / ${simideModelParams("mega2").tankHeightCm} cm`, sub: `Lab Pumps: A=${m2.pump_tr_lab_a ? "ON" : "OFF"} | B=${m2.pump_tr_lab_b ? "ON" : "OFF"} | PressSw=${m2.pressure_switch ? "ON" : "OFF"}`, badge: m2.mode, err: m2.error_messages },
         dk1: { key: "dk1", title: "TOREN TOILET LT.5 (ESP32 DevKit)", loc: ex.dk1.location, level: `${ex.dk1.gl.toFixed(1)} / 90 cm`, sub: `Flow Toilet A=${ex.dk1.flow3} L/m | B=${ex.dk1.flow4} L/m`, badge: "DEVKIT", err: "" },
         mega4: { key: "mega4", title: "TOREN SOFTENER + SUPPLY COATING", loc: ex.mega4.location, level: `Soft: ${ex.mega4.gl.toFixed(1)}cm | T2: ${ex.mega4.gl2.toFixed(1)}cm`, sub: `Supply Pumps A/B & Discharge C/D`, badge: "S3", err: "" },
         mega5: { key: "mega5", title: "TOREN RO (ESP32 DevKit)", loc: ex.mega5.location, level: `${ex.mega5.gl.toFixed(1)} / 120 cm`, sub: `Pumps A/B/C/D`, badge: "DEVKIT", err: "" },
@@ -4457,8 +4551,8 @@ Object.defineProperties(window, {
         ext_flow: { key: "ext_flow", title: "OUTLET SOFTENER & RO (Ext Flow)", loc: ex.ext_flow.location, level: `Soft: ${ex.ext_flow.flowSoft} L/m | RO: ${ex.ext_flow.flowRo} L/m`, sub: `Totalizer Soft & RO`, badge: "FLOW", err: "" }
       };
 
-      const dynTargets = (typeof window.getDynamicServerTargets === "function")
-        ? window.getDynamicServerTargets()
+      const dynTargets = (typeof getDynamicServerTargets === "function")
+        ? getDynamicServerTargets()
         : null;
 
       if (Array.isArray(dynTargets) && dynTargets.length === 0) {
@@ -4551,22 +4645,22 @@ void loop() {
 
       // Auto-detect target board from .ino code unless manually locked by user
       const fname = fwEntry ? fwEntry.filename : `${fileKey}.ino`;
-      if (typeof window.detectInoTargetBoard === "function") {
-        const det = window.detectInoTargetBoard(fname, codeText, effBoardId);
+      if (typeof detectInoTargetBoard === "function") {
+        const det = detectInoTargetBoard(fname, codeText, effBoardId);
         if (fwEntry && !fwEntry.board_locked) {
           fwEntry.board_id = det.board_id;
           fwEntry.chip_label = det.chip_label;
           fwEntry.role = det.role;
-          window.syncFwTargetBoardUi(det, false);
+          syncFwTargetBoardUi(det, false);
         } else if (fwEntry && fwEntry.board_locked) {
-          const fqbnMap = window.BOARD_FQBN_MAP || {};
-          window.syncFwTargetBoardUi({
+          const fqbnMap = BOARD_FQBN_MAP || {};
+          syncFwTargetBoardUi({
             board_id: fwEntry.board_id,
             fqbn: fqbnMap[fwEntry.board_id] || det.fqbn,
             reasons: ["Manual selection"]
           }, true);
         } else {
-          window.syncFwTargetBoardUi(det, false);
+          syncFwTargetBoardUi(det, false);
         }
       }
       const bId = fwEntry ? fwEntry.board_id : board.id;
@@ -4599,11 +4693,11 @@ board = ${board.pioBoard}
 framework = arduino
 monitor_speed = 115200`;
 
-      if (typeof window.syncPartLibraryJsonEditor === "function") {
-        window.syncPartLibraryJsonEditor();
+      if (typeof syncPartLibraryJsonEditor === "function") {
+        syncPartLibraryJsonEditor();
       }
-      if (typeof window.syncAllFirmwareGutters === "function") {
-        window.syncAllFirmwareGutters();
+      if (typeof syncAllFirmwareGutters === "function") {
+        syncAllFirmwareGutters();
       }
     }
     // ========================================================================
@@ -4618,7 +4712,7 @@ monitor_speed = 115200`;
       "serverFileEditorArea"
     ];
 
-    window.syncCodeEditorGutter = function(textareaId) {
+    window.syncCodeEditorGutter = simideBind__("syncCodeEditorGutter", function(textareaId) {
       const ta = document.getElementById(textareaId);
       const gutter = document.getElementById(`gutter-${textareaId}`);
       if (!ta || !gutter) return;
@@ -4647,11 +4741,11 @@ monitor_speed = 115200`;
       gutter.scrollTop = ta.scrollTop;
 
       if (textareaId === "codeEditorArea") {
-        window.syncCodeErrorOverlayScroll();
+        syncCodeErrorOverlayScroll();
       }
-    };
+    });
 
-    window.syncCodeErrorOverlayScroll = function() {
+    window.syncCodeErrorOverlayScroll = simideBind__("syncCodeErrorOverlayScroll", function() {
       const ta = document.getElementById("codeEditorArea");
       const overlay = document.getElementById("errorHighlightOverlay-codeEditorArea");
       if (!ta || !overlay) return;
@@ -4672,13 +4766,13 @@ monitor_speed = 115200`;
         }
       });
       overlay.innerHTML = bars.join("");
-    };
+    });
 
-    window.syncAllFirmwareGutters = function() {
-      FW_EDITOR_IDS.forEach(id => window.syncCodeEditorGutter(id));
-    };
+    window.syncAllFirmwareGutters = simideBind__("syncAllFirmwareGutters", function() {
+      FW_EDITOR_IDS.forEach(id => syncCodeEditorGutter(id));
+    });
 
-    window.jumpToCodeEditorLine = function(lineNumber, focusEditor = true) {
+    window.jumpToCodeEditorLine = simideBind__("jumpToCodeEditorLine", function(lineNumber, focusEditor = true) {
       const ta = document.getElementById("codeEditorArea");
       if (!ta) return;
       const lines = (ta.value || "").split("\n");
@@ -4695,10 +4789,10 @@ monitor_speed = 115200`;
         ta.focus();
         try { ta.setSelectionRange(charStart, charEnd); } catch (e) {}
       }
-      window.syncCodeEditorGutter("codeEditorArea");
-    };
+      syncCodeEditorGutter("codeEditorArea");
+    });
 
-    window.syncPartLibraryJsonEditor = function() {
+    window.syncPartLibraryJsonEditor = simideBind__("syncPartLibraryJsonEditor", function() {
       const ta = document.getElementById("partLibraryJsonArea");
       if (!ta) return;
       const macros = Array.isArray(simState.customPartLibrary) ? simState.customPartLibrary : [];
@@ -4709,8 +4803,8 @@ monitor_speed = 115200`;
         macros: macros
       };
       ta.value = JSON.stringify(payload, null, 2);
-      window.syncCodeEditorGutter("partLibraryJsonArea");
-    };
+      syncCodeEditorGutter("partLibraryJsonArea");
+    });
 
     window.applyPartLibraryJsonFromEditor = function() {
       const ta = document.getElementById("partLibraryJsonArea");
@@ -4735,7 +4829,7 @@ monitor_speed = 115200`;
         if (typeof window.renderSearchablePartLists === "function") {
           window.renderSearchablePartLists("", "both");
         }
-        window.syncCodeEditorGutter("partLibraryJsonArea");
+        syncCodeEditorGutter("partLibraryJsonArea");
         showToast(`[OK] Applied ${arr.length} Custom Part Macro(s) from Part Library JSON editor!`, "success");
       } catch (err) {
         showToast(`[ERR] JSON Syntax Error in Part Library: ${err.message}`, "error");
@@ -4747,7 +4841,7 @@ monitor_speed = 115200`;
       if (ta) copyTextSafe(ta.value, "custom_parts_library.json");
     };
 
-    window.toggleFirmwareWindowMaximize = function(winKey) {
+    window.toggleFirmwareWindowMaximize = simideBind__("toggleFirmwareWindowMaximize", function(winKey) {
       const allKeys = ["ino", "json", "toml", "ini", "part"];
       const editorMap = {
         ino: "codeEditorArea",
@@ -4837,15 +4931,15 @@ monitor_speed = 115200`;
           setTimeout(() => targetTa.focus(), 10);
         }
       }
-      setTimeout(() => window.syncAllFirmwareGutters(), 20);
-    };
+      setTimeout(() => syncAllFirmwareGutters(), 20);
+    });
 
     // Press Escape to restore normal multi-card view when any Firmware window is maximized
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && simState.maximizedFirmwareWindow) {
         const tabCode = document.getElementById("tab-code");
         if (tabCode && !tabCode.classList.contains("hidden")) {
-          window.toggleFirmwareWindowMaximize(null);
+          toggleFirmwareWindowMaximize(null);
         }
       }
     });
@@ -5053,7 +5147,7 @@ monitor_speed = 115200`;
         cmd, up, isMega2, target,
         m1: simState.mega1, m2: simState.mega2,
         node: isMega2 ? simState.mega2 : simState.mega1,
-        tankHeightCm: (typeof window.simideModelParams === "function") ? window.simideModelParams(target).tankHeightCm : (isMega2 ? 200 : 260)
+        tankHeightCm: (typeof simideModelParams === "function") ? simideModelParams(target).tankHeightCm : (isMega2 ? 200 : 260)
       };
 
       appendSerialLog("USER_TX", cmd, "text-amber-300");

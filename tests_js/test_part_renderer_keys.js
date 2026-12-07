@@ -11,7 +11,8 @@ const fs = require("fs"),
 const ROOT = path.resolve(__dirname, "..");
 const src = esmScript(fs.readFileSync(path.join(ROOT, "src/03b3_part_visual_builder.js"), "utf8"));
 const block = src.slice(src.indexOf("    window.SIMIDE_PART_KEY_RULES"), src.indexOf("    let simidePartRenderersSorted"));
-const ctx = { window: {} };
+const ctx = {};
+ctx.window = ctx; // FND-A2 M2: published names are read bare (module bindings), so window must be the global
 vm.createContext(ctx);
 vm.runInContext(block, ctx);
 const W = ctx.window;

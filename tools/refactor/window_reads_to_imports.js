@@ -56,7 +56,9 @@ for (const f of files)
       p &&
       p.type === "AssignmentExpression" &&
       p.left === n &&
-      !(p.right.type === "Identifier" && p.right.name === n.property.name)
+      !(p.right.type === "Identifier" && p.right.name === n.property.name) &&
+      // step C: `window.X = simideBind__("X", v)` also sets the exported X
+      !(p.right.type === "CallExpression" && p.right.callee.name === "simideBind__" && p.right.arguments[0].value === n.property.name)
     )
       replaced.add(n.property.name);
   });
@@ -66,12 +68,13 @@ const skipped = { replaced: 0, loadTime: 0 };
 for (const f of files) {
   const edits = [],
     need = new Set();
-  // local bindings that would shadow X inside the reading function are rare; refuse the edit when X is declared anywhere
-  // in this file other than as its own export
+  // a binding of the same name inside a function (IIFE closures, parameters) would shadow the module name: refuse the
+  // edit when X is declared anywhere below the top level of this file
   const localNames = new Set();
-  walk(ast[f], null, 0, (n) => {
-    if (n.type === "VariableDeclarator" && n.id.type === "Identifier") localNames.add(n.id.name);
+  walk(ast[f], null, 0, (n, p, depth) => {
     if (/Function/.test(n.type)) n.params.forEach((q) => q.type === "Identifier" && localNames.add(q.name));
+    if (depth === 0) return;
+    if (n.type === "VariableDeclarator" && n.id.type === "Identifier") localNames.add(n.id.name);
     if (n.type === "FunctionDeclaration" && n.id) localNames.add(n.id.name);
   });
   walk(ast[f], null, 0, (n, p, depth) => {
@@ -82,7 +85,7 @@ for (const f of files) {
     if (p && p.type === "UnaryExpression" && p.operator === "delete") return;
     if (replaced.has(x)) return void skipped.replaced++;
     if (depth === 0 && order[o] > order[f]) return void skipped.loadTime++;
-    if (o !== f && localNames.has(x)) return; // a local of the same name would shadow the import
+    if (localNames.has(x)) return; // a local of the same name would shadow the module binding
     edits.push([n.range[0], n.range[1], x]);
     if (o !== f) need.add(x);
   });

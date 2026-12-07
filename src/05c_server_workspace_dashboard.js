@@ -1,12 +1,91 @@
 import "./05b_project_tree_sidebar.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
-import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
+import { renderClusterCards, syncCodeEditorGutter } from "./04_json_sync_and_firmware_sim.js";
 import { showToast } from "./03_canvas_svg_and_wiring.js";
+import { simide05Shared } from "./05_project_tree_and_node_bundle.js";
+import { simideBleDevice, simideCloseBleDashboard, simideOpenBleDashboard } from "./04d_ble_virtual.js";
+import { simideSafeRelPath } from "./00_simide_core_utils.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let autoDiscoverAndGenerateHtmlForMainPy, discoverPythonHtmlRoutesAndTemplates, openRunningServerInBrowser, reloadRunningServerIframe, renderServerTabWorkspace, resolveWorkspaceFileLinkInBrowser, scanPythonWorkspaceDependencies, serverCreateSubfolder, serverDeleteFile, serverDeleteFolder, serverOpenBleDashboard, serverSelectFile, serverSelectFolder, serverSetMainPy, serverToggleFolderExpand, serverTriggerImportFiles, serverUpdatePortAndRoute, simide05InitServerWorkspace, simideBleStatusChanged, startPythonServerWorkspace, stopPythonServerWorkspace, toggleServerEditorMaximize, updateServerFloatingAndHeaderUi;
+function simideBind__(name, value) {
+  switch (name) {
+    case "autoDiscoverAndGenerateHtmlForMainPy":
+      autoDiscoverAndGenerateHtmlForMainPy = value;
+      break;
+    case "discoverPythonHtmlRoutesAndTemplates":
+      discoverPythonHtmlRoutesAndTemplates = value;
+      break;
+    case "openRunningServerInBrowser":
+      openRunningServerInBrowser = value;
+      break;
+    case "reloadRunningServerIframe":
+      reloadRunningServerIframe = value;
+      break;
+    case "renderServerTabWorkspace":
+      renderServerTabWorkspace = value;
+      break;
+    case "resolveWorkspaceFileLinkInBrowser":
+      resolveWorkspaceFileLinkInBrowser = value;
+      break;
+    case "scanPythonWorkspaceDependencies":
+      scanPythonWorkspaceDependencies = value;
+      break;
+    case "serverCreateSubfolder":
+      serverCreateSubfolder = value;
+      break;
+    case "serverDeleteFile":
+      serverDeleteFile = value;
+      break;
+    case "serverDeleteFolder":
+      serverDeleteFolder = value;
+      break;
+    case "serverOpenBleDashboard":
+      serverOpenBleDashboard = value;
+      break;
+    case "serverSelectFile":
+      serverSelectFile = value;
+      break;
+    case "serverSelectFolder":
+      serverSelectFolder = value;
+      break;
+    case "serverSetMainPy":
+      serverSetMainPy = value;
+      break;
+    case "serverToggleFolderExpand":
+      serverToggleFolderExpand = value;
+      break;
+    case "serverTriggerImportFiles":
+      serverTriggerImportFiles = value;
+      break;
+    case "serverUpdatePortAndRoute":
+      serverUpdatePortAndRoute = value;
+      break;
+    case "simide05InitServerWorkspace":
+      simide05InitServerWorkspace = value;
+      break;
+    case "simideBleStatusChanged":
+      simideBleStatusChanged = value;
+      break;
+    case "startPythonServerWorkspace":
+      startPythonServerWorkspace = value;
+      break;
+    case "stopPythonServerWorkspace":
+      stopPythonServerWorkspace = value;
+      break;
+    case "toggleServerEditorMaximize":
+      toggleServerEditorMaximize = value;
+      break;
+    case "updateServerFloatingAndHeaderUi":
+      updateServerFloatingAndHeaderUi = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 05c: Python server workspace and live dashboard engine (Tab 4)
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
     window.simide05InitServerWorkspace = function () {
-      const simide05 = window.simide05Shared;
+      const simide05 = simide05Shared;
       simide05.uses("05c", ["escH", "escA", "startPythonDashboardNow", "setStartPythonDashboardNow", "renderProjectTreeSidebar", "saveTreeToLocalStorage", "syncPresetSelectDropdownFromTree"]);
       let startPythonDashboardNow = simide05.startPythonDashboardNow;
       const { escH, escA, renderProjectTreeSidebar, saveTreeToLocalStorage, syncPresetSelectDropdownFromTree } = simide05;
@@ -157,7 +236,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         return res;
       }
 
-      window.resolveWorkspaceFileLinkInBrowser = function(requestedPath, pyFolder, swFiles, customFolder) {
+      window.resolveWorkspaceFileLinkInBrowser = simideBind__("resolveWorkspaceFileLinkInBrowser", function(requestedPath, pyFolder, swFiles, customFolder) {
         const filesArr = Array.isArray(swFiles) ? swFiles : (getServerWs().files || []);
         const reqClean = normalizeRelPath(String(requestedPath || "").replace(/^[\/\\]+/, ""));
         if (!reqClean) return null;
@@ -200,9 +279,9 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           return fNameLow === baseLow;
         });
         return baseHit || null;
-      };
+      });
 
-      window.discoverPythonHtmlRoutesAndTemplates = function(pySource, pyFolder, swFiles) {
+      window.discoverPythonHtmlRoutesAndTemplates = simideBind__("discoverPythonHtmlRoutesAndTemplates", function(pySource, pyFolder, swFiles) {
         const src = String(pySource || "");
         const folderPrefix = normalizeRelPath(pyFolder || "");
         const filesArr = Array.isArray(swFiles) ? swFiles : (getServerWs().files || []);
@@ -256,7 +335,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
               rawTpl = rawTpl.replace(/^\/+/, "");
               const shortName = rawTpl.split("/").pop();
               // Resolve against user's uploaded workspace files first (Link & Match!)
-              const linkedFileObj = window.resolveWorkspaceFileLinkInBrowser(rawTpl, folderPrefix, filesArr, dirHint);
+              const linkedFileObj = resolveWorkspaceFileLinkInBrowser(rawTpl, folderPrefix, filesArr, dirHint);
               let resolvedWsPath = "";
               if (linkedFileObj && linkedFileObj.path) {
                 resolvedWsPath = normalizeRelPath(linkedFileObj.path);
@@ -280,7 +359,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             } else if (tplVarMatch) {
               const varName = tplVarMatch[1].trim();
               const shortName = VAR_TO_HTML_TEMPLATE_MAP[varName] || `${varName.toLowerCase().replace(/_template$/, "")}.html`;
-              const linkedFileObj = window.resolveWorkspaceFileLinkInBrowser(shortName, folderPrefix, filesArr, tplFolderName);
+              const linkedFileObj = resolveWorkspaceFileLinkInBrowser(shortName, folderPrefix, filesArr, tplFolderName);
               const defaultSubRel = `${tplFolderName}/${shortName}`;
               const resolvedWsPath = linkedFileObj
                 ? normalizeRelPath(linkedFileObj.path)
@@ -355,9 +434,9 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           }
         }
         return routesFound;
-      };
+      });
 
-      window.scanPythonWorkspaceDependencies = function(pySource, pyFolder, swFiles) {
+      window.scanPythonWorkspaceDependencies = simideBind__("scanPythonWorkspaceDependencies", function(pySource, pyFolder, swFiles) {
         const src = String(pySource || "");
         const filesArr = Array.isArray(swFiles) ? swFiles : (getServerWs().files || []);
         const deps = [];
@@ -370,7 +449,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           if (/[{}%<>]/.test(rawDep)) continue;
           if (seen.has(rawDep)) continue;
           seen.add(rawDep);
-          const matched = window.resolveWorkspaceFileLinkInBrowser(rawDep, pyFolder, filesArr, "");
+          const matched = resolveWorkspaceFileLinkInBrowser(rawDep, pyFolder, filesArr, "");
           deps.push({
             requested: rawDep,
             resolved_path: matched ? normalizeRelPath(matched.path) : "",
@@ -378,7 +457,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           });
         }
         return deps;
-      };
+      });
 
       // Neutral, offline placeholder for a template that a route renders but that is missing in the workspace.
       function buildMissingTemplatePlaceholder(routeItem, mainPy) {
@@ -412,7 +491,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
       //    string only; nothing is written to templates/*.html
       // bridgeData = confirmed response of POST /sim/server/set_main_py (bridge already generated missing
       // templates on disk). Without it (bridge unreachable) the browser generates the placeholders.
-      window.autoDiscoverAndGenerateHtmlForMainPy = async function(pyPath, bridgeData) {
+      window.autoDiscoverAndGenerateHtmlForMainPy = simideBind__("autoDiscoverAndGenerateHtmlForMainPy", async function(pyPath, bridgeData) {
         const sw = getServerWs();
         const fp = normalizeRelPath(pyPath || sw.main_py || "");
         const result = { routes: [], generatedNames: [], keptNames: [], inlineRoutes: [], dependencies: [], needsRefresh: false };
@@ -422,8 +501,8 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         const pySource = (pyFileObj && pyFileObj.content) || "";
         const pyFolder = normalizeRelPath((pyFileObj && pyFileObj.folder) || "");
 
-        let discoveredRoutes = window.discoverPythonHtmlRoutesAndTemplates(pySource, pyFolder, sw.files);
-        let discoveredDeps = window.scanPythonWorkspaceDependencies(pySource, pyFolder, sw.files);
+        let discoveredRoutes = discoverPythonHtmlRoutesAndTemplates(pySource, pyFolder, sw.files);
+        let discoveredDeps = scanPythonWorkspaceDependencies(pySource, pyFolder, sw.files);
         const pushUnique = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
 
         function addWorkspaceFileIfMissing(relPath, content) {
@@ -482,7 +561,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           // Browser fallback (bridge unreachable)
           for (const rItem of discoveredRoutes) {
             if (rItem.source_type !== "file" || !rItem.html_path) continue;
-            const matchedObj = window.resolveWorkspaceFileLinkInBrowser(rItem.html_path, pyFolder, sw.files, "");
+            const matchedObj = resolveWorkspaceFileLinkInBrowser(rItem.html_path, pyFolder, sw.files, "");
             if (matchedObj) {
               rItem.html_path = normalizeRelPath(matchedObj.path);
               rItem.label = `${rItem.route} (${rItem.html_path})`;
@@ -502,7 +581,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         result.routes = discoveredRoutes;
         result.dependencies = discoveredDeps;
         return result;
-      };
+      });
 
       function serverFileTimestampMs(f) {
         const raw = Number((f && (f.mtime ?? f.mtime_ms ?? f.modified ?? f.updated_at)) || 0);
@@ -633,7 +712,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           }
           saveTreeToLocalStorage();
           renderServerTabWorkspace();
-          if (!wasRunning && simState.serverRunning) window.reloadRunningServerIframe();
+          if (!wasRunning && simState.serverRunning) reloadRunningServerIframe();
           if (wasRunning && !simState.serverRunning) stopServerPreviewStateFeed();
           return true;
         })();
@@ -645,7 +724,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
       }
 
       // P120: a running BLE dashboard (src/04d) owns the Server tab until it is stopped
-      window.simideBleStatusChanged = function (on, name) {
+      window.simideBleStatusChanged = simideBind__("simideBleStatusChanged", function (on, name) {
         // P130: the Server ▶ / ⋮ floating buttons must not cover the BLE dashboard's own header (its Connect button);
         // the BLE dashboard has its own ⏹ Stop.
         document.getElementById("serverFloatingControls")?.classList.toggle("hidden", !!on);
@@ -654,7 +733,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           navDot.className = on ? "w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]" : "w-2 h-2 rounded-full bg-slate-600";
           navDot.title = on ? `BLE dashboard running (virtual ${name || "ESP32"})` : "Server stopped";
         }
-      };
+      });
       function updateServerFloatingAndHeaderUi() {
         const sw = getServerWs();
         const isRun = !!simState.serverRunning;
@@ -742,16 +821,16 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             liveView.classList.add("hidden");
             liveView.classList.remove("flex");
           }
-          const bleOn = typeof window.simideBleDevice === "function" && !!window.simideBleDevice(); // P120
+          const bleOn = typeof simideBleDevice === "function" && !!simideBleDevice(); // P120
           if (cfgView && !bleOn) {
             cfgView.classList.remove("hidden");
             cfgView.classList.add("flex");
           }
         }
       }
-      window.updateServerFloatingAndHeaderUi = updateServerFloatingAndHeaderUi;
+      window.updateServerFloatingAndHeaderUi = simideBind__("updateServerFloatingAndHeaderUi", updateServerFloatingAndHeaderUi);
 
-      window.renderServerTabWorkspace = function() {
+      window.renderServerTabWorkspace = simideBind__("renderServerTabWorkspace", function() {
         const sw = getServerWs();
         sw.folders = Array.from(new Set((sw.folders || []).map(normalizeRelPath).filter(Boolean))).sort();
 
@@ -788,7 +867,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           newSel.id = "serverRouteInput";
           newSel.className = "min-w-[180px] bg-slate-900 border border-amber-500/50 rounded-lg px-2.5 py-1 text-xs mono text-amber-300 font-bold focus:outline-none focus:border-amber-400 cursor-pointer";
           newSel.title = "Select which HTML page / route from the active Main Python file to simulate";
-          newSel.addEventListener("change", () => window.serverUpdatePortAndRoute());
+          newSel.addEventListener("change", () => serverUpdatePortAndRoute());
           routeSelect.parentElement.replaceChild(newSel, routeSelect);
           routeSelect = newSel;
         }
@@ -797,7 +876,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           const activePyObj = mainExists ? (sw.files || []).find(f => normalizeRelPath(f.path) === curMain) : null;
           const activePySrc = (activePyObj && activePyObj.content) || "";
           const activePyFolder = normalizeRelPath((activePyObj && activePyObj.folder) || "");
-          const routesList = window.discoverPythonHtmlRoutesAndTemplates(activePySrc, activePyFolder, sw.files);
+          const routesList = discoverPythonHtmlRoutesAndTemplates(activePySrc, activePyFolder, sw.files);
           sw.discovered_routes = routesList;
           const shownRoutes = routesList.slice();
           if (!routesList.some(r => r.route === sw.entry_route)) {
@@ -949,7 +1028,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             maxBtn.className = "fw-floating-expand-btn";
             maxBtn.title = "Maximize / Restore Server Code Editor (Esc)";
             maxBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3"/><path d="M15 4h3a2 2 0 0 1 2 2v3"/><path d="M4 15v3a2 2 0 0 0 2 2h3"/><path d="M15 20h3a2 2 0 0 0 2-2v-3"/></svg>`;
-            maxBtn.onclick = () => window.toggleServerEditorMaximize();
+            maxBtn.onclick = () => toggleServerEditorMaximize();
             parentCol.insertBefore(boxWrap, editorArea);
             innerWrap.appendChild(editorArea);
             boxWrap.appendChild(gutEl);
@@ -959,8 +1038,8 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
               gutEl.scrollTop = editorArea.scrollTop;
             });
           }
-          if (typeof window.syncCodeEditorGutter === "function") {
-            window.syncCodeEditorGutter("serverFileEditorArea");
+          if (typeof syncCodeEditorGutter === "function") {
+            syncCodeEditorGutter("serverFileEditorArea");
           }
         }
 
@@ -987,9 +1066,9 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         if (typeof syncPresetSelectDropdownFromTree === "function") syncPresetSelectDropdownFromTree();
         if (typeof renderClusterCards === "function") renderClusterCards();
-      };
+      });
 
-      window.toggleServerEditorMaximize = function() {
+      window.toggleServerEditorMaximize = simideBind__("toggleServerEditorMaximize", function() {
         simState.maximizedServerEditor = !simState.maximizedServerEditor;
         const isMax = Boolean(simState.maximizedServerEditor);
         const editorArea = document.getElementById("serverFileEditorArea");
@@ -1026,10 +1105,10 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             btn.innerHTML = expandSvg;
           }
         }
-        if (typeof window.syncCodeEditorGutter === "function") {
-          setTimeout(() => window.syncCodeEditorGutter("serverFileEditorArea"), 15);
+        if (typeof syncCodeEditorGutter === "function") {
+          setTimeout(() => syncCodeEditorGutter("serverFileEditorArea"), 15);
         }
-      };
+      });
 
       function buildServerFileRowHtml(fileObj, depth, sw) {
         const indentPx = Math.max(8, depth * 14 + 8);
@@ -1066,47 +1145,47 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         const action = el.getAttribute("data-srv-action");
         const p = el.getAttribute("data-srv-path") || "";
         switch (action) {
-          case "select-folder": window.serverSelectFolder(p); break;
-          case "toggle-folder": window.serverToggleFolderExpand(p); break;
-          case "create-subfolder": window.serverCreateSubfolder(p); break;
-          case "import-files": window.serverTriggerImportFiles(p); break;
-          case "delete-folder": window.serverDeleteFolder(p); break;
-          case "select-file": window.serverSelectFile(p); break;
-          case "set-main": window.serverSetMainPy(p); break;
-          case "ble-run": window.serverOpenBleDashboard(p); break;
-          case "delete-file": window.serverDeleteFile(p); break;
+          case "select-folder": serverSelectFolder(p); break;
+          case "toggle-folder": serverToggleFolderExpand(p); break;
+          case "create-subfolder": serverCreateSubfolder(p); break;
+          case "import-files": serverTriggerImportFiles(p); break;
+          case "delete-folder": serverDeleteFolder(p); break;
+          case "select-file": serverSelectFile(p); break;
+          case "set-main": serverSetMainPy(p); break;
+          case "ble-run": serverOpenBleDashboard(p); break;
+          case "delete-file": serverDeleteFile(p); break;
           default: break;
         }
       }
 
       // BLE-1 (P119): a Web Bluetooth dashboard (.html) runs against the virtual BLE peripheral of the active node's
       // main firmware (src/04d) — no Python server needed.
-      window.serverOpenBleDashboard = function(filePath) {
+      window.serverOpenBleDashboard = simideBind__("serverOpenBleDashboard", function(filePath) {
         const sw = getServerWs();
         const f = (sw.files || []).find(x => normalizeRelPath(x.path) === normalizeRelPath(filePath));
-        if (!f || typeof window.simideOpenBleDashboard !== "function") return null;
+        if (!f || typeof simideOpenBleDashboard !== "function") return null;
         const node = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id) || (simState.projectTree?.nodes || [])[0];
-        return window.simideOpenBleDashboard(f.content || "", (node && node.ino_content) || "", f.path,
+        return simideOpenBleDashboard(f.content || "", (node && node.ino_content) || "", f.path,
           { filename: String((node && node.ino_file) || "ble_firmware.ino").split(/[\\/]/).pop(), board: (node && node.board_id) || "" }); // P132: firmware twin
-      };
+      });
 
-      window.serverSelectFolder = function(folderPath) {
+      window.serverSelectFolder = simideBind__("serverSelectFolder", function(folderPath) {
         const sw = getServerWs();
         sw.selected_folder = normalizeRelPath(folderPath);
         saveTreeToLocalStorage();
-        window.renderServerTabWorkspace();
-      };
+        renderServerTabWorkspace();
+      });
 
-      window.serverToggleFolderExpand = function(folderPath) {
+      window.serverToggleFolderExpand = simideBind__("serverToggleFolderExpand", function(folderPath) {
         const sw = getServerWs();
         const fp = normalizeRelPath(folderPath);
         sw.expanded_folders = sw.expanded_folders || {};
         sw.expanded_folders[fp] = (sw.expanded_folders[fp] === false);
         saveTreeToLocalStorage();
-        window.renderServerTabWorkspace();
-      };
+        renderServerTabWorkspace();
+      });
 
-      window.serverCreateSubfolder = function(parentFolder, explicitName) {
+      window.serverCreateSubfolder = simideBind__("serverCreateSubfolder", function(parentFolder, explicitName) {
         const sw = getServerWs();
         const baseFolder = (typeof parentFolder === "string") ? normalizeRelPath(parentFolder) : normalizeRelPath(sw.selected_folder);
         const rawName = explicitName || window.prompt(
@@ -1114,7 +1193,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           "new_folder"
         );
         if (!rawName || !rawName.trim()) return null;
-        const cleanSub = window.simideSafeRelPath(rawName.trim());
+        const cleanSub = simideSafeRelPath(rawName.trim());
         if (!cleanSub) {
           showToast("⚠️ Invalid folder name (absolute paths and '..' are not allowed)", "warn");
           return null;
@@ -1129,10 +1208,10 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         sw.expanded_folders[fullFolder] = true;
         sw.selected_folder = fullFolder;
         syncServerWorkspaceToBridge(true);
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         showToast(`📁 Created subfolder /${fullFolder}/`, "success");
         return fullFolder;
-      };
+      });
 
       window.serverCreateBlankFile = function(targetFolder, explicitFilename, initialContent) {
         const sw = getServerWs();
@@ -1142,7 +1221,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           "app.py"
         );
         if (!rawName || !rawName.trim()) return null;
-        const cleanName = window.simideSafeRelPath(rawName.trim());
+        const cleanName = simideSafeRelPath(rawName.trim());
         if (!cleanName) {
           showToast("⚠️ Invalid file name (absolute paths and '..' are not allowed)", "warn");
           return null;
@@ -1153,7 +1232,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           // Never overwrite an existing file: just open it.
           sw.editing_file = existing.path;
           saveTreeToLocalStorage();
-          window.renderServerTabWorkspace();
+          renderServerTabWorkspace();
           showToast(`ℹ️ ${fullPath} already exists — opened it (not overwritten)`, "info");
           return existing.path;
         }
@@ -1192,7 +1271,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         sw.files.push({ path: fullPath, name: fName, folder: fFolder, content: defaultText, updated_at: Date.now() });
         sw.editing_file = fullPath;
         syncServerWorkspaceToBridge(true);
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         showToast(`📄 Created file ${fullPath}`, "success");
         if (fName.toLowerCase().endsWith(".py") && !sw.main_py) {
           appendServerConsole(`ℹ️ ${fullPath} created. No main Python file is selected yet — click 🎯 Set Main to use it as the server entry point.`);
@@ -1200,7 +1279,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         return fullPath;
       };
 
-      window.serverTriggerImportFiles = function(targetFolder) {
+      window.serverTriggerImportFiles = simideBind__("serverTriggerImportFiles", function(targetFolder) {
         const sw = getServerWs();
         if (typeof targetFolder === "string") {
           sw.selected_folder = normalizeRelPath(targetFolder);
@@ -1210,7 +1289,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           inp.value = "";
           inp.click();
         }
-      };
+      });
 
       window.serverTriggerImportFolder = function() {
         const inp = document.getElementById("inputServerFolderUpload");
@@ -1229,7 +1308,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         const replaced = [];
         let importedPy = 0;
         for (const f of fileList) {
-          const safeName = window.simideSafeRelPath(f.name);
+          const safeName = simideSafeRelPath(f.name);
           if (!safeName) continue;
           const content = await f.text();
           const fullPath = normalizeRelPath(destFolder ? `${destFolder}/${safeName}` : safeName);
@@ -1250,7 +1329,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         }
         if (lastPath) sw.editing_file = lastPath;
         await syncServerWorkspaceToBridge(true);
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         if (replaced.length) appendServerConsole(`📥 Import replaced existing file(s): ${replaced.join(", ")}`);
         if (importedPy && !sw.main_py) appendServerConsole("ℹ️ No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
         showToast(`📂 Imported ${fileList.length} file(s) into /${destFolder || ""}`, "success");
@@ -1263,7 +1342,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         let importedCount = 0;
         let firstPy = "";
         for (const f of fileList) {
-          const rel = window.simideSafeRelPath(f.webkitRelativePath || f.name);
+          const rel = simideSafeRelPath(f.webkitRelativePath || f.name);
           if (!rel) continue;
           const parts = rel.split("/");
           // Strip top-level wrapper folder if importing a project folder
@@ -1296,12 +1375,12 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         // Open the first .py in the editor, but never make it the main file automatically.
         if (firstPy) sw.editing_file = firstPy;
         await syncServerWorkspaceToBridge(true);
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         if (firstPy && !sw.main_py) appendServerConsole("ℹ️ Folder imported. No main Python file selected — click 🎯 Set Main on the .py file that starts your server.");
         showToast(`📦 Imported ${importedCount} files & folder structure into Server Workspace!`, "success");
       });
 
-      window.serverSelectFile = function(filePath) {
+      window.serverSelectFile = simideBind__("serverSelectFile", function(filePath) {
         const sw = getServerWs();
         // Auto-save current editor content before switching files
         const editorArea = document.getElementById("serverFileEditorArea");
@@ -1318,8 +1397,8 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           editorArea.value = fObj.content || "";
         }
         saveTreeToLocalStorage();
-        window.renderServerTabWorkspace();
-      };
+        renderServerTabWorkspace();
+      });
 
       function flushServerEditorBuffer(sw) {
         const editorArea = document.getElementById("serverFileEditorArea");
@@ -1334,7 +1413,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
       // 🎯 Set Main — the ONLY place that assigns sw.main_py. The bridge (POST /sim/server/set_main_py) must
       // confirm first; only when the bridge is unreachable is the choice kept in the browser copy.
       let _serverSetMainInFlight = false;
-      window.serverSetMainPy = async function(filePath) {
+      window.serverSetMainPy = simideBind__("serverSetMainPy", async function(filePath) {
         const sw = getServerWs();
         const fp = normalizeRelPath(filePath);
         if (!fp || !fp.toLowerCase().endsWith(".py")) {
@@ -1365,13 +1444,13 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             } else if (!res.offline) {
               appendServerConsole(`❌ Set Main rejected by the bridge (HTTP ${res.status}): ${res.error}. Main Python file unchanged${sw.main_py ? ` (${sw.main_py})` : " (none selected)"}.`);
               showToast(`❌ Set Main failed: ${res.error}`, "error");
-              window.renderServerTabWorkspace();
+              renderServerTabWorkspace();
               return false;
             }
           } else if (!syncRes.offline) {
             appendServerConsole(`❌ Set Main aborted: the workspace could not be written to disk (${syncRes.error}). Main Python file unchanged.`);
             showToast(`❌ Set Main failed: ${syncRes.error}`, "error");
-            window.renderServerTabWorkspace();
+            renderServerTabWorkspace();
             return false;
           }
 
@@ -1381,10 +1460,10 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           sw.main_py = confirmedMain;
           sw.editing_file = confirmedMain;
 
-          const disc = await window.autoDiscoverAndGenerateHtmlForMainPy(confirmedMain, bridgeData);
+          const disc = await autoDiscoverAndGenerateHtmlForMainPy(confirmedMain, bridgeData);
           saveTreeToLocalStorage();
           if (bridgeData && disc.needsRefresh) await hydrateServerWorkspaceFromBridge();
-          window.renderServerTabWorkspace(); // refreshes the Entry Route dropdown
+          renderServerTabWorkspace(); // refreshes the Entry Route dropdown
 
           const routeLabels = (disc.routes || []).map(r => r.label || r.route).join(" | ") || "(no HTML route detected)";
           const linkedDeps = (disc.dependencies || []).filter(d => d.status === "linked").map(d => `${d.requested} -> ${d.resolved_path}`);
@@ -1399,23 +1478,23 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           showToast(`🎯 Main Python: ${confirmedMain} · ${(disc.routes || []).length} route(s)` + (bridgeData ? "" : " (bridge offline)"), bridgeData ? "success" : "warn");
 
           if (simState.serverRunning) {
-            await window.startPythonServerWorkspace();
+            await startPythonServerWorkspace();
           }
           return true;
         } finally {
           _serverSetMainInFlight = false;
         }
-      };
+      });
 
       // #serverMainPySelect is a disabled, read-only indicator; selection happens only via 🎯 Set Main.
       window.serverChangeMainPyFromDropdown = function() {
         showToast("ℹ️ Use 🎯 Set Main in the file tree or editor header to select the main Python file", "info");
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
       };
 
       window.serverSetActiveEditorFileAsMain = function() {
         const sw = getServerWs();
-        if (sw.editing_file) window.serverSetMainPy(sw.editing_file);
+        if (sw.editing_file) serverSetMainPy(sw.editing_file);
       };
 
       function readServerPortAndRouteInputs(sw) {
@@ -1425,16 +1504,16 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         sw.entry_route = normalizeEntryRoute(rVal);
       }
 
-      window.serverUpdatePortAndRoute = function() {
+      window.serverUpdatePortAndRoute = simideBind__("serverUpdatePortAndRoute", function() {
         const sw = getServerWs();
         readServerPortAndRouteInputs(sw);
         simState.dashboardUrl = `http://127.0.0.1:${sw.port}`;
         syncServerWorkspaceToBridge(true);
         updateServerFloatingAndHeaderUi();
         if (simState.serverRunning) {
-          window.reloadRunningServerIframe();
+          reloadRunningServerIframe();
         }
-      };
+      });
 
       window.serverSaveCurrentFile = async function() {
         const sw = getServerWs();
@@ -1444,7 +1523,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         if (!activeFile) return false;
         flushServerEditorBuffer(sw);
         const res = await syncServerWorkspaceToBridge(false);
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         if (res.ok) {
           appendServerConsole(`💾 Saved ${activeFile.path} (${(activeFile.content || "").length} bytes) to server_workspace/`);
         } else if (res.offline) {
@@ -1480,7 +1559,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         }
       }
 
-      window.serverDeleteFile = async function(filePath) {
+      window.serverDeleteFile = simideBind__("serverDeleteFile", async function(filePath) {
         const sw = getServerWs();
         const fp = normalizeRelPath(filePath);
         if (!fp) return false;
@@ -1499,7 +1578,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         if (sw.editing_file === fp) sw.editing_file = "";
         applyMainPyAfterDelete(sw, res, wasMain);
         saveTreeToLocalStorage();
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted '${fp}' from the browser copy only — SimIDE bridge not reachable, the file still exists on disk.`);
           showToast(`🗑️ Deleted ${fp} (browser copy only)`, "warn");
@@ -1508,9 +1587,9 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           showToast(`🗑️ Deleted ${fp}`, "info");
         }
         return true;
-      };
+      });
 
-      window.serverDeleteFolder = async function(folderPath) {
+      window.serverDeleteFolder = simideBind__("serverDeleteFolder", async function(folderPath) {
         const sw = getServerWs();
         const fp = normalizeRelPath(folderPath);
         if (!fp) return false;
@@ -1549,7 +1628,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         if (sw.editing_file && !sw.files.some(f => f.path === sw.editing_file)) sw.editing_file = "";
         applyMainPyAfterDelete(sw, res, wasMain);
         saveTreeToLocalStorage();
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         if (res.offline) {
           appendServerConsole(`⚠️ Deleted folder '/${fp}/' from the browser copy only — SimIDE bridge not reachable, it still exists on disk.`);
           showToast(`🗑️ Deleted folder /${fp} (browser copy only)`, "warn");
@@ -1558,7 +1637,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           showToast(`🗑️ Deleted folder /${fp}`, "info");
         }
         return true;
-      };
+      });
 
       // JSON that is safe inside an inline <script>: '<' (and U+2028/2029) are escaped.
       function jsonForInlineScript(value) {
@@ -1600,7 +1679,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         const pyFolder = normalizeRelPath(pyFileObj.folder || "");
 
         // Resolve the active route's HTML from the main .py and the workspace files (no built-in templates)
-        const routesList = window.discoverPythonHtmlRoutesAndTemplates(pySource, pyFolder, sw.files);
+        const routesList = discoverPythonHtmlRoutesAndTemplates(pySource, pyFolder, sw.files);
         const matchedRouteObj = routesList.find(r => r.route === route) || routesList[0];
         let fullDashHtml = "";
 
@@ -1618,7 +1697,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         } else {
           const targetRel = normalizeRelPath(matchedRouteObj.html_path);
           const wsHtmlObj = (sw.files || []).find(f => normalizeRelPath(f.path) === targetRel)
-            || window.resolveWorkspaceFileLinkInBrowser(targetRel, pyFolder, sw.files, "");
+            || resolveWorkspaceFileLinkInBrowser(targetRel, pyFolder, sw.files, "");
           if (wsHtmlObj && typeof wsHtmlObj.content === "string" && wsHtmlObj.content.trim()) {
             fullDashHtml = wsHtmlObj.content;
           } else {
@@ -1872,7 +1951,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             fullDashHtml = fullDashHtml.replace(/<link\s+[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi, (fullTag, hrefVal) => {
               const h = String(hrefVal || "").trim();
               if (!h || h.startsWith("http://") || h.startsWith("https://") || h.startsWith("//")) return fullTag;
-              const cssFile = window.resolveWorkspaceFileLinkInBrowser(h.split("?")[0], pyFolder, sw.files, "");
+              const cssFile = resolveWorkspaceFileLinkInBrowser(h.split("?")[0], pyFolder, sw.files, "");
               if (cssFile && cssFile.content) {
                 return `<style data-linked-from="${escA(cssFile.path)}">\n${String(cssFile.content).replace(/<\/style/gi, "<\\/style")}\n</style>`;
               }
@@ -1881,7 +1960,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
             fullDashHtml = fullDashHtml.replace(/<script\s+[^>]*src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (fullTag, srcVal) => {
               const s = String(srcVal || "").trim();
               if (!s || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("//")) return fullTag;
-              const jsFile = window.resolveWorkspaceFileLinkInBrowser(s.split("?")[0], pyFolder, sw.files, "");
+              const jsFile = resolveWorkspaceFileLinkInBrowser(s.split("?")[0], pyFolder, sw.files, "");
               if (jsFile && jsFile.content) {
                 return `<script data-linked-from="${escA(jsFile.path)}">\n${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}\n<\/script>`;
               }
@@ -1915,10 +1994,10 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         }
       });
 
-      window.openRunningServerInBrowser = async function() {
+      window.openRunningServerInBrowser = simideBind__("openRunningServerInBrowser", async function() {
         const sw = getServerWs();
         if (!simState.serverRunning) {
-          const started = await window.startPythonServerWorkspace();
+          const started = await startPythonServerWorkspace();
           if (!started) return;
         }
         if (!simState._serverBridgeLiveReachable) {
@@ -1938,7 +2017,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         // 2. Fallback: always open http://127.0.0.1:<port><route> (never blob:null/...)
         window.open(targetUrl, "_blank", "noopener");
         showToast(`↗ Opening ${targetUrl} in browser tab`, "info");
-      };
+      });
 
       window.handleServerMenuAction = async function(action) {
         const menu = document.getElementById("serverThreeDotMenu");
@@ -1946,13 +2025,13 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
 
         if (action === "reload") {
           if (!simState.serverRunning) {
-            await window.startPythonServerWorkspace();
+            await startPythonServerWorkspace();
           } else {
-            await window.reloadRunningServerIframe();
+            await reloadRunningServerIframe();
             showToast("↻ Reloaded Python Dashboard view", "info");
           }
         } else if (action === "open_tab") {
-          await window.openRunningServerInBrowser();
+          await openRunningServerInBrowser();
         }
       };
 
@@ -2024,7 +2103,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         return out.html;
       }
 
-      window.reloadRunningServerIframe = async function() {
+      window.reloadRunningServerIframe = simideBind__("reloadRunningServerIframe", async function() {
         const sw = getServerWs();
         const iframe = document.getElementById("serverDashboardIframe");
         if (!iframe || !simState.serverRunning) return;
@@ -2048,11 +2127,11 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         iframe.onload = () => postServerPreviewState();
         iframe.srcdoc = html;
         startServerPreviewStateFeed();
-      };
+      });
 
       let _serverStartInFlight = false;
-      window.startPythonServerWorkspace = async function() {
-        if (typeof window.simideBleDevice === "function" && window.simideBleDevice() && typeof window.simideCloseBleDashboard === "function") window.simideCloseBleDashboard(); // P120: one dashboard at a time
+      window.startPythonServerWorkspace = simideBind__("startPythonServerWorkspace", async function() {
+        if (typeof simideBleDevice === "function" && simideBleDevice() && typeof simideCloseBleDashboard === "function") simideCloseBleDashboard(); // P120: one dashboard at a time
         const sw = getServerWs();
         flushServerEditorBuffer(sw);
         readServerPortAndRouteInputs(sw);
@@ -2121,7 +2200,7 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
           simState.serverRunning = true;
           simState.dashboardRunning = live;
           updateServerFloatingAndHeaderUi();
-          await window.reloadRunningServerIframe();
+          await reloadRunningServerIframe();
 
           // Automatically switch to the Server tab if triggered from elsewhere
           const serverTabSec = document.getElementById("tab-server");
@@ -2139,9 +2218,9 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         } finally {
           _serverStartInFlight = false;
         }
-      };
+      });
 
-      window.stopPythonServerWorkspace = async function() {
+      window.stopPythonServerWorkspace = simideBind__("stopPythonServerWorkspace", async function() {
         const sw = getServerWs();
         const res = await serverBridgeRequest("/sim/dashboard/stop", { port: sw.port });
         if (!res.ok && !res.offline) appendServerConsole(`⚠️ Stop request failed: ${res.error}`);
@@ -2160,27 +2239,27 @@ import { showToast } from "./03_canvas_svg_and_wiring.js";
         if (lblStatus) lblStatus.textContent = `⏹ Stopped (${sw.main_py || "no main file"})`;
         appendServerConsole(`⏹ Stopped Python server (${sw.main_py || "no main file"}). Returned to File & Folder Workspace.`);
         updateServerFloatingAndHeaderUi();
-        window.renderServerTabWorkspace();
+        renderServerTabWorkspace();
         showToast(`⏹ Python server stopped — displaying File & Folder structure`, "info");
-      };
+      });
 
       window.toggleServerPlayStop = async function() {
         if (simState.serverRunning) {
-          await window.stopPythonServerWorkspace();
+          await stopPythonServerWorkspace();
         } else {
-          await window.startPythonServerWorkspace();
+          await startPythonServerWorkspace();
         }
       };
 
       // Redirect legacy startPythonDashboardNow calls to startPythonServerWorkspace
       startPythonDashboardNow = async function() {
-        return await window.startPythonServerWorkspace();
+        return await startPythonServerWorkspace();
       };
       simide05.setStartPythonDashboardNow(startPythonDashboardNow);
 
       // Initialize Server Workspace UI & hydrate from local bridge if running (re-checked whenever the
       // Server tab is opened, so a project tree loaded later from /sim/tree/state cannot hide disk state).
-      window.renderServerTabWorkspace();
+      renderServerTabWorkspace();
       setTimeout(() => hydrateServerWorkspaceFromBridge(), 300);
       document.querySelectorAll('[data-tab="server"]').forEach(tabBtn => {
         tabBtn.addEventListener("click", () => { setTimeout(() => hydrateServerWorkspaceFromBridge(), 0); });

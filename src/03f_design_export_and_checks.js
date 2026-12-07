@@ -1,9 +1,31 @@
 import "./03e_canvas_erc_crossprobe.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
+import { getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideNotifySchematicChanged, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideCollectDesign, simideDesignCheckRule, simideExportDesign, simideRenumberDuplicateDeviceTags, simideSaveTextExport;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideCollectDesign":
+      simideCollectDesign = value;
+      break;
+    case "simideDesignCheckRule":
+      simideDesignCheckRule = value;
+      break;
+    case "simideExportDesign":
+      simideExportDesign = value;
+      break;
+    case "simideRenumberDuplicateDeviceTags":
+      simideRenumberDuplicateDeviceTags = value;
+      break;
+    case "simideSaveTextExport":
+      simideSaveTextExport = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 03f: design export (BOM, netlist) + design Check run rules
 // ---------------------------------------------------------------------------------------------
 // Purpose: build a design netlist from the schematic page (static design topology: opened conductors and
@@ -74,7 +96,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
       }
 
       // { root: netlist, pages: [{ netlist, assembly }] } — root page plus every sub-assembly page
-      window.simideCollectDesign = function (opts) {
+      window.simideCollectDesign = simideBind__("simideCollectDesign", function (opts) {
         const o = opts || {};
         const root = o.schematic || rootSchematic();
         if (!root || !Array.isArray(root.parts)) return null;
@@ -90,7 +112,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
           });
         }
         return { title, root: rootNl, pages };
-      };
+      });
 
       function stamp() {
         const d = new Date();
@@ -126,11 +148,11 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         return { saved: false, rel: filename };
       }
 
-      window.simideSaveTextExport = saveExport; // used by src/03h (project / group / node BOM)
+      window.simideSaveTextExport = simideBind__("simideSaveTextExport", saveExport); // used by src/03h (project / group / node BOM)
       // kind: "bom" | "kicad" | "spice". opts.save === false returns the text only (QA / preview).
-      window.simideExportDesign = async function (kind, opts) {
+      window.simideExportDesign = simideBind__("simideExportDesign", async function (kind, opts) {
         const o = opts || {};
-        const design = window.simideCollectDesign(o);
+        const design = simideCollectDesign(o);
         if (!design) { if (typeof showToast === "function") showToast("No schematic to export.", "error"); return null; }
         const date = new Date().toISOString().replace(/\.\d+Z$/, "Z");
         const base = safeName(design.title) + "_" + stamp();
@@ -157,10 +179,10 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
           showToast(where.saved ? `💾 ${label} saved to ${where.rel} (${result.components} devices, ${result.nets} nets)${warn}` : `💾 ${label} downloaded: ${filename}${warn}`, result.warnings.length ? "warning" : "success");
         }
         return result;
-      };
+      });
 
       // Gives every duplicate device tag on the current page the next free number (first device keeps it).
-      window.simideRenumberDuplicateDeviceTags = function (schem) {
+      window.simideRenumberDuplicateDeviceTags = simideBind__("simideRenumberDuplicateDeviceTags", function (schem) {
         const s = schem || currentSchematic;
         if (!s || !Array.isArray(s.parts)) return [];
         const plan = window.simidePlanDeviceTagRenumber(s.parts, p => designatorOf(p, s));
@@ -175,11 +197,11 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
           p.attrs = p.attrs || {};
           p.attrs.deviceTag = step.to;
         });
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("device-tags", { sync: true });
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("device-tags", { sync: true });
         if (typeof evaluateCircuitVerification === "function") { try { evaluateCircuitVerification(); } catch (e) { /* panel refresh only */ } }
         if (typeof showToast === "function") showToast(`🔢 Renumbered ${plan.length} device tag(s): ` + plan.map(x => `${x.partId} ${x.from}→${x.to}`).join(", "), "success");
         return plan;
-      };
+      });
 
       // Check run rule. Cached per page content (geometry key covers parts, attrs and conductors).
       const ruleCache = new WeakMap();
@@ -195,7 +217,7 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         return messages;
       }
       simideDesignCheckRule.ruleId = "simide-design-checks";
-      window.simideDesignCheckRule = simideDesignCheckRule;
+      window.simideDesignCheckRule = simideBind__("simideDesignCheckRule", simideDesignCheckRule);
       window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
       if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideDesignCheckRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideDesignCheckRule);
 
@@ -246,9 +268,9 @@ import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
         if (!btn) return;
         ev.preventDefault();
         const action = btn.getAttribute("data-design-action");
-        if (action === "renumber-tags") { window.simideRenumberDuplicateDeviceTags(); return; }
+        if (action === "renumber-tags") { simideRenumberDuplicateDeviceTags(); return; }
         if (action === "export-bom" || action === "export-kicad" || action === "export-spice") {
-          window.simideExportDesign(action.slice(7)).catch(err => {
+          simideExportDesign(action.slice(7)).catch(err => {
             if (typeof showToast === "function") showToast(`Export failed: ${(err && err.message) || err}`, "error");
           });
         }

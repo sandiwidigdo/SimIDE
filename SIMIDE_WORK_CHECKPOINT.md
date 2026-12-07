@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174–P175 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, **M2 step A** (ratchet S5.33 `tools/window_coupling.js`, 600 reads → imports, coupling 2 192, full QA green). Next: M2 step B — `showToast` / `appendSerialLog` / `renderSchematicCanvas` as explicit exported hooks (489 reads); step C — promote the 493 names published by `window.X = …` inside IIFEs to exports. Imported modules carry no `?v=` (M3).
+- **P174–P176 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2 steps A–C (window coupling 2 792 → 167, full QA green). Next in M2: the remaining 167 reads (names written outside src/, multi-file, load-time), then shrink the M1 window accessors / self-exposures to what inline handlers + QA really use. Then M3. Pending side request: 3D HD illustration of a Parker JF-32-style float switch (user interrupted it, asked for B+C first).
 
 ## Drive sync PENDING
 

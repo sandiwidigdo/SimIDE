@@ -4,6 +4,17 @@ import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js"
 import { simideA } from "./03_canvas_svg_and_wiring.js";
 import { renderSchematicCanvas, simideLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 import { WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO, _liveWokwiSpecCache } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { SIMIDE_WOKWI_OFFLINE_SVG, simideOfflinePartSvg } from "./02b_wokwi_offline_svgs.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let _reRenderingFromSpecSync;
+function simideBind__(name, value) {
+  switch (name) {
+    case "_reRenderingFromSpecSync":
+      _reRenderingFromSpecSync = value;
+      break;
+  }
+  return value;
+}
 Object.assign(window, { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi, renderOfflineUltrasonicSvg, renderAjSr04mPureSvg, renderOfflineAjSr04mSvg, renderLm2596BuckPureSvg, renderLr7843MosfetPureSvg, renderDcCoolingFanPureSvg, renderLogicLevelShifterPureSvg, renderTtlToRs485PureSvg, resolveWokwiElementTag, getUnrotatedPartDimensions, renderWokwiElementScaled, renderWokwiElementPure1To1, syncLiveWokwiElementScales, encodeSevenSegValues, syncLiveWokwiElementProps, buildWokwiDirectInteractiveVisual });
 Object.defineProperties(window, {
   WOKWI_ELEMENT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_ELEMENT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_ELEMENT_NATURAL_SIZES", v) },
@@ -810,11 +821,11 @@ Object.defineProperties(window, {
     window.getUnrotatedPartDimensions = getUnrotatedPartDimensions;
 
     export function renderWokwiElementScaled(wokwiTag, attrsStr = "", targetW = 180, targetH = 100, options = {}) {
-      const lib = window.SIMIDE_WOKWI_OFFLINE_SVG && window.SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Request 49
+      const lib = SIMIDE_WOKWI_OFFLINE_SVG && SIMIDE_WOKWI_OFFLINE_SVG[wokwiTag]; // Request 49
       const base = WOKWI_ELEMENT_NATURAL_SIZES[wokwiTag] || { w: 120, h: 80, portrait: false };
       const spec = lib ? { w: lib.w, h: lib.h, portrait: !!base.portrait } : base;
       const fitMode = options.fitMode || "contain";
-      const fallbackSvg = options.fallbackSvg || ((typeof window.simideOfflinePartSvg === "function") ? window.simideOfflinePartSvg(wokwiTag) : "");
+      const fallbackSvg = options.fallbackSvg || ((typeof simideOfflinePartSvg === "function") ? simideOfflinePartSvg(wokwiTag) : "");
       const rotateToLandscape = Boolean(spec.portrait && targetW > targetH);
       let sx = 1, sy = 1, rotDeg = 0;
 
@@ -858,7 +869,7 @@ Object.defineProperties(window, {
     // (Velxio / Wokwi Native `element.pinInfo` architecture: https://github.com/davidmonterocrespo24/velxio)
     export function renderWokwiElementPure1To1(wokwiTag, attrsStr = "", w0 = 172.8, h0 = 108.0, fallbackSvg = "", extraHtml = "") {
       // Request 49: every <wokwi-*> without its own drawing uses the offline library (src/02b) — never an empty element
-      if (!(fallbackSvg && String(fallbackSvg).trim()) && typeof window.simideOfflinePartSvg === "function") fallbackSvg = window.simideOfflinePartSvg(wokwiTag);
+      if (!(fallbackSvg && String(fallbackSvg).trim()) && typeof simideOfflinePartSvg === "function") fallbackSvg = simideOfflinePartSvg(wokwiTag);
       if (fallbackSvg && String(fallbackSvg).trim()) {
         return `
           <div class="wokwi-pure-stage relative select-none" data-wokwi-pure-tag="${wokwiTag}" data-pin-source="simide-svg" style="width:${w0}px; height:${h0}px; overflow:visible;">
@@ -931,10 +942,10 @@ Object.defineProperties(window, {
             }
           }
         });
-        if (specDimChanged && !window._reRenderingFromSpecSync) {
-          window._reRenderingFromSpecSync = true;
+        if (specDimChanged && !_reRenderingFromSpecSync) {
+          window._reRenderingFromSpecSync = simideBind__("_reRenderingFromSpecSync", true);
           requestAnimationFrame(() => {
-            window._reRenderingFromSpecSync = false;
+            window._reRenderingFromSpecSync = simideBind__("_reRenderingFromSpecSync", false);
             renderSchematicCanvas();
           });
         }

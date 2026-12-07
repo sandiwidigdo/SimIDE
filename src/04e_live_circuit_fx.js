@@ -2,6 +2,30 @@ import "./04d_ble_virtual.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { isMcuBoardPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { SimIdeAvr8Engine } from "./04_json_sync_and_firmware_sim.js";
+import { simideBleCanvasValue } from "./04d_ble_virtual.js";
+import { SimideAvrTwin, simideAvrBoardSpec } from "./04f_avr_emulator.js";
+import { setSimIdeSimulationEngine } from "./05b_project_tree_sidebar.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideGenericPanelHtml, simideSwitchLevel, simideTwin, simideTwinApplyPartAttrs;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideGenericPanelHtml":
+      simideGenericPanelHtml = value;
+      break;
+    case "simideSwitchLevel":
+      simideSwitchLevel = value;
+      break;
+    case "simideTwin":
+      simideTwin = value;
+      break;
+    case "simideTwinApplyPartAttrs":
+      simideTwinApplyPartAttrs = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
 // Purpose:
@@ -19,7 +43,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
 // Main globals: window.simideTwin, window.simideTwinApplyPartAttrs, window.simideLiveFxRefresh, window.simideLiveFxModel.
 (function () {
   "use strict";
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
 
   // ---------------------------------------------------------------------------------------------------------------
   // 1. Firmware twin client — P135 (TWIN-ALL): one twin per MCU on the Canvas (main + companion, …), all polled in
@@ -55,7 +79,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
   }
   function changed() {
     rebuild(); twin.version++; scheduleFx();
-    if (window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
+    if (SimIdeAvr8Engine && typeof SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") SimIdeAvr8Engine.updateAvr8TelemetryUi();
   }
   function onEvent(t, e) {
     if (e.ev === "gpio") t.outputs[e.pin] = { v: e.v };
@@ -165,7 +189,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
         if (!mcuId || mid === mcuId) pins[g] = p.attrs[k] === "1" ? 0 : 1;
       });
     });
-    let t = typeof window.simideBleCanvasValue === "function" ? window.simideBleCanvasValue({ kind: "temp", scale: 100 }) : null;
+    let t = typeof simideBleCanvasValue === "function" ? simideBleCanvasValue({ kind: "temp", scale: 100 }) : null;
     if (t === null || t === undefined) { // a DS18B20 on the Canvas with no temperature set reads room temperature (25 °C)
       if (parts.some(p => p && /ds18b20|tmp102/i.test(String(p.type || "")))) t = 2500;
     }
@@ -216,7 +240,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
     if (t.startPromise && t.key === key) return t.startPromise;
     t.key = key; t.state = "building"; t.reason = ""; changed();
     emit({ tid, ev: "building" });
-    const isAvr = typeof window.simideAvrBoardSpec === "function" && !!window.simideAvrBoardSpec(opts.board || "");
+    const isAvr = typeof simideAvrBoardSpec === "function" && !!simideAvrBoardSpec(opts.board || "");
     const wantEmu = isAvr && avrEngine() === "emulator";
     const host = wantEmu ? Promise.resolve({ ok: false, reason: "emulator_selected", message: "AVR emulator selected" })
       : call("/sim/hostfw/start", { id: tid, code, filename: opts.filename || "firmware.ino", board_id: opts.board || "simide-esp32-devkit-v1", inputs: canvasInputs(t.mcuId), reuse: !opts.restart });
@@ -247,12 +271,12 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
   // the Settings › Simulation engine selector (simState.simEngine, saved per project): "avr8js" = AVR emulator
   function avrEngine() { return (typeof simState !== "undefined" && simState.simEngine === "avr8js") ? "emulator" : "twin"; }
   function startEmulator(t, code, opts, hostResult) {
-    if (typeof window.SimideAvrTwin !== "function") return Promise.resolve(hostResult || { ok: false, message: "AVR emulator not loaded" });
+    if (typeof SimideAvrTwin !== "function") return Promise.resolve(hostResult || { ok: false, message: "AVR emulator not loaded" });
     return call("/sim/avr/hex", { code, filename: opts.filename || "firmware.ino", board_id: opts.board }).then(h => {
       if (!h || !h.ok) return { ok: false, message: (hostResult && hostResult.message ? hostResult.message + "; " : "") + "AVR compile: " + ((h && h.message) || "failed"), detail: h && h.detail };
       if (t.emu) t.emu.stop();
       t.engine = "avr8js"; t.seq = 0; t.outputs = {}; t.modes = {}; t.uarts = {};
-      t.emu = new window.SimideAvrTwin(ev => onEvent(t, ev));
+      t.emu = new SimideAvrTwin(ev => onEvent(t, ev));
       t.emu.load(h.hex, opts.board);
       t.emu.input(Object.assign({}, canvasInputs(t.mcuId)));
       return { ok: true, engine: "avr8js", cached: h.cached, seconds: h.seconds || 0, fallbackFrom: hostResult && hostResult.reason !== "emulator_selected" ? hostResult.message : null };
@@ -307,7 +331,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
   function bleTid() { const n = activeNode(); return (n ? n.id : "node") + "/mcu"; }
   function bleTwin() { return twins[bleTid()] || null; }
   // window.simideTwin: the BLE dashboard (src/04d) talks to the active node's main twin through this facade
-  window.simideTwin = {
+  window.simideTwin = simideBind__("simideTwin", {
     get state() { const t = bleTwin(); return t ? t.state : "off"; },
     get reason() { const t = bleTwin(); return t ? t.reason : ""; },
     get outputs() { const t = bleTwin(); return t ? t.outputs : {}; },
@@ -317,7 +341,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
     running() { const t = bleTwin(); return !!(t && t.state === "running"); },
     owners() { const t = bleTwin(); return t ? Array.from(t.owners) : []; },
     get avrEngine() { return avrEngine(); },
-    setAvrEngine(v) { if (typeof window.setSimIdeSimulationEngine === "function") window.setSimIdeSimulationEngine(v === "emulator" ? "avr8js" : "behavioral_js", true); },
+    setAvrEngine(v) { if (typeof setSimIdeSimulationEngine === "function") setSimIdeSimulationEngine(v === "emulator" ? "avr8js" : "behavioral_js", true); },
     list() { return Object.values(twins).map(t => ({ id: t.tid, mcu: t.mcuId, role: t.role, state: t.state, engine: t.engine || "host", mhz: t.mhz || null, reason: t.reason, uarts: Object.assign({}, t.uarts), http: t.httpPort || null, outputs: Object.keys(t.outputs).length })); },
     links() { try { return JSON.parse(twin.links || "[]"); } catch (e) { return []; } },
     subscribe(fn) { twin.subs.add(fn); return () => twin.subs.delete(fn); },
@@ -329,9 +353,9 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
       const n = activeNode(), plan = nodeTwinPlan(n).find(p => p.role === "mcu");
       return startTwin(opts.id || bleTid(), code, Object.assign({ mcuId: plan ? plan.mcuId : "mcu1", nodeId: n ? n.id : "", role: "mcu" }, opts));
     },
-    restart(code, opts) { return window.simideTwin.start(code, Object.assign({}, opts || {}, { restart: true })); },
+    restart(code, opts) { return simideTwin.start(code, Object.assign({}, opts || {}, { restart: true })); },
     stop(owner, tid) { stopTwin(tid || bleTid(), owner); }
-  };
+  });
 
   // ▶ Start Simulation on the Canvas runs a twin for every MCU of the active node (owner "canvas")
   let canvasTids = [];
@@ -374,7 +398,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
     }));
     return (gnd && !sup) ? (on ? 0 : 1) : (on ? 1 : 0);
   }
-  window.simideSwitchLevel = switchLevel;
+  window.simideSwitchLevel = simideBind__("simideSwitchLevel", switchLevel);
   // part pin -> MCU GPIO number, for pins wired directly to a numeric MCU pin
   // MCU pin name -> GPIO number as the firmware sees it ("26" -> 26, "A0" -> 54 on a Mega, 14 on an Uno, 36 on an ESP32)
   const ESP32_A = { 0: 36, 3: 39, 4: 32, 5: 33, 6: 34, 7: 35, 10: 4, 11: 0, 12: 2, 13: 15, 14: 13, 15: 12, 16: 14, 17: 27, 18: 25, 19: 26 };
@@ -544,7 +568,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
     touched.clear(); lastStates = {};
     if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("twin-stop");
   }
-  window.simideTwinApplyPartAttrs = applyPartAttrs;
+  window.simideTwinApplyPartAttrs = simideBind__("simideTwinApplyPartAttrs", applyPartAttrs);
   window.simideTwinPartStates = () => lastStates;
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -881,7 +905,7 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
   document.addEventListener("pointerup", () => { if (heldBtn) { const b = heldBtn; heldBtn = null; const s = rootSchem(); const p = s && (s.parts || []).find(x => x && x.id === b.getAttribute("data-fx-part")); if (p) { p.attrs["btn_" + b.getAttribute("data-fx-btn")] = "0"; pushInputs(true); if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("panel-button"); } } }, true);
 
   // generic operator panel (generated from firmware: pins "SYM (Pin N)") — LEDs follow the firmware, buttons are momentary
-  window.simideGenericPanelHtml = function (part) {
+  window.simideGenericPanelHtml = simideBind__("simideGenericPanelHtml", function (part) {
     const pins = (part.pins || []).filter(p => p && p.name !== "GND");
     const s = rootSchem();
     const mp = s ? mcuPinsOf(s, part) : {};
@@ -909,5 +933,5 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
       <text x="12" y="20" fill="#c7d2fe" font-family="monospace" font-size="8.5" font-weight="bold">OPERATOR PANEL</text>
       <text x="${w - 12}" y="20" text-anchor="end" fill="${running ? "#34d399" : "#64748b"}" font-family="monospace" font-size="7">${running ? "FIRMWARE LIVE" : "IDLE"}</text>
       ${rows}</svg>`;
-  };
+  });
 })();
