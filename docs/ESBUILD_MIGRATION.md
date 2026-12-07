@@ -21,10 +21,19 @@ The user: cutover to `main` only after **M1 + M2 + M3** are all done (not after 
 
 ## Milestones
 - **M0** esbuild 0.28.2 pinned in `tools/devtools` (lock covers macOS arm64/x64, Windows x64, Linux). ✅ P174
-- **M1** codemod `tools/refactor/to_esm_all.js` (scope-analysis driven, reproducible, no hand edits): every file → ES module
+- **M1** ✅ P174 (full QA green on the branch). Codemod `tools/refactor/to_esm_all.js` (scope-analysis driven, reproducible, no hand edits): every file → ES module
   (`export` top-level, `import` cross-file names, setters for the 17 writes, explicit `window` exposure list for inline handlers and
   `window.X` readers); `src/main.js` imports the files in the old order; `build_simide_bundle.py` inlines the esbuild IIFE output.
   Gate: full QA green on the branch + comparator (old vs new bundle: unit tests, runtime suites, sample project).
 - **M2** replace internal `window.X` coupling by imports, file by file, with a ratchet on the exposure list (completes CLEAN-7).
 - **M3** remove `tools/build_esm_modules.py` + `src/00b_esm_modules.gen.js`, asset version = content hash, update CODE_MAP /
   CODE_INDEX / QA gates that read the `<script>` order, test SimIDE desktop on macOS + Windows → cutover to `main`.
+
+## M1 lessons (P174)
+- Classic top-level `let`/`const`/`class` live in one global lexical scope shared by every classic script — inline `on*=` handlers
+  and the injected QA suites read them bare. A module hides them, so the codemod adds lazy `window` accessors (no TDZ).
+- A classic `window.f = g` replaces the global function `f` for every bare caller; with imports it would not. Such functions
+  (3) are called through `window.f` everywhere.
+- Module scripts are deferred: anything injected after them (QA suites) must be `defer` too to keep the order.
+- Old-order evaluation: each module first imports its predecessor; while module i runs, later modules are still on the
+  evaluation stack, so their imports never run them early. Verified in esbuild's output order.

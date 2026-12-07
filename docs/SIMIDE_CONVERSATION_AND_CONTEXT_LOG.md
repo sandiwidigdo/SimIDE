@@ -1428,6 +1428,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Findings:** all three valid. `tools/release_manifest.py --write` was missed in P163–P172 (not a decision); S5.13 only detected going back, never staleness. Rev 114–116 sat between Rev 128 and 127.
 **Solution:** manifest rewritten; `--check` returns `STALE` (exit 1) when the latest `### Request N` is newer than the manifest, before the local-manifest skip so CI catches it too; QA S5.32 checks Rev order and the checkpoint's "(none — PN DONE" against the log; Rev lines reordered. Token rotation via BotFather remains the user's action.
 
+### Request 174 — FND-A2 esbuild migration started (7 Dec 2026)
+**User:** "Please start FND-A2"; cutover choice: "Wait for M2 too".
+**Findings:** inventory by scope analysis: 326 top-level names, 3 819 cross-file references, 0 load-time forward references, 0 strict-mode parse errors; the real coupling is `window.X` (713 writes / 3 672 reads) plus classic global `let`/`const` (`simState`, `currentSchematic`) read by inline `on*=` handlers and the QA suites.
+**Solution (branch `migrate/esbuild`, M0 + M1):** esbuild 0.28.2 pinned; `tools/refactor/to_esm_all.js` converts the 35 files (exports, imports, predecessor import chain = old order, `window` accessors, 3 window-overridden functions routed via `window`, setters for 4 cross-file `let` writes); `src/main.js` entry; bundle = esbuild IIFE; QA suite tag `defer`; `tools/module_order.js` feeds QA, lint, typecheck and the code index; `tests_js/esm_source.js` for vm-loaded slices. Full QA green on the branch. Cutover only after M1+M2+M3.
+
 
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 

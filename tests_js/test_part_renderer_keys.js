@@ -3,12 +3,13 @@
 // (legacy ids, exact types, board families by "type contains"). Golden cases were taken from the old per-entry
 // match() functions. Run: node tests_js/test_part_renderer_keys.js
 "use strict";
+const { esmScript } = require("./esm_source.js");
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm"),
   assert = require("assert");
 const ROOT = path.resolve(__dirname, "..");
-const src = fs.readFileSync(path.join(ROOT, "src/03b3_part_visual_builder.js"), "utf8");
+const src = esmScript(fs.readFileSync(path.join(ROOT, "src/03b3_part_visual_builder.js"), "utf8"));
 const block = src.slice(src.indexOf("    window.SIMIDE_PART_KEY_RULES"), src.indexOf("    let simidePartRenderersSorted"));
 const ctx = { window: {} };
 vm.createContext(ctx);
@@ -49,7 +50,7 @@ assert.strictEqual(
 
 // Every renderer entry without its own match() has a rule, and every rule has a renderer entry.
 const files = ["src/03b3_part_visual_builder.js", "src/03b5_part_renderers_boards_io.js", "src/03b6_part_renderers_power_panels.js"];
-const all = files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+const all = files.map((f) => esmScript(fs.readFileSync(path.join(ROOT, f), "utf8"))).join("\n");
 const entries = [...all.matchAll(/\{ order: \d+, key: "([^"]+)", family: "[^"]+",\n {8}(match:)?/g)].map((m) => ({
   key: m[1],
   own: !!m[2],

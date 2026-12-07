@@ -3,6 +3,7 @@
 // cross-references, frame SVG, page reordering, page duplication plan and the multi-page PDF assembler.
 // No npm packages: run with `node tests_js/test_schematic_pages.js`.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 
 const fs = require("fs");
 const path = require("path");
@@ -10,7 +11,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const SRC = fs.readFileSync(path.join(ROOT, "src/03g_schematic_pages_eplan.js"), "utf8");
+const SRC = esmScript(fs.readFileSync(path.join(ROOT, "src/03g_schematic_pages_eplan.js"), "utf8"));
 const a = SRC.indexOf("// @@SIMIDE_PAGES_BEGIN"),
   b = SRC.indexOf("// @@SIMIDE_PAGES_END");
 if (a < 0 || b < 0) throw new Error("markers not found");

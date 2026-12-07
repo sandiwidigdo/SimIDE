@@ -2,6 +2,7 @@
 // arduino:avr:mega) runs in src/04f on the vendored avr8js: timer0 vector (millis), USART0 + USART2 (Mega addresses),
 // EEPROM, TWI RTC, pull-ups, HC-SR04 echo, GPIO events.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 const fs = require("fs"),
   path = require("path"),
   assert = require("assert");
@@ -11,7 +12,7 @@ new Function(
   "window",
   fs.readFileSync(path.join(ROOT, "assets/vendor/avr8js/avr8js.js"), "utf8") + "\nwindow.simideAvr8jsFactory = simideAvr8jsFactory;",
 )(window);
-new Function("window", fs.readFileSync(path.join(ROOT, "src/04f_avr_emulator.js"), "utf8"))(window);
+new Function("window", esmScript(fs.readFileSync(path.join(ROOT, "src/04f_avr_emulator.js"), "utf8")))(window);
 const avr = window.simideAvr8jsFactory();
 const ev = [];
 let serial = "";

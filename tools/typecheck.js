@@ -22,8 +22,10 @@ if (!fs.existsSync(path.join(DEVTOOLS, "node_modules/typescript"))) {
 }
 const ts = createRequire(path.join(DEVTOOLS, "package.json"))("typescript");
 
-const html = fs.readFileSync(path.join(ROOT, "simide_studio_modular.html"), "utf8");
-const files = [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => path.join(ROOT, m[1]));
+// FND-A2: the app sources are ES modules, in the import-chain order from src/main.js
+const files = require("./module_order.js")
+  .moduleOrder(ROOT)
+  .map((r) => path.join(ROOT, r));
 // CLEAN-4: ES modules in src/modules are checked as real modules (imports resolved by TypeScript itself).
 const esmDir = path.join(ROOT, "src", "modules");
 const esmFiles = fs.existsSync(esmDir)
@@ -39,9 +41,8 @@ const esmFiles = fs.existsSync(esmDir)
 // top-level names are not global there — collect them separately and declare them.
 const declared = new Set(),
   moduleTop = new Set();
-const isCjs = (f) => /module\.exports\s*=/.test(fs.readFileSync(f, "utf8"));
 for (const f of files) {
-  const target = isCjs(f) ? moduleTop : declared;
+  const target = moduleTop; // ES modules: top-level names travel by import, never as globals
   const sf = ts.createSourceFile(f, fs.readFileSync(f, "utf8"), ts.ScriptTarget.ES2022, false, ts.ScriptKind.JS);
   sf.statements.forEach((st) => {
     if (ts.isFunctionDeclaration(st) && st.name) target.add(st.name.text);
@@ -49,7 +50,7 @@ for (const f of files) {
     if (ts.isVariableStatement(st)) st.declarationList.declarations.forEach((d) => ts.isIdentifier(d.name) && target.add(d.name.text));
   });
 }
-const published = new Set([...moduleTop].filter((n) => !declared.has(n)));
+const published = new Set(["simideWindowValue"]); // FND-A2 helper installed by src/00
 for (const f of files)
   for (const m of fs.readFileSync(f, "utf8").matchAll(/\b(?:window|globalThis)\.([A-Za-z_$][\w$]*)\s*=(?!=)/g))
     if (!declared.has(m[1])) published.add(m[1]);
