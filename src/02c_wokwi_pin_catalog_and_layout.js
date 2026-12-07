@@ -1,5 +1,7 @@
 import "./02_boards_and_subassembly_presets.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
+import { isActualPartPinMode } from "./03_canvas_svg_and_wiring.js";
+import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 Object.assign(window, { _inferWokwiPinSide, _rotateSideStep, getDirectWokwiTagForPart, probeLiveWokwiElementSpec, resolveWokwiPinFromPinInfo, resolveCanonicalPinForPart, isWokwiDirectPart, getWokwiDirectEffectiveLayout, getBoardProportionalSpec, buildFullMcuPins, getPartModeLeft, getPartModeTop, setPartModeCoords });
 Object.defineProperties(window, {
   WOKWI_DIRECT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_DIRECT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_DIRECT_NATURAL_SIZES", v) },
@@ -1145,7 +1147,7 @@ Object.defineProperties(window, {
     window.resolveCanonicalPinForPart = resolveCanonicalPinForPart;
 
     export function isWokwiDirectPart(part) {
-      if (typeof window.isActualPartPinMode === "function" && !window.isActualPartPinMode()) {
+      if (typeof isActualPartPinMode === "function" && !isActualPartPinMode()) {
         return false;
       }
       if (simState && simState.pinPlacementMode === "bbox") {
@@ -1300,7 +1302,7 @@ Object.defineProperties(window, {
     // ========================================================================
     export function getPartModeLeft(part, forceMode = null) {
       if (!part) return 0;
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem && Number.isFinite(Number(part.schemLeft))) {
         return Number(part.schemLeft);
       }
@@ -1310,7 +1312,7 @@ Object.defineProperties(window, {
 
     export function getPartModeTop(part, forceMode = null) {
       if (!part) return 0;
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem && Number.isFinite(Number(part.schemTop))) {
         return Number(part.schemTop);
       }
@@ -1320,7 +1322,7 @@ Object.defineProperties(window, {
 
     export function setPartModeCoords(part, leftVal, topVal, forceMode = null) {
       if (!part) return;
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem) {
         part.schemLeft = Math.round(Number(leftVal) || 0);
         part.schemTop = Math.round(Number(topVal) || 0);

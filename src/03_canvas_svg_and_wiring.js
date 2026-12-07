@@ -1,9 +1,11 @@
 import "./02b_wokwi_offline_svgs.js";
 import { createDefaultSchematic, currentSchematic, getRootMainSchematic, isInternalSubRoleConnected, simState } from "./02_boards_and_subassembly_presets.js";
 import { getEffectivePartLayout, getPartSchemPageId, getSchemPageNumber } from "./02d_schematic_pages_and_part_specs.js";
-import { WIRE_ROLE_IMPACT, parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
+import { WIRE_ROLE_IMPACT, analyzeUniversalInoAndPyForWire, buildRoleDynamicImpact, extractLiveInoAndDashboardMeta, parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
+import { WOKWI_DIRECT_NATURAL_SIZES, _liveWokwiSpecCache, getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 Object.assign(window, { simideH, simideA, simideJsArg, simideObjToken, simideGeometryPartView, simideSchematicGeometryKey, simideWokwiSpecFingerprint, simideConnectivitySig, simideDefaultPresetConnections, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, showToast, copyTextSafe, fallbackCopy, appendSerialLog, simideExpectedConnectionsKey, getExpectedConnectionsForPreset, simideComputeExpectedConnectionsForPreset, buildSchematicNetGraph, simideBuildDesignNetGraph, simideBuildSchematicNetGraphUncached, isPinPairConnected, getDynamicWireImpactForConnection, isRoleConnected, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideLocalDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyParentTag, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideDeviceTagPages, simideFindPageOfPart, simideComputeDeviceTagMap, simideDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag, simideAutoDesignatorForPart });
 Object.defineProperties(window, {
   SIMIDE_LIVE_ATTR_KEYS: { configurable: true, get: () => SIMIDE_LIVE_ATTR_KEYS, set: (v) => simideWindowValue("SIMIDE_LIVE_ATTR_KEYS", v) },
@@ -234,9 +236,9 @@ Object.defineProperties(window, {
     window.simideSchematicGeometryKey = simideSchematicGeometryKey;
     export function simideWokwiSpecFingerprint() {
       let s = "";
-      const live = window._liveWokwiSpecCache;
+      const live = _liveWokwiSpecCache;
       if (live) for (const k in live) { const v = live[k] || {}; s += k + ":" + v.w + "x" + v.h + ":" + (Array.isArray(v.pins) ? v.pins.length : 0) + ";"; }
-      const nat = window.WOKWI_DIRECT_NATURAL_SIZES;
+      const nat = WOKWI_DIRECT_NATURAL_SIZES;
       if (nat) for (const k in nat) { const v = nat[k] || {}; s += k + "=" + v.w + "x" + v.h + ";"; }
       return s;
     }
@@ -707,11 +709,11 @@ Object.defineProperties(window, {
       const metaObj = conn[4] || {};
       const explicitRole = metaObj.role || "";
       const activeSchem = schemObj || currentSchematic;
-      const inoPyMeta = typeof window.extractLiveInoAndDashboardMeta === "function"
-        ? window.extractLiveInoAndDashboardMeta()
+      const inoPyMeta = typeof extractLiveInoAndDashboardMeta === "function"
+        ? extractLiveInoAndDashboardMeta()
         : null;
 
-      if (!inoPyMeta || typeof window.buildRoleDynamicImpact !== "function") {
+      if (!inoPyMeta || typeof buildRoleDynamicImpact !== "function") {
         return WIRE_ROLE_IMPACT[explicitRole] || "Electrical netlist connection between component terminals in diagram.json.";
       }
 
@@ -733,8 +735,8 @@ Object.defineProperties(window, {
 
         // Check if active .ino is a custom/non-toren project (no TRIG1/PUMP_TRA/PUMP_TR_LAB_A macros)
         const isPresetTorenIno = !!(inoPyMeta.inoDefines && (inoPyMeta.inoDefines.TRIG1 || inoPyMeta.inoDefines.PUMP_TRA || inoPyMeta.inoDefines.PUMP_TR_LAB_A));
-        if (!isPresetTorenIno && typeof window.analyzeUniversalInoAndPyForWire === "function") {
-          const univText = window.analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, graphIntact, graphCut);
+        if (!isPresetTorenIno && typeof analyzeUniversalInoAndPyForWire === "function") {
+          const univText = analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, graphIntact, graphCut);
           if (univText) return univText;
         }
 
@@ -743,7 +745,7 @@ Object.defineProperties(window, {
 
         if (breaksUs1 && breaksUs2) {
           const baseRole = brokenRoles.find(r => r.startsWith("us1_")) || explicitRole || "us1_gnd";
-          return window.buildRoleDynamicImpact(baseRole, inoPyMeta, {
+          return buildRoleDynamicImpact(baseRole, inoPyMeta, {
             affectsBothUs1AndUs2: true,
             endpointsLabel: `${conn[0]} ⇄ ${conn[1]}, supplying both US1 & daisy-chained US2`
           });
@@ -781,7 +783,7 @@ Object.defineProperties(window, {
             (conn[0] === canonicalExp[0] && conn[1] === canonicalExp[1]) ||
             (conn[0] === canonicalExp[1] && conn[1] === canonicalExp[0])
           );
-          const dynText = window.buildRoleDynamicImpact(effectiveRole, inoPyMeta, {
+          const dynText = buildRoleDynamicImpact(effectiveRole, inoPyMeta, {
             otherUsAlreadyFaulted,
             isViaDaisyChain: !isDirectMatch,
             endpointsLabel: `via daisy-chain ${conn[0]} ⇄ ${conn[1]}`
@@ -790,15 +792,15 @@ Object.defineProperties(window, {
         }
       }
 
-      if (typeof window.analyzeUniversalInoAndPyForWire === "function") {
+      if (typeof analyzeUniversalInoAndPyForWire === "function") {
         const gIntact = buildSchematicNetGraph(activeSchem, wireIdx, false);
         const gCut = buildSchematicNetGraph(activeSchem, wireIdx, true);
-        const univText = window.analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, gIntact, gCut);
+        const univText = analyzeUniversalInoAndPyForWire(conn, activeSchem, inoPyMeta, gIntact, gCut);
         if (univText) return univText;
       }
 
       if (explicitRole && explicitRole !== "custom") {
-        const dynText = window.buildRoleDynamicImpact(explicitRole, inoPyMeta, {});
+        const dynText = buildRoleDynamicImpact(explicitRole, inoPyMeta, {});
         if (dynText) return dynText;
       }
 
@@ -933,7 +935,7 @@ Object.defineProperties(window, {
 
     export function getConnModeWaypoints(conn, forceMode = null) {
       if (!conn) return [];
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem) {
         return (conn[4] && Array.isArray(conn[4].schemWaypoints)) ? conn[4].schemWaypoints : [];
       }
@@ -943,7 +945,7 @@ Object.defineProperties(window, {
 
     export function hasConnModeCustomRoute(conn, forceMode = null) {
       if (!conn || !conn[4]) return false;
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem) {
         return Boolean(conn[4].schemCustomRoute && Array.isArray(conn[4].schemWaypoints) && conn[4].schemWaypoints.length >= 2);
       }
@@ -954,7 +956,7 @@ Object.defineProperties(window, {
     export function setConnModeWaypoints(conn, pts, isCustom = null, forceMode = null) {
       if (!conn) return;
       conn[4] = conn[4] || {};
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem) {
         conn[4].schemWaypoints = pts;
         if (isCustom !== null) {
@@ -975,11 +977,11 @@ Object.defineProperties(window, {
       const eff = getEffectivePartLayout(part);
       const pins = eff.pins || [];
       let p = pins.find(x => x.name === pinName);
-      if (!p && typeof window.resolveCanonicalPinForPart === "function") {
-        p = window.resolveCanonicalPinForPart(part, pinName, pins);
+      if (!p && typeof resolveCanonicalPinForPart === "function") {
+        p = resolveCanonicalPinForPart(part, pinName, pins);
       }
-      if (!p && typeof window.resolveWokwiPinFromPinInfo === "function") {
-        p = window.resolveWokwiPinFromPinInfo(part, pinName, pins);
+      if (!p && typeof resolveWokwiPinFromPinInfo === "function") {
+        p = resolveWokwiPinFromPinInfo(part, pinName, pins);
       }
       if (!p && pinName) {
         const up = String(pinName).toUpperCase();
@@ -988,8 +990,8 @@ Object.defineProperties(window, {
       if (!p) p = pins[0];
       const w = eff.w;
       const h = eff.h;
-      const pLeft = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(part) : (part.left || 0);
-      const pTop = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(part) : (part.top || 0);
+      const pLeft = (typeof getPartModeLeft === "function") ? getPartModeLeft(part) : (part.left || 0);
+      const pTop = (typeof getPartModeTop === "function") ? getPartModeTop(part) : (part.top || 0);
       const px = pLeft + CANVAS_PAD_X;
       const py = pTop + CANVAS_PAD_Y;
       if (!p) {

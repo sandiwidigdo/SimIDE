@@ -1,5 +1,9 @@
 import "./03g_schematic_pages_eplan.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { deleteSchematicPage, getActiveSchemPageId, getWiringDerivedPartsOnPage, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
 // SimIDE Studio v3.0 — Module 03h: Schematic Tree (project > group > node > page / sub-assembly)
 // ---------------------------------------------------------------------------------------------
 // Purpose: one tree for the whole project in the Project > Schematic panel. It is a VIEW over data that already
@@ -59,7 +63,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         return schem;
       }
       function schemOfNode(n) { return n.id === activeId() ? liveRoot() : parseNodeSchem(n); }
-      const designator = (p, s) => (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p, s).code : String(p.id);
+      const designator = (p, s) => (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p, s).code : String(p.id);
 
       // Check counts: active node = full Check run per page; other nodes = design checks (ERC-CON/PWR/DRC/TAG) only.
       function applyCounts(entry, schem, isActive) {
@@ -170,13 +174,13 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
       // ---- navigation
       async function openPage(nodeId, pageId) {
         const sw = nodeId !== activeId();
-        if (sw && typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+        if (sw && typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         if (sw || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(nodeId, true);
-        if (pageId && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(pageId, currentSchematic, true);
+        if (pageId && typeof setActiveSchemPageId === "function") setActiveSchemPageId(pageId, currentSchematic, true);
       }
       window.simideOpenTreePage = openPage;
       function openSub(nodeId, subId) {
-        if (nodeId !== activeId()) { if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic(); window.loadNodeIntoWorkspace(nodeId, true); }
+        if (nodeId !== activeId()) { if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic(); window.loadNodeIntoWorkspace(nodeId, true); }
         if (typeof window.handleTreeSubAssemblyClick === "function") window.handleTreeSubAssemblyClick(nodeId, subId);
       }
 
@@ -244,7 +248,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         const full = model;
         if (ui.query) model = window.simideFilterTreeModel(model, ui.query);
         const act = activeId();
-        const actPage = (typeof window.getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null) ? window.getActiveSchemPageId(liveRoot()) : null;
+        const actPage = (typeof getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null) ? getActiveSchemPageId(liveRoot()) : null;
         const body = model.roots.length
           ? model.roots.map(r => r.kind === "group" ? groupRow(r, act, actPage) : (r.kind === "project-docs" ? projectDocsRow(r, act, actPage) : nodeRow(r, 4, r.id === act, actPage))).join("")
           : `<div class="text-[10px] text-slate-500 italic px-1 py-2">${ui.query ? "Nothing matches “" + H(ui.query) + "”." : "No nodes in this project."}</div>`;
@@ -289,9 +293,9 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         const withPages = wanted.filter(id => { const n = nodesOf().find(x => x.id === id); return n && schemOfNode(n); });
         if (!withPages.length) { toast("No schematic pages in this selection.", "warning"); return null; }
         const origNode = activeId();
-        const origPage = (typeof window.getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null) ? window.getActiveSchemPageId(liveRoot()) : null;
+        const origPage = (typeof getActiveSchemPageId === "function" && simState.activeSubAssemblyId == null) ? getActiveSchemPageId(liveRoot()) : null;
         const origView = simState.canvasViewMode, origSpace = simState.canvasSpaceMode;
-        if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+        if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         const entries = [];
         const notes = [];
         try {
@@ -313,7 +317,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
           }
         } finally {
           if (activeId() !== origNode || simState.activeSubAssemblyId) window.loadNodeIntoWorkspace(origNode, false);
-          if (origPage && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(origPage, currentSchematic, origView === "schematic");
+          if (origPage && typeof setActiveSchemPageId === "function") setActiveSchemPageId(origPage, currentSchematic, origView === "schematic");
           simState.canvasViewMode = origView;
           if (origSpace && origSpace !== simState.canvasSpaceMode && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode(origSpace);
           if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
@@ -372,8 +376,8 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         const val = !cur ? "default" : (cur.size === "custom" ? "custom" : cur.size + "|" + cur.orientation);
         let wiringCount = 0;
         if (schem && Array.isArray(schem.parts)) {
-          if (typeof window.getWiringDerivedPartsOnPage === "function") {
-            wiringCount = window.getWiringDerivedPartsOnPage(pageId, schem).length;
+          if (typeof getWiringDerivedPartsOnPage === "function") {
+            wiringCount = getWiringDerivedPartsOnPage(pageId, schem).length;
           } else {
             const firstId = (Array.isArray(schem.schemPages) && schem.schemPages[0] && schem.schemPages[0].id) || "page_1";
             wiringCount = schem.parts.filter(p => p && ((p.schemPageId || (p.attrs && p.attrs.schemPageId) || firstId) === pageId)).length;
@@ -449,9 +453,9 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         else if (cmd === "duplicate" && typeof window.simideDuplicatePage === "function") window.simideDuplicatePage(pageId);
         else if (cmd === "desc" && typeof window.simideEditPageDescription === "function") window.simideEditPageDescription(pageId);
         else if (cmd === "rename" && typeof window.handleRenameSchematicPageFromSidebar === "function") window.handleRenameSchematicPageFromSidebar(pageId);
-        else if (cmd === "delete" && typeof window.deleteSchematicPage === "function") window.deleteSchematicPage(pageId);
+        else if (cmd === "delete" && typeof deleteSchematicPage === "function") deleteSchematicPage(pageId);
         else if (cmd === "add-viewport") {
-          if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(pageId, currentSchematic, true);
+          if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(pageId, currentSchematic, true);
           if (typeof window.simideAddViewport === "function") window.simideAddViewport();
         }
         else if (cmd === "sheet" && typeof window.simideOnPageSheetSelect === "function") window.simideOnPageSheetSelect(pageId, extraVal);
@@ -497,8 +501,8 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
         const actNodeId = activeId();
         const actNode = nodesOf().find(n => n && n.id === actNodeId);
         const sysLabel = (actNode && (actNode.name || actNode.label || actNode.id)) || actNodeId || "Active System"; // systems carry `name` (P86 review fix)
-        const rootSchem = (typeof window.getRootMainSchematic === "function") ? window.getRootMainSchematic() : (typeof currentSchematic !== "undefined" ? currentSchematic : null);
-        const activePgId = (rootSchem && typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(rootSchem) : null;
+        const rootSchem = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : (typeof currentSchematic !== "undefined" ? currentSchematic : null);
+        const activePgId = (rootSchem && typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(rootSchem) : null;
         const activePgObj = (rootSchem && Array.isArray(rootSchem.schemPages)) ? rootSchem.schemPages.find(p => p && p.id === activePgId) : null;
         // P86 review fix: the page number shown is the display number (continuous / per system), as in the title block
         const pgNum = activePgObj ? ((typeof window.simideDisplayPageNumber === "function") ? window.simideDisplayPageNumber(rootSchem, activePgObj.id, activePgObj.num || 1) : (activePgObj.num || 1)) : 1;
@@ -543,8 +547,8 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
       window.simideCloseExportPopover = closeExportMenu;
       async function runExportMenuCmd(cmd) {
         const actNodeId = activeId();
-        const rootSchem = (typeof window.getRootMainSchematic === "function") ? window.getRootMainSchematic() : (typeof currentSchematic !== "undefined" ? currentSchematic : null);
-        const activePgId = (rootSchem && typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(rootSchem) : null;
+        const rootSchem = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : (typeof currentSchematic !== "undefined" ? currentSchematic : null);
+        const activePgId = (rootSchem && typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(rootSchem) : null;
         if (cmd === "pdf-page") {
           if (typeof window.simideExportPagePdf === "function") await window.simideExportPagePdf(activePgId);
         } else if (cmd === "pdf-system") {
@@ -605,7 +609,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
           const row = t.getAttribute("data-stree-row");
           if (row === "page") await openPage(t.getAttribute("data-stree-node"), t.getAttribute("data-stree-page"));
           else if (row === "sub") openSub(t.getAttribute("data-stree-node"), t.getAttribute("data-stree-sub"));
-          else if (row === "wiring") { await openPage(t.getAttribute("data-stree-node"), null); if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("physical"); }
+          else if (row === "wiring") { await openPage(t.getAttribute("data-stree-node"), null); if (typeof setCanvasViewMode === "function") setCanvasViewMode("physical"); }
           else if (row === "node") await openPage(t.getAttribute("data-stree-node"), null);
           else if (row === "group") setCfg(window.simideTreeSetOpen(cfg, "grp:" + t.getAttribute("data-stree-group"), !isOpenKey(cfg, "grp:" + t.getAttribute("data-stree-group"))));
         } catch (err) { toast(`Schematic tree: ${(err && err.message) || err}`, "error"); }

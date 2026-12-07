@@ -1,6 +1,7 @@
 import "./04b_signal_trace_and_bus_timing.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { executeSerialCommand, stepFirmwareSimulation, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 04c: scenario test runner (fault scenarios vs firmware state transitions)
 // ---------------------------------------------------------------------------------------------
 // Purpose: run scenarios — timed actions (open / restore a conductor, set a part attribute or model field,
@@ -202,7 +203,7 @@ import { executeSerialCommand, stepFirmwareSimulation, updateHardwareUI } from "
           uartPins.forEach(g => (fw.usage.pins[g].buses || []).forEach(b => { const port = b.split(" ")[0]; if (/^Serial\d/.test(port)) (byPort[port] = byPort[port] || []).push(...touching(`mcu1:${g}`)); }));
           Object.keys(byPort).forEach(port => links.push({ name: port, conductors: byPort[port] }));
         }
-        const des = p => { try { return window.getIecDesignatorForPart(p, root); } catch (e) { return { code: p.id }; } };
+        const des = p => { try { return getIecDesignatorForPart(p, root); } catch (e) { return { code: p.id }; } };
         const sensors = [], supplies = [];
         (root.parts || []).forEach(p => {
           if (!p || !p.id) return;

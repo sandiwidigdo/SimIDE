@@ -1,5 +1,7 @@
 import "./04d_ble_virtual.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { isMcuBoardPart } from "./03_canvas_svg_and_wiring.js";
+import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
 // Purpose:
@@ -355,7 +357,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
   // ---------------------------------------------------------------------------------------------------------------
   // 2. Part states from the firmware outputs
   // ---------------------------------------------------------------------------------------------------------------
-  const isMcu = p => !!p && (typeof window.isMcuBoardPart === "function" ? window.isMcuBoardPart(p) : /esp32|arduino|pico|stm32|attiny/i.test(String(p.type || "")));
+  const isMcu = p => !!p && (typeof isMcuBoardPart === "function" ? isMcuBoardPart(p) : /esp32|arduino|pico|stm32|attiny/i.test(String(p.type || "")));
   function liveConns(s) { return (s && s.connections || []).filter(c => c && !(c[4] && c[4].cut)); }
   // Electrical level a switch puts on the MCU pin (P134). A contact wired between the pin and 0 V (no supply terminal
   // wired) works with INPUT_PULLUP: ON = closed = LOW, OFF = open = HIGH. A switch with a supply terminal drives the
@@ -540,7 +542,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
       Object.keys(p.attrs).forEach(k => { if (/^btn_\w+$/.test(k)) delete p.attrs[k]; });
     });
     touched.clear(); lastStates = {};
-    if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("twin-stop");
+    if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("twin-stop");
   }
   window.simideTwinApplyPartAttrs = applyPartAttrs;
   window.simideTwinPartStates = () => lastStates;
@@ -825,7 +827,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
       if (done) return;
       done = true;
       try {
-        if (applyPartAttrs() && typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("twin");
+        if (applyPartAttrs() && typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("twin");
         render();
       } catch (err) {
         console.warn("[SimIDE live FX]", err);
@@ -867,7 +869,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
     if ((p.attrs[k] === "1") === down) return;
     p.attrs[k] = down ? "1" : "0";
     pushInputs(true);
-    if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("panel-button");
+    if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("panel-button");
   }
   let heldBtn = null;
   document.addEventListener("pointerdown", ev => {
@@ -876,7 +878,7 @@ import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_an
     ev.stopPropagation(); ev.preventDefault();
     heldBtn = b; setBtn(b, true);
   }, true);
-  document.addEventListener("pointerup", () => { if (heldBtn) { const b = heldBtn; heldBtn = null; const s = rootSchem(); const p = s && (s.parts || []).find(x => x && x.id === b.getAttribute("data-fx-part")); if (p) { p.attrs["btn_" + b.getAttribute("data-fx-btn")] = "0"; pushInputs(true); if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("panel-button"); } } }, true);
+  document.addEventListener("pointerup", () => { if (heldBtn) { const b = heldBtn; heldBtn = null; const s = rootSchem(); const p = s && (s.parts || []).find(x => x && x.id === b.getAttribute("data-fx-part")); if (p) { p.attrs["btn_" + b.getAttribute("data-fx-btn")] = "0"; pushInputs(true); if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("panel-button"); } } }, true);
 
   // generic operator panel (generated from firmware: pins "SYM (Pin N)") — LEDs follow the firmware, buttons are momentary
   window.simideGenericPanelHtml = function (part) {

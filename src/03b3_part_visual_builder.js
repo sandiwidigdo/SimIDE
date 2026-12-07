@@ -5,6 +5,7 @@ import { getIecDesignatorForPart, isRoleConnected, simideA } from "./03_canvas_s
 import { ESP32_C3_SUPERMINI_PURE_SVG, buildWokwiDirectInteractiveVisual, renderAjSr04mPureSvg, renderLm2596BuckPureSvg, renderLogicLevelShifterPureSvg, renderLr7843MosfetPureSvg, renderTtlToRs485PureSvg, renderWokwiElementPure1To1, resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { renderAuthenticArduinoMega2560Svg, renderIecSchematicSymbolSvg, renderOfflineBuzzerSvg, renderOfflineGenericCatalogPartInner, renderOfflineLedSvg, renderOfflinePushbuttonSvg, renderOfflineResistorSvg, renderOfflineSlideSwitchSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
+import { isWokwiDirectPart } from "./02c_wokwi_pin_catalog_and_layout.js";
 Object.assign(window, { simidePartRuleMatches, simidePartKeyIndexGet, simidePartRenderers, simidePartCandidates, buildPartVisualInner });
 Object.defineProperties(window, {
   simidePartKeyIndex: { configurable: true, get: () => simidePartKeyIndex, set: (v) => { simidePartKeyIndex = v; } },
@@ -45,7 +46,7 @@ Object.defineProperties(window, {
       // natural dimensions so `element.pinInfo` coordinates match 100%!
       // ======================================================================
       { order: 2, key: "wokwi-direct-view", family: "view",
-        match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => (typeof window.isWokwiDirectPart === "function" && window.isWokwiDirectPart(part)),
+        match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => (typeof isWokwiDirectPart === "function" && isWokwiDirectPart(part)),
         render(part, plotStyleOverride, isMega2, activeNode, maxTank) { {  // inner block keeps the original branch scope (a branch may redeclare activeNode etc.)
         const eff = getEffectivePartLayout(part);
         const tag = eff.wokwiTag || resolveWokwiElementTag(part);
@@ -124,7 +125,7 @@ Object.defineProperties(window, {
           return `
             <div class="wokwi-pure-stage relative select-none" data-wokwi-pure-tag="wokwi-esp32-c3-supermini" style="width:${w0}px; height:${h0}px; overflow:visible;">
               <div style="position:absolute; left:0; top:0; width:${w0}px; height:${h0}px; pointer-events:none;">
-                ${window.ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
+                ${ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
               </div>
             </div>
           `;

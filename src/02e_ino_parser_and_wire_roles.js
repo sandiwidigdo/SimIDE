@@ -282,7 +282,7 @@ export function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
 
     export function extractLiveInoAndDashboardMeta(presetOverride) {
-      const st = (typeof simState !== "undefined" && simState) ? simState : (window.simState || {});
+      const st = simState; // imported from src/02, always defined (FND-A2 M2)
       const activePreset = presetOverride || st.activePreset || "mega1";
       const isMega2 = (activePreset === "mega2" || st.activeNodeId === "node_mega2");
       const nodeId = isMega2 ? "node_mega2" : "node_mega1";
@@ -829,7 +829,7 @@ export function parseAndCompileInoInBrowser(filename, boardId, code) {
     // =========================================================================
     export function analyzeUniversalInoAndPyForWire(conn, schemObj, meta, graphIntact, graphCut) {
       if (!conn || !meta) return null;
-      const st = (typeof simState !== "undefined" && simState) ? simState : (window.simState || {});
+      const st = simState; // imported from src/02, always defined (FND-A2 M2)
       const activePreset = st.activePreset || "mega1";
       const isMega2 = (activePreset === "mega2" || st.activeNodeId === "node_mega2");
       const nodeId = isMega2 ? "node_mega2" : "node_mega1";

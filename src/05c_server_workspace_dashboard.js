@@ -1,5 +1,6 @@
 import "./05b_project_tree_sidebar.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
+import { renderClusterCards } from "./04_json_sync_and_firmware_sim.js";
 // SimIDE Studio v3.0 — Module 05c: Python server workspace and live dashboard engine (Tab 4)
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
@@ -976,7 +977,7 @@ import { simState } from "./02_boards_and_subassembly_presets.js";
             _srvEditTimer = setTimeout(() => {
               if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
               if (typeof syncPresetSelectDropdownFromTree === "function") syncPresetSelectDropdownFromTree();
-              if (typeof window.renderClusterCards === "function") window.renderClusterCards();
+              if (typeof renderClusterCards === "function") renderClusterCards();
             }, 250);
           });
         }
@@ -984,7 +985,7 @@ import { simState } from "./02_boards_and_subassembly_presets.js";
         updateServerFloatingAndHeaderUi();
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         if (typeof syncPresetSelectDropdownFromTree === "function") syncPresetSelectDropdownFromTree();
-        if (typeof window.renderClusterCards === "function") window.renderClusterCards();
+        if (typeof renderClusterCards === "function") renderClusterCards();
       };
 
       window.toggleServerEditorMaximize = function() {

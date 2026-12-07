@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0 esbuild pinned; **M1 done, full QA green on the branch** (codemod `tools/refactor/to_esm_all.js`, `src/main.js`, esbuild IIFE bundle, `tools/module_order.js`, `tests_js/esm_source.js`). Next: M2 — replace internal `window.X` coupling and the window accessors by imports, file by file, with a ratchet. Note: imported modules carry no `?v=` (solved in M3 by content hash).
+- **P174–P175 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, **M2 step A** (ratchet S5.33 `tools/window_coupling.js`, 600 reads → imports, coupling 2 192, full QA green). Next: M2 step B — `showToast` / `appendSerialLog` / `renderSchematicCanvas` as explicit exported hooks (489 reads); step C — promote the 493 names published by `window.X = …` inside IIFEs to exports. Imported modules carry no `?v=` (M3).
 
 ## Drive sync PENDING
 

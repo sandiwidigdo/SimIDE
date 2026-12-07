@@ -1,7 +1,9 @@
 import "./03f_design_export_and_checks.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
-import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
+import { computeLiveErcSummary, isSchematicSymbolMode, simideClearErcHighlight, simideFocusErcMessage, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
+import { ensureSchematicPagesInitialized, getActiveSchemPageId, getPartSchemPageId, getSchemPageNumber, getSchematicPages, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 // SimIDE Studio v3.0 — Module 03g: EPLAN-style schematic pages (Phase 1)
 // ---------------------------------------------------------------------------------------------
 // Purpose: page frame with numbered columns / lettered rows drawn on every schematic (IEC) page, EPLAN cross-
@@ -34,10 +36,10 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
-      const isSchemMode = () => (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchemMode = () => (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       const rootSchem = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
-      const pagesOf = s => (typeof window.getSchematicPages === "function") ? window.getSchematicPages(s) : [];
-      const pageOfPart = (p, s) => (typeof window.getPartSchemPageId === "function") ? window.getPartSchemPageId(p, s) : "page_1";
+      const pagesOf = s => (typeof getSchematicPages === "function") ? getSchematicPages(s) : [];
+      const pageOfPart = (p, s) => (typeof getPartSchemPageId === "function") ? getPartSchemPageId(p, s) : "page_1";
 
       // Temporarily make pageId the active page of schem (Paper viewports locked to a page, "plot all pages").
       window.simideWithSchemPage = function (schem, pageId, fn) {
@@ -129,7 +131,7 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const frame = window.simidePageFrameOf(s);
         if (!frame.show) return "";
         const pages = pagesOf(s);
-        const actId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(s) : null;
+        const actId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
         const pg = pages.find(p => p.id === actId) || pages[0] || {};
         // project-wide numbers when the Schematic Tree uses "project" numbering (src/03h)
         const info = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(s, pg, pages.length || 1) : { num: pg.num || 1, total: pages.length || 1 };
@@ -155,7 +157,7 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const s = schem || currentSchematic;
         if (!part) return null;
         const pageId = pageOfPart(part, s);
-        const localNum = (typeof window.getSchemPageNumber === "function") ? window.getSchemPageNumber(pageId, s) : 1;
+        const localNum = (typeof getSchemPageNumber === "function") ? getSchemPageNumber(pageId, s) : 1;
         const pageNum = (typeof window.simideDisplayPageNumber === "function") ? window.simideDisplayPageNumber(s, pageId, localNum) : localNum;
         const frame = window.simidePageFrameOf(s);
         const pt = (typeof getPinCoordinates === "function") ? getPinCoordinates(part, pinName) : { x: CANVAS_PAD_X, y: CANVAS_PAD_Y };
@@ -177,14 +179,14 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const part = (s.parts || []).find(p => p && String(p.id) === String(partId));
         if (!part) { toast(`Device '${partId}' is not on this schematic.`, "warning"); return false; }
         const target = pageId || pageOfPart(part, s);
-        if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(target, s, true);
+        if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(target, s, true);
         simState.selectedPartId = part.id;
         simState.selectedWireIdx = null;
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("goto-xref", { sync: true });
         const pt = (typeof getPinCoordinates === "function") ? getPinCoordinates(part, pinName) : null;
         centerOn(pt);
         const x = window.simideXrefForPin(s, part, pinName);
-        const d = (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(part, s).code : part.id;
+        const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(part, s).code : part.id;
         toast(`→ ${d}${pinName ? ":" + pinName : ""} ${x ? x.text : ""}`, "info");
         return true;
       };
@@ -194,9 +196,9 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const key = String(ref || "");
         const parts = s.parts || [];
         let part = parts.find(p => p && String(p.id) === key);
-        if (!part && typeof window.getIecDesignatorForPart === "function") {
+        if (!part && typeof getIecDesignatorForPart === "function") {
           const tag = key.startsWith("-") ? key : "-" + key;
-          part = parts.find(p => p && window.getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
+          part = parts.find(p => p && getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
         }
         if (!part) { toast(`Device '${key}' is not on the shown page set.`, "warning"); return false; }
         if (!isSchemMode()) {
@@ -210,9 +212,9 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
 
       // ---- page navigator operations (undo + diagram.json sync + re-render)
       function afterPageEdit(reason) {
-        if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
+        if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged(reason, { sync: true });
-        if (typeof window.syncSynchronizedViewToolbarUi === "function") window.syncSynchronizedViewToolbarUi();
+        if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
         if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
       }
       function history(label) { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); }
@@ -238,7 +240,7 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         if (from === to) return false;
         history("Reorder pages");
         s.schemPages = window.simideReorderList(pages, from, to);
-        if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
+        if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
         afterPageEdit("page-reorder");
         return true;
       };
@@ -261,8 +263,8 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         s.schemPages = pages.slice(0, idx + 1).concat([copy], pages.slice(idx + 1));
         s.parts.push(...plan.parts);
         s.connections = (s.connections || []).concat(plan.connections);
-        if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
-        if (typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(newId, s, true);
+        if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
+        if (typeof setActiveSchemPageId === "function") setActiveSchemPageId(newId, s, true);
         afterPageEdit("page-duplicate");
         toast(`Page duplicated: ${plan.parts.length} devices, ${plan.connections.length} conductors (new devices get automatic device tags)`, "success");
         return { pageId: newId, parts: plan.parts.length, connections: plan.connections.length };
@@ -294,9 +296,9 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const parts = s.parts || [];
         msgs.forEach(m => {
           let part = m.partId ? parts.find(p => p && String(p.id) === String(m.partId)) : null;
-          if (!part && m.deviceTag && typeof window.getIecDesignatorForPart === "function") {
+          if (!part && m.deviceTag && typeof getIecDesignatorForPart === "function") {
             const tag = String(m.deviceTag);
-            part = parts.find(p => p && window.getIecDesignatorForPart(p, s).code === (tag.startsWith("-") ? tag : "-" + tag));
+            part = parts.find(p => p && getIecDesignatorForPart(p, s).code === (tag.startsWith("-") ? tag : "-" + tag));
           }
           if (!part) return;
           const pid = pageOfPart(part, s);
@@ -316,8 +318,8 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         window.simideGotoXref(flag.getAttribute("data-xref-part"), flag.getAttribute("data-xref-pin"), flag.getAttribute("data-xref-page"));
       }, true);
       window.addEventListener("keydown", ev => {
-        if (ev.key === "Escape" && typeof simState !== "undefined" && simState && simState.ercHighlight && typeof window.simideClearErcHighlight === "function") {
-          window.simideClearErcHighlight();
+        if (ev.key === "Escape" && typeof simState !== "undefined" && simState && simState.ercHighlight && typeof simideClearErcHighlight === "function") {
+          simideClearErcHighlight();
           return;
         }
         if (ev.key !== "PageUp" && ev.key !== "PageDown") return;
@@ -328,16 +330,16 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         const s = currentSchematic;
         const pages = pagesOf(s);
         if (pages.length < 2) return;
-        const i = pages.findIndex(pg => pg.id === window.getActiveSchemPageId(s));
+        const i = pages.findIndex(pg => pg.id === getActiveSchemPageId(s));
         const next = ev.key === "PageDown" ? Math.min(pages.length - 1, i + 1) : Math.max(0, i - 1);
         ev.preventDefault();
-        if (next !== i) window.setActiveSchemPageId(pages[next].id, s, true);
+        if (next !== i) setActiveSchemPageId(pages[next].id, s, true);
       });
       document.addEventListener("click", ev => {
         const msg = ev.target && ev.target.closest ? ev.target.closest("[data-simide-erc-messages] [data-erc-goto]") : null;
         if (msg) {
-          if (typeof window.simideFocusErcMessage === "function") {
-            window.simideFocusErcMessage({
+          if (typeof simideFocusErcMessage === "function") {
+            simideFocusErcMessage({
               key: msg.getAttribute("data-erc-key") || "",
               severity: msg.getAttribute("data-erc-severity") || "warning",
               code: msg.getAttribute("data-erc-code") || "ERC",
@@ -350,8 +352,8 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
           return;
         }
         const cutCard = ev.target && ev.target.closest ? ev.target.closest("[data-erc-cut-from]") : null;
-        if (cutCard && typeof window.simideFocusErcMessage === "function") {
-          window.simideFocusErcMessage({
+        if (cutCard && typeof simideFocusErcMessage === "function") {
+          simideFocusErcMessage({
             key: cutCard.getAttribute("data-erc-key") || "",
             severity: "error",
             code: cutCard.getAttribute("data-erc-code") || "ERC-OPEN",
@@ -364,8 +366,8 @@ import { computeLiveErcSummary } from "./03e_canvas_erc_crossprobe.js";
         if (typeof simState !== "undefined" && simState && simState.ercHighlight && ev.target && ev.target.closest) {
           const inViewport = ev.target.closest("#schematicViewport");
           const onTarget = ev.target.closest(".schem-part, .wire-group, .wire-seg-handle, .iec-target-port-flag, #wirePopover, #partPopover");
-          if (inViewport && !onTarget && typeof window.simideClearErcHighlight === "function") {
-            window.simideClearErcHighlight();
+          if (inViewport && !onTarget && typeof simideClearErcHighlight === "function") {
+            simideClearErcHighlight();
           }
         }
       });

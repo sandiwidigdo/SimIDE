@@ -1433,6 +1433,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Findings:** inventory by scope analysis: 326 top-level names, 3 819 cross-file references, 0 load-time forward references, 0 strict-mode parse errors; the real coupling is `window.X` (713 writes / 3 672 reads) plus classic global `let`/`const` (`simState`, `currentSchematic`) read by inline `on*=` handlers and the QA suites.
 **Solution (branch `migrate/esbuild`, M0 + M1):** esbuild 0.28.2 pinned; `tools/refactor/to_esm_all.js` converts the 35 files (exports, imports, predecessor import chain = old order, `window` accessors, 3 window-overridden functions routed via `window`, setters for 4 cross-file `let` writes); `src/main.js` entry; bundle = esbuild IIFE; QA suite tag `defer`; `tools/module_order.js` feeds QA, lint, typecheck and the code index; `tests_js/esm_source.js` for vm-loaded slices. Full QA green on the branch. Cutover only after M1+M2+M3.
 
+### Request 175 — FND-A2 M2 step A (7 Dec 2026)
+**User:** "Yes, start M2".
+**Findings:** internal `window.X` reads of project names: 2 792 — 1 089 of exported names (mechanical), 1 537 of names only published by `window.X = …` inside IIFEs (493 names, need promotion to exports), 518 browser APIs (not counted). The 489 reads skipped by step A all belong to the 3 functions deliberately replaced through `window` (`showToast`, `appendSerialLog`, `renderSchematicCanvas`).
+**Solution:** ratchet `tools/window_coupling.js` + `tools/window_coupling_baseline.json` (QA S5.33, per file, only down); codemod `tools/refactor/window_reads_to_imports.js` replaced 600 reads by imports (2 792 → 2 192); `simState` fallbacks in src/02e simplified; U1.1 loads src/00 through `esmScript`. Full QA green on `migrate/esbuild`.
+
 
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 

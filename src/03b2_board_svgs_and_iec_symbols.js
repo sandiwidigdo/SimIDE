@@ -1,8 +1,9 @@
 import "./03b_canvas_part_renderers.js";
 import { currentSchematic, getSubAssemblyMetaForPart, simState } from "./02_boards_and_subassembly_presets.js";
-import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
-import { getIecDesignatorForPart, getPinPadInset, isActualPartPinMode, isRoleConnected, simideH, simideJsArg } from "./03_canvas_svg_and_wiring.js";
+import { getActiveSchemPageId, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { getIecDesignatorForPart, getPinPadInset, isActualPartPinMode, isRoleConnected, simideH, simideJsArg, simideSubAssemblyXrefText } from "./03_canvas_svg_and_wiring.js";
 import { WOKWI_ELEMENT_NATURAL_SIZES, getUnrotatedPartDimensions, renderWokwiElementScaled, resolveWokwiElementTag, sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
+import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
 Object.assign(window, { renderAuthenticArduinoMega2560Svg, renderOfflineBoardSvg, renderOfflinePushbuttonSvg, renderOfflineLedSvg, renderOfflineBuzzerSvg, renderOfflineResistorSvg, renderOfflineRelayKs2eSvg, renderOfflineSlideSwitchSvg, renderOfflineGenericCatalogPartInner, simideMeasureSvgFragment, simideIecPinDisplayName, simideSymbolTextScale, renderIecSchematicSymbolSvg });
 Object.defineProperties(window, {
   SIMIDE_OFFLINE_COLORS: { configurable: true, get: () => SIMIDE_OFFLINE_COLORS, set: (v) => simideWindowValue("SIMIDE_OFFLINE_COLORS", v) },
@@ -15,7 +16,7 @@ Object.defineProperties(window, {
 
     export function renderAuthenticArduinoMega2560Svg(w0 = 392.6, h0 = 201.6, pwrLed = "#80ff80", lLed = "#ff8080", txRxLed = "#facc15") {
       // Single Source of Truth (SSOT): derive every socket hole directly from WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"]
-      const canonicalPins = (typeof window !== "undefined" && window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"]) || [];
+      const canonicalPins = (typeof window !== "undefined" && WOKWI_NATIVE_PIN_INFO && WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"]) || [];
       const topSubMap = { "1": "TX-", "0": "RX-", "14": "TX3", "15": "RX3", "16": "TX2", "17": "RX2", "18": "TX1", "19": "RX1", "20": "SDA", "21": "SCL" };
       const topPins = canonicalPins.filter(p => p.side === "top").map(p => ({
         anchor: p.name,
@@ -470,7 +471,7 @@ Object.defineProperties(window, {
       try {
         if (typeof window.simidePageFrameOf !== "function" || simState.canvasSpaceMode === "paper") return 1;
         const s = currentSchematic; // the page shown (root or an open sub-assembly, P56) — same as canvasTextScale
-        const f = window.simidePageFrameOf(s, typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : undefined);
+        const f = window.simidePageFrameOf(s, typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : undefined);
         return (f && f.scale > 0) ? f.scale : 1;
       } catch (e) { return 1; }
     }
@@ -775,7 +776,7 @@ Object.defineProperties(window, {
       }
 
       // IEC-SA3: page cross-reference in the header + dash-dot structure box around a sub-assembly (IEC 61082-1)
-      const xrefTxt = (typeof window.simideSubAssemblyXrefText === "function") ? window.simideSubAssemblyXrefText(part) : "";
+      const xrefTxt = (typeof simideSubAssemblyXrefText === "function") ? simideSubAssemblyXrefText(part) : "";
       const kTxt = Math.max(1, simideSymbolTextScale()); // texts grow with the page frame scale; a smaller scale only shrinks them (layout at 1 stays safe)
       const xrefW = xrefTxt ? (xrefTxt.length + 1) * IEC.textPin * 0.62 * kTxt : 0;
       const isStructureBox = !!(part.sub_schematic && Array.isArray(part.sub_schematic.parts) && part.sub_schematic.parts.length);

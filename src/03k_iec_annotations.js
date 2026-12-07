@@ -1,9 +1,11 @@
 import "./03j_sheets_and_viewports.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { createNewSchematicPage, ensureSchematicPagesInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, isMcuBoardPart } from "./03_canvas_svg_and_wiring.js";
 import { getArrangeConfig } from "./03c_canvas_wire_router.js";
-import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { evaluateCircuitVerification, getConnSchemDisplayMode, isSchematicSymbolMode, simideUpdateErcMenuButton } from "./03e_canvas_erc_crossprobe.js";
+import { simideIecPinDisplayName } from "./03b2_board_svgs_and_iec_symbols.js";
+import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
 // SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
@@ -79,7 +81,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     ((s && s.connections) || []).forEach((c, idx) => {
       const m = (c && c[4]) || {};
       if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
-      if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+      if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
       const seg = longestSeg((polylines || [])[idx]);
       if (!seg || seg.len < 24) return;
       const own = String(c[0] || "").slice(0, String(c[0] || "").lastIndexOf(":"));
@@ -133,7 +135,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     const pairs = contactPairs(part);
     if (!pairs.length) return [];
     const conns = (s && s.connections) || [];
-    const disp = n => (n == null ? "" : (typeof window.simideIecPinDisplayName === "function" ? window.simideIecPinDisplayName(n) : n));
+    const disp = n => (n == null ? "" : (typeof simideIecPinDisplayName === "function" ? simideIecPinDisplayName(n) : n));
     return pairs.map(p => {
       let ref = "";
       for (const c of conns) {
@@ -158,8 +160,8 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     const K = IEC();
     const fs = K.textMin || 14.4, rowH = fs * 1.5;
     const eff = getEffectivePartLayout(part);
-    const left = ((typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(part) : (part.left || 0)) + (window.CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
-    const top = ((typeof window.getPartModeTop === "function") ? window.getPartModeTop(part) : (part.top || 0)) + (window.CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
+    const left = ((typeof getPartModeLeft === "function") ? getPartModeLeft(part) : (part.left || 0)) + (CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
+    const top = ((typeof getPartModeTop === "function") ? getPartModeTop(part) : (part.top || 0)) + (CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
     const lead = (K.lead || 16);
     const maxRef = rows.reduce((m, r) => Math.max(m, (r.label.length + 1 + r.ref.length)), 8);
     const w = Math.max(120, 34 + maxRef * fs * 0.62);
@@ -175,7 +177,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   window.simideContactMirrorRects = function (schem) {
     const s = schem || currentSchematic;
     if (!s || !Array.isArray(s.parts)) return [];
-    const parts = (typeof window.getVisiblePartsForSchematicMode === "function") ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
+    const parts = (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
     const out = [];
     parts.forEach(p => {
       if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
@@ -190,7 +192,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // ---------------------------------------------------------------- renderer (canvas + Paper + PDF)
   window.simideRenderIecAnnotationsSvg = function (schemObj, plotStyle) {
     const s = schemObj || currentSchematic;
-    if (!s || !Array.isArray(s.parts) || typeof window.isSchematicSymbolMode !== "function" || !window.isSchematicSymbolMode()) return "";
+    if (!s || !Array.isArray(s.parts) || typeof isSchematicSymbolMode !== "function" || !isSchematicSymbolMode()) return "";
     const light = plotStyle === "white" || plotStyle === "monochrome";
     const ink = light ? "#0f172a" : "#e2e8f0", sub = light ? "#334155" : "#94a3b8", accent = light ? "#0f172a" : "#fbbf24";
     const K = IEC(), fs = K.textMin || 14.4, fsT = K.textPin || 20;
@@ -209,7 +211,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
       conns.forEach((c, idx) => {
         const m = (c && c[4]) || {};
         if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
-        if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+        if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
         const seg = longestSeg(polys[idx]);
         if (!seg || seg.len < 24) return;
         const txt = window.simideConductorDataText(c);
@@ -248,7 +250,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     }
 
     // contact mirrors
-    const parts = (typeof window.getVisiblePartsForSchematicMode === "function") ? window.getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
+    const parts = (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(s, "schematic") : s.parts;
     parts.forEach(p => {
       if (!p || !isSwitching(String(p.type || "").toLowerCase())) return;
       const rows = window.simideContactMirrorRows(s, p);
@@ -374,7 +376,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // opts: { scope, nodeId } (default: scope of the shown ToC page, the active system)
   window.simideTocScopeOf = function (schem, pageId) {
     const s = schem || currentSchematic;
-    const pg = ((s && s.schemPages) || []).find(p => p && p.id === (pageId || (typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null)));
+    const pg = ((s && s.schemPages) || []).find(p => p && p.id === (pageId || (typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null)));
     return (pg && pg.tocScope === "project") ? "project" : "system";
   };
   window.simideTocRows = function (opts) {
@@ -416,7 +418,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   window.simideTocRowsOfShownSystem = function () {
     const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
     if (!root) return [];
-    const pages = s => (typeof window.getSchematicPages === "function" ? window.getSchematicPages(s) : (s.schemPages || []));
+    const pages = s => (typeof getSchematicPages === "function" ? getSchematicPages(s) : (s.schemPages || []));
     const num = (s, pg) => (typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num);
     const node = (typeof window.simideTitleBlockNodeName === "function" && window.simideTitleBlockNodeName(root)) || "";
     const out = [];
@@ -443,12 +445,12 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     let pg = (s.schemPages || []).find(p => p && p.kind === "toc");
     if (!pg) {
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Table of contents page");
-      pg = window.createNewSchematicPage("Table of contents", s);
+      pg = createNewSchematicPage("Table of contents", s);
       pg.kind = "toc";
       if (typeof window.simideReorderPage === "function") window.simideReorderPage(pg.id, 0, { system: true });
       if (typeof window.showToast === "function") window.showToast("📑 Table of contents page added (first page)", "success");
     }
-    window.setActiveSchemPageId(pg.id, s, true);
+    setActiveSchemPageId(pg.id, s, true);
     if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("toc-page", { canvas: "full", sync: true });
     void root;
     return pg.id;
@@ -499,7 +501,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
       let touched = false;
       if (want === "system" || i === 0) {
         let pg = tocs[0];
-        if (!pg) { pg = window.createNewSchematicPage("Table of contents", S); pg.kind = "toc"; touched = true; }
+        if (!pg) { pg = createNewSchematicPage("Table of contents", S); pg.kind = "toc"; touched = true; }
         if (typeof window.simideReorderPage === "function" && S.schemPages[0] !== pg) { window.simideReorderPage(pg.id, 0, { system: true }); touched = true; }
         if (want === "project" && pg.tocScope !== "project") { pg.tocScope = "project"; touched = true; }
         if (want === "system" && pg.tocScope) { delete pg.tocScope; touched = true; }
@@ -524,7 +526,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // "☰ Contents" button: opens / creates the ToC page; on the ToC page it offers the scope.
   window.simideTocButton = function (btn) {
     const s = currentSchematic;
-    const pid = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(s) : null;
+    const pid = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
     if (!window.simideIsTocPage(s, pid)) return window.simideAddTocPage();
     document.getElementById("simideTocScopeMenu")?.remove();
     const cur = window.simideTocMode(); // P76: project-wide choice
@@ -545,7 +547,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // SVG of the table inside the page frame (plane coordinates)
   window.simideTocPageSvg = function (schem, plotStyle) {
     const s = schem || currentSchematic;
-    const pid = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(s) : null;
+    const pid = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
     if (!window.simideIsTocPage(s, pid) || typeof window.simidePageFrameOf !== "function") return "";
     const fr = window.simidePageFrameOf(s, pid);
     if (!fr) return "";
@@ -604,7 +606,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   };
   window.SIMIDE_REPORT_KINDS = KINDS;
   const pageOf = (s, pid) => ((s && s.schemPages) || []).find(p => p && p.id === pid);
-  const activeId = s => (typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null);
+  const activeId = s => (typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null);
   window.simideReportKindOf = function (schem, pageId) {
     const s = schem || currentSchematic, pg = pageOf(s, pageId || activeId(s));
     return pg && (pg.kind === "toc" || KINDS[pg.kind]) ? pg.kind : "";
@@ -616,7 +618,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
   const tagOf = (p, s) => { try { return (typeof getIecDesignatorForPart === "function" && getIecDesignatorForPart(p, s)) || {}; } catch (e) { return {}; } };
   const pageNumOf = (s, p) => {
-    const pid = typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(p, s) : null;
+    const pid = typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : null;
     const pg = pageOf(s, pid);
     if (!pg) return "";
     const n = typeof window.simideDisplayPageNumber === "function" ? window.simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
@@ -685,12 +687,12 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     let pg = (s.schemPages || []).find(p => p && p.kind === kind && !p.reportIndex);
     if (!pg) {
       if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(KINDS[kind].title + " page");
-      pg = window.createNewSchematicPage(KINDS[kind].title, s);
+      pg = createNewSchematicPage(KINDS[kind].title, s);
       pg.kind = kind;
       if (typeof window.showToast === "function") window.showToast(`📋 ${KINDS[kind].title} page added`, "success");
     }
     window.simideSyncReportPages(kind, s);
-    window.setActiveSchemPageId(pg.id, s, true);
+    setActiveSchemPageId(pg.id, s, true);
     if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page", { canvas: "full", sync: true });
     ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     return pg.id;
@@ -759,7 +761,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     pages.forEach((p, i) => { if ((p.reportIndex || 0) !== i) { p.reportIndex = i; changed = true; } });
     while (pages.length < need) {
       const last = pages[pages.length - 1];
-      const np = window.createNewSchematicPage(`${KINDS[kind].title} (${pages.length + 1})`, s);
+      const np = createNewSchematicPage(`${KINDS[kind].title} (${pages.length + 1})`, s);
       np.kind = kind; np.reportIndex = pages.length;
       if (typeof window.simideReorderPage === "function") window.simideReorderPage(np.id, s.schemPages.indexOf(last) + 1, { system: true });
       pages.push(np); changed = true;
@@ -907,7 +909,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
       const segs = [];
       usage[tag].forEach(u => {
         const c = s.connections[u.idx];
-        if (typeof window.getConnSchemDisplayMode === "function" && window.getConnSchemDisplayMode(c) === "ports") return;
+        if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
         const seg = longestSeg(polys[u.idx]);
         if (seg && seg.len >= 24) segs.push({ seg, core: u.core, idx: u.idx });
       });
@@ -1106,7 +1108,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // Check run messages depend on the abbreviation lists -> re-run the verification (Verify panel + menu-bar ERC button)
   function refreshCheckRun() {
     try { if (typeof evaluateCircuitVerification === "function") evaluateCircuitVerification(); } catch (e) { /* not ready */ }
-    try { if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton(); } catch (e) { /* not ready */ }
+    try { if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton(); } catch (e) { /* not ready */ }
   }
   window.simideRefreshAbbrCheck = refreshCheckRun;
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
@@ -1208,11 +1210,11 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   if (typeof window === "undefined") return;
   const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
   const K = () => window.SIMIDE_IEC_SYMBOL || { textPin: 20, textMin: 14.4, header: 56, lead: 16 };
-  const padX = () => (window.CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
-  const padY = () => (window.CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
+  const padX = () => (CANVAS_PAD_X || (typeof CANVAS_PAD_X !== "undefined" ? CANVAS_PAD_X : 0));
+  const padY = () => (CANVAS_PAD_Y || (typeof CANVAS_PAD_Y !== "undefined" ? CANVAS_PAD_Y : 0));
   const rootOf = () => (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
   const tagOf = (p, s) => { try { return ((typeof getIecDesignatorForPart === "function" && getIecDesignatorForPart(p, s)) || {}).code || p.id; } catch (e) { return p.id; } };
-  const isMcu = p => typeof window.isMcuBoardPart === "function" ? window.isMcuBoardPart(p) : false;
+  const isMcu = p => typeof isMcuBoardPart === "function" ? isMcuBoardPart(p) : false;
 
   // ---------------- BENCH-9
   const memo = {};
@@ -1276,12 +1278,12 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   // ---------------- BENCH-10
   function box(part) {
     const eff = getEffectivePartLayout(part);
-    const left = ((typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(part) : (part.left || 0)) + padX();
-    const top = ((typeof window.getPartModeTop === "function") ? window.getPartModeTop(part) : (part.top || 0)) + padY();
+    const left = ((typeof getPartModeLeft === "function") ? getPartModeLeft(part) : (part.left || 0)) + padX();
+    const top = ((typeof getPartModeTop === "function") ? getPartModeTop(part) : (part.top || 0)) + padY();
     return { x1: left, y1: top, x2: left + (eff.w || 200), y2: top + (eff.h || 100) };
   }
-  const pageOf = (p, s) => (typeof window.getPartSchemPageId === "function" ? window.getPartSchemPageId(p, s) : "");
-  function visible(s) { return (typeof window.getVisiblePartsForSchematicMode === "function") ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || []); }
+  const pageOf = (p, s) => (typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : "");
+  function visible(s) { return (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || []); }
   function funcGeom(p) { const b = box(p), fs = K().textMin || 14.4, t = String(p.attrs.funcText); return { x: b.x1, y: b.y1 - 6, x1: b.x1, x2: b.x1 + t.length * fs * 0.62, y1: b.y1 - 6 - fs, y2: b.y1 - 2, fs }; }
   // dashed linkage path between two symbol boxes: straight when they face each other, else one corner
   function linkPath(a, b) {
@@ -1384,7 +1386,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   const PAIRS = [["NO", "NC"], ["ON", "OFF"], ["AUTO", "MAN"], ["AUTO", "MANUAL"], ["UP", "DOWN"], ["OPEN", "CLOSE"], ["START", "STOP"], ["FWD", "REV"]];
   window.simideFirmwareDeviceProposals = function () {
     const s = currentSchematic, code = firmwareText();
-    const mcus = (s.parts || []).filter(p => typeof window.isMcuBoardPart === "function" && window.isMcuBoardPart(p));
+    const mcus = (s.parts || []).filter(p => typeof isMcuBoardPart === "function" && isMcuBoardPart(p));
     const bySym = {}, func = [];
     mcus.forEach(m => (s.connections || []).forEach(c => {
       if (!c) return;
@@ -1393,7 +1395,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
       if (!mine) return;
       const other = mine === a ? b : a, [pid, pin] = other.split(":");
       const dev = (s.parts || []).find(x => x && x.id === pid);
-      if (!dev || (typeof window.isMcuBoardPart === "function" && window.isMcuBoardPart(dev))) return;
+      if (!dev || (typeof isMcuBoardPart === "function" && isMcuBoardPart(dev))) return;
       const io = typeof window.simideMcuPinIo === "function" ? window.simideMcuPinIo(m, mine.split(":")[1]) : null;
       if (!io || !io.symbol || /^Serial|^Wire|^SPI/i.test(io.symbol)) return;
       if (func.some(f => f.partId === dev.id)) return;
@@ -1484,7 +1486,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     busy = true;
     try {
       s.schemPages.splice(0, sorted.length, ...sorted); // in place (references stay valid)
-      if (typeof window.ensureSchematicPagesInitialized === "function") window.ensureSchematicPagesInitialized(s);
+      if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(s);
       if (!(opts && opts.silent) && typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("report-page-order", { canvas: "full", sync: true });
       ["renderProjectSchematicSubTab", "renderProjectTreeSidebar", "syncSynchronizedViewToolbarUi"].forEach(fn => { try { if (typeof window[fn] === "function") window[fn](); } catch (e) { /* panel not open */ } });
     } finally { busy = false; }
@@ -1536,7 +1538,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
     return Object.keys(n).sort().map(k => ({ code: k, name: COLOUR[k] || "", meaning: MEANING[k] || "—", count: n[k] }));
   };
   window.simideCoverPageSvg = function (schem, plotStyle) {
-    const s = schem || currentSchematic, pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+    const s = schem || currentSchematic, pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === pid);
     if (!pg || pg.kind !== "cover" || typeof window.simidePageFrameOf !== "function") return "";
     const fr = window.simidePageFrameOf(s, pid);
@@ -1625,7 +1627,7 @@ import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
   if (typeof document !== "undefined") document.addEventListener("dblclick", ev => {
     // bubble phase: a double-click on the title block is taken first by src/03i (capture phase, stops propagation)
     if (!ev.target || !ev.target.closest || !ev.target.closest("#schematicPlane") || simState.canvasViewMode !== "schematic") return;
-    const s = currentSchematic, pid = typeof window.getActiveSchemPageId === "function" ? window.getActiveSchemPageId(s) : null;
+    const s = currentSchematic, pid = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : null;
     const pg = ((s && s.schemPages) || []).find(p => p && p.id === pid);
     if (!pg || pg.kind !== "cover" || document.getElementById("simideTbProps")) return;
     ev.preventDefault();

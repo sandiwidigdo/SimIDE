@@ -1,14 +1,15 @@
 import "./03k_iec_annotations.js";
-import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
+import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, simState, useElectricalStore, useSimulatorStore } from "./02_boards_and_subassembly_presets.js";
 import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
 import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, copyTextSafe, isRoleConnected } from "./03_canvas_svg_and_wiring.js";
-import { resolveWokwiElementTag, sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, copyTextSafe, getIecDesignatorForPart, isMcuBoardPart, isRoleConnected } from "./03_canvas_svg_and_wiring.js";
+import { resolveWokwiElementTag, sanitizeSimIdeType, syncLiveWokwiElementProps } from "./03b_canvas_part_renderers.js";
 import { renderOfflineBoardSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 import { getArrangeConfig } from "./03c_canvas_wire_router.js";
 import { dragContext } from "./03d_canvas_component_popovers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 Object.assign(window, { simideSerializeConnMeta, serializeCleanSchematicObject, refreshJsonSheetSelectDropdown, syncDiagramJsonTextFromSchematic, simidePostDiagramSaveNow, applyDiagramJsonStringToSchematic, ledcSignalForChannel, rmtSignalForChannel, signalNameFromId, checkPartPowerContinuity, findConnectedMcuPinsForPart, evaluateCanvasHardwarePeripherals, stepFirmwareSimulation, simideOledMcuPartId, simideOledPinStateText, drawGenericOledPages, drawOledScreen, initBoardsDropdown, renderWokwiBoardElement, renderMega2LampBanks, updateHardwareUI, simideSetUiText, simideSetUiShown, syncFirmwareDrivenStatusPanel, isNodeTargetOnlineInTree, renderClusterCards, updateCodeAndConfigEditors, updateDashLinkUi, pushTelemetryToLocalDashboard, executeSerialCommand, syncFaultCheckboxes });
 Object.defineProperties(window, {
   simideDiagramSaveChains: { configurable: true, get: () => simideDiagramSaveChains, set: (v) => simideWindowValue("simideDiagramSaveChains", v) },
@@ -277,7 +278,7 @@ Object.defineProperties(window, {
           if (!node) return [];
           const designator = p => {
             try {
-              return (typeof window.getIecDesignatorForPart === "function") ? ((window.getIecDesignatorForPart(p) || {}).code || p.id) : p.id;
+              return (typeof getIecDesignatorForPart === "function") ? ((getIecDesignatorForPart(p) || {}).code || p.id) : p.id;
             } catch (e) {
               return p.id;
             }
@@ -3246,14 +3247,14 @@ Object.defineProperties(window, {
 
       // P133: while the firmware twin runs, its real GPIO outputs decide the part states (overrides the behavioural model)
       if (typeof window.simideTwinApplyPartAttrs === "function") window.simideTwinApplyPartAttrs(schem);
-      if (typeof window.syncLiveWokwiElementProps === "function") {
-        window.syncLiveWokwiElementProps();
+      if (typeof syncLiveWokwiElementProps === "function") {
+        syncLiveWokwiElementProps();
       }
-      if (window.useElectricalStore && typeof window.useElectricalStore.syncFromLegacy === "function") {
-        window.useElectricalStore.syncFromLegacy();
+      if (useElectricalStore && typeof useElectricalStore.syncFromLegacy === "function") {
+        useElectricalStore.syncFromLegacy();
       }
-      if (window.useSimulatorStore && typeof window.useSimulatorStore.syncFromLegacy === "function") {
-        window.useSimulatorStore.syncFromLegacy();
+      if (useSimulatorStore && typeof useSimulatorStore.syncFromLegacy === "function") {
+        useSimulatorStore.syncFromLegacy();
       }
     }
     window.evaluateCanvasHardwarePeripherals = evaluateCanvasHardwarePeripherals;
@@ -3892,7 +3893,7 @@ Object.defineProperties(window, {
       if (!dragContext && !simState.isCanvasPointerDown) {
         // Revision-based: structural render only when the schematic structure changed, otherwise
         // only parts whose live markup changed are patched in place (src/03 simideRenderLiveCanvas).
-        if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("tick");
+        if (typeof simideRenderLiveCanvas === "function") simideRenderLiveCanvas("tick");
         else window.renderSchematicCanvas();
       }
     }
@@ -3907,7 +3908,7 @@ Object.defineProperties(window, {
       const root = (typeof getRootMainSchematic === "function") ? (getRootMainSchematic() || currentSchematic) : currentSchematic;
       const parts = (root && Array.isArray(root.parts)) ? root.parts : [];
       const node = (simState.projectTree?.nodes || []).find(n => n && (n.target_key === view.targetKey || n.id === simState.projectTree?.active_node_id));
-      const isMcu = p => (typeof window.isMcuBoardPart === "function") ? window.isMcuBoardPart(p) : /arduino|esp32|pico|stm32|attiny/i.test(String(p && p.type));
+      const isMcu = p => (typeof isMcuBoardPart === "function") ? isMcuBoardPart(p) : /arduino|esp32|pico|stm32|attiny/i.test(String(p && p.type));
       const hit = (node && parts.find(p => p && p.type === node.board_id)) || parts.find(p => p && isMcu(p) && !/esp32/i.test(String(p.type))) || parts.find(isMcu);
       return hit ? hit.id : "mcu1";
     }
@@ -4358,7 +4359,7 @@ Object.defineProperties(window, {
         try {
           const root = (typeof getRootMainSchematic === "function") ? (getRootMainSchematic() || currentSchematic) : currentSchematic;
           const part = (root?.parts || []).find(p => p && p.id === simideOledMcuPartId(view));
-          return (part && typeof window.getIecDesignatorForPart === "function") ? (window.getIecDesignatorForPart(part).code || part.id) : (part ? part.id : "-U1");
+          return (part && typeof getIecDesignatorForPart === "function") ? (getIecDesignatorForPart(part).code || part.id) : (part ? part.id : "-U1");
         } catch (e) {
           return "-U1";
         }

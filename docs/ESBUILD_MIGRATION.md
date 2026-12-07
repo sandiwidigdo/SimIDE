@@ -25,7 +25,7 @@ The user: cutover to `main` only after **M1 + M2 + M3** are all done (not after 
   (`export` top-level, `import` cross-file names, setters for the 17 writes, explicit `window` exposure list for inline handlers and
   `window.X` readers); `src/main.js` imports the files in the old order; `build_simide_bundle.py` inlines the esbuild IIFE output.
   Gate: full QA green on the branch + comparator (old vs new bundle: unit tests, runtime suites, sample project).
-- **M2** replace internal `window.X` coupling by imports, file by file, with a ratchet on the exposure list (completes CLEAN-7).
+- **M2** (in progress) — step A ✅ P175: ratchet `tools/window_coupling.js` (QA S5.33) and `tools/refactor/window_reads_to_imports.js`, 2 792 → 2 192 reads. Step B: the 3 window-replaced functions become exported hooks. Step C: names published by `window.X = …` inside IIFEs become exports. Goal: replace internal `window.X` coupling by imports, file by file, with a ratchet on the exposure list (completes CLEAN-7).
 - **M3** remove `tools/build_esm_modules.py` + `src/00b_esm_modules.gen.js`, asset version = content hash, update CODE_MAP /
   CODE_INDEX / QA gates that read the `<script>` order, test SimIDE desktop on macOS + Windows → cutover to `main`.
 
