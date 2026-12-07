@@ -1,7 +1,8 @@
 import "./03h_schematic_tree.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, showToast } from "./03_canvas_svg_and_wiring.js";
 import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_and_part_specs.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 // ---------------------------------------------------------------------------------------------
 // Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
@@ -35,7 +36,7 @@ import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_a
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       const clone = o => JSON.parse(JSON.stringify(o));
 
       window.simideGetTitleBlockTemplate = function () {
@@ -50,7 +51,7 @@ import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_a
         try {
           fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title_block_template: clean }) }).catch(() => {});
         } catch (e) { /* offline: localStorage keeps it */ }
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") window.renderActiveCadLayout();
         return clean;
       };

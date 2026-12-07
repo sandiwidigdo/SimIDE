@@ -4,7 +4,8 @@ import { DEFAULT_EPLAN_SCHEM_COORDS, WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PI
 import { isSchematicSymbolMode, setCanvasViewMode, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 import { openComponentPopover } from "./03d_canvas_component_popovers.js";
-import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 Object.assign(window, { ensureSchematicPagesInitialized, getSchematicPages, getActiveSchemPageId, getActiveSchemPageObj, getPartSchemPageId, getSchemPageObjById, getSchemPageNumber, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, setActiveSchemPageId, createNewSchematicPage, movePartToSchematicPage, renameSchematicPage, isWiringDerivedSchematicPart, getWiringDerivedPartsOnPage, canDeleteSchematicPage, deleteSchematicPage, simideCeilToSymbolGrid, resolveSchematicModePartOverlaps, ensureSchematicModePositionsInitialized, getIecSchematicEffectiveLayout, getEffectivePartLayout });
 Object.defineProperties(window, {
   PART_CATALOG_SPECS: { configurable: true, get: () => PART_CATALOG_SPECS, set: (v) => simideWindowValue("PART_CATALOG_SPECS", v) },
@@ -149,7 +150,7 @@ Object.defineProperties(window, {
         }
       }
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
-      if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
       if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
@@ -225,7 +226,7 @@ Object.defineProperties(window, {
       }
 
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
-      if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
       if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
@@ -238,8 +239,8 @@ Object.defineProperties(window, {
         openComponentPopover(part.id, null, true);
       }
 
-      if (typeof window.showToast === "function" && !options.silent) {
-        window.showToast(
+      if (typeof showToast === "function" && !options.silent) {
+        showToast(
           `📄 Moved "${part.label || part.id}" to ${targetPage.title} (P.${targetPage.num}) — Cross-page connections linked via -DT:Pin / P.${targetPage.num} & synced with Wiring View!`,
           "info"
         );
@@ -260,7 +261,7 @@ Object.defineProperties(window, {
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
       if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
-      if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       return true;
     }
     window.renameSchematicPage = renameSchematicPage;
@@ -316,8 +317,8 @@ Object.defineProperties(window, {
       const pages = ensureSchematicPagesInitialized(schem);
       const check = canDeleteSchematicPage(pageId, schem);
       if (!check.allowed) {
-        if (typeof window.showToast === "function") {
-          window.showToast(`⚠️ ${check.message}`, "warn");
+        if (typeof showToast === "function") {
+          showToast(`⚠️ ${check.message}`, "warn");
         }
         return false;
       }
@@ -340,12 +341,12 @@ Object.defineProperties(window, {
       }
       resolveSchematicModePartOverlaps(schem, 84, 72);
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
-      if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       if (typeof syncSynchronizedViewToolbarUi === "function") syncSynchronizedViewToolbarUi();
       if (typeof window.renderProjectTreeSidebar === "function") window.renderProjectTreeSidebar();
       if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
-      if (typeof window.showToast === "function") {
-        window.showToast(`🗑️ Deleted "${removed.title}"${vpCount ? ` (beserta ${vpCount} viewport)` : ""}.`, "info");
+      if (typeof showToast === "function") {
+        showToast(`🗑️ Deleted "${removed.title}"${vpCount ? ` (beserta ${vpCount} viewport)` : ""}.`, "info");
       }
       return true;
     }

@@ -1,6 +1,6 @@
 import "./04d_ble_virtual.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { isMcuBoardPart } from "./03_canvas_svg_and_wiring.js";
+import { isMcuBoardPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 04e: shared firmware twin client + live circuit effects on the Canvas (Request 133)
 // --------------------------------------------------------------------------------------------------
@@ -342,11 +342,11 @@ import { simideRenderLiveCanvas } from "./03b4_part_render_api_and_live_canvas.j
       if (!plan.length) return;
       canvasTids = plan.map(p => p.tid);
       Promise.all(plan.map(p => startTwin(p.tid, p.code, { owner: "canvas", mcuId: p.mcuId, nodeId: n.id, role: p.role, filename: p.filename, board: p.board }))).then(rs => {
-        if (typeof window.showToast !== "function") return;
+        if (typeof showToast !== "function") return;
         const ok = rs.filter(r => r && r.ok).length, bad = rs.filter(r => !(r && r.ok));
         const emu = rs.filter(r => r && r.ok && r.engine === "avr8js").length;
-        if (ok) window.showToast(`🧠 Firmware logic running on this computer for ${ok} of ${rs.length} MCU${rs.length > 1 ? "s" : ""}${emu ? ` (${emu} as the real AVR binary in the emulator)` : ""} — the Canvas follows the real firmware outputs.`, "success");
-        bad.forEach(r => window.showToast("⚠️ Firmware logic not available for " + (r && r.id ? r.id.split("/").pop() : "an MCU") + " (" + ((r && r.message) || "host build failed") + "). That MCU uses the behavioural model.", "warn"));
+        if (ok) showToast(`🧠 Firmware logic running on this computer for ${ok} of ${rs.length} MCU${rs.length > 1 ? "s" : ""}${emu ? ` (${emu} as the real AVR binary in the emulator)` : ""} — the Canvas follows the real firmware outputs.`, "success");
+        bad.forEach(r => showToast("⚠️ Firmware logic not available for " + (r && r.id ? r.id.split("/").pop() : "an MCU") + " (" + ((r && r.message) || "host build failed") + "). That MCU uses the behavioural model.", "warn"));
       });
     } else if (!run && canvasTids.length) {
       const ids = canvasTids; canvasTids = [];

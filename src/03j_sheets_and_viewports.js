@@ -1,10 +1,11 @@
 import "./03i_title_block_editor.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
+import { renderSchematicCanvas, simideSwap__renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
@@ -42,7 +43,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       // Request 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
       // like the other pages: frame, Paper look, page background, viewports, fit).
       const rootSchem = () => {
@@ -58,7 +59,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
       const afterEdit = () => {
         if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("sheet");
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
       };
       const history = label => { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); };
@@ -67,11 +68,10 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
       try { Object.defineProperty(window, "__simideProjectSheetFormat", { configurable: true, get() { return (simState.projectTree && simState.projectTree.sheet_format) || null; } }); } catch (e) { /* ignore */ }
       // viewports follow every full canvas render (never the simulation tick, which uses simideRenderLiveCanvas)
       (function wrapCanvasRender() {
-        const base = window.renderSchematicCanvas;
-        if (typeof base !== "function" || base.__simideViewports) return;
+        let base = null;
         const wrapped = function () { const r = base.apply(this, arguments); try { window.simideRenderPageViewports(); if (window.simideCanvasTextScale) window.simideCanvasTextScale(); if (window.simideRefreshSaveButton) window.simideRefreshSaveButton(); } catch (e) { /* never break the canvas */ } return r; };
         wrapped.__simideViewports = true;
-        window.renderSchematicCanvas = wrapped;
+        base = simideSwap__renderSchematicCanvas(wrapped);
       })();
 
       // ---- sheet formats
@@ -132,7 +132,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
       window.simideSetPaperLook = function (on) {
         paperLook = !!on;
         try { localStorage.setItem("simide_paper_look", paperLook ? "1" : "0"); } catch (e) { /* ignore */ }
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
         return paperLook;
       };
@@ -221,7 +221,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
         history(o.allPages ? "Page background (all pages)" : "Page background");
         pages.forEach(pg => { if (bg) pg.background = bg; else delete pg.background; });
         afterEdit();
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas(); // frame + title block colours
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas(); // frame + title block colours
         return bg;
       };
       window.simideOpenPageBackgroundDialog = function () {
@@ -403,7 +403,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
         if (!(opts && opts.noHistory)) history("Page frame");
         const clean = window.simideNormalizeFrameAdjust(adj);
         if (clean.dx === 0 && clean.dy === 0 && clean.scale === 1) delete pg.frameAdjust; else pg.frameAdjust = clean;
-        if (!(opts && opts.live)) afterEdit(); else if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (!(opts && opts.live)) afterEdit(); else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         return clean;
       };
       window.simideResetFrame = pageId => window.simideSetFrameAdjust(pageId, null);

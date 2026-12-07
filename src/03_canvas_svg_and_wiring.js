@@ -6,6 +6,7 @@ import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { WOKWI_DIRECT_NATURAL_SIZES, _liveWokwiSpecCache, getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 Object.assign(window, { simideH, simideA, simideJsArg, simideObjToken, simideGeometryPartView, simideSchematicGeometryKey, simideWokwiSpecFingerprint, simideConnectivitySig, simideDefaultPresetConnections, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, showToast, copyTextSafe, fallbackCopy, appendSerialLog, simideExpectedConnectionsKey, getExpectedConnectionsForPreset, simideComputeExpectedConnectionsForPreset, buildSchematicNetGraph, simideBuildDesignNetGraph, simideBuildSchematicNetGraphUncached, isPinPairConnected, getDynamicWireImpactForConnection, isRoleConnected, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideLocalDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyParentTag, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideDeviceTagPages, simideFindPageOfPart, simideComputeDeviceTagMap, simideDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag, simideAutoDesignatorForPart });
 Object.defineProperties(window, {
   SIMIDE_LIVE_ATTR_KEYS: { configurable: true, get: () => SIMIDE_LIVE_ATTR_KEYS, set: (v) => simideWindowValue("SIMIDE_LIVE_ATTR_KEYS", v) },
@@ -148,14 +149,14 @@ Object.defineProperties(window, {
         const mode = pendingCanvas;
         pendingCanvas = null;
         if (mode === "wires") renderSchematicWires();
-        else if (mode) window.renderSchematicCanvas();
+        else if (mode) renderSchematicCanvas();
       }
       window.simideNotifySchematicChanged = function (reason = "", opts = {}) {
         const mode = (opts.canvas === undefined) ? "full" : opts.canvas;
         if (mode) {
           if (opts.sync) {
             if (mode === "wires") renderSchematicWires();
-            else window.renderSchematicCanvas();
+            else renderSchematicCanvas();
           } else {
             pendingCanvas = (pendingCanvas === "full" || mode === "full") ? "full" : "wires";
             if (!canvasScheduled) {
@@ -326,7 +327,7 @@ Object.defineProperties(window, {
     // ========================================================================
     // 4. HELPER TOAST, CLIPBOARD & SERIAL LOG (Sandbox-safe)
     // ========================================================================
-    export function showToast(msg, type = "info") {
+    function showToast__base(msg, type = "info") {
       const area = document.getElementById("toastArea");
       if (!area) return;
       const el = document.createElement("div");
@@ -348,7 +349,7 @@ Object.defineProperties(window, {
     export function copyTextSafe(text, label) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          window.showToast(`[OK] Copied ${label} to clipboard`, "success");
+          showToast(`[OK] Copied ${label} to clipboard`, "success");
         }).catch(() => fallbackCopy(text, label));
       } else {
         fallbackCopy(text, label);
@@ -364,14 +365,14 @@ Object.defineProperties(window, {
       ta.select();
       try {
         document.execCommand("copy");
-        window.showToast(`[OK] Copied ${label} to clipboard`, "success");
+        showToast(`[OK] Copied ${label} to clipboard`, "success");
       } catch (e) {
-        window.showToast(`Failed to copy ${label}`, "error");
+        showToast(`Failed to copy ${label}`, "error");
       }
       ta.remove();
     }
 
-    export function appendSerialLog(tag, text, color = "text-slate-300") {
+    function appendSerialLog__base(tag, text, color = "text-slate-300") {
       const box = document.getElementById("serialMonitorOutput");
       if (!box) return;
       const now = new Date();
@@ -1336,4 +1337,28 @@ export function simideSet__simideObjTokenSeq(v) {
 }
 export function simideSet__simideGeomKeyMemo(v) {
   return (simideGeomKeyMemo = v);
+}
+
+// FND-A2 M2 step B: showToast is a replaceable hook. Callers always call showToast(); a module that wraps or silences it swaps the
+// implementation with simideSwap__showToast(fn), which returns the previous one (classic code did this through window.showToast).
+// The current implementation lives on the hoisted function itself, so the hook works from the first line of any module.
+export function showToast(...args) {
+  return (/** @type {any} */ (showToast).__impl || showToast__base).apply(this, args);
+}
+export function simideSwap__showToast(fn) {
+  const prev = /** @type {any} */ (showToast).__impl || showToast__base;
+  /** @type {any} */ (showToast).__impl = fn;
+  return prev;
+}
+
+// FND-A2 M2 step B: appendSerialLog is a replaceable hook. Callers always call appendSerialLog(); a module that wraps or silences it swaps the
+// implementation with simideSwap__appendSerialLog(fn), which returns the previous one (classic code did this through window.appendSerialLog).
+// The current implementation lives on the hoisted function itself, so the hook works from the first line of any module.
+export function appendSerialLog(...args) {
+  return (/** @type {any} */ (appendSerialLog).__impl || appendSerialLog__base).apply(this, args);
+}
+export function simideSwap__appendSerialLog(fn) {
+  const prev = /** @type {any} */ (appendSerialLog).__impl || appendSerialLog__base;
+  /** @type {any} */ (appendSerialLog).__impl = fn;
+  return prev;
 }

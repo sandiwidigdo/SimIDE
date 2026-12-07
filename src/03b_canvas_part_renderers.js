@@ -2,7 +2,7 @@ import "./03_canvas_svg_and_wiring.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
 import { simideA } from "./03_canvas_svg_and_wiring.js";
-import { simideLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderSchematicCanvas, simideLiveCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 import { WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO, _liveWokwiSpecCache } from "./02c_wokwi_pin_catalog_and_layout.js";
 Object.assign(window, { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi, renderOfflineUltrasonicSvg, renderAjSr04mPureSvg, renderOfflineAjSr04mSvg, renderLm2596BuckPureSvg, renderLr7843MosfetPureSvg, renderDcCoolingFanPureSvg, renderLogicLevelShifterPureSvg, renderTtlToRs485PureSvg, resolveWokwiElementTag, getUnrotatedPartDimensions, renderWokwiElementScaled, renderWokwiElementPure1To1, syncLiveWokwiElementScales, encodeSevenSegValues, syncLiveWokwiElementProps, buildWokwiDirectInteractiveVisual });
 Object.defineProperties(window, {
@@ -935,7 +935,7 @@ Object.defineProperties(window, {
           window._reRenderingFromSpecSync = true;
           requestAnimationFrame(() => {
             window._reRenderingFromSpecSync = false;
-            window.renderSchematicCanvas();
+            renderSchematicCanvas();
           });
         }
       }

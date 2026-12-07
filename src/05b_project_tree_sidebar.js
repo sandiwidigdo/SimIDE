@@ -4,7 +4,8 @@ import { sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification, isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
 import { renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextFromSchematic, updateCodeAndConfigEditors, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 import { createNewSchematicPage, getActiveSchemPageId, getPartSchemPageId, getSchemPageObjById, getSchematicPages, getWiringDerivedPartsOnPage, renameSchematicPage, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
-import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { appendSerialLog, getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 05b: project tree sidebar, persistent workspace, node loading
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
@@ -805,7 +806,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         loadNodeIntoWorkspace(nodeId, true);
         const node = (simState.projectTree?.nodes || []).find(n => n.id === nodeId);
         if (node) {
-          window.showToast(`📐 Switched Canvas to Node: ${node.name}`, "info");
+          showToast(`📐 Switched Canvas to Node: ${node.name}`, "info");
         }
       };
 
@@ -851,7 +852,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         if (persist) {
           saveTreeToLocalStorage();
           persistNodeStateToBackend(null, { display_theme: normTheme });
-          window.showToast(`🖥️ Display Theme set to "${THEME_LABELS[normTheme]}"`, "success");
+          showToast(`🖥️ Display Theme set to "${THEME_LABELS[normTheme]}"`, "success");
         }
       };
 
@@ -908,27 +909,27 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         if (persist) {
           saveTreeToLocalStorage();
           persistNodeStateToBackend(null, { sim_engine: normEngine });
-          window.appendSerialLog(
+          appendSerialLog(
             "SIM_ENGINE",
             normEngine === "avr8js"
               ? "Switched MCU Execution Core -> Emulator avr8js (Cycle-Accurate 8-bit AVR CPU & GPIO Port Registers)"
               : "Switched MCU Execution Core -> Behavioral C++ Parser in JavaScript",
             normEngine === "avr8js" ? "text-amber-300" : "text-cyan-300"
           );
-          window.showToast(`⚙️ Simulation Engine set to "${SIM_ENGINE_LABELS[normEngine]}"`, "success");
+          showToast(`⚙️ Simulation Engine set to "${SIM_ENGINE_LABELS[normEngine]}"`, "success");
         }
       };
 
       window.compileAndLoadAvr8Hex = async function() {
-        window.showToast("⏳ Compiling active .ino to Intel .hex via Arduino CLI...", "info");
+        showToast("⏳ Compiling active .ino to Intel .hex via Arduino CLI...", "info");
         const rep = await window.verifyActiveInoCode({ silentSuccessToast: true });
         if (rep && rep.status === "success") {
           if (rep.hex_content && window.SimIdeAvr8Engine) {
-            window.showToast(`✅ Loaded ${rep.hex_filename || "firmware.hex"} (${rep.hex_records_count || 0} records) into avr8js!`, "success");
+            showToast(`✅ Loaded ${rep.hex_filename || "firmware.hex"} (${rep.hex_records_count || 0} records) into avr8js!`, "success");
           } else if (window.SimIdeAvr8Engine) {
             window.SimIdeAvr8Engine.buildSynthesizedAvr8Program();
             window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
-            window.showToast("✅ AVR8 synthesized .hex image ready in avr8js Flash!", "success");
+            showToast("✅ AVR8 synthesized .hex image ready in avr8js Flash!", "success");
           }
         }
       };
@@ -939,10 +940,10 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         const hexText = await f.text();
         if (window.SimIdeAvr8Engine && window.SimIdeAvr8Engine.loadHexFirmware(hexText, f.name, "Manual Upload")) {
           window.setSimIdeSimulationEngine("avr8js", true);
-          window.appendSerialLog("AVR8JS", `Loaded external Intel HEX file '${f.name}' into ATmega2560 Flash.`, "text-emerald-300");
-          window.showToast(`✅ Loaded ${f.name} into Emulator avr8js!`, "success");
+          appendSerialLog("AVR8JS", `Loaded external Intel HEX file '${f.name}' into ATmega2560 Flash.`, "text-emerald-300");
+          showToast(`✅ Loaded ${f.name} into Emulator avr8js!`, "success");
         } else {
-          window.showToast(`File ${f.name} is not a valid Intel HEX (.hex) image.`, "error");
+          showToast(`File ${f.name} is not a valid Intel HEX (.hex) image.`, "error");
         }
         e.target.value = "";
       });
@@ -980,7 +981,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         const node = nodes.find(n => n.id === nodeId) || nodes[0];
         if (!node) {
           simideSet__currentSchematic(createDefaultSchematic("blank"));
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           evaluateCircuitVerification();
           return;
         }
@@ -1027,12 +1028,12 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
                 simState.readOnlyNodes = simState.readOnlyNodes || {};
                 if (mig.readOnly) {
                   simState.readOnlyNodes[node.id] = mig.from;
-                  window.showToast(`'${node.name}' was saved by a newer SimIDE (diagram schema ${mig.from}). It is open READ-ONLY: changes will not be saved.`, "warning");
+                  showToast(`'${node.name}' was saved by a newer SimIDE (diagram schema ${mig.from}). It is open READ-ONLY: changes will not be saved.`, "warning");
                 } else delete simState.readOnlyNodes[node.id];
                 if (mig.changed) {
                   parsed = mig.diagram;
                   node.diagram_content = JSON.stringify(parsed, null, 2);
-                  if (mig.notes.length) window.showToast(`Converted ${mig.notes.length} Paper Layout(s) of '${node.name}' into pages (sheets with viewports).`, "info");
+                  if (mig.notes.length) showToast(`Converted ${mig.notes.length} Paper Layout(s) of '${node.name}' into pages (sheets with viewports).`, "info");
                 }
               }
               const KNOWN_ROOT = ["version", "author", "editor", "sub_id", "sub_file", "schemPages", "activeSchemPageId", "layouts", "active_layout_id",
@@ -1089,7 +1090,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 
         syncDiagramJsonTextFromSchematic();
         evaluateCircuitVerification();
-        window.renderSchematicCanvas();
+        renderSchematicCanvas();
         if (typeof window.centerViewportOnSchematic === "function") {
           setTimeout(() => window.centerViewportOnSchematic(false), 20);
         }
@@ -1164,8 +1165,8 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         let titleVal = inp && inp.value.trim() ? inp.value.trim() : `Page ${nextNum} — Sub-Circuit`;
         const created = createNewSchematicPage(titleVal, currentSchematic);
         setActiveSchemPageId(created.id, currentSchematic, true);
-        if (typeof window.showToast === "function") {
-          window.showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
+        if (typeof showToast === "function") {
+          showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
         }
         return created;
       };
@@ -1700,7 +1701,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           }
         } catch (e) {}
 
-        window.showToast(`📂 Added '${cleanFn}' (${meta.chip_label}) to node '${node.name}'!`, "success");
+        showToast(`📂 Added '${cleanFn}' (${meta.chip_label}) to node '${node.name}'!`, "success");
         return fwKey;
       };
 
@@ -1746,7 +1747,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           });
         } catch (e) {}
 
-        window.showToast(`🟢 Activated '${filename}' (${target.chip_label}) on node '${node.name}'`, "success");
+        showToast(`🟢 Activated '${filename}' (${target.chip_label}) on node '${node.name}'`, "success");
       };
 
       // P119: the user chooses which firmware is the node's main MCU (simulation, platformio.ini / simide.toml,
@@ -1775,7 +1776,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
             if (bn && bn.build_configs) note = " · " + Object.entries(bn.build_configs).map(([k, v]) => `${k}: ${v}`).join(", ");
           }
         } catch (e) { /* offline: kept locally */ }
-        window.showToast(`🎯 '${filename}' is now the main firmware of '${node.name}'${note}`, "success");
+        showToast(`🎯 '${filename}' is now the main firmware of '${node.name}'${note}`, "success");
         return true;
       };
 
@@ -1824,7 +1825,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           });
         } catch (e) {}
 
-        window.showToast(`🗑️ Deleted '${cleanFn}' from node '${node.name}'`, "info");
+        showToast(`🗑️ Deleted '${cleanFn}' from node '${node.name}'`, "info");
       };
 
       window.handleDeleteSelectedDropdownIno = async function() {
@@ -1835,7 +1836,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         if (fw && fw.node_id && fw.filename) {
           await window.handleTreeDeleteIno(fw.node_id, fw.filename);
         } else {
-          window.showToast("Select a node-assigned .ino file to delete.", "info");
+          showToast("Select a node-assigned .ino file to delete.", "info");
         }
       };
 
@@ -1878,7 +1879,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         if (typeof renderClusterCards === "function") renderClusterCards();
         persistNodeStateToBackend(n);
         const tLbl = NODE_TARGET_LABELS[n.target_key] || (n.target_key ? n.target_key.toUpperCase() : "NONE");
-        window.showToast(`🎯 Node '${n.name}' telemetry target set to ${tLbl}`, "info");
+        showToast(`🎯 Node '${n.name}' telemetry target set to ${tLbl}`, "info");
       };
 
       window.handleTreeRenameNode = async function(nodeId) {
@@ -1905,7 +1906,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           }
         } catch (e) {}
         loadNodeIntoWorkspace(nodeId, false);
-        window.showToast(`✏️ Renamed node to '${cleanName}'`, "success");
+        showToast(`✏️ Renamed node to '${cleanName}'`, "success");
       };
 
       window.handleTreeClearOrDeleteNode = async function(nodeId) {
@@ -1943,7 +1944,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           }
         } catch (e) {}
         loadNodeIntoWorkspace(simState.projectTree.active_node_id, false);
-        window.showToast(`Deleted node '${n.name}' and removed folder 'projects/${folderName}/'`, "info");
+        showToast(`Deleted node '${n.name}' and removed folder 'projects/${folderName}/'`, "info");
       };
 
       let pendingTreeFileTarget = null; // { nodeId, slot }
@@ -1973,7 +1974,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
               try {
                 JSON.parse(content);
               } catch (err) {
-                window.showToast(`❌ ${f.name} is not valid JSON!`, "error");
+                showToast(`❌ ${f.name} is not valid JSON!`, "error");
                 return;
               }
               simState.pendingConfigJson = { name: f.name, content };
@@ -1988,7 +1989,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
                 body: JSON.stringify({ node_id: "", slot, filename: f.name, content })
               });
             } catch (e) {}
-            window.showToast(`✅ Saved '${f.name}' to SimIDE/projects/!`, "success");
+            showToast(`✅ Saved '${f.name}' to SimIDE/projects/!`, "success");
             return;
           }
 
@@ -2004,11 +2005,11 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
             try {
               parsedSub = JSON.parse(String(content).replace(/"wokwi-([a-z0-9-]+)"/gi, '"simide-$1"'));
               if (!parsedSub || !Array.isArray(parsedSub.parts)) {
-                window.showToast("❌ Sub-assembly JSON must contain a 'parts' array!", "error");
+                showToast("❌ Sub-assembly JSON must contain a 'parts' array!", "error");
                 return;
               }
             } catch (err) {
-              window.showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
+              showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
               return;
             }
             if (simState.projectTree.active_node_id !== nodeId) {
@@ -2023,10 +2024,10 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
                 simideSet__currentSchematic(parentPart.sub_schematic);
               }
               syncDiagramJsonTextFromSchematic();
-              window.renderSchematicCanvas();
+              renderSchematicCanvas();
               evaluateCircuitVerification();
               renderProjectTreeSidebar();
-              window.showToast(`📦 Imported '${f.name}' into Sub-Assembly '${parentPart.label || subId}'!`, "success");
+              showToast(`📦 Imported '${f.name}' into Sub-Assembly '${parentPart.label || subId}'!`, "success");
             }
             return;
           } else if (slot === "layouts") {
@@ -2034,7 +2035,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
               const parsedLay = JSON.parse(content);
               const arr = Array.isArray(parsedLay) ? parsedLay : (Array.isArray(parsedLay?.layouts) ? parsedLay.layouts : null);
               if (!arr || arr.length === 0) {
-                window.showToast("❌ layouts.json must contain a 'layouts' array!", "error");
+                showToast("❌ layouts.json must contain a 'layouts' array!", "error");
                 return;
               }
               node.layouts_file = f.name;
@@ -2048,10 +2049,10 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
               }
               saveTreeToLocalStorage();
               renderProjectTreeSidebar();
-              window.showToast(`📐 Imported ${arr.length} CAD Paper Layouts from '${f.name}' into node '${node.name}'!`, "success");
+              showToast(`📐 Imported ${arr.length} CAD Paper Layouts from '${f.name}' into node '${node.name}'!`, "success");
               return;
             } catch (err) {
-              window.showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
+              showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
               return;
             }
           } else if (slot === "diagram") {
@@ -2063,11 +2064,11 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
                 return;
               }
               if (!parsed || !Array.isArray(parsed.parts)) {
-                window.showToast("❌ diagram.json must contain a 'parts' array!", "error");
+                showToast("❌ diagram.json must contain a 'parts' array!", "error");
                 return;
               }
             } catch (err) {
-              window.showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
+              showToast(`❌ ${f.name} is not valid JSON: ${err.message}`, "error");
               return;
             }
             node.diagram_file = f.name;
@@ -2107,7 +2108,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
           } catch (e) {}
 
           loadNodeIntoWorkspace(nodeId, false);
-          window.showToast(`📂 Saved '${f.name}' to projects/${node.folder || node.name}/ & loaded into workspace!`, "success");
+          showToast(`📂 Saved '${f.name}' to projects/${node.folder || node.name}/ & loaded into workspace!`, "success");
         });
       }
 
@@ -2148,7 +2149,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
               simState.projectTree = sanitizeTreeDataRemovingWokwi(treeData);
               saveTreeToLocalStorage();
               loadNodeIntoWorkspace(treeData.active_node_id, false);
-              window.showToast(`➕ Created node '${cleanName}' in projects/${safeFolder}/ (Blank canvas ready)`, "success");
+              showToast(`➕ Created node '${cleanName}' in projects/${safeFolder}/ (Blank canvas ready)`, "success");
               return;
             }
           }
@@ -2179,7 +2180,7 @@ import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
         simState.projectTree.active_node_id = newNode.id;
         saveTreeToLocalStorage();
         loadNodeIntoWorkspace(newNode.id, false);
-        window.showToast(`➕ Added node '${cleanName}' to Project Explorer!`, "success");
+        showToast(`➕ Added node '${cleanName}' to Project Explorer!`, "success");
       });
 
       document.getElementById("btnTreeSelectDashPy")?.addEventListener("click", () => {

@@ -3,8 +3,8 @@ import { currentSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPa
 import { getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { createNewSchematicPage, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageNumber, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { WIRE_ROLE_IMPACT } from "./02e_ino_parser_and_wire_roles.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, getExpectedConnectionsForPreset, getIecDesignatorForPart, getPinCoordinates, isRoleConnected, simideA, simideExpectedConnectionsKey, simideH, simideObjToken, simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
-import { simideRenderPartVisual } from "./03b4_part_render_api_and_live_canvas.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, buildSchematicNetGraph, getExpectedConnectionsForPreset, getIecDesignatorForPart, getPinCoordinates, isRoleConnected, showToast, simideA, simideExpectedConnectionsKey, simideH, simideObjToken, simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas, simideRenderPartVisual } from "./03b4_part_render_api_and_live_canvas.js";
 import { renderSchematicWires } from "./03c_canvas_wire_router.js";
 import { drawOledScreen, pushTelemetryToLocalDashboard, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, syncFaultCheckboxes, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 Object.assign(window, { evaluateCircuitVerification, renderNetlistVerificationTable, toggleWireCutState, isSchematicSymbolMode, getSchemWireDisplayMode, getConnSchemDisplayMode, syncWirePopoverSchemModeUi, setSchemWireDisplayMode, toggleSchemWireDisplayMode, buildSchematicTargetCodeMap, simideIpLabelOffset, simideIpLeaderPoints, simideIpPinHasDirectConductor, simideIpLabelLayout, renderSchematicTargetPortFlagsSvg, getCrossProbedNetInfo, runRegisteredErcRules, renderErcRuleMessagesHtml, computeLiveErcSummary, simideUpdateErcMenuButton, simideToolbarErcSummary, syncSynchronizedViewToolbarUi, setCanvasViewMode, toggleCanvasViewMode, toggleRatsnestOverlay, simideErcPinMatches, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, simideGetActiveVisualFocus, simideApplyErcFocusToPartsDom, simideClearErcHighlight, simideFocusErcMessage });
@@ -367,14 +367,14 @@ Object.defineProperties(window, {
                 }
               }
             }
-            window.appendSerialLog("WIRE_JOIN", `CONDUCTOR RESTORED: ${copyConn[4].label} (${copyConn[0]} ⇄ ${copyConn[1]})`, "text-emerald-300");
-            window.showToast(`Restored conductor: ${copyConn[4].label}`, "success");
+            appendSerialLog("WIRE_JOIN", `CONDUCTOR RESTORED: ${copyConn[4].label} (${copyConn[0]} ⇄ ${copyConn[1]})`, "text-emerald-300");
+            showToast(`Restored conductor: ${copyConn[4].label}`, "success");
             syncDiagramJsonTextFromSchematic();
             const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
             if (actNode && typeof window.saveAllNodeJsonFiles === "function") {
               window.saveAllNodeJsonFiles(actNode.id, false);
             }
-            window.renderSchematicCanvas();
+            renderSchematicCanvas();
             evaluateCircuitVerification();
             stepFirmwareSimulation(0.5);
             pushTelemetryToLocalDashboard();
@@ -408,12 +408,12 @@ Object.defineProperties(window, {
         }
       }
 
-      window.appendSerialLog(
+      appendSerialLog(
         isCut ? "WIRE_CUT" : "WIRE_JOIN",
         `${isCut ? "Cut CONDUCTOR OPENED" : "CONDUCTOR RESTORED"}: ${label} (${conn[0]} ⇄ ${conn[1]})`,
         isCut ? "text-rose-400" : "text-emerald-300"
       );
-      window.showToast(
+      showToast(
         isCut ? `Cut Opened conductor: ${label}` : `Restored conductor: ${label}`,
         isCut ? "warn" : "success"
       );
@@ -421,7 +421,7 @@ Object.defineProperties(window, {
       syncDiagramJsonTextFromSchematic();
       evaluateCircuitVerification();
       stepFirmwareSimulation(0.5);
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       pushTelemetryToLocalDashboard();
     }
 
@@ -486,8 +486,8 @@ Object.defineProperties(window, {
       }
       syncWirePopoverSchemModeUi(conn);
       window.simideNotifySchematicChanged("conductor-display", { canvas: "wires", sync: true });
-      if (typeof window.showToast === "function") {
-        window.showToast(
+      if (typeof showToast === "function") {
+        showToast(
           next === "ports"
             ? `🏷️ Kabel [${conn[0]} ⇄ ${conn[1]}] diubah ke Interruption Point (Source/Dest Arrow -DT:Pin)`
             : `📏 Connection [${conn[0]} ⇄ ${conn[1]}] set to Direct Wire (continuous line, no -DT:Pin label)`,
@@ -514,8 +514,8 @@ Object.defineProperties(window, {
       });
       syncDiagramJsonTextFromSchematic();
       window.simideNotifySchematicChanged("conductor-display-net", { canvas: "wires", sync: true });
-      if (typeof window.showToast === "function") {
-        window.showToast(`'${targetMode === "ports" ? "Interruption Point" : "Direct Wire"}' applied to ${count} connection segment(s) on the same net.`, "info");
+      if (typeof showToast === "function") {
+        showToast(`'${targetMode === "ports" ? "Interruption Point" : "Direct Wire"}' applied to ${count} connection segment(s) on the same net.`, "info");
       }
     };
 
@@ -908,7 +908,7 @@ Object.defineProperties(window, {
         const k = "ipr:" + ctx.pin;
         if (part.attrs[k] === "90") delete part.attrs[k]; else part.attrs[k] = "90";
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
-        else if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         return part.attrs[k] === "90" ? 90 : 0;
       };
     })();
@@ -1295,11 +1295,11 @@ Object.defineProperties(window, {
       if (useEditorStore && typeof useEditorStore.getState === "function") {
         useEditorStore.getState().setCanvasViewMode(nextMode);
       }
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       if (simState.canvasSpaceMode === 'paper' && typeof window.renderActiveCadLayout === 'function') window.renderActiveCadLayout();
       syncSynchronizedViewToolbarUi();
-      if (typeof window.showToast === "function") {
-        window.showToast(
+      if (typeof showToast === "function") {
+        showToast(
           nextMode === "schematic"
             ? "⚡ Switched to Synchronized Schematic Symbol View (IEC 60617 / EPLAN) — All nets, pins & cross-probes synced!"
             : "🔌 Switched to Physical 1:1 Hardware Wiring View — All nets, pins & cross-probes synced!",
@@ -1334,8 +1334,8 @@ Object.defineProperties(window, {
         }
         const created = createNewSchematicPage(customTitle, currentSchematic);
         setActiveSchemPageId(created.id, currentSchematic, true);
-        if (typeof window.showToast === "function") {
-          window.showToast(`📄 Created & switched to "${created.title}" (P.${created.num})`, "success");
+        if (typeof showToast === "function") {
+          showToast(`📄 Created & switched to "${created.title}" (P.${created.num})`, "success");
         }
         return created.id;
       }
@@ -1622,7 +1622,7 @@ Object.defineProperties(window, {
           primaryPart = parts.find(p => p && getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
         }
         if (!primaryPart) {
-          if (typeof window.showToast === "function") window.showToast(`Device '${ref}' is not on this schematic.`, "warning");
+          if (typeof showToast === "function") showToast(`Device '${ref}' is not on this schematic.`, "warning");
           return false;
         }
         const pid = String(primaryPart.id);
@@ -1703,10 +1703,10 @@ Object.defineProperties(window, {
         vp.scrollTop = Math.max(0, focusPt.y * z - vp.clientHeight / 2);
       }
 
-      if (typeof window.showToast === "function" && primaryPart) {
+      if (typeof showToast === "function" && primaryPart) {
         const pinSuffix = pins.length > 0 ? pins[0].label : dtOf(primaryPart);
         const wCount = wireIndices.size;
-        window.showToast(`🔍 ${code} · ${pinSuffix} (${wCount} wire${wCount === 1 ? "" : "s"} ; click again or Esc to reset)`, severity === "error" ? "error" : (severity === "warning" ? "warning" : "info"));
+        showToast(`🔍 ${code} · ${pinSuffix} (${wCount} wire${wCount === 1 ? "" : "s"} ; click again or Esc to reset)`, severity === "error" ? "error" : (severity === "warning" ? "warning" : "info"));
       }
       return true;
     }

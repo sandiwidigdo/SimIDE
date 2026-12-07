@@ -2,6 +2,8 @@ import "./02f_example_schematics_data.js";
 import { ensureSchematicPagesInitialized } from "./02d_schematic_pages_and_part_specs.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { showToast } from "./03_canvas_svg_and_wiring.js";
 Object.assign(window, { isPartSubAssembly, getSubAssemblyMetaForPart, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, getRootMainSchematic, isInternalSubRoleConnected, updateSubAssemblyBreadcrumbBar, ensureSubAssembliesInitializedOnSchematic, createDefaultSchematic, createSimIdeStore });
 Object.defineProperties(window, {
   WOKWI_BOARDS: { configurable: true, get: () => WOKWI_BOARDS, set: (v) => simideWindowValue("WOKWI_BOARDS", v) },
@@ -525,18 +527,18 @@ Object.defineProperties(window, {
           document.getElementById("componentPopover")?.classList.add("hidden");
           document.getElementById("wirePopover")?.classList.add("hidden");
           syncDiagramJsonTextFromSchematic();
-          window.renderSchematicCanvas();
+          renderSchematicCanvas();
           evaluateCircuitVerification();
           if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
           if (typeof window.centerViewportOnSchematic === "function") {
             setTimeout(() => window.centerViewportOnSchematic(false), 20);
           }
-          window.showToast("Opened Sub-Assembly: 3x Failover Interlock Matrix (sub_relay_failover.json)", "info");
+          showToast("Opened Sub-Assembly: 3x Failover Interlock Matrix (sub_relay_failover.json)", "info");
           return;
         }
       }
       if (!targetPart) {
-        window.showToast(`Sub-assembly '${subPartId}' not found on main schematic`, "warn");
+        showToast(`Sub-assembly '${subPartId}' not found on main schematic`, "warn");
         return;
       }
       if (!targetPart.sub_schematic || !Array.isArray(targetPart.sub_schematic.parts)) {
@@ -555,14 +557,14 @@ Object.defineProperties(window, {
       if (jsonSheetSel) jsonSheetSel.value = subPartId;
 
       syncDiagramJsonTextFromSchematic();
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
       if (typeof window.centerViewportOnSchematic === "function") {
         setTimeout(() => window.centerViewportOnSchematic(false), 20);
       }
       const meta = getSubAssemblyMetaForPart(targetPart);
-      window.showToast(`Opened Sub-Assembly: ${meta ? meta.title : subPartId}`, "info");
+      showToast(`Opened Sub-Assembly: ${meta ? meta.title : subPartId}`, "info");
     };
 
     window.closeSubAssemblyView = function() {
@@ -580,13 +582,13 @@ Object.defineProperties(window, {
       if (jsonSheetSel) jsonSheetSel.value = "main";
 
       syncDiagramJsonTextFromSchematic();
-      window.renderSchematicCanvas();
+      renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
       if (typeof window.centerViewportOnSchematic === "function") {
         setTimeout(() => window.centerViewportOnSchematic(false), 20);
       }
-      window.showToast("Returned to Main sheet", "info");
+      showToast("Returned to Main sheet", "info");
     };
 
     export function ensureSubAssembliesInitializedOnSchematic(schemObj, preset = "mega1") {
@@ -1116,7 +1118,7 @@ Object.defineProperties(window, {
           dirty: true,
           lastModifiedAt: Date.now()
         }, actionLabel);
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       addPart(part) {
         if (!part || !part.id || !currentSchematic) return;
@@ -1127,7 +1129,7 @@ Object.defineProperties(window, {
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/addPart');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       updatePart(partId, patch) {
         if (!partId || !patch || !currentSchematic || !Array.isArray(currentSchematic.parts)) return;
@@ -1161,7 +1163,7 @@ Object.defineProperties(window, {
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/removePart');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       addConnection(conn) {
         if (!Array.isArray(conn) || conn.length < 2 || !currentSchematic) return;
@@ -1172,7 +1174,7 @@ Object.defineProperties(window, {
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/addConnection');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       removeConnection(wireIdx) {
         if (!currentSchematic || !Array.isArray(currentSchematic.connections)) return;
@@ -1183,7 +1185,7 @@ Object.defineProperties(window, {
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/removeConnection');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       markDirty(dirty = true) {
         set({ dirty: Boolean(dirty), lastModifiedAt: Date.now() }, 'project/markDirty');

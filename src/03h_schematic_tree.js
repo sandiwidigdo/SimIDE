@@ -1,9 +1,10 @@
 import "./03g_schematic_pages_eplan.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
+import { getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 import { deleteSchematicPage, getActiveSchemPageId, getWiringDerivedPartsOnPage, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
 // SimIDE Studio v3.0 — Module 03h: Schematic Tree (project > group > node > page / sub-assembly)
 // ---------------------------------------------------------------------------------------------
 // Purpose: one tree for the whole project in the Project > Schematic panel. It is a VIEW over data that already
@@ -36,7 +37,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       const tree = () => simState.projectTree || { nodes: [] };
       const nodesOf = () => (Array.isArray(tree().nodes) ? tree().nodes : []);
       const activeId = () => tree().active_node_id;
@@ -320,7 +321,7 @@ import { setCanvasViewMode } from "./03e_canvas_erc_crossprobe.js";
           if (origPage && typeof setActiveSchemPageId === "function") setActiveSchemPageId(origPage, currentSchematic, origView === "schematic");
           simState.canvasViewMode = origView;
           if (origSpace && origSpace !== simState.canvasSpaceMode && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode(origSpace);
-          if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+          if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         }
         if (!entries.length) { toast("Nothing to plot" + (notes.length ? " (" + notes.join("; ") + ")" : "") + ".", "warning"); return null; }
         // Request 68 (BENCH-2): table of contents in front of the pages (options.toc === false: none)
