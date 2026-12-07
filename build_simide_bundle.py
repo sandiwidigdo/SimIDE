@@ -37,9 +37,14 @@ ENTRY_TAG_RE = re.compile(r'<script\s+type="module"\s+src="(src/main\.js)(?:\?v=
 
 def esbuild_bin():
     """esbuild from the pinned devtools (tools/setup_devtools.py), else one on PATH."""
-    home = os.path.expanduser("~")
-    sub = {"darwin": "Library/Application Support/SimIDE/devtools", "win32": "AppData/Roaming/SimIDE/devtools"}
-    d = os.path.join(home, *sub.get(sys.platform, ".simide/devtools").split("/"))
+    d = os.environ.get("SIMIDE_DEVTOOLS")  # CI installs devtools here (tools/setup_devtools.py)
+    if not d:
+        if sys.platform == "darwin":
+            d = os.path.expanduser("~/Library/Application Support/SimIDE/devtools")
+        elif os.name == "nt":
+            d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "SimIDE", "devtools")
+        else:
+            d = os.path.expanduser("~/.simide/devtools")
     exe = os.path.join(d, "node_modules", ".bin", "esbuild.cmd" if os.name == "nt" else "esbuild")
     return exe if os.path.exists(exe) else "esbuild"
 

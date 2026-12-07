@@ -1989,7 +1989,7 @@ simide_desktop.py:1671                           def     launch_chromeless_app_w
 simide_desktop.py:1708                           def     main
 ```
 
-### `build_simide_bundle.py` — 183 lines
+### `build_simide_bundle.py` — 188 lines
 
 > SimIDE Studio — Modular-to-Single-File Bundler (build_simide_bundle.py)
 > Compiles `simide_studio_modular.html` + every `src/*.css` / `src/*.js` it references
@@ -2010,16 +2010,16 @@ build_simide_bundle.py:32                        const   STAMP_RE
 build_simide_bundle.py:33                        const   RAW_SCRIPT_CLOSE_RE
 build_simide_bundle.py:35                        const   ENTRY_TAG_RE
 build_simide_bundle.py:38                        def     esbuild_bin
-build_simide_bundle.py:47                        def     esbuild_iife
-build_simide_bundle.py:55                        def     _read
-build_simide_bundle.py:60                        def     collect_sources
-build_simide_bundle.py:91                        def     sources_hash
-build_simide_bundle.py:100                       def     cache_buster
-build_simide_bundle.py:105                       def     validate_js
-build_simide_bundle.py:121                       def     build_bundle
-build_simide_bundle.py:128                       def·    inline_css
-build_simide_bundle.py:133                       def·    inline_js
-build_simide_bundle.py:158                       def     check_bundle
+build_simide_bundle.py:52                        def     esbuild_iife
+build_simide_bundle.py:60                        def     _read
+build_simide_bundle.py:65                        def     collect_sources
+build_simide_bundle.py:96                        def     sources_hash
+build_simide_bundle.py:105                       def     cache_buster
+build_simide_bundle.py:110                       def     validate_js
+build_simide_bundle.py:126                       def     build_bundle
+build_simide_bundle.py:133                       def·    inline_css
+build_simide_bundle.py:138                       def·    inline_js
+build_simide_bundle.py:163                       def     check_bundle
 ```
 
 ### `run_full_simide_qa.js` — 1,970 lines
