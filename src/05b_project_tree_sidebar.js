@@ -1,8 +1,94 @@
+import "./05_project_tree_and_node_bundle.js";
+import { closeSubAssemblyView, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, openSubAssemblyView, simState, simideSet__currentSchematic, updateSubAssemblyBreadcrumbBar, upgradeSchematicWithPowerAndRs485Chain } from "./02_boards_and_subassembly_presets.js";
+import { sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
+import { evaluateCircuitVerification, isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
+import { SimIdeAvr8Engine, renderClusterCards, serializeCleanSchematicObject, syncDiagramJsonTextFromSchematic, updateCodeAndConfigEditors, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { createNewSchematicPage, getActiveSchemPageId, getPartSchemPageId, getSchemPageObjById, getSchematicPages, getWiringDerivedPartsOnPage, renameSchematicPage, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { appendSerialLog, getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simide05Shared } from "./05_project_tree_and_node_bundle.js";
+import { applyNodeMasterBundleObjectToNode, centerViewportOnSchematic, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simidePageCheckCounts } from "./03g_schematic_pages_eplan.js";
+import { simideRenderSchematicTree } from "./03h_schematic_tree.js";
+import { generateSchematicFromActiveIno } from "./03d_canvas_component_popovers.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let BOARD_FQBN_MAP, addOrUpdateNodeInoFile, classifyInoRoleAndBoard, detectInoTargetBoard, ensureNodeInoFiles, getDynamicServerTargets, getDynamicTargetLabelMap, handleRenameSchematicPageFromSidebar, handleSidebarTabClick, handleTreeDeleteIno, handleTreeNodeClick, handleTreeSelectFile, handleTreeSubAssemblyClick, loadNodeIntoWorkspace, renderProjectSchematicSubTab, renderProjectTreeSidebar, saveTreeToLocalStorage, setSimIdeDisplayTheme, setSimIdeSimulationEngine, simide05InitProjectTree, switchPagesSubTab, syncFirmwareSourceDropdownFromTree;
+function simideBind__(name, value) {
+  switch (name) {
+    case "BOARD_FQBN_MAP":
+      BOARD_FQBN_MAP = value;
+      break;
+    case "addOrUpdateNodeInoFile":
+      addOrUpdateNodeInoFile = value;
+      break;
+    case "classifyInoRoleAndBoard":
+      classifyInoRoleAndBoard = value;
+      break;
+    case "detectInoTargetBoard":
+      detectInoTargetBoard = value;
+      break;
+    case "ensureNodeInoFiles":
+      ensureNodeInoFiles = value;
+      break;
+    case "getDynamicServerTargets":
+      getDynamicServerTargets = value;
+      break;
+    case "getDynamicTargetLabelMap":
+      getDynamicTargetLabelMap = value;
+      break;
+    case "handleRenameSchematicPageFromSidebar":
+      handleRenameSchematicPageFromSidebar = value;
+      break;
+    case "handleSidebarTabClick":
+      handleSidebarTabClick = value;
+      break;
+    case "handleTreeDeleteIno":
+      handleTreeDeleteIno = value;
+      break;
+    case "handleTreeNodeClick":
+      handleTreeNodeClick = value;
+      break;
+    case "handleTreeSelectFile":
+      handleTreeSelectFile = value;
+      break;
+    case "handleTreeSubAssemblyClick":
+      handleTreeSubAssemblyClick = value;
+      break;
+    case "loadNodeIntoWorkspace":
+      loadNodeIntoWorkspace = value;
+      break;
+    case "renderProjectSchematicSubTab":
+      renderProjectSchematicSubTab = value;
+      break;
+    case "renderProjectTreeSidebar":
+      renderProjectTreeSidebar = value;
+      break;
+    case "saveTreeToLocalStorage":
+      saveTreeToLocalStorage = value;
+      break;
+    case "setSimIdeDisplayTheme":
+      setSimIdeDisplayTheme = value;
+      break;
+    case "setSimIdeSimulationEngine":
+      setSimIdeSimulationEngine = value;
+      break;
+    case "simide05InitProjectTree":
+      simide05InitProjectTree = value;
+      break;
+    case "switchPagesSubTab":
+      switchPagesSubTab = value;
+      break;
+    case "syncFirmwareSourceDropdownFromTree":
+      syncFirmwareSourceDropdownFromTree = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 05b: project tree sidebar, persistent workspace, node loading
 // Split from the src/05 DOMContentLoaded handler (P143, MOD-4); src/05 calls it at the original spot. Code is unchanged;
 // locals shared with the other parts: simide05.uses(...) / simide05.provide(...) (P144 MOD-6, QA S5.18).
     window.simide05InitProjectTree = function () {
-      const simide05 = window.simide05Shared;
+      const simide05 = simide05Shared;
       simide05.uses("05b", ["escH", "escA", "jsArgA", "startPythonDashboardNow", "getServerWs"]);
       const { escH, escA, jsArgA } = simide05;
       function startPythonDashboardNow(...a) { return simide05.startPythonDashboardNow(...a); }
@@ -13,8 +99,8 @@
       const LOCAL_STORAGE_TREE_KEY = "simide_persistent_workspace_tree_v4_3";
       window.LOCAL_STORAGE_TREE_KEY = LOCAL_STORAGE_TREE_KEY;
       window.applySidebarVisibility = applySidebarVisibility;
-      window.loadNodeIntoWorkspace = loadNodeIntoWorkspace;
-      window.renderProjectTreeSidebar = renderProjectTreeSidebar;
+      window.loadNodeIntoWorkspace = simideBind__("loadNodeIntoWorkspace", loadNodeIntoWorkspace);
+      window.renderProjectTreeSidebar = simideBind__("renderProjectTreeSidebar", renderProjectTreeSidebar);
       window.syncPresetSelectDropdownFromTree = syncPresetSelectDropdownFromTree;
 
       // Universal rule: no built-in preset .ino is ever copied into a node. A node shows only the firmware
@@ -121,7 +207,7 @@
         }
         return [];
       }
-      window.getDynamicServerTargets = getDynamicServerTargets;
+      window.getDynamicServerTargets = simideBind__("getDynamicServerTargets", getDynamicServerTargets);
 
       function getDynamicTargetLabelMap() {
         const map = {};
@@ -130,7 +216,7 @@
         });
         return map;
       }
-      window.getDynamicTargetLabelMap = getDynamicTargetLabelMap;
+      window.getDynamicTargetLabelMap = simideBind__("getDynamicTargetLabelMap", getDynamicTargetLabelMap);
 
       const NODE_TARGET_LABELS = new Proxy({}, {
         get(_target, prop) {
@@ -158,7 +244,7 @@
         "board-pi-pico-w": "rp2040:rp2040:rpipicow",
         "board-stm32-nucleo-c031c6": "STMicroelectronics:stm32:Nucleo_64"
       };
-      window.BOARD_FQBN_MAP = BOARD_FQBN_MAP;
+      window.BOARD_FQBN_MAP = simideBind__("BOARD_FQBN_MAP", BOARD_FQBN_MAP);
 
       function detectInoTargetBoard(filename, code = "", defaultBoardId = "simide-arduino-mega") {
         const lowFn = String(filename || "").toLowerCase();
@@ -318,7 +404,7 @@
           reasons
         };
       }
-      window.detectInoTargetBoard = detectInoTargetBoard;
+      window.detectInoTargetBoard = simideBind__("detectInoTargetBoard", detectInoTargetBoard);
 
       // P118: ESP32 firmware is a companion ("bridge") only when the node also has a real non-ESP main firmware or the
       // file name says "bridge"; a stand-alone ESP32 project (e.g. ESP32 + BLE dashboard) is the node's main MCU.
@@ -340,7 +426,7 @@
         }
         return meta;
       }
-      window.classifyInoRoleAndBoard = classifyInoRoleAndBoard;
+      window.classifyInoRoleAndBoard = simideBind__("classifyInoRoleAndBoard", classifyInoRoleAndBoard);
 
       function getNodeInoFwKey(nodeId, filename) {
         return `nodeino__${nodeId}__${String(filename || "").replace(/[^a-zA-Z0-9_.\-]/g, "_")}`;
@@ -414,7 +500,7 @@
         node.ino_files = list;
         return list;
       }
-      window.ensureNodeInoFiles = ensureNodeInoFiles;
+      window.ensureNodeInoFiles = simideBind__("ensureNodeInoFiles", ensureNodeInoFiles);
 
       function syncFirmwareSourceDropdownFromTree(preferredFwKey = null) {
         const sel = document.getElementById("codeFileSelect");
@@ -498,7 +584,7 @@
           sel.value = validKeys[0];
         }
       }
-      window.syncFirmwareSourceDropdownFromTree = syncFirmwareSourceDropdownFromTree;
+      window.syncFirmwareSourceDropdownFromTree = simideBind__("syncFirmwareSourceDropdownFromTree", syncFirmwareSourceDropdownFromTree);
 
       function getDefaultProjectTreeState() {
         const m1DefaultLayouts = [
@@ -658,7 +744,7 @@
           localStorage.setItem(LOCAL_STORAGE_TREE_KEY, JSON.stringify(simState.projectTree));
         } catch (e) {}
       }
-      window.saveTreeToLocalStorage = saveTreeToLocalStorage;
+      window.saveTreeToLocalStorage = simideBind__("saveTreeToLocalStorage", saveTreeToLocalStorage);
 
       async function persistNodeStateToBackend(nodeObj, extraFields = {}) {
         saveTreeToLocalStorage();
@@ -759,7 +845,7 @@
         });
       }
 
-      window.handleSidebarTabClick = function(tabName, fromVerticalRail = false) {
+      window.handleSidebarTabClick = simideBind__("handleSidebarTabClick", function(tabName, fromVerticalRail = false) {
         const wasOpen = (simState.projectTree.sidebar_open !== false);
         const currentTab = simState.activeSidebarTab || "project";
         if (!wasOpen) {
@@ -774,14 +860,14 @@
         }
         simState.projectTree.active_sidebar_tab = simState.activeSidebarTab;
         applySidebarVisibility();
-        if (simState.activeSidebarTab === "layout" && typeof window.renderActiveCadLayout === "function") {
-          window.renderActiveCadLayout();
+        if (simState.activeSidebarTab === "layout" && typeof renderActiveCadLayout === "function") {
+          renderActiveCadLayout();
         }
-        if (simState.activeSidebarTab === "pages" && typeof window.renderProjectSchematicSubTab === "function") {
-          window.renderProjectSchematicSubTab();
+        if (simState.activeSidebarTab === "pages" && typeof renderProjectSchematicSubTab === "function") {
+          renderProjectSchematicSubTab();
         }
         persistNodeStateToBackend(null, { active_sidebar_tab: simState.activeSidebarTab });
-      };
+      });
 
       window.toggleSidebarCollapse = function() {
         simState.projectTree.sidebar_open = !(simState.projectTree.sidebar_open !== false);
@@ -792,8 +878,8 @@
       // Canvas Breadcrumb Node Dropdown Change Handler
       window.handleCrumbNodeSelectChange = function(nodeId) {
         if (!nodeId) return;
-        if (simState.activeSubAssemblyId && typeof window.closeSubAssemblyView === "function") {
-          window.closeSubAssemblyView();
+        if (simState.activeSubAssemblyId && typeof closeSubAssemblyView === "function") {
+          closeSubAssemblyView();
         }
         loadNodeIntoWorkspace(nodeId, true);
         const node = (simState.projectTree?.nodes || []).find(n => n.id === nodeId);
@@ -810,7 +896,7 @@
         light: "Light (CAD Pro)"
       };
 
-      window.setSimIdeDisplayTheme = function(themeKey, persist = true) {
+      window.setSimIdeDisplayTheme = simideBind__("setSimIdeDisplayTheme", function(themeKey, persist = true) {
         const normTheme = (themeKey === "dark" || themeKey === "light") ? themeKey : "multicolor";
         simState.displayTheme = normTheme;
         if (simState.projectTree) {
@@ -846,7 +932,7 @@
           persistNodeStateToBackend(null, { display_theme: normTheme });
           showToast(`🖥️ Display Theme set to "${THEME_LABELS[normTheme]}"`, "success");
         }
-      };
+      });
 
       // Sync initial theme button states from documentElement attribute or localStorage
       (function initDisplayThemeControls() {
@@ -854,7 +940,7 @@
         try {
           if (!initialTheme) initialTheme = localStorage.getItem(DISPLAY_THEME_STORAGE_KEY) || "multicolor";
         } catch (e) {}
-        window.setSimIdeDisplayTheme(initialTheme, false);
+        setSimIdeDisplayTheme(initialTheme, false);
       })();
 
       // Simulation Engine Selector ("behavioral_js" | "avr8js") with Persistent Storage
@@ -864,7 +950,7 @@
         avr8js: "AVR emulator"
       };
 
-      window.setSimIdeSimulationEngine = function(engineKey, persist = true) {
+      window.setSimIdeSimulationEngine = simideBind__("setSimIdeSimulationEngine", function(engineKey, persist = true) {
         const normEngine = (engineKey === "avr8js") ? "avr8js" : "behavioral_js";
         simState.simEngine = normEngine;
         if (simState.projectTree) {
@@ -890,8 +976,8 @@
           }
         });
 
-        if (window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") {
-          window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
+        if (SimIdeAvr8Engine && typeof SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") {
+          SimIdeAvr8Engine.updateAvr8TelemetryUi();
         }
 
         try {
@@ -910,17 +996,17 @@
           );
           showToast(`⚙️ Simulation Engine set to "${SIM_ENGINE_LABELS[normEngine]}"`, "success");
         }
-      };
+      });
 
       window.compileAndLoadAvr8Hex = async function() {
         showToast("⏳ Compiling active .ino to Intel .hex via Arduino CLI...", "info");
         const rep = await window.verifyActiveInoCode({ silentSuccessToast: true });
         if (rep && rep.status === "success") {
-          if (rep.hex_content && window.SimIdeAvr8Engine) {
+          if (rep.hex_content && SimIdeAvr8Engine) {
             showToast(`✅ Loaded ${rep.hex_filename || "firmware.hex"} (${rep.hex_records_count || 0} records) into avr8js!`, "success");
-          } else if (window.SimIdeAvr8Engine) {
-            window.SimIdeAvr8Engine.buildSynthesizedAvr8Program();
-            window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
+          } else if (SimIdeAvr8Engine) {
+            SimIdeAvr8Engine.buildSynthesizedAvr8Program();
+            SimIdeAvr8Engine.updateAvr8TelemetryUi();
             showToast("✅ AVR8 synthesized .hex image ready in avr8js Flash!", "success");
           }
         }
@@ -930,8 +1016,8 @@
         const f = e.target.files?.[0];
         if (!f) return;
         const hexText = await f.text();
-        if (window.SimIdeAvr8Engine && window.SimIdeAvr8Engine.loadHexFirmware(hexText, f.name, "Manual Upload")) {
-          window.setSimIdeSimulationEngine("avr8js", true);
+        if (SimIdeAvr8Engine && SimIdeAvr8Engine.loadHexFirmware(hexText, f.name, "Manual Upload")) {
+          setSimIdeSimulationEngine("avr8js", true);
           appendSerialLog("AVR8JS", `Loaded external Intel HEX file '${f.name}' into ATmega2560 Flash.`, "text-emerald-300");
           showToast(`✅ Loaded ${f.name} into Emulator avr8js!`, "success");
         } else {
@@ -948,7 +1034,7 @@
         if (!initialEngine && simState.projectTree && simState.projectTree.sim_engine) {
           initialEngine = simState.projectTree.sim_engine;
         }
-        window.setSimIdeSimulationEngine(initialEngine || "behavioral_js", false);
+        setSimIdeSimulationEngine(initialEngine || "behavioral_js", false);
       })();
 
       function syncPresetSelectDropdownFromTree() {
@@ -968,11 +1054,11 @@
       }
 
       function loadNodeIntoWorkspace(nodeId, saveSelection = true) {
-      window.loadNodeIntoWorkspace = loadNodeIntoWorkspace;
+      window.loadNodeIntoWorkspace = simideBind__("loadNodeIntoWorkspace", loadNodeIntoWorkspace);
         const nodes = simState.projectTree.nodes || [];
         const node = nodes.find(n => n.id === nodeId) || nodes[0];
         if (!node) {
-          currentSchematic = createDefaultSchematic("blank");
+          simideSet__currentSchematic(createDefaultSchematic("blank"));
           renderSchematicCanvas();
           evaluateCircuitVerification();
           return;
@@ -991,8 +1077,8 @@
           try {
             let parsed = JSON.parse(String(node.diagram_content).replace(/"wokwi-([a-z0-9-]+)"/gi, '"simide-$1"'));
             if (parsed && Array.isArray(parsed.parts)) {
-              if (node.id === "node_mega1" && simState.activePreset === "mega1" && typeof window.upgradeSchematicWithPowerAndRs485Chain === "function") {
-                parsed = window.upgradeSchematicWithPowerAndRs485Chain(parsed, "mega1");
+              if (node.id === "node_mega1" && simState.activePreset === "mega1" && typeof upgradeSchematicWithPowerAndRs485Chain === "function") {
+                parsed = upgradeSchematicWithPowerAndRs485Chain(parsed, "mega1");
                 node.diagram_content = JSON.stringify(parsed, null, 2);
               }
               if (node.sub_files_content && typeof node.sub_files_content === "object") {
@@ -1039,21 +1125,21 @@
               node.active_layout_id = null;
               simState.projectTree.layouts = node.layouts;
               simState.projectTree.active_layout_id = null;
-              currentSchematic = ensureSubAssembliesInitializedOnSchematic(parsed, simState.activePreset);
+              simideSet__currentSchematic(ensureSubAssembliesInitializedOnSchematic(parsed, simState.activePreset));
               Object.defineProperty(currentSchematic, "__extraRoot", { value: extraRoot, enumerable: false, configurable: true, writable: true });
               delete currentSchematic.layouts;
               simState.mainSchematicRef = currentSchematic;
               simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
             } else {
-              currentSchematic = createDefaultSchematic("blank");
+              simideSet__currentSchematic(createDefaultSchematic("blank"));
               simState.mainSchematicRef = currentSchematic;
             }
           } catch (e) {
-            currentSchematic = createDefaultSchematic("blank");
+            simideSet__currentSchematic(createDefaultSchematic("blank"));
             simState.mainSchematicRef = currentSchematic;
           }
         } else {
-          currentSchematic = createDefaultSchematic("blank");
+          simideSet__currentSchematic(createDefaultSchematic("blank"));
           simState.mainSchematicRef = currentSchematic;
           simState.snapshotBaseline = createDefaultSchematic("blank");
         }
@@ -1083,14 +1169,14 @@
         syncDiagramJsonTextFromSchematic();
         evaluateCircuitVerification();
         renderSchematicCanvas();
-        if (typeof window.centerViewportOnSchematic === "function") {
-          setTimeout(() => window.centerViewportOnSchematic(false), 20);
+        if (typeof centerViewportOnSchematic === "function") {
+          setTimeout(() => centerViewportOnSchematic(false), 20);
         }
         updateHardwareUI();
         renderClusterCards();
         if (typeof renderBottomFloatingLayoutTabs === "function") renderBottomFloatingLayoutTabs();
-        if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") {
-          window.renderActiveCadLayout();
+        if (simState.canvasSpaceMode === "paper" && typeof renderActiveCadLayout === "function") {
+          renderActiveCadLayout();
         }
         renderProjectTreeSidebar();
         syncPresetSelectDropdownFromTree();
@@ -1100,7 +1186,7 @@
         }
       }
 
-      window.switchPagesSubTab = function(subTab = "tree") {
+      window.switchPagesSubTab = simideBind__("switchPagesSubTab", function(subTab = "tree") {
         const nextTab = (subTab === "navigator") ? "navigator" : "tree";
         simState.activePagesSubTab = nextTab;
         const paneTree = document.getElementById("pagesSubTabPane-tree");
@@ -1128,43 +1214,43 @@
             ? "px-2 py-1 rounded-md bg-amber-500/25 text-amber-200 border border-amber-400/60 font-bold cursor-pointer transition flex items-center justify-center gap-1"
             : "px-2 py-1 rounded-md bg-transparent hover:bg-slate-900 text-slate-300 border border-transparent font-semibold cursor-pointer transition flex items-center justify-center gap-1";
         }
-        if (typeof window.renderProjectSchematicSubTab === "function") {
-          window.renderProjectSchematicSubTab();
+        if (typeof renderProjectSchematicSubTab === "function") {
+          renderProjectSchematicSubTab();
         }
         return nextTab;
-      };
+      });
 
       window.switchProjectSubTab = function(subTab = "nodes") {
         // Backward-compatible wrapper: "schematic"/"pages" now opens the dedicated Pages sidebar tab.
         const nextTab = (subTab === "schematic" || subTab === "pages") ? "schematic" : "nodes";
         simState.activeProjectSubTab = nextTab;
         if (nextTab === "schematic") {
-          if (typeof window.handleSidebarTabClick === "function") window.handleSidebarTabClick("pages", false);
-          if (typeof window.switchPagesSubTab === "function") window.switchPagesSubTab(simState.activePagesSubTab || "tree");
+          if (typeof handleSidebarTabClick === "function") handleSidebarTabClick("pages", false);
+          if (typeof switchPagesSubTab === "function") switchPagesSubTab(simState.activePagesSubTab || "tree");
         } else {
-          if (typeof window.handleSidebarTabClick === "function") window.handleSidebarTabClick("project", false);
+          if (typeof handleSidebarTabClick === "function") handleSidebarTabClick("project", false);
         }
-        if (typeof window.renderProjectSchematicSubTab === "function") {
-          window.renderProjectSchematicSubTab();
+        if (typeof renderProjectSchematicSubTab === "function") {
+          renderProjectSchematicSubTab();
         }
         return nextTab;
       };
 
       window.handleAddSchematicPageFromSidebar = function() {
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [];
         const nextNum = pages.length + 1;
         const inp = document.getElementById("inpSidebarNewSchemPageTitle");
         let titleVal = inp && inp.value.trim() ? inp.value.trim() : `Page ${nextNum} — Sub-Circuit`;
-        const created = window.createNewSchematicPage(titleVal, currentSchematic);
-        window.setActiveSchemPageId(created.id, currentSchematic, true);
-        if (typeof window.showToast === "function") {
-          window.showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
+        const created = createNewSchematicPage(titleVal, currentSchematic);
+        setActiveSchemPageId(created.id, currentSchematic, true);
+        if (typeof showToast === "function") {
+          showToast(`📄 Added "${created.title}" (P.${created.num})`, "success");
         }
         return created;
       };
 
-      window.handleRenameSchematicPageFromSidebar = function(pageId) {
-        const pg = (typeof window.getSchemPageObjById === "function") ? window.getSchemPageObjById(pageId, currentSchematic) : null;
+      window.handleRenameSchematicPageFromSidebar = simideBind__("handleRenameSchematicPageFromSidebar", function(pageId) {
+        const pg = (typeof getSchemPageObjById === "function") ? getSchemPageObjById(pageId, currentSchematic) : null;
         if (!pg) return;
         let nextTitle = pg.title;
         if (typeof window.prompt === "function") {
@@ -1173,22 +1259,22 @@
             if (pVal !== null && String(pVal).trim()) nextTitle = String(pVal).trim();
           } catch (e) {}
         }
-        window.renameSchematicPage(pageId, nextTitle, currentSchematic);
-      };
+        renameSchematicPage(pageId, nextTitle, currentSchematic);
+      });
 
-      window.renderProjectSchematicSubTab = function() {
+      window.renderProjectSchematicSubTab = simideBind__("renderProjectSchematicSubTab", function() {
         const badge = document.getElementById("badgeProjSubTabSchemCount");
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [{ id: "page_1", num: 1, title: "Page 1 — Main Circuit" }];
         if (badge) badge.textContent = `${pages.length}P`;
         const pane = document.getElementById("projSubTabPane-schematic");
         if (!pane) return;
-        const actPageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(currentSchematic) : "page_1";
-        const isSchemNow = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+        const actPageId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(currentSchematic) : "page_1";
+        const isSchemNow = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
         const parts = currentSchematic?.parts || [];
         const conns = currentSchematic?.connections || [];
         const nextNum = pages.length + 1;
         // Page navigator extras (src/03g): Check run messages per page, page frame toggle
-        const checkCounts = (typeof window.simidePageCheckCounts === "function") ? window.simidePageCheckCounts(currentSchematic) : {};
+        const checkCounts = (typeof simidePageCheckCounts === "function") ? simidePageCheckCounts(currentSchematic) : {};
         const navBtn = "px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[9px] cursor-pointer";
 
         pane.innerHTML = `
@@ -1216,7 +1302,7 @@
           <div class="space-y-1.5">
             ${pages.map(pg => {
               const isActPg = (pg.id === actPageId);
-              const pgParts = parts.filter(p => window.getPartSchemPageId(p, currentSchematic) === pg.id);
+              const pgParts = parts.filter(p => getPartSchemPageId(p, currentSchematic) === pg.id);
               const crossConns = conns.filter(c => {
                 const [fRef, tRef] = c;
                 const [fId] = String(fRef || "").split(":");
@@ -1224,12 +1310,12 @@
                 const pA = parts.find(x => x.id === fId);
                 const pB = parts.find(x => x.id === tId);
                 if (!pA || !pB) return false;
-                const pgA = window.getPartSchemPageId(pA, currentSchematic);
-                const pgB = window.getPartSchemPageId(pB, currentSchematic);
+                const pgA = getPartSchemPageId(pA, currentSchematic);
+                const pgB = getPartSchemPageId(pB, currentSchematic);
                 return (pgA === pg.id && pgB !== pg.id) || (pgB === pg.id && pgA !== pg.id);
               });
               const desigList = pgParts.map(p => {
-                const d = (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p).code : p.id;
+                const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p).code : p.id;
                 return `${d} (${p.id})`;
               });
               return `
@@ -1246,7 +1332,7 @@
                       <button type="button" data-page-action="desc" onclick="event.stopPropagation(); window.simideEditPageDescription(${jsArgA(pg.id)})" class="${navBtn}" title="Page description">≡</button>
                       <button type="button" onclick="event.stopPropagation(); window.handleRenameSchematicPageFromSidebar(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[9px] cursor-pointer" title="Rename Page">✏️</button>
                       ${pages.length > 1 ? (() => {
-                        const wiringCnt = (typeof window.getWiringDerivedPartsOnPage === "function") ? window.getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
+                        const wiringCnt = (typeof getWiringDerivedPartsOnPage === "function") ? getWiringDerivedPartsOnPage(pg.id, currentSchematic).length : pgParts.length;
                         const blocked = wiringCnt > 0;
                         return `<button type="button"${blocked ? " disabled" : ""} onclick="event.stopPropagation(); window.deleteSchematicPage(${jsArgA(pg.id)})" class="px-1.5 py-0.5 rounded bg-slate-800 ${blocked ? "text-slate-500 opacity-45 cursor-not-allowed" : "hover:bg-rose-900/60 text-rose-300 cursor-pointer"} text-[9px]" title="${blocked ? `Page cannot be deleted: contains ${wiringCnt} components from Wiring. Move or remove them first.` : "Delete Page (empty or Viewport only)"}">🗑️</button>`;
                       })() : ''}
@@ -1285,8 +1371,8 @@
             <div class="font-bold text-cyan-300 uppercase tracking-wider text-[9px]">Quick Component Page Assignment</div>
             <div class="space-y-1 max-h-56 overflow-y-auto pr-0.5">
               ${parts.map(p => {
-                const curPg = window.getPartSchemPageId(p, currentSchematic);
-                const d = (typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p).code : p.id;
+                const curPg = getPartSchemPageId(p, currentSchematic);
+                const d = (typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p).code : p.id;
                 return `
                   <div class="flex items-center justify-between gap-1.5 bg-slate-900/90 border border-slate-800/80 rounded px-1.5 py-1">
                     <span class="truncate text-slate-200 font-semibold" title="${escA(p.label || p.id)}"><strong class="text-amber-300">${escH(d)}</strong> ${escH(p.id)}</span>
@@ -1300,13 +1386,13 @@
             </div>
           </div>
         `;
-        if (typeof window.simideRenderSchematicTree === "function") window.simideRenderSchematicTree("schematicTreeHost");
-      };
+        if (typeof simideRenderSchematicTree === "function") simideRenderSchematicTree("schematicTreeHost");
+      });
 
       function renderProjectTreeSidebar() {
-      window.renderProjectTreeSidebar = renderProjectTreeSidebar;
-        if (typeof window.renderProjectSchematicSubTab === "function") {
-          window.renderProjectSchematicSubTab();
+      window.renderProjectTreeSidebar = simideBind__("renderProjectTreeSidebar", renderProjectTreeSidebar);
+        if (typeof renderProjectSchematicSubTab === "function") {
+          renderProjectSchematicSubTab();
         }
         const container = document.getElementById("projectTreeNodesList");
         if (!container) return;
@@ -1616,7 +1702,7 @@
         saveTreeToLocalStorage();
       };
 
-      window.addOrUpdateNodeInoFile = async function(nodeId, filename, content, setActive = true) {
+      window.addOrUpdateNodeInoFile = simideBind__("addOrUpdateNodeInoFile", async function(nodeId, filename, content, setActive = true) {
         const node = (simState.projectTree?.nodes || []).find(n => n.id === nodeId);
         if (!node) return null;
         const cleanFn = String(filename || "").trim().split(/[\\/]/).pop();
@@ -1660,11 +1746,11 @@
 
         // Auto-generate schematic parts & connections if the node canvas is currently blank!
         const isCanvasBlank = !node.diagram_file || (simState.projectTree?.active_node_id === node.id && (!currentSchematic?.parts || currentSchematic.parts.length === 0));
-        if (isCanvasBlank && meta.role === "mcu" && typeof window.generateSchematicFromActiveIno === "function") {
+        if (isCanvasBlank && meta.role === "mcu" && typeof generateSchematicFromActiveIno === "function") {
           if (simState.projectTree.active_node_id !== node.id) {
             loadNodeIntoWorkspace(node.id, false);
           }
-          window.generateSchematicFromActiveIno({ inoCode: content, inoFilename: cleanFn });
+          generateSchematicFromActiveIno({ inoCode: content, inoFilename: cleanFn });
         }
 
         saveTreeToLocalStorage();
@@ -1695,7 +1781,7 @@
 
         showToast(`📂 Added '${cleanFn}' (${meta.chip_label}) to node '${node.name}'!`, "success");
         return fwKey;
-      };
+      });
 
       window.handleTreeOpenIno = function(nodeId, filename) {
         const node = (simState.projectTree?.nodes || []).find(n => n.id === nodeId);
@@ -1772,7 +1858,7 @@
         return true;
       };
 
-      window.handleTreeDeleteIno = async function(nodeId, filename) {
+      window.handleTreeDeleteIno = simideBind__("handleTreeDeleteIno", async function(nodeId, filename) {
         const node = (simState.projectTree?.nodes || []).find(n => n.id === nodeId);
         if (!node) return;
         const cleanFn = String(filename || "").trim().split(/[\\/]/).pop();
@@ -1818,7 +1904,7 @@
         } catch (e) {}
 
         showToast(`🗑️ Deleted '${cleanFn}' from node '${node.name}'`, "info");
-      };
+      });
 
       window.handleDeleteSelectedDropdownIno = async function() {
         const sel = document.getElementById("codeFileSelect");
@@ -1826,33 +1912,33 @@
         const key = sel.value;
         const fw = simState.firmwareFiles[key];
         if (fw && fw.node_id && fw.filename) {
-          await window.handleTreeDeleteIno(fw.node_id, fw.filename);
+          await handleTreeDeleteIno(fw.node_id, fw.filename);
         } else {
           showToast("Select a node-assigned .ino file to delete.", "info");
         }
       };
 
       // Global handlers for Project Tree actions
-      window.handleTreeNodeClick = function(nodeId) {
+      window.handleTreeNodeClick = simideBind__("handleTreeNodeClick", function(nodeId) {
         loadNodeIntoWorkspace(nodeId, true);
-      };
+      });
 
       window.handleTreeMainSchematicClick = function(nodeId) {
         if (simState.projectTree.active_node_id !== nodeId) {
           loadNodeIntoWorkspace(nodeId, true);
         } else if (simState.activeSubAssemblyId) {
-          window.closeSubAssemblyView();
+          closeSubAssemblyView();
         }
         document.querySelector('[data-tab="circuit"]')?.click();
       };
 
-      window.handleTreeSubAssemblyClick = function(nodeId, subPartId) {
+      window.handleTreeSubAssemblyClick = simideBind__("handleTreeSubAssemblyClick", function(nodeId, subPartId) {
         if (simState.projectTree.active_node_id !== nodeId) {
           loadNodeIntoWorkspace(nodeId, true);
         }
         document.querySelector('[data-tab="circuit"]')?.click();
-        window.openSubAssemblyView(subPartId);
-      };
+        openSubAssemblyView(subPartId);
+      });
 
       window.handleTreeToggleExpand = function(nodeId) {
         const n = (simState.projectTree.nodes || []).find(x => x.id === nodeId);
@@ -1942,13 +2028,13 @@
       let pendingTreeFileTarget = null; // { nodeId, slot }
       const treeFileInput = document.getElementById("treeHiddenFileInput");
 
-      window.handleTreeSelectFile = function(nodeId, slot, acceptExt) {
+      window.handleTreeSelectFile = simideBind__("handleTreeSelectFile", function(nodeId, slot, acceptExt) {
         if (!treeFileInput) return;
         pendingTreeFileTarget = { nodeId, slot };
         treeFileInput.value = "";
         treeFileInput.setAttribute("accept", acceptExt || "*.*");
         treeFileInput.click();
-      };
+      });
 
       if (treeFileInput) {
         treeFileInput.addEventListener("change", async (ev) => {
@@ -1989,7 +2075,7 @@
           if (!node) return;
 
           if (slot === "ino" || slot === "companion_ino") {
-            await window.addOrUpdateNodeInoFile(node.id, f.name, content, true);
+            await addOrUpdateNodeInoFile(node.id, f.name, content, true);
             return;
           } else if (slot && slot.startsWith("sub_diagram:")) {
             const subId = slot.split(":")[1];
@@ -2013,7 +2099,7 @@
               parentPart.sub_file = f.name;
               parentPart.sub_schematic = parsedSub;
               if (simState.activeSubAssemblyId === subId) {
-                currentSchematic = parentPart.sub_schematic;
+                simideSet__currentSchematic(parentPart.sub_schematic);
               }
               syncDiagramJsonTextFromSchematic();
               renderSchematicCanvas();
@@ -2037,7 +2123,7 @@
               if (simState.projectTree.active_node_id === node.id) {
                 simState.projectTree.layouts = node.layouts;
                 simState.projectTree.active_layout_id = node.active_layout_id;
-                window.renderActiveCadLayout();
+                renderActiveCadLayout();
               }
               saveTreeToLocalStorage();
               renderProjectTreeSidebar();
@@ -2052,7 +2138,7 @@
             try {
               parsed = JSON.parse(content);
               if (parsed && parsed.simide_bundle_version && parsed.files) {
-                window.applyNodeMasterBundleObjectToNode(node.id, parsed, f.name);
+                applyNodeMasterBundleObjectToNode(node.id, parsed, f.name);
                 return;
               }
               if (!parsed || !Array.isArray(parsed.parts)) {
@@ -2176,10 +2262,10 @@
       });
 
       document.getElementById("btnTreeSelectDashPy")?.addEventListener("click", () => {
-        window.handleTreeSelectFile("", "dashboard_py", ".py");
+        handleTreeSelectFile("", "dashboard_py", ".py");
       });
       document.getElementById("btnTreeSelectConfigJson")?.addEventListener("click", () => {
-        window.handleTreeSelectFile("", "config_json", ".json");
+        handleTreeSelectFile("", "config_json", ".json");
       });
       document.getElementById("btnTreeStartDashboard")?.addEventListener("click", () => {
         startPythonDashboardNow(true);

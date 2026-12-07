@@ -1,3 +1,28 @@
+import "./03b6_part_renderers_power_panels.js";
+import { WOKWI_BOARDS, currentSchematic, getRootMainSchematic, simState, updateSubAssemblyBreadcrumbBar, useEditorStore, useProjectStore } from "./02_boards_and_subassembly_presets.js";
+import { getActiveSchemPageId, getActiveSchemPageObj, getEffectivePartLayout, getVisiblePartsForSchematicMode } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_WIRE_STYLE, buildSchematicNetGraph, getExpectedConnectionsForPreset, getPinPadInset, isActualPartPinMode, isMcuBoardPart, isRoleConnected, simideA, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideConnectivitySig, simideExpectedConnectionsKey, simideH, simideObjToken, simideObjTokenSeq, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideSet__simideObjTokenSeq, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
+import { sanitizeSimIdeType, syncLiveWokwiElementScales } from "./03b_canvas_part_renderers.js";
+import { simideIecPinDisplayName, simideSymbolTextScale } from "./03b2_board_svgs_and_iec_symbols.js";
+import { buildPartVisualInner } from "./03b3_part_visual_builder.js";
+import { isSchematicPartLocked, renderSchematicWires, simideCanvasPlotStyle, simideConductorStyle } from "./03c_canvas_wire_router.js";
+import { attachSchematicPartEvents, generateSchematicFromActiveIno, simideIsPartSelected, toggleInoAutoGenPopover } from "./03d_canvas_component_popovers.js";
+import { isSchematicSymbolMode, simideApplyErcFocusToPartsDom, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
+import { drawOledScreen, updateCodeAndConfigEditors } from "./04_json_sync_and_firmware_sim.js";
+import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { simideScopeSvgIds } from "./00_simide_core_utils.js";
+import { getActiveCadLayoutForQa, simideBuildViewportCapture } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideIsReportPage, simideIsTocPage } from "./03k_iec_annotations.js";
+import { simideCanvasTextScale } from "./03j_sheets_and_viewports.js";
+Object.assign(window, { simidePartScope, simideIsDirectBoardPart, simideGetPartRotation, simideComputeCutPinSet, simideRenderPartVisualDetailed, simideRenderPartVisual, simideRenderPartPinsHtml, simideRenderPartElementHtml, simideBuildPartPinsSvg, simideVectorizePartVisual, simideGetPartPdfSource, renderSchematicCanvas, simideRenderLiveCanvas });
+Object.defineProperties(window, {
+  SIMIDE_LEGACY_GLOBAL_PART_IDS: { configurable: true, get: () => SIMIDE_LEGACY_GLOBAL_PART_IDS, set: (v) => simideWindowValue("SIMIDE_LEGACY_GLOBAL_PART_IDS", v) },
+  simidePartVisualLog: { configurable: true, get: () => simidePartVisualLog, set: (v) => simideWindowValue("simidePartVisualLog", v) },
+  SIMIDE_SVG_BAKE_PROPS: { configurable: true, get: () => SIMIDE_SVG_BAKE_PROPS, set: (v) => simideWindowValue("SIMIDE_SVG_BAKE_PROPS", v) },
+  simideLiveCanvas: { configurable: true, get: () => simideLiveCanvas, set: (v) => simideWindowValue("simideLiveCanvas", v) },
+  simideCanvasRenderStats: { configurable: true, get: () => simideCanvasRenderStats, set: (v) => simideWindowValue("simideCanvasRenderStats", v) },
+  SIMIDE_RENDER_UNUSED_NODE_KEYS: { configurable: true, get: () => SIMIDE_RENDER_UNUSED_NODE_KEYS, set: (v) => simideWindowValue("SIMIDE_RENDER_UNUSED_NODE_KEYS", v) },
+});
 // SimIDE Studio v3.0 — Module 03b4: one part renderer API (canvas / paper / PDF) + live canvas tick path
 // Split from src/03b without code changes (P142, MOD-3); loaded right after src/03b, same global scope.
     // ========================================================================
@@ -11,39 +36,39 @@
     // ========================================================================
     // Ids still looked up globally by other modules (src/04 drawOledScreen, mode pill, buzzer label):
     // they stay global in the Model canvas only; Paper/PDF copies are always scoped.
-    const SIMIDE_LEGACY_GLOBAL_PART_IDS = ["oledCanvas", "activeModePill", "lblBuzzerState", "oledPageBadge"];
-    const simidePartVisualLog = { canvas: {}, paper: {}, pdf: {} };
+    export const SIMIDE_LEGACY_GLOBAL_PART_IDS = ["oledCanvas", "activeModePill", "lblBuzzerState", "oledPageBadge"];
+    export const simidePartVisualLog = { canvas: {}, paper: {}, pdf: {} };
 
-    function simidePartScope(view, partId) {
+    export function simidePartScope(view, partId) {
       return String(`${view || "canvas"}-${partId}`).replace(/[^A-Za-z0-9_-]/g, "_");
     }
     window.simidePartScope = simidePartScope;
 
-    function simideViewKind(view) {
+    export function simideViewKind(view) {
       const v = String(view || "canvas");
       if (v.indexOf("paper") === 0) return "paper";
       if (v.indexOf("pdf") === 0) return "pdf";
       return "canvas";
     }
 
-    function simideRecordPartVisual(view, partId, html) {
+    export function simideRecordPartVisual(view, partId, html) {
       simidePartVisualLog[simideViewKind(view)][partId] = { view: String(view || "canvas"), html };
     }
 
-    function simideIsDirectBoardPart(part, eff) {
+    export function simideIsDirectBoardPart(part, eff) {
       const e = eff || getEffectivePartLayout(part);
       return Boolean(e.isWokwiDirect) || (isActualPartPinMode() && (isMcuBoardPart(part) || (part.type === "simide-relay-module" && part.id !== "relay_failover") || ["part-terminal-block", "part-mcc-load-panel", "part-operator-panel-vertical", "part-operator-panel"].includes(part.type)));
     }
     window.simideIsDirectBoardPart = simideIsDirectBoardPart;
 
-    function simideGetPartRotation(part, eff) {
+    export function simideGetPartRotation(part, eff) {
       const e = eff || getEffectivePartLayout(part);
       return e.isIecSchematic ? 0 : (((Number(part.rotate ?? part.attrs?.rotate) || 0) % 360 + 360) % 360);
     }
     window.simideGetPartRotation = simideGetPartRotation;
 
     // Connection points drawn as "opened" (cut conductor or missing expected connection).
-    function simideComputeCutPinSet(schemObj) {
+    export function simideComputeCutPinSet(schemObj) {
       const schem = schemObj || currentSchematic;
       const cutPins = new Set();
       if (!schem || !Array.isArray(schem.connections)) return cutPins;
@@ -66,14 +91,14 @@
     }
     window.simideComputeCutPinSet = simideComputeCutPinSet;
 
-    function simideRenderPartVisualDetailed(part, ctx = {}) {
+    export function simideRenderPartVisualDetailed(part, ctx = {}) {
       const eff = ctx.eff || getEffectivePartLayout(part);
       const view = ctx.view || "canvas";
       const rot = simideGetPartRotation(part, eff);
       const scope = simidePartScope(view, part.id);
       const scopeOpts = (simideViewKind(view) === "canvas") ? { keep: SIMIDE_LEGACY_GLOBAL_PART_IDS } : null;
       const rawUnscoped = buildPartVisualInner(part, ctx.plotStyle || null);
-      const raw = (typeof window.simideScopeSvgIds === "function") ? window.simideScopeSvgIds(rawUnscoped, scope, scopeOpts) : rawUnscoped;
+      const raw = (typeof simideScopeSvgIds === "function") ? simideScopeSvgIds(rawUnscoped, scope, scopeOpts) : rawUnscoped;
       let html = raw;
       if (rot === 90 || rot === 270) {
         html = `<div style="position:absolute; left:50%; top:50%; width:${eff.h}px; height:${eff.w}px; transform:translate(-50%, -50%) rotate(${rot}deg); transform-origin:center center;">${raw}</div>`;
@@ -83,14 +108,14 @@
       return { html, raw, rot, eff, scope };
     }
 
-    function simideRenderPartVisual(part, ctx = {}) {
+    export function simideRenderPartVisual(part, ctx = {}) {
       return simideRenderPartVisualDetailed(part, ctx).html;
     }
     window.simideRenderPartVisual = simideRenderPartVisual;
 
-    function simideRenderPartPinsHtml(part, eff, ctx = {}) {
+    export function simideRenderPartPinsHtml(part, eff, ctx = {}) {
       const e = eff || getEffectivePartLayout(part);
-      const ws = window.SIMIDE_WIRE_STYLE;
+      const ws = SIMIDE_WIRE_STYLE;
       const interactive = !!ctx.interactive;
       const isDirect = (ctx.isDirect !== undefined) ? ctx.isDirect : simideIsDirectBoardPart(part, e);
       const cutPins = ctx.cutPins || null;
@@ -140,7 +165,7 @@
 
     // Frame + connection points + visual body. interactive=true for the Model canvas (ids, hit targets,
     // selection, lock badge); false for Paper Layout viewports (static, pointer-events:none).
-    function simideRenderPartElementHtml(part, ctx = {}) {
+    export function simideRenderPartElementHtml(part, ctx = {}) {
       const eff = getEffectivePartLayout(part);
       const view = ctx.view || "canvas";
       const interactive = !!ctx.interactive;
@@ -149,8 +174,8 @@
       const det = simideRenderPartVisualDetailed(part, { view, plotStyle: ctx.plotStyle, eff });
       simideRecordPartVisual(view, part.id, det.html);
       const idA = simideA(part.id);
-      const left = ((typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(part) : (part.left || 0)) + CANVAS_PAD_X;
-      const top = ((typeof window.getPartModeTop === "function") ? window.getPartModeTop(part) : (part.top || 0)) + CANVAS_PAD_Y;
+      const left = ((typeof getPartModeLeft === "function") ? getPartModeLeft(part) : (part.left || 0)) + CANVAS_PAD_X;
+      const top = ((typeof getPartModeTop === "function") ? getPartModeTop(part) : (part.top || 0)) + CANVAS_PAD_Y;
       const directStyle = isDirect
         ? "background:transparent !important; border-color:transparent !important; box-shadow:none !important; border-radius:0 !important;"
         : "";
@@ -158,10 +183,10 @@
       let cls = `schem-part ${isDirect ? 'wokwi-direct-board' : ''} pointer-events-none`;
       let idAttr = "";
       if (interactive) {
-        const isSelected = (typeof window.simideIsPartSelected === "function" ? window.simideIsPartSelected(part.id) : simState.selectedPartId === part.id);
+        const isSelected = (typeof simideIsPartSelected === "function" ? simideIsPartSelected(part.id) : simState.selectedPartId === part.id);
         cls = `schem-part ${isDirect ? 'wokwi-direct-board' : ''} pointer-events-auto cursor-grab active:cursor-grabbing ${isSelected ? 'selected-part' : ''}`;
         idAttr = `id="schem-part-${idA}"`;
-        const isPartLocked = typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(part);
+        const isPartLocked = typeof isSchematicPartLocked === "function" && isSchematicPartLocked(part);
         if (isPartLocked) {
           lockBadgeHtml = `
           <div title="Locked — Fixed position during Auto-Arrange" style="position:absolute; top:4px; right:4px; z-index:35; background:rgba(15,23,42,0.92); border:1px solid rgba(251,191,36,0.75); border-radius:5px; padding:2px 4px; display:flex; align-items:center; gap:2px; box-shadow:0 2px 6px rgba(0,0,0,0.6);" class="pointer-events-none select-none">
@@ -188,10 +213,10 @@
     // Connection points + labels as pure SVG (PDF). Same geometry as the CSS of simideRenderPartPinsHtml:
     // .pin-terminal is an 11 px border-box circle, labels are .pin-label-badge boxes.
     // Direct-board / exact-XY connection points are hover-only (opacity 0) on canvas and paper -> not plotted.
-    function simideBuildPartPinsSvg(part, eff, ctx = {}) {
+    export function simideBuildPartPinsSvg(part, eff, ctx = {}) {
       const e = eff || getEffectivePartLayout(part);
       if (simideIsDirectBoardPart(part, e)) return null;
-      const ws = window.SIMIDE_WIRE_STYLE;
+      const ws = SIMIDE_WIRE_STYLE;
       const cutPins = ctx.cutPins || null;
       const W = e.w;
       const H = e.h;
@@ -234,8 +259,8 @@
     window.simideBuildPartPinsSvg = simideBuildPartPinsSvg;
 
     // ---- HTML/SVG part visual -> pure SVG (for the PDF writer, which cannot paint HTML) ----
-    let simideVectorHostEl = null;
-    function simideGetVectorHost() {
+    export let simideVectorHostEl = null;
+    export function simideGetVectorHost() {
       if (simideVectorHostEl && simideVectorHostEl.isConnected) return simideVectorHostEl;
       const host = document.createElement("div");
       host.setAttribute("data-simide-vector-host", "1");
@@ -246,7 +271,7 @@
       return host;
     }
 
-    function simideCssColor(c) {
+    export function simideCssColor(c) {
       const s = String(c || "").trim();
       if (!s || s === "transparent" || s === "none") return null;
       const m = s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,\/]\s*([\d.]+%?))?\s*\)/i);
@@ -256,7 +281,7 @@
       return `rgba(${Math.round(+m[1])},${Math.round(+m[2])},${Math.round(+m[3])},${+a.toFixed(3)})`;
     }
 
-    function simideCssGradientMidColor(bgImage) {
+    export function simideCssGradientMidColor(bgImage) {
       const s = String(bgImage || "");
       if (s.indexOf("gradient") === -1) return null;
       const cols = s.match(/rgba?\([^)]*\)/gi) || [];
@@ -264,8 +289,8 @@
       return simideCssColor(cols[Math.floor(cols.length / 2)]);
     }
 
-    const SIMIDE_SVG_BAKE_PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "font-family", "text-anchor"];
-    function simideBakeSvgClone(origSvg, cloneSvg) {
+    export const SIMIDE_SVG_BAKE_PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "font-family", "text-anchor"];
+    export function simideBakeSvgClone(origSvg, cloneSvg) {
       const origAll = [origSvg, ...origSvg.querySelectorAll("*")];
       const cloneAll = [cloneSvg, ...cloneSvg.querySelectorAll("*")];
       const n = Math.min(origAll.length, cloneAll.length);
@@ -292,7 +317,7 @@
       }
     }
 
-    function simideTextLinesForNode(textNode, rootRect) {
+    export function simideTextLinesForNode(textNode, rootRect) {
       const out = [];
       const txt = textNode.nodeValue || "";
       const range = document.createRange();
@@ -327,7 +352,7 @@
 
     // Mounts the (unrotated) visual in an off-screen host and converts boxes, borders, text, nested
     // <svg> and <canvas> into one root <svg viewBox="0 0 W H">. Rotation is applied by the PDF writer.
-    function simideVectorizePartVisual(part, ctx = {}) {
+    export function simideVectorizePartVisual(part, ctx = {}) {
       const eff = ctx.eff || getEffectivePartLayout(part);
       const rot = (ctx.rot !== undefined) ? ctx.rot : simideGetPartRotation(part, eff);
       const swap = (rot === 90 || rot === 270);
@@ -478,7 +503,7 @@
     window.simideVectorizePartVisual = simideVectorizePartVisual;
 
     // Single entry point used by the PDF writer (06) for every part on a viewport.
-    function simideGetPartPdfSource(part, ctx = {}) {
+    export function simideGetPartPdfSource(part, ctx = {}) {
       const eff = getEffectivePartLayout(part);
       const det = simideRenderPartVisualDetailed(part, { view: "pdf", plotStyle: ctx.plotStyle, eff });
       simideRecordPartVisual("pdf", part.id, det.html);
@@ -488,7 +513,7 @@
     }
     window.simideGetPartPdfSource = simideGetPartPdfSource;
 
-    function simideNormalizeVisualMarkup(html, scope) {
+    export function simideNormalizeVisualMarkup(html, scope) {
       let s = String(html || "");
       if (scope) s = s.split(`${scope}__`).join("");
       try {
@@ -499,7 +524,7 @@
       return s.replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
     }
 
-    function simideFindPartAnywhere(partId) {
+    export function simideFindPartAnywhere(partId) {
       const pools = [];
       if (currentSchematic) pools.push(currentSchematic);
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : null;
@@ -511,7 +536,7 @@
       return null;
     }
 
-    let simideSnapshotTickState = null;
+    export let simideSnapshotTickState = null;
     // QA: the three views must consume the exact same part markup (ids de-scoped, whitespace collapsed).
     // canvas = markup written by renderSchematicCanvas, paper = markup written by the Paper viewport
     // capture, pdf = markup consumed by the PDF writer (before vectorisation; see pdfSvg for the result).
@@ -528,10 +553,10 @@
         renderSchematicCanvas();
         tick.canvasDone = true;
       }
-      const layout = (typeof window.getActiveCadLayoutForQa === "function") ? window.getActiveCadLayoutForQa() : null;
+      const layout = (typeof getActiveCadLayoutForQa === "function") ? getActiveCadLayoutForQa() : null;
       const plotStyle = (opts.plotStyle) || (layout && layout.plotStyle) || "blueprint";
-      if (!tick.paperDone.has(schematic) && typeof window.simideBuildViewportCapture === "function") {
-        window.simideBuildViewportCapture(schematic, 900, 640, plotStyle, true, { view: "paper-qa" });
+      if (!tick.paperDone.has(schematic) && typeof simideBuildViewportCapture === "function") {
+        simideBuildViewportCapture(schematic, 900, 640, plotStyle, true, { view: "paper-qa" });
         tick.paperDone.add(schematic);
       }
       const pdfSrc = simideGetPartPdfSource(part, { plotStyle });
@@ -559,7 +584,7 @@
       return out;
     };
 
-    function syncTargetBoardFromCanvas() {
+    export function syncTargetBoardFromCanvas() {
       const rootSchem = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
       if (!rootSchem || !Array.isArray(rootSchem.parts)) return;
       const mcuPart = rootSchem.parts.find(p => p.id === "mcu1") ||
@@ -590,12 +615,12 @@
       }
     }
 
-    function renderSchematicCanvas() {
-      if (window.useProjectStore && typeof window.useProjectStore.syncFromLegacy === "function") {
-        window.useProjectStore.syncFromLegacy();
+    function renderSchematicCanvas__base() {
+      if (useProjectStore && typeof useProjectStore.syncFromLegacy === "function") {
+        useProjectStore.syncFromLegacy();
       }
-      if (window.useEditorStore && typeof window.useEditorStore.syncFromLegacy === "function") {
-        window.useEditorStore.syncFromLegacy();
+      if (useEditorStore && typeof useEditorStore.syncFromLegacy === "function") {
+        useEditorStore.syncFromLegacy();
       }
       syncTargetBoardFromCanvas();
       updateSubAssemblyBreadcrumbBar();
@@ -627,11 +652,11 @@
         threeDotMenuEl.insertBefore(genRow, threeDotMenuEl.firstChild);
         document.getElementById("btnMenuAutoGenIno")?.addEventListener("click", () => {
           threeDotMenuEl.classList.add("hidden");
-          window.generateSchematicFromActiveIno();
+          generateSchematicFromActiveIno();
         });
         document.getElementById("menuBtnInoAutoGenDots")?.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          window.toggleInoAutoGenPopover(ev);
+          toggleInoAutoGenPopover(ev);
         });
       }
 
@@ -649,12 +674,12 @@
       // Connection points drawn as opened (cut conductor / missing expected connection) — shared with Paper + PDF
       const cutPins = simideComputeCutPinSet(currentSchematic);
 
-      const visibleCanvasParts = (typeof window.getVisiblePartsForSchematicMode === "function")
-        ? window.getVisiblePartsForSchematicMode(currentSchematic)
+      const visibleCanvasParts = (typeof getVisiblePartsForSchematicMode === "function")
+        ? getVisiblePartsForSchematicMode(currentSchematic)
         : currentSchematic.parts;
-      const isTocPg = (typeof window.getActiveSchemPageId === "function") && (typeof window.simideIsReportPage === "function" ? window.simideIsReportPage(currentSchematic, window.getActiveSchemPageId(currentSchematic)) : (typeof window.simideIsTocPage === "function" && window.simideIsTocPage(currentSchematic, window.getActiveSchemPageId(currentSchematic)))); // P68/P96: report page, empty by design
+      const isTocPg = (typeof getActiveSchemPageId === "function") && (typeof simideIsReportPage === "function" ? simideIsReportPage(currentSchematic, getActiveSchemPageId(currentSchematic)) : (typeof simideIsTocPage === "function" && simideIsTocPage(currentSchematic, getActiveSchemPageId(currentSchematic)))); // P68/P96: report page, empty by design
       if (isSchematicSymbolMode() && visibleCanvasParts.length === 0 && !isTocPg) {
-        const actPgObj = (typeof window.getActiveSchemPageObj === "function") ? window.getActiveSchemPageObj(currentSchematic) : { num: 1, title: "Page" };
+        const actPgObj = (typeof getActiveSchemPageObj === "function") ? getActiveSchemPageObj(currentSchematic) : { num: 1, title: "Page" };
         const emptyPageHtml = `
           <div style="left:${CANVAS_PAD_X + 260}px; top:${CANVAS_PAD_Y + 180}px; width:460px;" class="absolute z-30 bg-slate-900/95 border-2 border-dashed border-amber-400/60 rounded-xl p-4 text-center mono space-y-2 shadow-2xl pointer-events-auto">
             <div class="text-amber-300 font-bold text-sm">📄 ${simideH(actPgObj.title)} (P.${actPgObj.num}) — Halaman Kosong</div>
@@ -667,23 +692,23 @@
         layer.innerHTML = emptyPageHtml;
         simideLiveCanvasAdopt(layer, "empty-page", [], [], emptyPageHtml);
       } else {
-        const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
+        const canvasPlotStyle = (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null); // Request 52: canvas = print palette on paper
         const partHtmlList = visibleCanvasParts.map(part => simideRenderPartElementHtml(part, { view: "canvas", interactive: true, cutPins, plotStyle: canvasPlotStyle }));
         layer.innerHTML = partHtmlList.join("");
         simideLiveCanvasAdopt(layer, "parts", visibleCanvasParts, partHtmlList);
       }
 
-      if (typeof window.syncLiveWokwiElementScales === "function") {
-        window.syncLiveWokwiElementScales();
+      if (typeof syncLiveWokwiElementScales === "function") {
+        syncLiveWokwiElementScales();
         if (typeof requestAnimationFrame === "function") {
-          requestAnimationFrame(() => window.syncLiveWokwiElementScales());
+          requestAnimationFrame(() => syncLiveWokwiElementScales());
         }
       }
       renderSchematicWires();
       attachSchematicPartEvents();
       drawOledScreen();
       if (typeof window.updateCadPropertyManager === 'function') window.updateCadPropertyManager();
-      if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom({ force: true });
+      if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom({ force: true });
       simideLiveCanvasCommit(layer);
     }
 
@@ -697,14 +722,14 @@
     //    string (cheap), patches in place only the parts whose markup changed (LED, relay, OLED,
     //    readings...) and lets renderSchematicWires() skip the DOM when the conductor markup is equal.
     // ========================================================================
-    const simideLiveCanvas = {
+    export const simideLiveCanvas = {
       valid: false, forceFull: false, layerEl: null, mode: "", structSig: "", revision: 0,
       partHtml: new Map(), partEls: new Map(), partInputsSig: ""
     };
-    const simideCanvasRenderStats = { full: 0, live: 0, patchedParts: 0, inputsChanged: 0, lastMode: "", lastMs: 0, revision: 0 };
+    export const simideCanvasRenderStats = { full: 0, live: 0, patchedParts: 0, inputsChanged: 0, lastMode: "", lastMs: 0, revision: 0 };
     window.simideCanvasRenderStats = simideCanvasRenderStats;
 
-    function simideCanvasStructureSig() {
+    export function simideCanvasStructureSig() {
       const schem = currentSchematic;
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : schem;
       const tree = simState.projectTree;
@@ -721,7 +746,7 @@
         simState.activeSubAssemblyId || "", simState.canvasViewMode || "", simState.pinPlacementMode || "", !!simState.showAllBoardPins,
         simState.schemWireDisplayMode || "", simState.showRatsnest !== false, simState.activePreset || "", simState.activeBoardId || "",
         tree ? (tree.active_node_id || "") : "", nodes, de ? de.className : "", de ? (de.getAttribute("data-theme") || "") : "", rootParts,
-        (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null) || "", typeof window.simideConductorStyle === "function" ? JSON.stringify(window.simideConductorStyle()) : ""
+        (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null) || "", typeof simideConductorStyle === "function" ? JSON.stringify(simideConductorStyle()) : ""
       ]) + "\u0000" + simideSymbolTextScale() + "\u0000" + simideWokwiSpecFingerprint() + "\u0000" + simideSchematicGeometryKey(schem); // P68: header layout depends on the annotative text scale
     }
 
@@ -733,16 +758,16 @@
     // (verified: not referenced in src/02 or src/03*); remove a key here if a renderer starts to show it.
     // Failover / flow-retry timers of the firmware-aligned model (src/04) count every tick while a state is held;
     // no renderer draws them. QA R11.3 fails when a steady-state tick still changes the live signature.
-    const SIMIDE_RENDER_UNUSED_NODE_KEYS = new Set(["cnt", "rotation_timer_s", "override_timer_s", "fo_verify_s", "fo_cooldown_s",
+    export const SIMIDE_RENDER_UNUSED_NODE_KEYS = new Set(["cnt", "rotation_timer_s", "override_timer_s", "fo_verify_s", "fo_cooldown_s",
       "fo_seri_done", "flow_lost_s", "emergency_clear_s", "test_timer_a_s", "test_timer_b_s", "fo_retry_a", "fo_retry_b", "force_off_cut_radar"]);
     window.SIMIDE_RENDER_UNUSED_NODE_KEYS = SIMIDE_RENDER_UNUSED_NODE_KEYS;
-    function simideNodeStateJson(node) {
+    export function simideNodeStateJson(node) {
       if (!node || typeof node !== "object") return String(node);
       const o = {};
       for (const k in node) if (!SIMIDE_RENDER_UNUSED_NODE_KEYS.has(k)) o[k] = node[k];
       return JSON.stringify(o);
     }
-    function simideLivePartInputsSig() {
+    export function simideLivePartInputsSig() {
       try {
         const root = (typeof getRootMainSchematic === "function") ? (getRootMainSchematic() || currentSchematic) : currentSchematic;
         let s = simideNodeStateJson(simState.mega1) + "\u0001" + simideNodeStateJson(simState.mega2) + "\u0001" +
@@ -759,12 +784,12 @@
         if (root && root !== currentSchematic) s += "\u0004" + simideSchematicGeometryKey(root);
         return s;
       } catch (e) {
-        return "!unsigned:" + (++simideObjTokenSeq);
+        return "!unsigned:" + (simideSet__simideObjTokenSeq(simideObjTokenSeq + 1));
       }
     }
 
     // Called by the structural render right after it rewrote #schematicPartsLayer.
-    function simideLiveCanvasAdopt(layer, mode, parts, htmlList, overlayHtml = "") {
+    export function simideLiveCanvasAdopt(layer, mode, parts, htmlList, overlayHtml = "") {
       const st = simideLiveCanvas;
       st.layerEl = layer;
       st.mode = mode;
@@ -787,7 +812,7 @@
       }
     }
 
-    function simideLiveCanvasCommit(layer) {
+    export function simideLiveCanvasCommit(layer) {
       const st = simideLiveCanvas;
       const sig = simideCanvasStructureSig();
       if (sig !== st.structSig) st.revision++;
@@ -809,13 +834,13 @@
       simideLiveCanvas.forceFull = true;
     };
 
-    function simideParseSingleElement(html) {
+    export function simideParseSingleElement(html) {
       const box = document.createElement("div");
       box.innerHTML = html;
       return (box.childElementCount === 1) ? box.firstElementChild : null;
     }
 
-    function simideRenderLiveCanvas(reason = "tick") {
+    export function simideRenderLiveCanvas(reason = "tick") {
       const now = () => ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now());
       const t0 = now();
       const layer = document.getElementById("schematicPartsLayer");
@@ -823,30 +848,30 @@
       const st = simideLiveCanvas;
       let mode = "live";
       const goFull = () => {
-        simideGeomKeyMemo = null;
+        simideSet__simideGeomKeyMemo(null);
         mode = "full";
         renderSchematicCanvas();
         return mode;
       };
       try {
-        simideGeomKeyMemo = null;
-        simideGeomKeyMemo = { schem: currentSchematic, key: simideSchematicGeometryKey(currentSchematic) };
+        simideSet__simideGeomKeyMemo(null);
+        simideSet__simideGeomKeyMemo({ schem: currentSchematic, key: simideSchematicGeometryKey(currentSchematic) });
         const sig = simideCanvasStructureSig();
         if (!st.valid || st.forceFull || st.mode === "unsafe" || st.layerEl !== layer || sig !== st.structSig) return goFull();
 
-        if (window.useProjectStore && typeof window.useProjectStore.syncFromLegacy === "function") window.useProjectStore.syncFromLegacy();
-        if (window.useEditorStore && typeof window.useEditorStore.syncFromLegacy === "function") window.useEditorStore.syncFromLegacy();
+        if (useProjectStore && typeof useProjectStore.syncFromLegacy === "function") useProjectStore.syncFromLegacy();
+        if (useEditorStore && typeof useEditorStore.syncFromLegacy === "function") useEditorStore.syncFromLegacy();
 
         if (st.mode === "parts") {
-          const visible = (typeof window.getVisiblePartsForSchematicMode === "function")
-            ? window.getVisiblePartsForSchematicMode(currentSchematic)
+          const visible = (typeof getVisiblePartsForSchematicMode === "function")
+            ? getVisiblePartsForSchematicMode(currentSchematic)
             : currentSchematic.parts;
           if (!Array.isArray(visible) || visible.length !== st.partHtml.size) return goFull();
           const inputsSig = simideLivePartInputsSig();
           const inputsChanged = inputsSig !== st.partInputsSig;
           if (inputsChanged) simideCanvasRenderStats.inputsChanged++;
           const cutPins = inputsChanged ? simideComputeCutPinSet(currentSchematic) : null;
-          const canvasPlotStyle = (typeof window.simideCanvasPlotStyle === "function" ? window.simideCanvasPlotStyle() : null);
+          const canvasPlotStyle = (typeof simideCanvasPlotStyle === "function" ? simideCanvasPlotStyle() : null);
           const replaced = [];
           if (inputsChanged) for (const part of visible) {
             const id = String(part.id);
@@ -864,18 +889,18 @@
           }
           if (inputsChanged) st.partInputsSig = inputsSig;
           if (replaced.length) {
-            simideGeomKeyMemo = null;
+            simideSet__simideGeomKeyMemo(null);
             const els = replaced.map(r => r.el);
             simideClaimRenderedNodes(els);
             replaced.forEach(r => simideApplyProIconsIfNeeded(r.el, r.html));
             attachSchematicPartEvents(els);
-            if (typeof window.syncLiveWokwiElementScales === "function") {
-              window.syncLiveWokwiElementScales();
-              if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.syncLiveWokwiElementScales());
+            if (typeof syncLiveWokwiElementScales === "function") {
+              syncLiveWokwiElementScales();
+              if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => syncLiveWokwiElementScales());
             }
             if (els.some(el => el.querySelector("canvas"))) drawOledScreen();
             simideCanvasRenderStats.patchedParts += replaced.length;
-            if (typeof window.simideCanvasTextScale === "function") window.simideCanvasTextScale(); // annotative text (src/03j)
+            if (typeof simideCanvasTextScale === "function") simideCanvasTextScale(); // annotative text (src/03j)
           }
         }
         renderSchematicWires();
@@ -883,10 +908,22 @@
         simideCanvasRenderStats.live++;
         return mode;
       } finally {
-        simideGeomKeyMemo = null;
+        simideSet__simideGeomKeyMemo(null);
         simideCanvasRenderStats.lastMode = mode;
         simideCanvasRenderStats.lastReason = String(reason || "");
         simideCanvasRenderStats.lastMs = Math.round((now() - t0) * 100) / 100;
       }
     }
     window.simideRenderLiveCanvas = simideRenderLiveCanvas;
+
+// FND-A2 M2 step B: renderSchematicCanvas is a replaceable hook. Callers always call renderSchematicCanvas(); a module that wraps or silences it swaps the
+// implementation with simideSwap__renderSchematicCanvas(fn), which returns the previous one (classic code did this through window.renderSchematicCanvas).
+// The current implementation lives on the hoisted function itself, so the hook works from the first line of any module.
+export function renderSchematicCanvas(...args) {
+  return (/** @type {any} */ (renderSchematicCanvas).__impl || renderSchematicCanvas__base).apply(this, args);
+}
+export function simideSwap__renderSchematicCanvas(fn) {
+  const prev = /** @type {any} */ (renderSchematicCanvas).__impl || renderSchematicCanvas__base;
+  /** @type {any} */ (renderSchematicCanvas).__impl = fn;
+  return prev;
+}

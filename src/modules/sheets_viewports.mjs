@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): sheet formats, frames, viewports, named views, migration (pure)
-// Pure core moved verbatim from src/03j_sheets_and_viewports.js (block @@SIMIDE_SHEETS_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/03j_sheets_and_viewports.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/03j_sheets_and_viewports.js (block @@SIMIDE_SHEETS_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03j_sheets_and_viewports.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 
 export const SCHEMA = 2;

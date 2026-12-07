@@ -1,7 +1,17 @@
+import "./02d_schematic_pages_and_part_specs.js";
+import { simState } from "./02_boards_and_subassembly_presets.js";
+import { simideSafeRelPath } from "./00_simide_core_utils.js";
+Object.assign(window, { extractLiveInoAndDashboardMeta, buildRoleDynamicImpact, analyzeUniversalInoAndPyForWire });
+Object.defineProperties(window, {
+  BROWSER_MACRO_TO_ROLE: { configurable: true, get: () => BROWSER_MACRO_TO_ROLE, set: (v) => simideWindowValue("BROWSER_MACRO_TO_ROLE", v) },
+  PIN_MACRO_TO_ROLE: { configurable: true, get: () => PIN_MACRO_TO_ROLE, set: (v) => simideWindowValue("PIN_MACRO_TO_ROLE", v) },
+  STATIC_WIRE_ROLE_IMPACT_FALLBACK: { configurable: true, get: () => STATIC_WIRE_ROLE_IMPACT_FALLBACK, set: (v) => simideWindowValue("STATIC_WIRE_ROLE_IMPACT_FALLBACK", v) },
+  WIRE_ROLE_IMPACT: { configurable: true, get: () => WIRE_ROLE_IMPACT, set: (v) => simideWindowValue("WIRE_ROLE_IMPACT", v) },
+});
 // SimIDE Studio — Module 02e: browser .ino parser/compiler, live firmware meta, wire role impact.
 // P140 MOD-2: split out of src/02 without changes; loads right after src/02 (classic script, shared global scope).
     // Browser-side .ino parser & compiler for instant Dynamic .ino Mode & offline compilation
-    const BROWSER_MACRO_TO_ROLE = {
+    export const BROWSER_MACRO_TO_ROLE = {
       TRIG1: { role: "us1_trig", target: "us1:TRIG", color: "#22d3ee", label: "US1 TRIG" },
       ECHO1: { role: "us1_echo", target: "us1:ECHO", color: "#34d399", label: "US1 ECHO" },
       TRIG2: { role: "us2_trig", target: "us2:TRIG", color: "#22d3ee", label: "US2 TRIG" },
@@ -30,7 +40,7 @@
       BTN_SUB: { role: "btn_sub", target: "btn_panel:A4", color: "#22d3ee", label: "BTN_SUB" }
     };
 
-    const PIN_MACRO_TO_ROLE = {
+    export const PIN_MACRO_TO_ROLE = {
   "TRIG1": { role: "us1_trig", target: "us1:TRIG", color: "#22d3ee", label: "US1 TRIG" },
   "ECHO1": { role: "us1_echo", target: "us1:ECHO", color: "#34d399", label: "US1 ECHO" },
   "TRIG2": { role: "us2_trig", target: "us2:TRIG", color: "#22d3ee", label: "US2 TRIG" },
@@ -57,7 +67,7 @@
   "BTN_SUB": { role: "btn_sub", target: "btn_panel:A4", color: "#22d3ee", label: "BTN_SUB" }
 };
 
-function parseAndCompileInoInBrowser(filename, boardId, code) {
+export function parseAndCompileInoInBrowser(filename, boardId, code) {
   // Pure Pinout & Threshold Metadata Extractor for Schematic ERC (All C++ compilation is strictly delegated to Arduino CLI)
   const memLimits = {
     "wokwi-arduino-mega": { flash_max: 253952, ram_max: 8192, mcu: "ATmega2560", fqbn: "arduino:avr:mega" },
@@ -176,7 +186,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
 }
 
     //Deskripsi dampak teknis setiap jalur kabel jika dicabut/putus
-    const STATIC_WIRE_ROLE_IMPACT_FALLBACK = {
+    export const STATIC_WIRE_ROLE_IMPACT_FALLBACK = {
       pwr_adapter_vcc: "If +12V DC output wire from Power Adaptor (>5V) to Step-Down Buck Converter is opened: Step-Down Converter loses input voltage -> 5.0V rail collapses to 0V -> Arduino Mega 2560 and all 5V sensors/relays de-energize.",
       pwr_adapter_gnd: "If 0V DC ground return between Power Adaptor and Step-Down Buck Converter is opened: input power loop is broken -> Step-Down Converter shuts down -> 5.0V rail drops to 0V.",
       buck_5v_vcc: "If Regulated +5.0V output wire from Step-Down Buck Converter to Arduino Mega 2560 (VIN_5V) is opened: Mega 2560 loses main 5V power supply -> MCU halts and all contactor outputs drop out.",
@@ -259,9 +269,9 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     // =========================================================================
     //  DYNAMIC WIRE FAULT-IMPACT & VERBATIM .INO / DASHBOARD.PY ERROR GENERATOR
     // =========================================================================
-    let _liveInoPyMetaCache = { key: "", data: null };
+    export let _liveInoPyMetaCache = { key: "", data: null };
 
-    function _fastHashStr(s) {
+    export function _fastHashStr(s) {
       if (!s) return "0";
       let h = 2166136261 >>> 0;
       for (let i = 0; i < s.length; i++) {
@@ -271,8 +281,8 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       return s.length + "_" + h.toString(36);
     }
 
-    function extractLiveInoAndDashboardMeta(presetOverride) {
-      const st = (typeof simState !== "undefined" && simState) ? simState : (window.simState || {});
+    export function extractLiveInoAndDashboardMeta(presetOverride) {
+      const st = simState; // imported from src/02, always defined (FND-A2 M2)
       const activePreset = presetOverride || st.activePreset || "mega1";
       const isMega2 = (activePreset === "mega2" || st.activeNodeId === "node_mega2");
       const nodeId = isMega2 ? "node_mega2" : "node_mega1";
@@ -479,7 +489,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     }
     window.extractLiveInoAndDashboardMeta = extractLiveInoAndDashboardMeta;
 
-    function formatInoAndPyErrorBlock(codes, meta, extraOpts) {
+    export function formatInoAndPyErrorBlock(codes, meta, extraOpts) {
       const opts = extraOpts || {};
       const validCodes = (codes || []).filter(Boolean);
       const inoSegments = [];
@@ -516,7 +526,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
       return lines.length > 0 ? "\n" + lines.join("\n") : "";
     }
 
-    function buildRoleDynamicImpact(role, meta, contextOpts) {
+    export function buildRoleDynamicImpact(role, meta, contextOpts) {
       const opts = contextOpts || {};
       const isM2 = meta.isMega2;
       const trig1Pin = meta.getPin("TRIG1", "22");
@@ -817,9 +827,9 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     //  UNIVERSAL PROJECT-AGNOSTIC .INO + .PY + NETLIST CAUSAL TRACER
     //  Works for ANY arbitrary .ino sketch and ANY Python server/dashboard file
     // =========================================================================
-    function analyzeUniversalInoAndPyForWire(conn, schemObj, meta, graphIntact, graphCut) {
+    export function analyzeUniversalInoAndPyForWire(conn, schemObj, meta, graphIntact, graphCut) {
       if (!conn || !meta) return null;
-      const st = (typeof simState !== "undefined" && simState) ? simState : (window.simState || {});
+      const st = simState; // imported from src/02, always defined (FND-A2 M2)
       const activePreset = st.activePreset || "mega1";
       const isMega2 = (activePreset === "mega2" || st.activeNodeId === "node_mega2");
       const nodeId = isMega2 ? "node_mega2" : "node_mega1";
@@ -1133,7 +1143,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
     window.analyzeUniversalInoAndPyForWire = analyzeUniversalInoAndPyForWire;
 
 
-    const WIRE_ROLE_IMPACT = new Proxy(STATIC_WIRE_ROLE_IMPACT_FALLBACK, {
+    export const WIRE_ROLE_IMPACT = new Proxy(STATIC_WIRE_ROLE_IMPACT_FALLBACK, {
       get(target, prop) {
         if (typeof prop === "string" && prop in target) {
           try {
@@ -1157,7 +1167,7 @@ function parseAndCompileInoInBrowser(filename, boardId, code) {
   "use strict";
   window.simideLoadExampleAsset = function simideLoadExampleAsset(relPath) {
     return new Promise(function (resolve, reject) {
-      var safe = (typeof window.simideSafeRelPath === "function") ? window.simideSafeRelPath(relPath) : "";
+      var safe = (typeof simideSafeRelPath === "function") ? simideSafeRelPath(relPath) : "";
       if (!safe) {
         reject(new Error("simideLoadExampleAsset: unsafe or empty path"));
         return;

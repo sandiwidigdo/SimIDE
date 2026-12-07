@@ -1,6 +1,26 @@
+import "./03d_canvas_component_popovers.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { appendSerialLog, buildSchematicNetGraph, isRoleConnected, showToast, simideA, simideH, simideNotifySchematicChanged, simideRafThrottle } from "./03_canvas_svg_and_wiring.js";
+import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
+import { openComponentPopover } from "./03d_canvas_component_popovers.js";
+import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
+import { applyPinListToParentSubAssemblyPart, buildPreservedTerminalPinList, checkPartPowerContinuity, esp32SignalRouter, evaluateCanvasHardwarePeripherals, findConnectedMcuPinsForPart, pinManager, simideFirmwareDisplayProfile, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, syncTerminalBlockPinsToParentSubAssembly, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { triggerCanvasPanelButton } from "./05_project_tree_and_node_bundle.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_POPOVER_SECTIONS;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_POPOVER_SECTIONS":
+      SIMIDE_POPOVER_SECTIONS = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 03d2: per-part sections of the component popover (openComponentPopover in src/03d)
 // Moved out of one if/else-if chain without code changes (P147 CLEAN-3); each entry gets the same locals it read before.
-    window.SIMIDE_POPOVER_SECTIONS = {
+    window.SIMIDE_POPOVER_SECTIONS = simideBind__("SIMIDE_POPOVER_SECTIONS", {
       ultrasonic({ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }) { {
         const isPresetUs = (part.id === "us1" || part.id === "us2");
         const isUs1 = (part.id === "us1");
@@ -143,7 +163,7 @@
       slideSwitch({ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }) { {
         let curState = false;
         let desc = "SPDT Process Contact Switch (Click below to toggle contact state between OPEN and CLOSED).";
-        const fwPinView = (typeof window.simideFirmwareDisplayProfile === "function") ? window.simideFirmwareDisplayProfile(isMega2 ? "mega2" : "mega1") : null;
+        const fwPinView = (typeof simideFirmwareDisplayProfile === "function") ? simideFirmwareDisplayProfile(isMega2 ? "mega2" : "mega1") : null;
         // Connection-point text from the loaded firmware; legacy number only when no firmware is loaded.
         const fwPinText = (sig, legacy) => (fwPinView && fwPinView.firmwareKnown) ? (fwPinView.pins[sig] ? `Pin ${fwPinView.pins[sig]}` : "not used by the loaded firmware") : `Pin ${legacy}`;
         if (part.id === "sw_flow_a") {
@@ -221,7 +241,7 @@
           </div>
         `;
         document.getElementById("popBtnNextOledPage")?.addEventListener("click", () => {
-          window.triggerCanvasPanelButton("oled");
+          triggerCanvasPanelButton("oled");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnToggleOledSda")?.addEventListener("click", () => {
@@ -251,7 +271,7 @@
         });
       } },
       esp32Board({ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }) { {
-        const router = window.esp32SignalRouter;
+        const router = esp32SignalRouter;
         const activeRoutes = router ? router.getActiveRoutes() : [];
         const ch0Pins = router ? router.pinsForSignal(72) : ["8"];
         const ch0Duty = (router && router.manualLedcCh0Pct !== undefined) ? router.manualLedcCh0Pct : (router?.ledcChannels?.get(0)?.dutyPct ?? 50);
@@ -315,19 +335,19 @@
         });
         document.getElementById("popEspLedcCh0Slider")?.addEventListener("input", (ev) => {
           const pct = parseFloat(ev.target.value);
-          if (window.esp32SignalRouter) window.esp32SignalRouter.manualLedcCh0Pct = pct;
-          if (window.pinManager) window.pinManager.updateLedcDuty("esp_bridge", 0, pct);
-          const pinsNow = window.esp32SignalRouter ? window.esp32SignalRouter.pinsForSignal(72) : ["8"];
+          if (esp32SignalRouter) esp32SignalRouter.manualLedcCh0Pct = pct;
+          if (pinManager) pinManager.updateLedcDuty("esp_bridge", 0, pct);
+          const pinsNow = esp32SignalRouter ? esp32SignalRouter.pinsForSignal(72) : ["8"];
           const lbl = document.getElementById("popEspLedcCh0Val");
           if (lbl) lbl.textContent = `${Math.round(pct)}% → GPIO [${pinsNow.join(",")}]`;
           stepFirmwareSimulation(0.05);
         });
         document.getElementById("popBtnEspAttachCh0")?.addEventListener("click", () => {
           const pinSel = document.getElementById("popEspRoutePinSelect");
-          if (pinSel && window.esp32SignalRouter && window.pinManager) {
-            window.esp32SignalRouter.updateRouting(pinSel.value, 72, { source: "ui_popover" });
-            const curPct = window.esp32SignalRouter.manualLedcCh0Pct ?? 75;
-            window.pinManager.updateLedcDuty("esp_bridge", 0, curPct);
+          if (pinSel && esp32SignalRouter && pinManager) {
+            esp32SignalRouter.updateRouting(pinSel.value, 72, { source: "ui_popover" });
+            const curPct = esp32SignalRouter.manualLedcCh0Pct ?? 75;
+            pinManager.updateLedcDuty("esp_bridge", 0, curPct);
             stepFirmwareSimulation(0.05);
             openComponentPopover(partId, null, true);
           }
@@ -374,7 +394,7 @@
         const pushBuckHistoryOnce = (label) => {
           if (!buckHistoryArmed) return;
           buckHistoryArmed = false;
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label);
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory(label);
         };
         const rearmBuckHistory = () => { buckHistoryArmed = true; };
         // diagram.json sync + structural canvas/Paper render + simulation step: once per animation frame
@@ -382,13 +402,13 @@
         // VOUT changed (one structural render per frame instead of two).
         const buckVoutHeavyRun = () => {
           syncDiagramJsonTextFromSchematic();
-          window.simideNotifySchematicChanged("part-vout", { sync: true });
+          simideNotifySchematicChanged("part-vout", { sync: true });
           stepFirmwareSimulation(0.05);
         };
         const buckVoutHeavy = simideRafThrottle(buckVoutHeavyRun);
         const buckVinHeavy = simideRafThrottle(() => {
           syncDiagramJsonTextFromSchematic();
-          window.simideNotifySchematicChanged("part-vin", { sync: true });
+          simideNotifySchematicChanged("part-vin", { sync: true });
         });
         const applyBuckVout = (rawVal, refreshPop = false) => {
           const curVo = parseFloat(String(part.attrs?.vout || defaultVo).replace(/[^0-9.]/g, ""));
@@ -526,7 +546,7 @@
 
         let liveControlsHtml = "";
         if (part.id === "relay_pumps" && !isMega2 && (part.attrs?.unified8Ch === "1" || curChannels >= 6)) {
-          const fwRp = (typeof window.simideFirmwareDisplayProfile === "function") ? window.simideFirmwareDisplayProfile("mega1") : null;
+          const fwRp = (typeof simideFirmwareDisplayProfile === "function") ? simideFirmwareDisplayProfile("mega1") : null;
           const fwRpKnown = !!(fwRp && fwRp.firmwareKnown);
           // Channel connection points come from the loaded firmware; legacy numbers only without firmware.
           const rpPin = (sig, legacy) => fwRpKnown ? (fwRp.pins[sig] || "—") : legacy;
@@ -545,7 +565,7 @@
             </div>
           `;
         } else if (part.id === "relay_failover") {
-          const fwRel = (typeof window.simideFirmwareDisplayProfile === "function") ? window.simideFirmwareDisplayProfile("mega1") : null;
+          const fwRel = (typeof simideFirmwareDisplayProfile === "function") ? simideFirmwareDisplayProfile("mega1") : null;
           const fwKnown = !!(fwRel && fwRel.firmwareKnown);
           const relPin = (sig, legacy) => fwKnown ? (fwRel.pins[sig] || null) : legacy;
           const pSeri = relPin("RELAY_SERI", 31), pParA = relPin("RELAY_PAR_A", 41), pParB = relPin("RELAY_PAR_B", 42);
@@ -691,17 +711,17 @@
         });
         document.getElementById("popBtnRelPumpA")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL"; simState.mega2.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_a");
+          triggerCanvasPanelButton("pump_a");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnRelPumpB")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL"; simState.mega2.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_b");
+          triggerCanvasPanelButton("pump_b");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnRelPumpSub")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_sub");
+          triggerCanvasPanelButton("pump_sub");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnToggleGenericRelay")?.addEventListener("click", () => {
@@ -756,7 +776,7 @@
         });
         bodyEl.querySelectorAll("[data-op-btn]").forEach(b => {
           b.addEventListener("click", () => {
-            window.triggerCanvasPanelButton(b.getAttribute("data-op-btn"));
+            triggerCanvasPanelButton(b.getAttribute("data-op-btn"));
             openComponentPopover(partId, null, true);
           });
         });
@@ -838,8 +858,8 @@
             const mode = document.getElementById("popTbBusModeSelect")?.value || "split_5v_gnd";
             const curCsvNames = (document.getElementById("popTbPinsCsvInput")?.value || "")
               .split(",").map(s => s.trim()).filter(Boolean);
-            const genNames = (typeof window.buildPreservedTerminalPinList === "function")
-              ? window.buildPreservedTerminalPinList(part, n, mode, curCsvNames)
+            const genNames = (typeof buildPreservedTerminalPinList === "function")
+              ? buildPreservedTerminalPinList(part, n, mode, curCsvNames)
               : curCsvNames;
             const csvInp = document.getElementById("popTbPinsCsvInput");
             if (csvInp) csvInp.value = genNames.join(", ");
@@ -853,8 +873,8 @@
           const mode = document.getElementById("popTbBusModeSelect")?.value || "split_5v_gnd";
           const curCsvNames = (document.getElementById("popTbPinsCsvInput")?.value || "")
             .split(",").map(s => s.trim()).filter(Boolean);
-          if (typeof window.buildPreservedTerminalPinList === "function") {
-            const genNames = window.buildPreservedTerminalPinList(part, n, mode, curCsvNames);
+          if (typeof buildPreservedTerminalPinList === "function") {
+            const genNames = buildPreservedTerminalPinList(part, n, mode, curCsvNames);
             const csvInp = document.getElementById("popTbPinsCsvInput");
             if (csvInp) csvInp.value = genNames.join(", ");
           }
@@ -866,8 +886,8 @@
           const rawCsv = (document.getElementById("popTbPinsCsvInput")?.value || "").trim();
           let pinNames = rawCsv.split(",").map(s => s.trim()).filter(Boolean);
           const reqCount = parseInt(document.getElementById("popTbPoleCountInput")?.value || String(pinNames.length), 10);
-          if (Number.isFinite(reqCount) && reqCount > 0 && reqCount !== pinNames.length && typeof window.buildPreservedTerminalPinList === "function") {
-            pinNames = window.buildPreservedTerminalPinList(part, reqCount, newBusMode, pinNames);
+          if (Number.isFinite(reqCount) && reqCount > 0 && reqCount !== pinNames.length && typeof buildPreservedTerminalPinList === "function") {
+            pinNames = buildPreservedTerminalPinList(part, reqCount, newBusMode, pinNames);
           }
           if (pinNames.length === 0) {
             showToast("[WARN] Please specify at least 1 terminal pin name", "warn");
@@ -886,7 +906,7 @@
           } else {
             part.attrs.busGroups = "";
           }
-          window.syncTerminalBlockPinsToParentSubAssembly(part.id, pinNames, newStrip);
+          syncTerminalBlockPinsToParentSubAssembly(part.id, pinNames, newStrip);
           evaluateCircuitVerification();
           openComponentPopover(partId, null, true);
         });
@@ -927,7 +947,7 @@
           part.label = newTitle;
           part.sub_file = newFile;
           if (part.sub_schematic) part.sub_schematic.sub_file = newFile;
-          window.applyPinListToParentSubAssemblyPart(part, pinNames);
+          applyPinListToParentSubAssemblyPart(part, pinNames);
           syncDiagramJsonTextFromSchematic();
           renderSchematicCanvas();
           if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
@@ -1564,4 +1584,4 @@
           refreshSimAndPopover(true);
         });
       } },
-    };
+    });

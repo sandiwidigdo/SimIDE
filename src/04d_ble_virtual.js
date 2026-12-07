@@ -1,3 +1,43 @@
+import "./04c_scenario_runner.js";
+import { currentSchematic, getRootMainSchematic } from "./02_boards_and_subassembly_presets.js";
+import { showToast } from "./03_canvas_svg_and_wiring.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideSwitchLevel, simideTwin } from "./04e_live_circuit_fx.js";
+import { simideBleStatusChanged, updateServerFloatingAndHeaderUi } from "./05c_server_workspace_dashboard.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_BLE_SHIM_JS, simideBleCanvasValue, simideBleDevice, simideBleFormatFields, simideBleProfileFromIno, simideBleRenderFormat, simideBleShimHtml, simideCloseBleDashboard, simideOpenBleDashboard;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_BLE_SHIM_JS":
+      SIMIDE_BLE_SHIM_JS = value;
+      break;
+    case "simideBleCanvasValue":
+      simideBleCanvasValue = value;
+      break;
+    case "simideBleDevice":
+      simideBleDevice = value;
+      break;
+    case "simideBleFormatFields":
+      simideBleFormatFields = value;
+      break;
+    case "simideBleProfileFromIno":
+      simideBleProfileFromIno = value;
+      break;
+    case "simideBleRenderFormat":
+      simideBleRenderFormat = value;
+      break;
+    case "simideBleShimHtml":
+      simideBleShimHtml = value;
+      break;
+    case "simideCloseBleDashboard":
+      simideCloseBleDashboard = value;
+      break;
+    case "simideOpenBleDashboard":
+      simideOpenBleDashboard = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 04d: virtual BLE peripheral + Web Bluetooth shim (BLE-1, Request 119)
 // --------------------------------------------------------------------------------------------------
 // Purpose: run a Web Bluetooth dashboard (plain HTML that calls navigator.bluetooth) inside SimIDE against a
@@ -14,7 +54,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined") return;
-  const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
 
   // ---- 1. Firmware -> BLE profile ---------------------------------------------------------------------------
   function stripComments(code) { return String(code || "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, ""); }
@@ -23,7 +63,7 @@
     while ((m = re.exec(lit)) !== null) out += m[1].replace(/\\(["\\nrt])/g, (_, c) => ({ n: "\n", r: "\r", t: "\t" }[c] || c));
     return out;
   }
-  window.simideBleProfileFromIno = function (code) {
+  window.simideBleProfileFromIno = simideBind__("simideBleProfileFromIno", function (code) {
     const src = stripComments(code);
     if (!/\b(?:BLEDevice|NimBLEDevice)\s*::\s*init\b/.test(src)) return null;
     const strDefs = {};
@@ -68,7 +108,7 @@
       const fmt = cString(m[1]);
       if (!/^\s*\{/.test(fmt)) continue;
       const fn = fns.filter(f => f.at < m.index).pop();
-      const fields = window.simideBleFormatFields(fmt);
+      const fields = simideBleFormatFields(fmt);
       // P121: the argument expressions behind each %-field, to link fields to the Canvas (inputs, sensors)
       const args = topLevelArgs(src, m.index + m[0].length - m[1].length + m[1].length);
       let ai = 0;
@@ -81,7 +121,7 @@
     src.replace(/\b\w+\s*==\s*"([A-Za-z0-9_:\-]+)"/g, (_, c) => { cmdSet.add(c); return ""; });
     profile.commands = Array.from(cmdSet);
     return profile;
-  };
+  });
   // P130: initial values the firmware starts with (#define NAME expr, global `type name = expr;`, enum members),
   // so the virtual peripheral answers with the sketch's own defaults instead of zeros (e.g. a "remote start
   // enabled" flag or an oil interval the dashboard needs before it enables its controls).
@@ -170,7 +210,7 @@
     return null;
   }
   // value of a linked field from the Canvas (root schematic of the node), or null when nothing is wired / known
-  window.simideBleCanvasValue = function (link) {
+  window.simideBleCanvasValue = simideBind__("simideBleCanvasValue", function (link) {
     if (!link) return null;
     const s = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || (typeof currentSchematic !== "undefined" ? currentSchematic : null);
     if (!s) return null;
@@ -189,14 +229,14 @@
       const other = String(c[0] === key ? c[1] : c[0]).split(":")[0];
       const part = parts.find(p => p && p.id === other);
       if (!part || !part.attrs || part.attrs.value === undefined) return null;
-      const sw = typeof window.simideSwitchLevel === "function" && /switch|button|reed|float|pir|limit/i.test(String(part.type || "")) ? window.simideSwitchLevel(part, s) : null; // P134: contact to 0 V = LOW when ON
+      const sw = typeof simideSwitchLevel === "function" && /switch|button|reed|float|pir|limit/i.test(String(part.type || "")) ? simideSwitchLevel(part, s) : null; // P134: contact to 0 V = LOW when ON
       const level = sw !== null && sw !== undefined ? sw : (String(part.attrs.value) === "1" ? 1 : 0);
       return link.invert ? 1 - level : level;
     }
     return null;
-  };
+  });
   // '{"t":"s","st":%u,"tc":%d,"e":"%s"}' -> [{key:"t", constant:"s"}, {key:"st", spec:"u"}, …]
-  window.simideBleFormatFields = function (fmt) {
+  window.simideBleFormatFields = simideBind__("simideBleFormatFields", function (fmt) {
     const out = [], re = /"([A-Za-z0-9_]+)"\s*:\s*("?)(%[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z)?([duisfxXc])|[^,"}]*)\2/g;
     let m;
     while ((m = re.exec(fmt)) !== null) {
@@ -204,10 +244,10 @@
       else out.push({ key: m[1], constant: m[3] });
     }
     return out;
-  };
-  window.simideBleRenderFormat = function (fmt, values) {
+  });
+  window.simideBleRenderFormat = simideBind__("simideBleRenderFormat", function (fmt, values) {
     let i = 0;
-    const fields = window.simideBleFormatFields(fmt).filter(f => f.spec);
+    const fields = simideBleFormatFields(fmt).filter(f => f.spec);
     return fmt.replace(/%[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z)?([duisfxXc%])/g, (all, t) => {
       if (t === "%") return "%";
       const f = fields[i++], v = f ? values[f.key] : "";
@@ -215,10 +255,10 @@
       const n = Number(v);
       return String(Number.isFinite(n) ? (t === "f" ? n : Math.trunc(n)) : 0);
     });
-  };
+  });
 
   // ---- 2. Web Bluetooth shim (runs inside the sandboxed dashboard iframe) ------------------------------------
-  window.SIMIDE_BLE_SHIM_JS = "(" + function () {
+  window.SIMIDE_BLE_SHIM_JS = simideBind__("SIMIDE_BLE_SHIM_JS", "(" + function () {
     var seq = 0, pending = {}, chars = {}, device = null;
     function call(op, args) {
       return new Promise(function (resolve, reject) {
@@ -278,19 +318,19 @@
       else if (d.type === "simide:ble-notify" && chars[d.uuid]) { var c = chars[d.uuid]; c.value = dv(d.bytes); c.dispatchEvent({ type: "characteristicvaluechanged", target: c }); }
       else if (d.type === "simide:ble-disconnect" && device) { device.gatt.connected = false; device.dispatchEvent({ type: "gattserverdisconnected", target: device }); }
     });
-  } + ")();";
-  window.simideBleShimHtml = function (html) {
-    const tag = "<script data-simide-ble-shim=\"1\">" + window.SIMIDE_BLE_SHIM_JS + "<\/script>";
+  } + ")();");
+  window.simideBleShimHtml = simideBind__("simideBleShimHtml", function (html) {
+    const tag = "<script data-simide-ble-shim=\"1\">" + SIMIDE_BLE_SHIM_JS + "<\/script>";
     const s = String(html || "");
     if (/<head[^>]*>/i.test(s)) return s.replace(/<head[^>]*>/i, m => m + tag);
     if (/<html[^>]*>/i.test(s)) return s.replace(/<html[^>]*>/i, m => m + "<head>" + tag + "</head>");
     return tag + s;
-  };
+  });
 
   // ---- 3. Virtual peripheral (parent side) ------------------------------------------------------------------
   const enc = new TextEncoder(), dec = new TextDecoder();
   let dev = null; // { profile, iframe, connected, subscribed:Set, values:[{}], log:[], autoAck, heartbeatFmt, timer }
-  window.simideBleDevice = () => dev;
+  window.simideBleDevice = simideBind__("simideBleDevice", () => dev);
   function log(dir, text) {
     if (!dev) return;
     dev.log.unshift({ t: new Date().toLocaleTimeString(), dir, text });
@@ -302,7 +342,7 @@
     if (!dev || !dev.connected) return false;
     const f = dev.profile.formats[i];
     if (!f) return false;
-    const txt = window.simideBleRenderFormat(f.fmt, Object.assign({}, dev.values[i] || {}, canvasValues(i)));
+    const txt = simideBleRenderFormat(f.fmt, Object.assign({}, dev.values[i] || {}, canvasValues(i)));
     const uuid = dev.profile.statusUuid;
     if (!dev.subscribed.has(uuid)) { log("·", `not subscribed — ${why || "notify"} dropped`); return false; }
     post({ type: "simide:ble-notify", uuid, bytes: Array.from(enc.encode(txt)) });
@@ -313,7 +353,7 @@
   function canvasValues(i) {
     const out = {};
     if (!dev || !dev.linkCanvas) return out;
-    (dev.profile.formats[i].fields || []).forEach(f => { if (f.link) { const v = window.simideBleCanvasValue(f.link); if (v !== null && v !== undefined) out[f.key] = v; } });
+    (dev.profile.formats[i].fields || []).forEach(f => { if (f.link) { const v = simideBleCanvasValue(f.link); if (v !== null && v !== undefined) out[f.key] = v; } });
     return out;
   }
   function pollCanvas() {
@@ -329,7 +369,7 @@
   // ---- P132 (BLE-FW-1) / P133: firmware twin — the node's .ino compiled for this computer runs the real logic. The
   // process is shared with ▶ Start Simulation through window.simideTwin (src/04e, owner "ble").
   const toHex = txt => Array.from(enc.encode(String(txt))).map(b => b.toString(16).padStart(2, "0")).join("");
-  const T = () => window.simideTwin;
+  const T = () => simideTwin;
   function twinRunning() { return !!(dev && dev.fw && T() && T().running()); }
   function twinSend(lines) { if (T()) T().send(lines); }
   function twinOnEvent(e) {
@@ -426,7 +466,7 @@
       case "start": dev.subscribed.add(String(a.uuid).toLowerCase()); log("·", "notifications on " + a.uuid); renderPanel(); return reply(true, null);
       case "stop": dev.subscribed.delete(String(a.uuid).toLowerCase()); return reply(true, null);
       case "read": { if (twinRunning() && dev.fw.lastValue[String(a.uuid || "").toLowerCase()] !== undefined) return reply(true, Array.from(enc.encode(dev.fw.lastValue[String(a.uuid).toLowerCase()])));
-        const i = dev.heartbeatFmt; return reply(true, Array.from(enc.encode(i >= 0 && P.formats[i] ? window.simideBleRenderFormat(P.formats[i].fmt, dev.values[i] || {}) : ""))); }
+        const i = dev.heartbeatFmt; return reply(true, Array.from(enc.encode(i >= 0 && P.formats[i] ? simideBleRenderFormat(P.formats[i].fmt, dev.values[i] || {}) : ""))); }
       case "write": reply(true, null); handleWrite(dec.decode(new Uint8Array(a.bytes || [])), a.uuid); return undefined;
       default: return reply(false, null, "unsupported op " + d.op);
     }
@@ -463,7 +503,7 @@
       ${twinRunning() ? "" : `<label style="display:block"><input type="checkbox" data-ble-autoack ${dev.autoAck ? "checked" : ""}> auto-ack writes</label>`}
       <label style="display:block">heartbeat every 2 s: <select data-ble-hb style="background:#0f172a;color:#f1f5f9;border:1px solid #475569;font:11px monospace"><option value="-1">off</option>${P.formats.map((f, i) => `<option value="${i}" ${i === dev.heartbeatFmt ? "selected" : ""}>${H(f.fn || "format " + (i + 1))}</option>`).join("")}</select></label>
       ${P.formats.map((f, i) => `<div style="margin-top:6px;border-top:1px solid #1e293b;padding-top:4px"><b>${H(f.fn || "format " + (i + 1))}</b> <button type="button" data-ble-send="${i}" style="padding:1px 6px;border:1px solid #f59e0b;background:#78350f;color:#fde68a;border-radius:4px;font:11px monospace;cursor:pointer">notify</button>
-        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${f.fields.map(x => { if (!x.spec) return null; const cv = dev.linkCanvas && x.link ? window.simideBleCanvasValue(x.link) : null; return cv !== null && cv !== undefined
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${f.fields.map(x => { if (!x.spec) return null; const cv = dev.linkCanvas && x.link ? simideBleCanvasValue(x.link) : null; return cv !== null && cv !== undefined
           ? `<label title="${H(x.expr || "")} — follows the Canvas (${H(x.link.kind === "pin" ? "GPIO " + x.link.pin : "temperature ×" + x.link.scale)})" style="color:#34d399">${H(x.key)} <input data-ble-canvas="${H(x.key)}" value="${H(cv)}" disabled style="${inp};color:#34d399;border-color:#065f46"> ⟵ ${H(x.link.kind === "pin" ? "GPIO" + x.link.pin : "°C")}</label>`
           : `<label title="%${H(x.spec)} ${H(x.expr || "")}">${H(x.key)} <input data-ble-f="${i}" data-ble-k="${H(x.key)}" value="${H((dev.values[i] || {})[x.key] == null ? "" : dev.values[i][x.key])}" style="${inp}"></label>`; }).filter(Boolean).join("") + f.fields.filter(x => !x.spec).map(x => `<span style="color:#64748b">${H(x.key)}=${H(x.constant)}</span>`).join("")}</div></div>`).join("")}
       ${P.commands.length ? `<div style="margin-top:6px;color:#94a3b8">Commands in firmware: ${P.commands.map(c => `<code>${H(c)}</code>`).join(" ")}</div>` : ""}`;
@@ -478,12 +518,12 @@
       host.classList.remove("hidden"); host.classList.add("flex");
     } else {
       host.classList.add("hidden"); host.classList.remove("flex"); host.innerHTML = "";
-      if (typeof window.updateServerFloatingAndHeaderUi === "function") window.updateServerFloatingAndHeaderUi();
+      if (typeof updateServerFloatingAndHeaderUi === "function") updateServerFloatingAndHeaderUi();
       else if (cfg) { cfg.classList.remove("hidden"); cfg.classList.add("flex"); }
     }
     return host;
   }
-  window.simideCloseBleDashboard = function () {
+  window.simideCloseBleDashboard = simideBind__("simideCloseBleDashboard", function () {
     if (dev && dev.timer) clearInterval(dev.timer);
     if (dev && dev.canvasTimer) clearInterval(dev.canvasTimer);
     if (dev && dev.fw) { if (dev.fw.unsub) dev.fw.unsub(); if (dev.connected) twinSend(["C 0"]); if (T()) T().stop("ble"); }
@@ -493,12 +533,12 @@
     const o = document.getElementById("simideBleDialog");
     if (o) o.remove();
     if (had || document.getElementById("serverBleDashboardView")) serverViews(false);
-    if (typeof window.simideBleStatusChanged === "function") window.simideBleStatusChanged(false);
-  };
+    if (typeof simideBleStatusChanged === "function") simideBleStatusChanged(false);
+  });
   // html: dashboard source; firmware: main firmware source of the node (the virtual peripheral)
-  window.simideOpenBleDashboard = function (html, firmware, title, opts) {
-    window.simideCloseBleDashboard();
-    const profile = window.simideBleProfileFromIno(firmware || "");
+  window.simideOpenBleDashboard = simideBind__("simideOpenBleDashboard", function (html, firmware, title, opts) {
+    simideCloseBleDashboard();
+    const profile = simideBleProfileFromIno(firmware || "");
     if (!profile) { if (typeof showToast === "function") showToast("📡 The node's main firmware has no BLE server (BLEDevice::init) — set the BLE firmware as 🎯 Main first.", "warn"); return null; }
     const hb = profile.formats.findIndex(f => /status/i.test(f.fn));
     dev = { profile, iframe: null, connected: false, subscribed: new Set(), values: profile.formats.map(f => { const v = {}; (f.fields || []).forEach(x => { if (x.dflt !== undefined) v[x.key] = x.dflt; }); return v; }), log: [], autoAck: true, heartbeatFmt: hb, timer: null, linkCanvas: true, canvasTimer: null };
@@ -516,7 +556,7 @@
     dev.iframe = o.querySelector("#simideBleFrame");
     o.addEventListener("click", ev => {
       const t = ev.target;
-      if (t.closest("[data-ble-close]")) return window.simideCloseBleDashboard();
+      if (t.closest("[data-ble-close]")) return simideCloseBleDashboard();
       const s = t.closest("[data-ble-send]");
       if (s) sendFormat(Number(s.getAttribute("data-ble-send")), "manual");
       if (t.closest("[data-ble-twin]")) twinStart(firmware, opts, true);
@@ -531,11 +571,11 @@
     o.addEventListener("keydown", ev => ev.stopPropagation()); // canvas shortcuts must not fire while typing here
     dev.timer = setInterval(() => { if (dev && dev.connected && dev.heartbeatFmt >= 0 && !twinRunning()) sendFormat(dev.heartbeatFmt, null); }, 2000); // the twin sends its own status
     dev.canvasTimer = setInterval(pollCanvas, 400); // the twin's Canvas inputs are fed by src/04e
-    dev.iframe.srcdoc = window.simideBleShimHtml(html);
+    dev.iframe.srcdoc = simideBleShimHtml(html);
     renderPanel();
-    if (typeof window.simideBleStatusChanged === "function") window.simideBleStatusChanged(true, profile.name);
+    if (typeof simideBleStatusChanged === "function") simideBleStatusChanged(true, profile.name);
     log("·", `virtual ${profile.name} advertising (${profile.services.length} service, ${profile.formats.length} payload formats)`);
     if (!(opts && opts.behavioralOnly)) twinStart(firmware, opts);
     return dev;
-  };
+  });
 })();

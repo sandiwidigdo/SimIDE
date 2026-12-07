@@ -1,3 +1,98 @@
+import "./04f_avr_emulator.js";
+import { WOKWI_BOARDS, closeSubAssemblyView, createDefaultSchematic, currentSchematic, openSubAssemblyView, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
+import { WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, copyTextSafe, getExpectedConnectionsForPreset, isRoleConnected, showToast } from "./03_canvas_svg_and_wiring.js";
+import { renderIecSchematicSymbolSvg } from "./03b2_board_svgs_and_iec_symbols.js";
+import { renderSchematicCanvas, simideRenderPartVisualDetailed } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderSchematicWires } from "./03c_canvas_wire_router.js";
+import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
+import { SimIdeAvr8Engine, applyDiagramJsonStringToSchematic, closeCreateSubAssemblyModal, createNewCustomSubAssembly, drawOledScreen, executeSerialCommand, initBoardsDropdown, jumpToCodeEditorLine, pushTelemetryToLocalDashboard, renderClusterCards, renderMega2LampBanks, renderWokwiBoardElement, stepFirmwareSimulation, syncCodeEditorGutter, syncCodeErrorOverlayScroll, syncDiagramJsonTextFromSchematic, toggleFirmwareWindowMaximize, updateCodeAndConfigEditors, updateDashLinkUi, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
+import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
+import { addComponentByTypeToCanvas, centerViewportOnSchematic, pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { cancelActiveWireRouting, simideRenderShortcutSettings } from "./03d_canvas_component_popovers.js";
+import { addOrUpdateNodeInoFile, ensureNodeInoFiles, handleSidebarTabClick, handleTreeSelectFile, renderProjectTreeSidebar, saveTreeToLocalStorage, syncFirmwareSourceDropdownFromTree } from "./05b_project_tree_sidebar.js";
+import { simideRenderAnalyzerTab } from "./04c_scenario_runner.js";
+import { renderServerTabWorkspace, toggleServerEditorMaximize } from "./05c_server_workspace_dashboard.js";
+import { simidePaperLook, simideProjectSheetFormat } from "./03j_sheets_and_viewports.js";
+import { simideRenderAbbrSettings, simideRenderCoverSettings } from "./03k_iec_annotations.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let setCanvasZoom, simide05Shared, simideApplyOsTitlebarMetrics, simideCloseSettings, simideGetHardwareCatalogList, simideHardwareCatalogKeys, simideInitDesktopTitlebar, simideOfferMissingLibraries, simideOfferToolchainSetup, simideOpenHardwarePartDoc, simideOpenLibraryManager, simideOpenProjectManager, simidePmBrowseDir, simidePmOpenFolder, simidePmPickFolder, simideRenderHardwareCatalog, simideRenderPageSettings, simideResolveHardwareDocKey, simideSelectHelpSection, simideSetWindowMaximized, simideShowSettingsCategory, simideSwitchPmTab, syncPlayPauseButtonUi;
+function simideBind__(name, value) {
+  switch (name) {
+    case "setCanvasZoom":
+      setCanvasZoom = value;
+      break;
+    case "simide05Shared":
+      simide05Shared = value;
+      break;
+    case "simideApplyOsTitlebarMetrics":
+      simideApplyOsTitlebarMetrics = value;
+      break;
+    case "simideCloseSettings":
+      simideCloseSettings = value;
+      break;
+    case "simideGetHardwareCatalogList":
+      simideGetHardwareCatalogList = value;
+      break;
+    case "simideHardwareCatalogKeys":
+      simideHardwareCatalogKeys = value;
+      break;
+    case "simideInitDesktopTitlebar":
+      simideInitDesktopTitlebar = value;
+      break;
+    case "simideOfferMissingLibraries":
+      simideOfferMissingLibraries = value;
+      break;
+    case "simideOfferToolchainSetup":
+      simideOfferToolchainSetup = value;
+      break;
+    case "simideOpenHardwarePartDoc":
+      simideOpenHardwarePartDoc = value;
+      break;
+    case "simideOpenLibraryManager":
+      simideOpenLibraryManager = value;
+      break;
+    case "simideOpenProjectManager":
+      simideOpenProjectManager = value;
+      break;
+    case "simidePmBrowseDir":
+      simidePmBrowseDir = value;
+      break;
+    case "simidePmOpenFolder":
+      simidePmOpenFolder = value;
+      break;
+    case "simidePmPickFolder":
+      simidePmPickFolder = value;
+      break;
+    case "simideRenderHardwareCatalog":
+      simideRenderHardwareCatalog = value;
+      break;
+    case "simideRenderPageSettings":
+      simideRenderPageSettings = value;
+      break;
+    case "simideResolveHardwareDocKey":
+      simideResolveHardwareDocKey = value;
+      break;
+    case "simideSelectHelpSection":
+      simideSelectHelpSection = value;
+      break;
+    case "simideSetWindowMaximized":
+      simideSetWindowMaximized = value;
+      break;
+    case "simideShowSettingsCategory":
+      simideShowSettingsCategory = value;
+      break;
+    case "simideSwitchPmTab":
+      simideSwitchPmTab = value;
+      break;
+    case "syncPlayPauseButtonUi":
+      syncPlayPauseButtonUi = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 05: DOM Events, Project Explorer Tree & Master Node Bundle Loader
     // ========================================================================
     // 16. EVENT LISTENERS & INITIALIZATION
@@ -7,10 +102,10 @@
       window.__simideDomInitialized = true;
 
       // HTML escaping for every file/user-derived string inserted via innerHTML (src/00_simide_core_utils.js).
-      const escH = (v) => window.simideEscapeHtml(v);
-      const escA = (v) => window.simideEscapeAttr(v);
+      const escH = (v) => simideEscapeHtml(v);
+      const escA = (v) => simideEscapeAttr(v);
       // JS string literal that is safe inside an inline on*="..." attribute: JSON-quote, then attribute-escape.
-      const jsArgA = (v) => window.simideEscapeAttr(JSON.stringify(String(v === null || v === undefined ? "" : v)));
+      const jsArgA = (v) => simideEscapeAttr(JSON.stringify(String(v === null || v === undefined ? "" : v)));
       initBoardsDropdown();
       renderMega2LampBanks();
       renderClusterCards();
@@ -20,8 +115,8 @@
       updateHardwareUI();
       drawOledScreen();
       setTimeout(() => {
-        if (typeof window.centerViewportOnSchematic === "function") {
-          window.centerViewportOnSchematic(false);
+        if (typeof centerViewportOnSchematic === "function") {
+          centerViewportOnSchematic(false);
         }
       }, 25);
 
@@ -38,8 +133,8 @@
         if (Date.now() - (simState._justFinishedWireSegDragAt || 0) < 280) return;
         if (Date.now() - (simState._justMarqueeAt || 0) < 300) return; // P107: end of a selection rectangle
         if (e.target.id === "schematicViewport" || e.target.id === "schematicPlaneSizer" || e.target.id === "schematicPlane" || e.target.id === "schematicSvgLayer") {
-          if (simState.wiringFromPin && typeof window.cancelActiveWireRouting === "function") {
-            window.cancelActiveWireRouting();
+          if (simState.wiringFromPin && typeof cancelActiveWireRouting === "function") {
+            cancelActiveWireRouting();
           }
           document.getElementById("componentPopover").classList.add("hidden");
           document.getElementById("wirePopover").classList.add("hidden");
@@ -73,7 +168,7 @@
 
       document.getElementById("btnDeleteWire").addEventListener("click", () => {
         if (simState.selectedWireIdx !== null) {
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Delete Conductor");
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory("Delete Conductor");
           const removed = currentSchematic.connections.splice(simState.selectedWireIdx, 1)[0];
           document.getElementById("wirePopover").classList.add("hidden");
           document.getElementById("inoAutoGenSettingsPopover")?.classList.add("hidden");
@@ -94,14 +189,14 @@
       // Add Part to Schematic Canvas (Delegates to unified addComponentByTypeToCanvas)
       document.getElementById("btnAddPartCanvas").addEventListener("click", () => {
         const type = document.getElementById("addPartSelect").value;
-        window.addComponentByTypeToCanvas(type);
+        addComponentByTypeToCanvas(type);
       });
 
       // Verify Circuit, Reconnect All Wires & Reset Layout
       document.getElementById("btnVerifyCircuitNow").addEventListener("click", () => {
         evaluateCircuitVerification();
-        if (typeof window.handleSidebarTabClick === "function") {
-          window.handleSidebarTabClick("verify", false);
+        if (typeof handleSidebarTabClick === "function") {
+          handleSidebarTabClick("verify", false);
         }
         const cutCount = currentSchematic.connections.filter(c => c[4] && c[4].cut).length;
         if (cutCount === 0) {
@@ -112,7 +207,7 @@
       });
 
       document.getElementById("btnReconnectAllWires").addEventListener("click", () => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Reconnect All Conductors");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Reconnect All Conductors");
         currentSchematic.connections.forEach(c => {
           if (c[4]) c[4].cut = false;
         });
@@ -138,8 +233,8 @@
       });
 
       document.getElementById("btnResetSchematicLayout").addEventListener("click", () => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Reset Schematic Layout");
-        currentSchematic = createDefaultSchematic(simState.activePreset === "mega2" ? "mega2" : "mega1");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Reset Schematic Layout");
+        simideSet__currentSchematic(createDefaultSchematic(simState.activePreset === "mega2" ? "mega2" : "mega1"));
         syncDiagramJsonTextFromSchematic();
         renderSchematicCanvas();
         evaluateCircuitVerification();
@@ -179,7 +274,7 @@
         }
       }
 
-      window.setCanvasZoom = function(rawTargetZoom, focalClientX = null, focalClientY = null, isContinuousPinch = false) {
+      window.setCanvasZoom = simideBind__("setCanvasZoom", function(rawTargetZoom, focalClientX = null, focalClientY = null, isContinuousPinch = false) {
         const vp = document.getElementById("schematicViewport");
         const oldZoom = simState.zoom || 1.0;
         const nextZoom = Math.max(0.18, Math.min(3.50, +Number(rawTargetZoom).toFixed(4)));
@@ -231,11 +326,11 @@
         const targetScrollTop = Math.max(0, Math.round(worldY * nextZoom - cursorY));
         vp.scrollLeft = targetScrollLeft;
         vp.scrollTop = targetScrollTop;
-      };
+      });
 
       document.getElementById("btnZoomOut").addEventListener("click", () => {
         const pt = simState.lastCanvasPointer;
-        window.setCanvasZoom(
+        setCanvasZoom(
           (simState.zoom || 1.0) - 0.1,
           pt && pt.inside ? pt.clientX : null,
           pt && pt.inside ? pt.clientY : null,
@@ -244,7 +339,7 @@
       });
       document.getElementById("btnZoomIn").addEventListener("click", () => {
         const pt = simState.lastCanvasPointer;
-        window.setCanvasZoom(
+        setCanvasZoom(
           (simState.zoom || 1.0) + 0.1,
           pt && pt.inside ? pt.clientX : null,
           pt && pt.inside ? pt.clientY : null,
@@ -267,19 +362,19 @@
       document.getElementById("jsonSheetSelect")?.addEventListener("change", (e) => {
         const val = e.target.value;
         if (val === "main") {
-          if (simState.activeSubAssemblyId) window.closeSubAssemblyView();
+          if (simState.activeSubAssemblyId) closeSubAssemblyView();
           else syncDiagramJsonTextFromSchematic();
         } else {
-          window.openSubAssemblyView(val);
+          openSubAssemblyView(val);
         }
       });
 
       document.getElementById("btnApplyDiagramTab").addEventListener("click", () => {
         const targetVal = document.getElementById("jsonSheetSelect")?.value || "main";
         if (targetVal === "main" && simState.activeSubAssemblyId) {
-          window.closeSubAssemblyView();
+          closeSubAssemblyView();
         } else if (targetVal !== "main" && simState.activeSubAssemblyId !== targetVal) {
-          window.openSubAssemblyView(targetVal);
+          openSubAssemblyView(targetVal);
         }
         applyDiagramJsonStringToSchematic(document.getElementById("diagramJsonArea").value);
       });
@@ -306,15 +401,15 @@
               }
             }
           });
-          if (target === "layout" && typeof window.renderActiveCadLayout === "function") {
-            window.renderActiveCadLayout();
+          if (target === "layout" && typeof renderActiveCadLayout === "function") {
+            renderActiveCadLayout();
           }
           window.simideAnalyzerVisible = (target === "analyzer");
-          if (target === "analyzer" && typeof window.simideRenderAnalyzerTab === "function") window.simideRenderAnalyzerTab();
+          if (target === "analyzer" && typeof simideRenderAnalyzerTab === "function") simideRenderAnalyzerTab();
           if (target === "cluster") renderClusterCards();
           if (target === "code") updateCodeAndConfigEditors();
-          if (target === "server" && typeof window.renderServerTabWorkspace === "function") {
-            window.renderServerTabWorkspace();
+          if (target === "server" && typeof renderServerTabWorkspace === "function") {
+            renderServerTabWorkspace();
           }
         });
       });
@@ -334,7 +429,7 @@
 
       // Board selector (27 boards)
       document.getElementById("boardSelect").addEventListener("change", (e) => {
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Change MCU Board");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Change MCU Board");
         simState.activeBoardId = e.target.value;
         renderWokwiBoardElement(simState.activeBoardId);
         updateCodeAndConfigEditors();
@@ -376,7 +471,7 @@
           }
         }
       }
-      window.syncPlayPauseButtonUi = syncPlayPauseButtonUi;
+      window.syncPlayPauseButtonUi = simideBind__("syncPlayPauseButtonUi", syncPlayPauseButtonUi);
       syncPlayPauseButtonUi();
 
       // P131: Start Simulation first compiles the firmware with arduino-cli (unchanged firmware comes from the
@@ -567,7 +662,7 @@
       });
 
       // Handler Tombol Fisik Panel di dalam Kanvas (A0..A4) dengan validasi koneksi kabel!
-      window.triggerCanvasPanelButton = function(btnType) {
+      simideSwap__triggerCanvasPanelButton(function(btnType) {
         const isMega2 = (simState.activePreset === "mega2");
         const node = isMega2 ? simState.mega2 : simState.mega1;
         const gndOk = isRoleConnected("btn_gnd");
@@ -675,13 +770,13 @@
           updateHardwareUI();
           return;
         }
-      };
+      });
 
       const btnBlank = document.getElementById("btnClearBlankCanvas");
       if (btnBlank) {
         btnBlank.addEventListener("click", () => {
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Clear Canvas");
-          currentSchematic = createDefaultSchematic("blank");
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory("Clear Canvas");
+          simideSet__currentSchematic(createDefaultSchematic("blank"));
           simState.selectedPartId = null;
           simState.selectedWireIdx = null;
           syncDiagramJsonTextFromSchematic();
@@ -826,11 +921,11 @@
         if (e.key === "Escape" && simState.isCanvasFullscreen) {
           setCanvasFullscreen(false);
         }
-        if (e.key === "Escape" && simState.maximizedFirmwareWindow && typeof window.toggleFirmwareWindowMaximize === "function") {
-          window.toggleFirmwareWindowMaximize(simState.maximizedFirmwareWindow);
+        if (e.key === "Escape" && simState.maximizedFirmwareWindow && typeof toggleFirmwareWindowMaximize === "function") {
+          toggleFirmwareWindowMaximize(simState.maximizedFirmwareWindow);
         }
-        if (e.key === "Escape" && simState.maximizedServerEditor && typeof window.toggleServerEditorMaximize === "function") {
-          window.toggleServerEditorMaximize();
+        if (e.key === "Escape" && simState.maximizedServerEditor && typeof toggleServerEditorMaximize === "function") {
+          toggleServerEditorMaximize();
         }
       });
 
@@ -841,8 +936,8 @@
         el.addEventListener("scroll", () => {
           const gut = document.getElementById(`gutter-${edId}`);
           if (gut) gut.scrollTop = el.scrollTop;
-          if (edId === "codeEditorArea" && typeof window.syncCodeErrorOverlayScroll === "function") {
-            window.syncCodeErrorOverlayScroll();
+          if (edId === "codeEditorArea" && typeof syncCodeErrorOverlayScroll === "function") {
+            syncCodeErrorOverlayScroll();
           }
         });
         el.addEventListener("input", () => {
@@ -850,8 +945,8 @@
             // Clear stale compile error highlights once user edits the code
             simState.compileErrorLines.clear();
           }
-          if (typeof window.syncCodeEditorGutter === "function") {
-            window.syncCodeEditorGutter(edId);
+          if (typeof syncCodeEditorGutter === "function") {
+            syncCodeEditorGutter(edId);
           }
         });
       });
@@ -872,12 +967,12 @@
         if (fwEntry && fwEntry.node_id && fwEntry.filename) {
           const node = (simState.projectTree?.nodes || []).find(n => n.id === fwEntry.node_id);
           if (node) {
-            const inoList = window.ensureNodeInoFiles ? window.ensureNodeInoFiles(node) : (node.ino_files || []);
+            const inoList = ensureNodeInoFiles ? ensureNodeInoFiles(node) : (node.ino_files || []);
             const item = inoList.find(x => x.filename === fwEntry.filename);
             if (item) item.content = newCode;
             if (node.ino_file === fwEntry.filename) node.ino_content = newCode;
             if (node.companion_ino_file === fwEntry.filename) node.companion_ino_content = newCode;
-            if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+            if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
           }
         }
         const lc = newCode.split("\n").length;
@@ -897,8 +992,8 @@
         let lastFwKey = null;
         for (const f of files) {
           const text = await f.text();
-          if (activeNode && typeof window.addOrUpdateNodeInoFile === "function") {
-            lastFwKey = await window.addOrUpdateNodeInoFile(activeNode.id, f.name, text, true);
+          if (activeNode && typeof addOrUpdateNodeInoFile === "function") {
+            lastFwKey = await addOrUpdateNodeInoFile(activeNode.id, f.name, text, true);
           } else {
             const key = `imported_${f.name.replace(/[^a-zA-Z0-9]/g, "_")}`;
             const bId = f.name.toLowerCase().includes("esp32") ? "board-esp32-c3-devkitm-1" : simState.activeBoardId;
@@ -906,11 +1001,11 @@
             lastFwKey = key;
           }
         }
-        if (typeof window.syncFirmwareSourceDropdownFromTree === "function") {
-          window.syncFirmwareSourceDropdownFromTree(lastFwKey);
+        if (typeof syncFirmwareSourceDropdownFromTree === "function") {
+          syncFirmwareSourceDropdownFromTree(lastFwKey);
         }
-        if (typeof window.renderProjectTreeSidebar === "function") {
-          window.renderProjectTreeSidebar();
+        if (typeof renderProjectTreeSidebar === "function") {
+          renderProjectTreeSidebar();
         }
         updateCodeAndConfigEditors();
         showToast(`📂 Imported ${files.map(x => x.name).join(", ")} into node '${activeNode ? activeNode.name : "Workspace"}'!`, "success");
@@ -1011,7 +1106,7 @@
 
         if (report.status === "success" && (!report.errors || report.errors.length === 0)) {
           simState.firmwareCompileError = false;
-          if (typeof window.syncCodeEditorGutter === "function") window.syncCodeEditorGutter("codeEditorArea");
+          if (typeof syncCodeEditorGutter === "function") syncCodeEditorGutter("codeEditorArea");
           statusBadge.textContent = "✅ ARDUINO CLI PASSED";
           statusBadge.className = "mono font-bold text-emerald-400";
           if (report.dynamic_expected_connections && report.dynamic_expected_connections.length > 0) {
@@ -1021,19 +1116,19 @@
             const targetNode = simState.activePreset === "mega2" ? simState.mega2 : simState.mega1;
             Object.assign(targetNode, report.thresholds);
           }
-          if (report.esp32_qemu_info && window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.setEsp32QemuImageInfo === "function") {
-            window.SimIdeAvr8Engine.setEsp32QemuImageInfo(report.esp32_qemu_info);
+          if (report.esp32_qemu_info && SimIdeAvr8Engine && typeof SimIdeAvr8Engine.setEsp32QemuImageInfo === "function") {
+            SimIdeAvr8Engine.setEsp32QemuImageInfo(report.esp32_qemu_info);
             appendSerialLog("QEMU_ESP32", `Prepared ESP32 QEMU Flash Image ${report.esp32_qemu_info.bin_filename} (${report.esp32_qemu_info.arch}, -machine ${report.esp32_qemu_info.machine})`, "text-emerald-300");
           }
-          if (report.hex_content && window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.loadHexFirmware === "function") {
-            window.SimIdeAvr8Engine.loadHexFirmware(
+          if (report.hex_content && SimIdeAvr8Engine && typeof SimIdeAvr8Engine.loadHexFirmware === "function") {
+            SimIdeAvr8Engine.loadHexFirmware(
               report.hex_content,
               report.hex_filename || `${fw.filename}.hex`,
               "Arduino CLI"
             );
             appendSerialLog("AVR8JS", `Loaded compiled firmware image ${report.hex_filename || fw.filename + '.hex'} (${report.hex_records_count || 0} Intel HEX records) into ATmega2560 Flash.`, "text-cyan-300");
-          } else if (window.SimIdeAvr8Engine && typeof window.SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") {
-            window.SimIdeAvr8Engine.updateAvr8TelemetryUi();
+          } else if (SimIdeAvr8Engine && typeof SimIdeAvr8Engine.updateAvr8TelemetryUi === "function") {
+            SimIdeAvr8Engine.updateAvr8TelemetryUi();
           }
           evaluateCircuitVerification();
           syncPlayPauseButtonUi();
@@ -1051,11 +1146,11 @@
             const prevMsg = simState.compileErrorLines.get(ln);
             simState.compileErrorLines.set(ln, prevMsg ? `${prevMsg} | ${errItem.message}` : (errItem.message || "Compile Error"));
           });
-          if (typeof window.syncCodeEditorGutter === "function") {
-            window.syncCodeEditorGutter("codeEditorArea");
+          if (typeof syncCodeEditorGutter === "function") {
+            syncCodeEditorGutter("codeEditorArea");
           }
-          if (report.errors && report.errors[0] && typeof window.jumpToCodeEditorLine === "function") {
-            window.jumpToCodeEditorLine(report.errors[0].line || 1, false);
+          if (report.errors && report.errors[0] && typeof jumpToCodeEditorLine === "function") {
+            jumpToCodeEditorLine(report.errors[0].line || 1, false);
           }
           syncPlayPauseButtonUi();
           renderSchematicWires();
@@ -1074,22 +1169,22 @@
           appendSerialLog("COMPILER", `⛔ [Arduino CLI] Compilation of ${fw.filename} FAILED (${report.errors.length} error(s)) -> SIMULATION HALTED!`, "text-rose-400");
           showToast(`❌ Arduino CLI compile failed (${report.errors.length} errors). Simulation stopped.`, "error");
           // P124: arduino-cli / board core missing → one-click setup dialog (installs only after the user clicks)
-          if (report.toolchain && report.toolchain.action === "setup" && simState.bridgeConnected && typeof window.simideOfferToolchainSetup === "function") {
-            window.simideOfferToolchainSetup(report.toolchain);
+          if (report.toolchain && report.toolchain.action === "setup" && simState.bridgeConnected && typeof simideOfferToolchainSetup === "function") {
+            simideOfferToolchainSetup(report.toolchain);
           } else
           // LIB-1 B (P123): offer missing libraries (installed only after the user confirms)
-          if (!options.noLibraryOffer && !report.toolchain && simState.bridgeConnected && typeof window.simideOfferMissingLibraries === "function") {
-            window.simideOfferMissingLibraries(code, report.missing_headers || []);
+          if (!options.noLibraryOffer && !report.toolchain && simState.bridgeConnected && typeof simideOfferMissingLibraries === "function") {
+            simideOfferMissingLibraries(code, report.missing_headers || []);
           }
         }
         return report;
       };
 
       // P124: one-click toolchain setup — arduino-cli (official release, SHA-256 checked) and/or the board's core.
-      window.simideOfferToolchainSetup = function(tc) {
+      window.simideOfferToolchainSetup = simideBind__("simideOfferToolchainSetup", function(tc) {
         if (!tc || tc.action !== "setup") return null;
         document.getElementById("simideToolchainDialog")?.remove();
-        const esc = window.simideEscapeHtml;
+        const esc = simideEscapeHtml;
         const base = (simState.bridgeUrl || "http://127.0.0.1:5055").replace(/\/$/, "");
         const steps = [];
         if (!tc.cli) steps.push({ key: "cli", label: "arduino-cli (official Arduino compiler)" });
@@ -1155,10 +1250,10 @@
         };
         ov.querySelector("[data-tc-install]").focus();
         return ov;
-      };
+      });
 
       // LIB-1 B (P123): dependency dialog — detect libraries the firmware needs, user picks, arduino-cli installs, recompile.
-      window.simideOfferMissingLibraries = async function(code, reportedHeaders, opts = {}) {
+      window.simideOfferMissingLibraries = simideBind__("simideOfferMissingLibraries", async function(code, reportedHeaders, opts = {}) {
         const base = (simState.bridgeUrl || "http://127.0.0.1:5055").replace(/\/$/, "");
         let res = null;
         try {
@@ -1172,7 +1267,7 @@
           return null;
         }
         document.getElementById("simideLibDialog")?.remove();
-        const esc = window.simideEscapeHtml, escA = window.simideEscapeAttr;
+        const esc = simideEscapeHtml, escA = simideEscapeAttr;
         const blocked = (res.library_access_blocked || []).map(b => b.path);
         const rows = missing.map((m, i) => {
           const opts2 = (m.candidates || []).map(c => `<option value="${escA(c.name)}" ${c.name === m.suggested ? "selected" : ""}>${esc(c.name)} ${esc(c.version)}${c.author ? " — " + esc(c.author) : ""}</option>`).join("");
@@ -1233,16 +1328,16 @@
         };
         ov.querySelector("[data-lib-install]").focus();
         return missing;
-      };
+      });
 
       document.getElementById("btnCheckInoLibraries")?.addEventListener("click", () => {
-        window.simideOpenLibraryManager();
+        simideOpenLibraryManager();
       });
 
       // LIB-2 (P125): Library Manager — installed libraries, who uses them, remove the ones not needed (after confirmation).
-      window.simideOpenLibraryManager = async function() {
+      window.simideOpenLibraryManager = simideBind__("simideOpenLibraryManager", async function() {
         const base = (simState.bridgeUrl || "http://127.0.0.1:5055").replace(/\/$/, "");
-        const esc = window.simideEscapeHtml, escA = window.simideEscapeAttr;
+        const esc = simideEscapeHtml, escA = simideEscapeAttr;
         const firmware = {};
         Object.values(simState.firmwareFiles || {}).forEach(fw => { if (fw && fw.filename && typeof fw.code === "string") firmware[fw.filename] = fw.code; });
         const activeKey = document.getElementById("codeFileSelect")?.value;
@@ -1269,7 +1364,7 @@
         const close = () => ov.remove();
         ov.querySelector("[data-lm-close]").onclick = close;
         ov.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-        ov.querySelector("[data-lm-missing]").onclick = () => { close(); window.simideOfferMissingLibraries(editorCode, [], { manual: true }); };
+        ov.querySelector("[data-lm-missing]").onclick = () => { close(); simideOfferMissingLibraries(editorCode, [], { manual: true }); };
         let libs = [];
         const selected = () => Array.from(body.querySelectorAll("[data-lm-check]:checked")).map(c => c.value);
         const syncDel = () => { const n = selected().length; delBtn.disabled = !n; delBtn.style.opacity = n ? "1" : ".5"; delBtn.textContent = n ? `🗑 Delete Selected (${n})` : "🗑 Delete Selected"; };
@@ -1329,7 +1424,7 @@
         };
         await load();
         return ov;
-      };
+      });
 
       document.getElementById("btnCompileIno").addEventListener("click", async () => {
         // P131: the explicit Verify / Compile command always rebuilds (Start Simulation reuses the project's compile status)
@@ -1342,9 +1437,9 @@
         const fnInp = document.getElementById("inputNewSubFilename");
         if (fnInp) fnInp.value = `sub_${slug}.json`;
       });
-      document.getElementById("btnCloseCreateSubModal")?.addEventListener("click", () => window.closeCreateSubAssemblyModal());
-      document.getElementById("btnCancelCreateSubModal")?.addEventListener("click", () => window.closeCreateSubAssemblyModal());
-      document.getElementById("btnConfirmCreateSubModal")?.addEventListener("click", () => window.createNewCustomSubAssembly());
+      document.getElementById("btnCloseCreateSubModal")?.addEventListener("click", () => closeCreateSubAssemblyModal());
+      document.getElementById("btnCancelCreateSubModal")?.addEventListener("click", () => closeCreateSubAssemblyModal());
+      document.getElementById("btnConfirmCreateSubModal")?.addEventListener("click", () => createNewCustomSubAssembly());
 
       document.getElementById("btnImportDiagramTab").addEventListener("click", () => {
         document.getElementById("inputImportDiagramTab").click();
@@ -1476,7 +1571,7 @@
             if (btnTab) btnTab.textContent = "▶️ Start Python Dashboard (Port 5050)";
             // Jika file .py belum dipilih, buka dialog pemilihan file .py!
             showToast(data.message || "Please select a Python Dashboard (.py) file first", "warn");
-            simState.projectTree.sidebar_open = true; applySidebarVisibility(); window.handleTreeSelectFile("", "dashboard_py", ".py");
+            simState.projectTree.sidebar_open = true; applySidebarVisibility(); handleTreeSelectFile("", "dashboard_py", ".py");
           }
         } catch (err) {
           if (btnTop) btnTop.textContent = "▶️ Start Python Dashboard";
@@ -1493,7 +1588,7 @@
       // (server workspace + dashboard); they run here, in the original order.
       // P144 MOD-6: shared-name contract. Each part declares what it provides and what it uses from the other
       // parts; QA S5.18 checks the lists against the code and simide05.verify() checks them at load.
-      const simide05 = window.simide05Shared = {
+      const simide05 = window.simide05Shared = simideBind__("simide05Shared", {
         providedBy: {}, usedBy: {},
         provide(file, names) { this.providedBy[file] = Object.keys(names); Object.assign(this, names); },
         uses(file, list) { this.usedBy[file] = list.slice(); },
@@ -1503,7 +1598,7 @@
           if (missing.length) console.error("[simide05Shared] used but not provided: " + missing.join(", "));
           return missing;
         }
-      };
+      });
       simide05.uses("05", ["applySidebarVisibility", "loadNodeIntoWorkspace"]);
       simide05.provide("05", {
         escH, escA, jsArgA, startPythonDashboardNow,
@@ -1539,10 +1634,10 @@
   };
 
   function _escH(v) {
-    return typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v || "").replace(/[&<>"]/g, "");
+    return typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v || "").replace(/[&<>"]/g, "");
   }
   function _escA(v) {
-    return typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : String(v || "").replace(/[&<>"']/g, "");
+    return typeof simideEscapeAttr === "function" ? simideEscapeAttr(v) : String(v || "").replace(/[&<>"']/g, "");
   }
   function _bridgeBase() {
     return (typeof simState !== "undefined" && simState.bridgeUrl) ? simState.bridgeUrl : location.origin;
@@ -1624,16 +1719,16 @@
 
   window.simideRefreshProjectWorkspaceMeta = refreshProjectWorkspaceMeta;
 
-  window.simideOpenProjectManager = async function (initialTab) {
+  window.simideOpenProjectManager = simideBind__("simideOpenProjectManager", async function (initialTab) {
     var modal = document.getElementById("projectManagerModal");
     if (!modal) return;
     modal.classList.remove("hidden");
     modal.classList.add("flex");
     var st = document.getElementById("pmStatusMsg");
     if (st) st.textContent = "";
-    if (initialTab) window.simideSwitchPmTab(initialTab);
+    if (initialTab) simideSwitchPmTab(initialTab);
     await refreshProjectWorkspaceMeta();
-  };
+  });
 
   window.simideCloseProjectManager = function () {
     var modal = document.getElementById("projectManagerModal");
@@ -1644,7 +1739,7 @@
     if (fb) fb.classList.add("hidden");
   };
 
-  window.simideSwitchPmTab = function (tab) {
+  window.simideSwitchPmTab = simideBind__("simideSwitchPmTab", function (tab) {
     ["recent", "new", "open"].forEach(function (t) {
       var p = document.getElementById("pmPane-" + t);
       if (p) p.classList.toggle("hidden", t !== tab);
@@ -1655,9 +1750,9 @@
         ? "pm-tab-btn px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 font-semibold cursor-pointer"
         : "pm-tab-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 border border-transparent cursor-pointer";
     });
-  };
+  });
 
-  window.simidePmPickFolder = async function (targetInputId) {
+  window.simidePmPickFolder = simideBind__("simidePmPickFolder", async function (targetInputId) {
     var inp = document.getElementById(targetInputId);
     var startDir = (inp && inp.value.trim()) || _pmState.home_dir || "";
     if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_project_folder === "function") {
@@ -1686,8 +1781,8 @@
     _pmState.browseTargetId = targetInputId;
     var box = document.getElementById("pmFsBrowserBox");
     if (box) box.classList.remove("hidden");
-    await window.simidePmBrowseDir(startDir);
-  };
+    await simidePmBrowseDir(startDir);
+  });
 
   // PROJ-FILE-1 (P129): open a project by its .sim file — native OS file dialog, in-app folder browser as fallback
   window.simidePmPickProjectFile = async function (targetInputId) {
@@ -1705,11 +1800,11 @@
       if (st) st.textContent = "";
       if (pd && pd.status === "success" && pd.path) {
         if (inp) inp.value = pd.path;
-        return window.simidePmOpenFolder(pd.path);
+        return simidePmOpenFolder(pd.path);
       }
       if (pd && pd.status === "cancelled") return;
     } catch (e) {}
-    return window.simidePmPickFolder(targetInputId);
+    return simidePmPickFolder(targetInputId);
   };
 
   // File association (P129): a .sim double-clicked in Finder / Explorer is queued by the OS handler;
@@ -1719,7 +1814,7 @@
       var r = await fetch(_bridgeBase() + "/sim/project/open_request", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       var d = await r.json();
       if (d && d.status === "success") { location.reload(); return; }
-      if (d && d.status === "error" && typeof window.showToast === "function") window.showToast("Cannot open project file: " + (d.message || ""), "error");
+      if (d && d.status === "error" && typeof showToast === "function") showToast("Cannot open project file: " + (d.message || ""), "error");
     } catch (e) {}
   }
   window.simidePollOpenRequest = simidePollOpenRequest;
@@ -1728,7 +1823,7 @@
     setInterval(simidePollOpenRequest, 2000);
   });
 
-  window.simidePmBrowseDir = async function (dirPath) {
+  window.simidePmBrowseDir = simideBind__("simidePmBrowseDir", async function (dirPath) {
     var listEl = document.getElementById("pmFsDirList");
     var curEl = document.getElementById("pmFsCurrentPath");
     try {
@@ -1754,10 +1849,10 @@
         }
       }
     } catch (e) {}
-  };
+  });
 
   window.simidePmBrowseUp = function () {
-    if (_pmState.browseParent) window.simidePmBrowseDir(_pmState.browseParent);
+    if (_pmState.browseParent) simidePmBrowseDir(_pmState.browseParent);
   };
 
   window.simidePmSelectBrowsedDir = function () {
@@ -1767,7 +1862,7 @@
     if (box) box.classList.add("hidden");
   };
 
-  window.simidePmOpenFolder = async function (folderPath) {
+  window.simidePmOpenFolder = simideBind__("simidePmOpenFolder", async function (folderPath) {
     var st = document.getElementById("pmStatusMsg");
     if (!folderPath || !String(folderPath).trim()) {
       if (st) st.textContent = "Enter the project file (.sim) or project folder path first.";
@@ -1790,7 +1885,7 @@
     } catch (e) {
       if (st) st.textContent = "Error: " + e;
     }
-  };
+  });
 
   window.simidePmCreateProject = async function () {
     var st = document.getElementById("pmStatusMsg");
@@ -1822,7 +1917,7 @@
   };
 
   // Wokwi-Style Help Docs Controller
-  window.simideSelectHelpSection = function (secId) {
+  window.simideSelectHelpSection = simideBind__("simideSelectHelpSection", function (secId) {
     document.querySelectorAll(".help-doc-panel").forEach(function (p) {
       p.classList.toggle("hidden", p.getAttribute("data-help-panel") !== secId);
     });
@@ -1832,14 +1927,14 @@
         ? "help-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 font-semibold cursor-pointer"
         : "help-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 border border-transparent cursor-pointer";
     });
-    if (secId === "supported-hardware" && typeof window.simideRenderHardwareCatalog === "function") {
+    if (secId === "supported-hardware" && typeof simideRenderHardwareCatalog === "function") {
       if (!window.__simideHwCatalogRendered) {
-        window.simideRenderHardwareCatalog();
+        simideRenderHardwareCatalog();
       }
     }
     var host = document.getElementById("helpDocsContent");
     if (host) host.scrollTop = 0;
-  };
+  });
 
   // ========================================================================
   // SUPPORTED HARDWARE CATALOG & PART REFERENCE DOCS (WOKWI-STYLE, OFFLINE)
@@ -2433,7 +2528,7 @@
   function hwPartSource(partKey) {
     var nat = (typeof WOKWI_DIRECT_NATURAL_SIZES !== "undefined") ? WOKWI_DIRECT_NATURAL_SIZES[partKey] : null;
     var pins = (typeof WOKWI_NATIVE_PIN_INFO !== "undefined") ? WOKWI_NATIVE_PIN_INFO[partKey] : null;
-    var spec = (window.PART_CATALOG_SPECS || {})[partKey] || null;
+    var spec = (PART_CATALOG_SPECS || {})[partKey] || null;
     return {
       w: (nat && nat.w) || (spec && spec.w) || 170,
       h: (nat && nat.h) || (spec && spec.h) || 105,
@@ -2524,7 +2619,7 @@
   }
 
   function renderOfflineFallbackCardSvg(partKey, synth) {
-    var escH = window.simideEscapeHtml;
+    var escH = simideEscapeHtml;
     var w = Math.max(120, Math.min(280, Math.round(synth.w || 160)));
     var h = Math.max(76, Math.min(180, Math.round(synth.h || 100)));
     var cat = inferHardwareCategory(partKey);
@@ -2604,8 +2699,8 @@
 
 
   // Every part type in the library, one entry per physical part: "simide-x" aliases of a "wokwi-x" part are merged.
-  window.simideHardwareCatalogKeys = function () {
-    var specs = window.PART_CATALOG_SPECS || {};
+  window.simideHardwareCatalogKeys = simideBind__("simideHardwareCatalogKeys", function () {
+    var specs = PART_CATALOG_SPECS || {};
     var keys = Object.keys(specs);
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined") Object.keys(WOKWI_NATIVE_PIN_INFO).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
     return keys.filter(function (k) {
@@ -2615,10 +2710,10 @@
       }
       return true;
     });
-  };
+  });
 
-  window.simideGetHardwareCatalogList = function () {
-    var keys = window.simideHardwareCatalogKeys();
+  window.simideGetHardwareCatalogList = simideBind__("simideGetHardwareCatalogList", function () {
+    var keys = simideHardwareCatalogKeys();
     return keys.map(function (k) {
       var meta = SIMIDE_HW_DOCS_META[k] || {};
       var pins = hwPartSource(k).pins;
@@ -2634,7 +2729,7 @@
         desc: meta.desc || ("Component " + prettifyPartKey(k) + " (" + k + ") fully supported offline in SimIDE Wiring (1:1) and IEC 60617 Schematic.")
       };
     });
-  };
+  });
 
   window.__simideHwActiveCat = "all";
   window.__simideHwSearchQuery = "";
@@ -2647,19 +2742,19 @@
         ? "hw-cat-btn px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 font-semibold cursor-pointer"
         : "hw-cat-btn px-2.5 py-1 rounded-full bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer";
     });
-    window.simideRenderHardwareCatalog();
+    simideRenderHardwareCatalog();
   };
 
   window.simideFilterHardwareCatalog = function (q) {
     window.__simideHwSearchQuery = String(q || "").trim().toLowerCase();
-    window.simideRenderHardwareCatalog();
+    simideRenderHardwareCatalog();
   };
 
-  window.simideRenderHardwareCatalog = function () {
+  window.simideRenderHardwareCatalog = simideBind__("simideRenderHardwareCatalog", function () {
     var grid = document.getElementById("hwCatalogGrid");
     if (!grid) return;
     window.__simideHwCatalogRendered = true;
-    var list = window.simideGetHardwareCatalogList();
+    var list = simideGetHardwareCatalogList();
     var cat = window.__simideHwActiveCat || "all";
     var q = window.__simideHwSearchQuery || "";
     var filtered = list.filter(function (item) {
@@ -2675,8 +2770,8 @@
       return;
     }
 
-    var escH = window.simideEscapeHtml;
-    var escA = window.simideEscapeAttr;
+    var escH = simideEscapeHtml;
+    var escA = simideEscapeAttr;
     grid.innerHTML = filtered.map(function (item) {
       var thumb = renderPartPreviewThumb(item.key, 170, 84, "thumb");
       return '<button type="button" data-hw-key="' + escA(item.key) + '" onclick="window.simideOpenHardwarePartDoc(this.dataset.hwKey)" ' +
@@ -2692,38 +2787,38 @@
         '</div>' +
       '</button>';
     }).join("");
-  };
+  });
 
-  window.simideResolveHardwareDocKey = function (partType) {
+  window.simideResolveHardwareDocKey = simideBind__("simideResolveHardwareDocKey", function (partType) {
     var raw = String(partType || "").trim().toLowerCase();
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[raw]) return raw;
-    if ((window.PART_CATALOG_SPECS || {})[raw] && window.simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
+    if ((PART_CATALOG_SPECS || {})[raw] && simideHardwareCatalogKeys().indexOf(raw) >= 0) return raw;
     if (SIMIDE_HW_ALIAS_MAP[raw]) return SIMIDE_HW_ALIAS_MAP[raw];
     var asWokwi = raw.replace(/^simide-/, "wokwi-");
     if (typeof WOKWI_NATIVE_PIN_INFO !== "undefined" && WOKWI_NATIVE_PIN_INFO[asWokwi]) return asWokwi;
     return raw;
-  };
+  });
 
   window.simideCloseHardwarePartDoc = function () {
     var catView = document.getElementById("hwCatalogView");
     var detView = document.getElementById("hwPartDetailView");
     if (detView) detView.classList.add("hidden");
     if (catView) catView.classList.remove("hidden");
-    if (!window.__simideHwCatalogRendered) window.simideRenderHardwareCatalog();
+    if (!window.__simideHwCatalogRendered) simideRenderHardwareCatalog();
   };
 
-  window.simideOpenHardwarePartDoc = function (partTypeOrKey, livePartObj) {
+  window.simideOpenHardwarePartDoc = simideBind__("simideOpenHardwarePartDoc", function (partTypeOrKey, livePartObj) {
     // Switch to Help (?) tab if not active
     var guideBtn = document.querySelector('[data-tab="guide"]');
     var guideTab = document.getElementById("tab-guide");
     if (guideBtn && guideTab && guideTab.classList.contains("hidden")) {
       guideBtn.click();
     }
-    if (typeof window.simideSelectHelpSection === "function") {
-      window.simideSelectHelpSection("supported-hardware");
+    if (typeof simideSelectHelpSection === "function") {
+      simideSelectHelpSection("supported-hardware");
     }
 
-    var key = window.simideResolveHardwareDocKey(partTypeOrKey);
+    var key = simideResolveHardwareDocKey(partTypeOrKey);
     var srcLib = hwPartSource(key);
     var pins = srcLib.inLibrary ? srcLib.pins : ((livePartObj && Array.isArray(livePartObj.pins)) ? livePartObj.pins : []);
     var meta = SIMIDE_HW_DOCS_META[key] || {};
@@ -2737,7 +2832,7 @@
     if (catView) catView.classList.add("hidden");
     if (detView) detView.classList.remove("hidden");
 
-    var escH = window.simideEscapeHtml;
+    var escH = simideEscapeHtml;
     var elTitle = document.getElementById("hwDetailTitle");
     var elDesc = document.getElementById("hwDetailDesc");
     var elType = document.getElementById("hwDetailTypeBadge");
@@ -2792,7 +2887,7 @@
 
     var host = document.getElementById("helpDocsContent");
     if (host) host.scrollTop = 0;
-  };
+  });
 
   window.simideFilterHelpDocs = function (query) {
     var q = String(query || "").trim().toLowerCase();
@@ -2805,7 +2900,7 @@
       b.classList.toggle("hidden", !match);
       if (match && !firstMatch) firstMatch = sec;
     });
-    if (q && firstMatch) window.simideSelectHelpSection(firstMatch);
+    if (q && firstMatch) simideSelectHelpSection(firstMatch);
   };
 
   window.simideCopyHelpCode = function (btn) {
@@ -2822,7 +2917,7 @@
   };
 
   // Desktop OS-Adaptive Titlebar / Menu Bar Adapter (macOS AppKit live traffic lights + Windows Win32/DWM Segoe Fluent/MDL2 + Snap Layouts, Request 57 & 58)
-  window.simideSetWindowMaximized = function (isMaximized) {
+  window.simideSetWindowMaximized = simideBind__("simideSetWindowMaximized", function (isMaximized) {
     try {
       var bMax = document.getElementById("btnWinMax");
       var gMax = document.getElementById("winGlyphMax");
@@ -2835,9 +2930,9 @@
         gMax.textContent = flag ? "\uE923" : "\uE922";
       }
     } catch (e) {}
-  };
+  });
 
-  window.simideApplyOsTitlebarMetrics = function (metrics) {
+  window.simideApplyOsTitlebarMetrics = simideBind__("simideApplyOsTitlebarMetrics", function (metrics) {
     try {
       if (!metrics || !metrics.platform) return;
       var row1 = document.getElementById("simideMenuBarRow1");
@@ -2902,12 +2997,12 @@
           row1.dataset.snapLayouts = metrics.snap_layouts_supported ? "1" : "0";
           row1.dataset.adaptiveSource = String(metrics.adaptive_source || "win32");
         }
-        window.simideSetWindowMaximized(!!metrics.is_maximized);
+        simideSetWindowMaximized(!!metrics.is_maximized);
       }
     } catch (e) {}
-  };
+  });
 
-  window.simideInitDesktopTitlebar = async function () {
+  window.simideInitDesktopTitlebar = simideBind__("simideInitDesktopTitlebar", async function () {
     try {
       var api = window.pywebview && window.pywebview.api;
       if (!api || typeof api.get_runtime_info !== "function") return;
@@ -2922,7 +3017,7 @@
           native_nc_frame: !!info.frameless
         };
       }
-      window.simideApplyOsTitlebarMetrics(metrics);
+      simideApplyOsTitlebarMetrics(metrics);
 
       if (info.platform === "Windows") {
         window.__simideNativeShell = "windows-pywebview"; // Request 60: Row 1 drag / double-click below
@@ -2938,7 +3033,7 @@
           bMax.addEventListener("click", async function () {
             if (!api.window_toggle_maximize) return;
             var res = await api.window_toggle_maximize();
-            if (res && typeof res.maximized === "boolean") window.simideSetWindowMaximized(res.maximized);
+            if (res && typeof res.maximized === "boolean") simideSetWindowMaximized(res.maximized);
           });
         }
         if (bCls && !bCls._simideBound) {
@@ -2947,14 +3042,14 @@
         }
       }
     } catch (e) {}
-  };
+  });
 
   window.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key || "").toLowerCase() === "o") {
       var tag = (e.target && e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       e.preventDefault();
-      if (typeof window.simideOpenProjectManager === "function") window.simideOpenProjectManager();
+      if (typeof simideOpenProjectManager === "function") simideOpenProjectManager();
     }
   });
 
@@ -2965,7 +3060,7 @@
   }
   window.simideNativeTitlebar = function (metrics) {
     window.__simideNativeShell = "macos-wkwebview";
-    window.simideApplyOsTitlebarMetrics(Object.assign({ platform: "Darwin", macos_transparent_titlebar: true }, metrics || {}));
+    simideApplyOsTitlebarMetrics(Object.assign({ platform: "Darwin", macos_transparent_titlebar: true }, metrics || {}));
   };
   function isDragSurface(target) {
     var row1 = document.getElementById("simideMenuBarRow1");
@@ -2986,7 +3081,7 @@
       if (e.detail >= 2) {
         // double-click on the title bar = Maximize / Restore (Windows)
         winDrag = null;
-        if (api.window_toggle_maximize) api.window_toggle_maximize().then(function (r) { if (r && typeof r.maximized === "boolean") window.simideSetWindowMaximized(r.maximized); });
+        if (api.window_toggle_maximize) api.window_toggle_maximize().then(function (r) { if (r && typeof r.maximized === "boolean") simideSetWindowMaximized(r.maximized); });
         return;
       }
       winDrag = { x: e.screenX, y: e.screenY };
@@ -3005,12 +3100,12 @@
 
 
   window.addEventListener("pywebviewready", function () {
-    window.simideInitDesktopTitlebar();
+    simideInitDesktopTitlebar();
   });
 
   window.addEventListener("DOMContentLoaded", function () {
     setTimeout(refreshProjectWorkspaceMeta, 250);
-    setTimeout(window.simideInitDesktopTitlebar, 300);
+    setTimeout(simideInitDesktopTitlebar, 300);
   });
 })();
 
@@ -3023,10 +3118,10 @@
 (function () {
   const PATHS = { display: "User › Display", simulation: "User › Simulation", shortcuts: "User › Shortcuts", cover: "Project › Cover page", abbreviations: "Project › Abbreviations", pages: "Project › Pages & sheets" };
   function pageSettingsHtml() {
-    const escH = window.simideEscapeHtml || String;
+    const escH = simideEscapeHtml || String;
     const frameOn = (typeof window.simidePageFrameOf === "function" && typeof currentSchematic !== "undefined") ? window.simidePageFrameOf(currentSchematic).show : false;
-    const sheet = (window.simideProjectSheetFormat ? window.simideProjectSheetFormat() : { size: "" }).size || "";
-    const paperOn = !!(window.simidePaperLook && window.simidePaperLook());
+    const sheet = (simideProjectSheetFormat ? simideProjectSheetFormat() : { size: "" }).size || "";
+    const paperOn = !!(simidePaperLook && simidePaperLook());
     const row = (label, desc, btn) => `<div class="flex items-center justify-between gap-3 py-2 border-b border-slate-700/70"><div><div class="font-semibold text-slate-100">${label}</div><div class="text-[11px] text-slate-400">${desc}</div></div>${btn}</div>`;
     const b = "rounded cursor-pointer shrink-0\" style=\"min-width:72px;padding:3px 12px;background:#334155;border:1px solid #64748b;color:#f1f5f9;font-size:11.5px";
     return `<div class="text-[13px] font-semibold text-slate-100">Pages &amp; sheets</div>
@@ -3038,33 +3133,50 @@
       ${row("Title block layout", "Rectangles, text and attributes of the title block.", `<button type="button" data-page-tool="title-block" onclick="window.simideOpenTitleBlockEditor ? window.simideOpenTitleBlockEditor() : window.simideEditTitleBlock()" class="${b}">Edit…</button>`)}
       ${row("Title block properties", "Attribute | value: project, drawn by, revision …", `<button type="button" data-page-tool="title-props" onclick="window.simideOpenTitleBlockProperties && window.simideOpenTitleBlockProperties()" class="${b}">Edit…</button>`)}`;
   }
-  window.simideRenderPageSettings = function () {
+  window.simideRenderPageSettings = simideBind__("simideRenderPageSettings", function () {
     const box = document.getElementById("settingsPagesTools");
     if (box) box.innerHTML = pageSettingsHtml();
-  };
-  window.simideShowSettingsCategory = function (cat) {
+  });
+  window.simideShowSettingsCategory = simideBind__("simideShowSettingsCategory", function (cat) {
     if (!PATHS[cat]) cat = "display";
     document.querySelectorAll("[data-settings-sec]").forEach(s => s.classList.toggle("hidden", s.getAttribute("data-settings-sec") !== cat));
     document.querySelectorAll("[data-settings-cat]").forEach(b => b.classList.toggle("is-active", b.getAttribute("data-settings-cat") === cat));
     const path = document.getElementById("simideSettingsPath");
     if (path) path.textContent = PATHS[cat];
-    if (cat === "pages") window.simideRenderPageSettings();
-    if (cat === "abbreviations" && typeof window.simideRenderAbbrSettings === "function") window.simideRenderAbbrSettings();
-    if (cat === "cover" && typeof window.simideRenderCoverSettings === "function") window.simideRenderCoverSettings();
-    if (cat === "shortcuts" && typeof window.simideRenderShortcutSettings === "function") window.simideRenderShortcutSettings();
+    if (cat === "pages") simideRenderPageSettings();
+    if (cat === "abbreviations" && typeof simideRenderAbbrSettings === "function") simideRenderAbbrSettings();
+    if (cat === "cover" && typeof simideRenderCoverSettings === "function") simideRenderCoverSettings();
+    if (cat === "shortcuts" && typeof simideRenderShortcutSettings === "function") simideRenderShortcutSettings();
     window.__simideSettingsCat = cat;
-  };
+  });
   window.simideOpenSettings = function (cat) {
     const dlg = document.getElementById("simideSettingsDialog");
     if (!dlg) return;
     dlg.classList.remove("hidden"); dlg.classList.add("flex");
-    window.simideShowSettingsCategory(cat || window.__simideSettingsCat || "display");
+    simideShowSettingsCategory(cat || window.__simideSettingsCat || "display");
   };
-  window.simideCloseSettings = function () {
+  window.simideCloseSettings = simideBind__("simideCloseSettings", function () {
     const dlg = document.getElementById("simideSettingsDialog");
     if (dlg) { dlg.classList.add("hidden"); dlg.classList.remove("flex"); }
-  };
+  });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { const d = document.getElementById("simideSettingsDialog"); if (d && !d.classList.contains("hidden")) window.simideCloseSettings(); }
+    if (e.key === "Escape") { const d = document.getElementById("simideSettingsDialog"); if (d && !d.classList.contains("hidden")) simideCloseSettings(); }
   });
 })();
+
+// FND-A2 M2: triggerCanvasPanelButton is a late-bound hook (tools/refactor/window_hook.js). The implementation is installed by this module
+// and may be wrapped by others through simideSwap__triggerCanvasPanelButton; it lives on the hoisted dispatcher, so the hook can be imported
+// and called before this module has run (it does nothing until an implementation is installed).
+export function triggerCanvasPanelButton(...args) {
+  const impl = /** @type {any} */ (triggerCanvasPanelButton).__impl;
+  return typeof impl === "function" ? impl.apply(this, args) : undefined;
+}
+export function simideSwap__triggerCanvasPanelButton(fn) {
+  const prev = /** @type {any} */ (triggerCanvasPanelButton).__impl;
+  /** @type {any} */ (triggerCanvasPanelButton).__impl = fn;
+  return prev;
+}
+export function simideCurrent__triggerCanvasPanelButton() {
+  return /** @type {any} */ (triggerCanvasPanelButton).__impl;
+}
+window.triggerCanvasPanelButton = triggerCanvasPanelButton;

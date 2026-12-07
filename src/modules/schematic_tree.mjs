@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): schematic tree config, operations, index and numbering model (pure)
-// Pure core moved verbatim from src/03h_schematic_tree.js (block @@SIMIDE_SCHEM_TREE_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/03h_schematic_tree.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/03h_schematic_tree.js (block @@SIMIDE_SCHEM_TREE_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03h_schematic_tree.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 
 const GROUP_RE = /^grp_[A-Za-z0-9_]{1,40}$/;

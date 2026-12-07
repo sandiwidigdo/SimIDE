@@ -1,3 +1,40 @@
+import "./03d2_component_popover_sections.js";
+import { currentSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, simState, useEditorStore } from "./02_boards_and_subassembly_presets.js";
+import { getPartModeLeft, getPartModeTop, resolveCanonicalPinForPart, resolveWokwiPinFromPinInfo } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { SIMIDE_IEC_SYMBOL, createNewSchematicPage, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageNumber, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { WIRE_ROLE_IMPACT } from "./02e_ino_parser_and_wire_roles.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_ERC_RULES, appendSerialLog, buildSchematicNetGraph, getExpectedConnectionsForPreset, getIecDesignatorForPart, getPinCoordinates, isRoleConnected, showToast, simideA, simideExpectedConnectionsKey, simideH, simideNotifySchematicChanged, simideObjToken, simideSchematicGeometryKey } from "./03_canvas_svg_and_wiring.js";
+import { renderSchematicCanvas, simideRenderPartVisual } from "./03b4_part_render_api_and_live_canvas.js";
+import { renderSchematicWires, simideConductorStyle, simideInterruptionLeaderLength } from "./03c_canvas_wire_router.js";
+import { drawOledScreen, pushTelemetryToLocalDashboard, saveAllNodeJsonFiles, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, syncFaultCheckboxes, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideXrefForPin } from "./03g_schematic_pages_eplan.js";
+import { simideContactMirrorRects, simideMcuPinIo } from "./03k_iec_annotations.js";
+import { handleCanvasMenuAction, pushSchematicHistory, renderActiveCadLayout } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideDisplayPageInfo } from "./03h_schematic_tree.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let handleSchemFastPageSelect, simideCenterOnPartDom, simideInterruptionFlagRects, simideIpLabelCtx;
+function simideBind__(name, value) {
+  switch (name) {
+    case "handleSchemFastPageSelect":
+      handleSchemFastPageSelect = value;
+      break;
+    case "simideCenterOnPartDom":
+      simideCenterOnPartDom = value;
+      break;
+    case "simideInterruptionFlagRects":
+      simideInterruptionFlagRects = value;
+      break;
+    case "simideIpLabelCtx":
+      simideIpLabelCtx = value;
+      break;
+  }
+  return value;
+}
+Object.assign(window, { evaluateCircuitVerification, isSchematicSymbolMode, getSchemWireDisplayMode, getConnSchemDisplayMode, syncWirePopoverSchemModeUi, setSchemWireDisplayMode, toggleSchemWireDisplayMode, buildSchematicTargetCodeMap, simideIpLabelOffset, simideIpLeaderPoints, simideIpPinHasDirectConductor, simideIpLabelLayout, renderSchematicTargetPortFlagsSvg, getCrossProbedNetInfo, runRegisteredErcRules, renderErcRuleMessagesHtml, computeLiveErcSummary, simideUpdateErcMenuButton, syncSynchronizedViewToolbarUi, setCanvasViewMode, toggleCanvasViewMode, toggleRatsnestOverlay, simideIsConnectionHighlightEnabled, simideSetConnectionHighlightEnabled, simideGetActiveVisualFocus, simideApplyErcFocusToPartsDom, simideClearErcHighlight, simideFocusErcMessage });
+Object.defineProperties(window, {
+  simideFastSelState: { configurable: true, get: () => simideFastSelState, set: (v) => simideWindowValue("simideFastSelState", v) },
+});
 // SimIDE Studio v3.0 — Module 03e: Check run (ERC), cross-probe, schematic view / page toolbar
 // ---------------------------------------------------------------------------------------------
 // Purpose: Check run table (evaluateCircuitVerification, renderNetlistVerificationTable, toggleWireCutState),
@@ -7,7 +44,7 @@
 //   window.isSchematicSymbolMode, window.setCanvasViewMode, window.syncSynchronizedViewToolbarUi,
 //   window.toggleRatsnestOverlay, evaluateCircuitVerification.
 // Depends on: src/02, src/03 core (net graph, expected connections, designators); at runtime 03b/03c (render), 04.
-    function evaluateCircuitVerification() {
+    export function evaluateCircuitVerification() {
       const expectedList = getExpectedConnectionsForPreset();
       const rootSchem = getRootMainSchematic();
       const connList = (rootSchem && Array.isArray(rootSchem.connections)) ? rootSchem.connections : currentSchematic.connections;
@@ -104,7 +141,7 @@
       if (cutCount === 0) {
         if (ercBadge) {
           simState.lastErcNetSummary = { validCount, total, cutCount, suffix: ruleMsgSuffix };
-          if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton();
+          if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton();
         }
         if (pill) {
           // UX-2 (P90): same verdict as the menu-bar ERC button (errors/warnings from the registered rules).
@@ -116,7 +153,7 @@
         }
         if (diagBox) {
           // UX-3 (P90): generic summary from the active project — never a sample-project text.
-          const esc = window.simideEscapeHtml || String;
+          const esc = simideEscapeHtml || String;
           const node = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
           const ino = node ? (node.ino_file || node.companion_ino_file || "") : "";
           const devCount = ((rootSchem || currentSchematic).parts || []).length;
@@ -131,7 +168,7 @@
       } else {
         if (ercBadge) {
           simState.lastErcNetSummary = { validCount, total, cutCount, suffix: ruleMsgSuffix };
-          if (typeof window.simideUpdateErcMenuButton === "function") window.simideUpdateErcMenuButton();
+          if (typeof simideUpdateErcMenuButton === "function") simideUpdateErcMenuButton();
         }
         if (pill) {
           pill.textContent = `${cutCount} OPEN CONDUCTOR`;
@@ -205,7 +242,7 @@
       renderNetlistVerificationTable();
     }
 
-    function renderNetlistVerificationTable() {
+    export function renderNetlistVerificationTable() {
       const tbody = document.getElementById("netlistVerificationBody");
       if (!tbody) return;
       const expectedList = getExpectedConnectionsForPreset();
@@ -324,7 +361,7 @@
           const role = btn.getAttribute("data-wire-restore-role");
           const exp = getExpectedConnectionsForPreset().find(c => c[4] && c[4].role === role);
           if (exp) {
-            if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Restore Conductor");
+            if (typeof pushSchematicHistory === "function") pushSchematicHistory("Restore Conductor");
             const targetSchem = getRootMainSchematic() || currentSchematic;
             const copyConn = JSON.parse(JSON.stringify(exp));
             copyConn[4] = copyConn[4] || {};
@@ -356,8 +393,8 @@
             showToast(`Restored conductor: ${copyConn[4].label}`, "success");
             syncDiagramJsonTextFromSchematic();
             const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
-            if (actNode && typeof window.saveAllNodeJsonFiles === "function") {
-              window.saveAllNodeJsonFiles(actNode.id, false);
+            if (actNode && typeof saveAllNodeJsonFiles === "function") {
+              saveAllNodeJsonFiles(actNode.id, false);
             }
             renderSchematicCanvas();
             evaluateCircuitVerification();
@@ -368,8 +405,8 @@
       });
     }
 
-    function toggleWireCutState(idx) {
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Toggle Conductor");
+    export function toggleWireCutState(idx) {
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Toggle Conductor");
       const conn = currentSchematic.connections[idx];
       if (!conn) return;
       if (!conn[4]) conn[4] = { label: `${conn[0]} ⇄ ${conn[1]}`, cut: false };
@@ -414,17 +451,17 @@
     // SYNCHRONIZED IEC 60617 / EPLAN SCHEMATIC SYMBOL VIEW, CROSS-PROBING,
     // FRITZING-STYLE RATSNEST AIR-WIRES & LIVE ERC ENGINE
     // ========================================================================
-    function isSchematicSymbolMode() {
+    export function isSchematicSymbolMode() {
       return (simState && simState.canvasViewMode === "schematic");
     }
     window.isSchematicSymbolMode = isSchematicSymbolMode;
 
-    function getSchemWireDisplayMode() {
+    export function getSchemWireDisplayMode() {
       return (simState && simState.schemWireDisplayMode) ? simState.schemWireDisplayMode : "both";
     }
     window.getSchemWireDisplayMode = getSchemWireDisplayMode;
 
-    function getConnSchemDisplayMode(conn) {
+    export function getConnSchemDisplayMode(conn) {
       if (conn && conn[4] && (conn[4].schemDisplay === "ports" || conn[4].schemDisplay === "both")) {
         return conn[4].schemDisplay;
       }
@@ -432,7 +469,7 @@
     }
     window.getConnSchemDisplayMode = getConnSchemDisplayMode;
 
-    function syncWirePopoverSchemModeUi(conn) {
+    export function syncWirePopoverSchemModeUi(conn) {
       if (typeof document === "undefined") return;
       const c = conn || (simState.selectedWireIdx !== null && simState.selectedWireIdx !== undefined ? currentSchematic?.connections?.[simState.selectedWireIdx] : null);
       const mode = getConnSchemDisplayMode(c);
@@ -461,16 +498,16 @@
       const conn = currentSchematic?.connections?.[simState.selectedWireIdx];
       if (!conn) return;
       const next = (mode === "ports") ? "ports" : "both";
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Change Wire ECAD Representation");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Change Wire ECAD Representation");
       if (!conn[4] || typeof conn[4] !== "object") conn[4] = {};
       conn[4].schemDisplay = next;
       syncDiagramJsonTextFromSchematic();
       const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
-      if (actNode && typeof window.saveAllNodeJsonFiles === "function") {
-        window.saveAllNodeJsonFiles(actNode.id, false);
+      if (actNode && typeof saveAllNodeJsonFiles === "function") {
+        saveAllNodeJsonFiles(actNode.id, false);
       }
       syncWirePopoverSchemModeUi(conn);
-      window.simideNotifySchematicChanged("conductor-display", { canvas: "wires", sync: true });
+      simideNotifySchematicChanged("conductor-display", { canvas: "wires", sync: true });
       if (typeof showToast === "function") {
         showToast(
           next === "ports"
@@ -498,13 +535,13 @@
         }
       });
       syncDiagramJsonTextFromSchematic();
-      window.simideNotifySchematicChanged("conductor-display-net", { canvas: "wires", sync: true });
+      simideNotifySchematicChanged("conductor-display-net", { canvas: "wires", sync: true });
       if (typeof showToast === "function") {
         showToast(`'${targetMode === "ports" ? "Interruption Point" : "Direct Wire"}' applied to ${count} connection segment(s) on the same net.`, "info");
       }
     };
 
-    function setSchemWireDisplayMode(mode = "both") {
+    export function setSchemWireDisplayMode(mode = "both") {
       const next = (mode === "ports") ? "ports" : "both";
       simState.schemWireDisplayMode = next;
       if (currentSchematic && Array.isArray(currentSchematic.connections)) {
@@ -520,12 +557,12 @@
     }
     window.setSchemWireDisplayMode = setSchemWireDisplayMode;
 
-    function toggleSchemWireDisplayMode() {
+    export function toggleSchemWireDisplayMode() {
       return setSchemWireDisplayMode(getSchemWireDisplayMode() === "ports" ? "both" : "ports");
     }
     window.toggleSchemWireDisplayMode = toggleSchemWireDisplayMode;
 
-    function buildSchematicTargetCodeMap(schemObj = null) {
+    export function buildSchematicTargetCodeMap(schemObj = null) {
       const schem = schemObj || currentSchematic;
       const map = {}; // key: "partId:pinName" -> Array of { targetPartId, targetPin, targetDesignator, code, color, isCut, role }
       if (!schem || !Array.isArray(schem.connections)) return map;
@@ -537,8 +574,8 @@
         const eff = getEffectivePartLayout(part);
         const pins = eff.pins || [];
         let found = pins.find(x => x.name === rawPin);
-        if (!found && typeof window.resolveWokwiPinFromPinInfo === "function") {
-          found = window.resolveWokwiPinFromPinInfo(part, rawPin, pins);
+        if (!found && typeof resolveWokwiPinFromPinInfo === "function") {
+          found = resolveWokwiPinFromPinInfo(part, rawPin, pins);
         }
         return found ? found.name : rawPin;
       }
@@ -558,14 +595,14 @@
         const isCut = !!meta.cut;
         const cCol = isCut ? "#f43f5e" : (color || "#22d3ee");
 
-        const pageA = (typeof window.getPartSchemPageId === "function") ? window.getPartSchemPageId(pA, schem) : "page_1";
-        const pageB = (typeof window.getPartSchemPageId === "function") ? window.getPartSchemPageId(pB, schem) : "page_1";
-        const pageNumA = (typeof window.getSchemPageNumber === "function") ? window.getSchemPageNumber(pageA, schem) : 1;
-        const pageNumB = (typeof window.getSchemPageNumber === "function") ? window.getSchemPageNumber(pageB, schem) : 1;
+        const pageA = (typeof getPartSchemPageId === "function") ? getPartSchemPageId(pA, schem) : "page_1";
+        const pageB = (typeof getPartSchemPageId === "function") ? getPartSchemPageId(pB, schem) : "page_1";
+        const pageNumA = (typeof getSchemPageNumber === "function") ? getSchemPageNumber(pageA, schem) : 1;
+        const pageNumB = (typeof getSchemPageNumber === "function") ? getSchemPageNumber(pageB, schem) : 1;
         const isCrossPage = (pageA !== pageB);
         // EPLAN cross-reference of the other end: "/page.column" (src/03g); legacy "P.n" when 03g is absent
         const xrefText = (part, pin, pageNum) => {
-          if (typeof window.simideXrefForPin === "function") { try { return window.simideXrefForPin(schem, part, pin).text; } catch (e) { /* fall back */ } }
+          if (typeof simideXrefForPin === "function") { try { return simideXrefForPin(schem, part, pin).text; } catch (e) { /* fall back */ } }
           return `/ P.${pageNum}`;
         };
         const xrefB = isCrossPage ? xrefText(pB, tPin, pageNumB) : "";
@@ -583,7 +620,7 @@
           targetDesignator: dB.code,
           baseCode: `${dB.code}:${tPin}`,
           // BENCH-9 (P101): a conductor that leads to an MCU pin shows its I/O kind from the firmware ("-U1:22 DI /3.4")
-          code: (() => { const io = (typeof window.simideMcuPinIo === "function") ? window.simideMcuPinIo(pB, tPin) : null; const base = `${dB.code}:${tPin}${io ? " " + io.kind : ""}`; return isCrossPage ? `${base} ${xrefB}` : base; })(),
+          code: (() => { const io = (typeof simideMcuPinIo === "function") ? simideMcuPinIo(pB, tPin) : null; const base = `${dB.code}:${tPin}${io ? " " + io.kind : ""}`; return isCrossPage ? `${base} ${xrefB}` : base; })(),
           xref: xrefB,
           isCrossPage,
           targetPageId: pageB,
@@ -598,7 +635,7 @@
           targetPin: fPin,
           targetDesignator: dA.code,
           baseCode: `${dA.code}:${fPin}`,
-          code: (() => { const io = (typeof window.simideMcuPinIo === "function") ? window.simideMcuPinIo(pA, fPin) : null; const base = `${dA.code}:${fPin}${io ? " " + io.kind : ""}`; return isCrossPage ? `${base} ${xrefA}` : base; })(),
+          code: (() => { const io = (typeof simideMcuPinIo === "function") ? simideMcuPinIo(pA, fPin) : null; const base = `${dA.code}:${fPin}${io ? " " + io.kind : ""}`; return isCrossPage ? `${base} ${xrefA}` : base; })(),
           xref: xrefA,
           isCrossPage,
           targetPageId: pageA,
@@ -616,7 +653,7 @@
     // END of the conductor; the conductor between the pin and the label may be routed freely, as in EPLAN). The label
     // position is stored on the device, relative to its pin: part.attrs["ip:<pin>"] = "dx,dy" (plane units), so it
     // moves with the device, persists in diagram.json and sub-assembly files, and works on every page.
-    function simideIpLabelOffset(part, pinName) {
+    export function simideIpLabelOffset(part, pinName) {
       const v = part && part.attrs && part.attrs["ip:" + pinName];
       if (!v) return null;
       const m = String(v).match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
@@ -624,7 +661,7 @@
     }
     window.simideIpLabelOffset = simideIpLabelOffset;
     // Conductor from the pin to a moved label: perpendicular stub, then orthogonal to the label tip.
-    function simideIpLeaderPoints(pt, side, A, stub) {
+    export function simideIpLeaderPoints(pt, side, A, stub) {
       const s = { x: pt.x, y: pt.y };
       if (side === "left") s.x -= stub; else if (side === "right") s.x += stub; else if (side === "top") s.y -= stub; else s.y += stub;
       const pts = [pt, s, { x: s.x, y: A.y }, A];
@@ -637,26 +674,26 @@
     // Request 78: a pin that has an interruption point AND a drawn conductor on the same page — the label must not sit on
     // the conductor (IEC 61082-1: text is not crossed by lines). It becomes a branch: T-junction (dot) one step from the pin,
     // up one grid step, then the label beside the conductor (as EPLAN).
-    function simideIpPinHasDirectConductor(part, pinName) {
+    export function simideIpPinHasDirectConductor(part, pinName) {
       const s = (typeof currentSchematic !== "undefined") ? currentSchematic : null;
       if (!s || !Array.isArray(s.connections) || !part) return false;
       const key = `${part.id}:${pinName}`;
-      const myPage = (typeof window.getPartSchemPageId === "function") ? window.getPartSchemPageId(part, s) : null;
+      const myPage = (typeof getPartSchemPageId === "function") ? getPartSchemPageId(part, s) : null;
       return s.connections.some(c => {
         if (!Array.isArray(c) || (c[0] !== key && c[1] !== key)) return false;
         if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return false;
         const other = String(c[0] === key ? c[1] : c[0]); const oid = other.slice(0, other.lastIndexOf(":"));
         const op = (s.parts || []).find(q => q && String(q.id) === oid);
-        return !!op && (!myPage || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(op, s) === myPage);
+        return !!op && (!myPage || typeof getPartSchemPageId !== "function" || getPartSchemPageId(op, s) === myPage);
       });
     }
     window.simideIpPinHasDirectConductor = simideIpPinHasDirectConductor;
-    function simideIpLabelLayout(part, pin, pt, leadL) {
+    export function simideIpLabelLayout(part, pin, pt, leadL) {
       const mv = simideIpLabelOffset(part, pin.name);
       const rot = !!(part && part.attrs && String(part.attrs["ipr:" + pin.name] || "") === "90");
       let A, dir, pts = null;
       if (!mv && simideIpPinHasDirectConductor(part, pin.name)) {
-        const G = ((window.SIMIDE_IEC_SYMBOL || {}).grid) || 32;
+        const G = ((SIMIDE_IEC_SYMBOL || {}).grid) || 32;
         const side = pin.side || "right";
         const st = { x: pt.x + (side === "left" ? -16 : side === "right" ? 16 : 0), y: pt.y + (side === "top" ? -16 : side === "bottom" ? 16 : 0) };
         if (side === "left" || side === "right") { A = { x: st.x + (side === "left" ? -16 : 16), y: pt.y - G }; dir = rot ? "top" : side; pts = [pt, st, { x: st.x, y: A.y }, A]; }
@@ -684,16 +721,16 @@
 
     // Request 54: plane rectangles of every interruption-point flag (leader + label) on the active page — the router
     // treats them as obstacles so conductors never run underneath a label (same geometry as the renderer below).
-    window.simideInterruptionFlagRects = function (schemObj = null) {
+    window.simideInterruptionFlagRects = simideBind__("simideInterruptionFlagRects", function (schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts) || typeof buildSchematicTargetCodeMap !== "function") return [];
       const targetMap = buildSchematicTargetCodeMap(schem);
-      const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1;
+      const fsF = (SIMIDE_IEC_SYMBOL || {}).textPin || 6.1;
       let kF = 1;
       try { const f = window.simidePageFrameOf && window.simidePageFrameOf(schem); kF = (f && f.scale > 0) ? f.scale : 1; } catch (e) { kF = 1; }
       const out = [];
-      const leadL = (typeof window.simideInterruptionLeaderLength === "function") ? window.simideInterruptionLeaderLength() : 16;
-      const visibleParts = (typeof window.getVisiblePartsForSchematicMode === "function") ? window.getVisiblePartsForSchematicMode(schem, "schematic") : (schem.parts || []);
+      const leadL = (typeof simideInterruptionLeaderLength === "function") ? simideInterruptionLeaderLength() : 16;
+      const visibleParts = (typeof getVisiblePartsForSchematicMode === "function") ? getVisiblePartsForSchematicMode(schem, "schematic") : (schem.parts || []);
       visibleParts.forEach(part => {
         (getEffectivePartLayout(part).pins || []).forEach(pin => {
           const all = targetMap[`${part.id}:${pin.name}`];
@@ -714,21 +751,21 @@
         });
       });
       // Request 68: contact mirrors under relays / contactors are obstacles too (src/03k), after the labels
-      try { if (typeof window.simideContactMirrorRects === "function") window.simideContactMirrorRects(schem).forEach(r => out.push(r)); } catch (e) { /* no mirrors */ }
+      try { if (typeof simideContactMirrorRects === "function") simideContactMirrorRects(schem).forEach(r => out.push(r)); } catch (e) { /* no mirrors */ }
       return out;
-    };
+    });
 
-    function renderSchematicTargetPortFlagsSvg(schemObj = null, plotStyle = "blueprint") {
+    export function renderSchematicTargetPortFlagsSvg(schemObj = null, plotStyle = "blueprint") {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return "";
       const targetMap = buildSchematicTargetCodeMap(schem);
       const crossProbe = getCrossProbedNetInfo(schem);
       let flagsSvg = "";
-      const leadL = (typeof window.simideInterruptionLeaderLength === "function") ? window.simideInterruptionLeaderLength() : 16;
-      const ipShape = (() => { try { return window.simideConductorStyle().ipShape || "flag"; } catch (e) { return "flag"; } })();
+      const leadL = (typeof simideInterruptionLeaderLength === "function") ? simideInterruptionLeaderLength() : 16;
+      const ipShape = (() => { try { return simideConductorStyle().ipShape || "flag"; } catch (e) { return "flag"; } })();
 
-      const visibleParts = (typeof window.getVisiblePartsForSchematicMode === "function")
-        ? window.getVisiblePartsForSchematicMode(schem, "schematic")
+      const visibleParts = (typeof getVisiblePartsForSchematicMode === "function")
+        ? getVisiblePartsForSchematicMode(schem, "schematic")
         : (schem.parts || []);
       visibleParts.forEach(part => {
         const eff = getEffectivePartLayout(part);
@@ -754,7 +791,7 @@
           const bgFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#f8fafc" : (anyCut ? "#450a0a" : (isProbed ? "#083344" : "#09152b"));
           const txtFill = (plotStyle === "white" || plotStyle === "monochrome") ? "#0f172a" : (anyCut ? "#fecdd3" : (isProbed ? "#67e8f9" : "#fde68a"));
 
-          const fsF = (window.SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Request 49)
+          const fsF = (SIMIDE_IEC_SYMBOL || {}).textPin || 6.1; // 2.5 mm interruption-point text (Request 49)
           // the text is scaled by the page frame scale later (annotative text); the flag box follows the same scale
           const kF = (() => { try { const f = window.simidePageFrameOf && window.simidePageFrameOf(schemObj || currentSchematic); return (f && f.scale > 0) ? f.scale : 1; } catch (e) { return 1; } })();
           const tagW = Math.max(44 * kF, (primaryCode.length * fsF * 0.62 + fsF * 1.6) * kF);
@@ -854,10 +891,10 @@
       document.addEventListener("pointermove", e => {
         if (!drag) return;
         if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 4) return;
-        if (!drag.moved) { drag.moved = true; if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Move interruption point"); }
-        const p = planeOf(e), G = ((window.SIMIDE_IEC_SYMBOL || {}).grid) || 32;
+        if (!drag.moved) { drag.moved = true; if (typeof pushSchematicHistory === "function") pushSchematicHistory("Move interruption point"); }
+        const p = planeOf(e), G = ((SIMIDE_IEC_SYMBOL || {}).grid) || 32;
         // the label keeps the point where it was grabbed: start from its current tip and add the pointer movement
-        const L0 = (typeof window.simideInterruptionLeaderLength === "function") ? window.simideInterruptionLeaderLength() : 16;
+        const L0 = (typeof simideInterruptionLeaderLength === "function") ? simideInterruptionLeaderLength() : 16;
         const pinEl = (getEffectivePartLayout(drag.part).pins || []).find(q => q && q.name === drag.pin) || {};
         const base = drag.orig || ({ left: { dx: -L0, dy: 0 }, right: { dx: L0, dy: 0 }, top: { dx: 0, dy: -L0 }, bottom: { dx: 0, dy: L0 } }[pinEl.side] || { dx: L0, dy: 0 });
         let dx = Math.round((base.dx + p.x - drag.start.x) / 8) * 8, dy = Math.round((base.dy + p.y - drag.start.y) / G) * G;
@@ -872,7 +909,7 @@
         const d = drag; drag = null;
         if (!d.moved) return;
         suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
       }, true);
       document.addEventListener("click", e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
       // Request 67: remember which label opened the wire popover; its Rotate button acts on that label only
@@ -880,25 +917,25 @@
         const g = e.target && e.target.closest ? e.target.closest(".iec-target-port-flag[data-ip-part]") : null;
         const inPop = e.target && e.target.closest && e.target.closest("#wirePopover");
         if (inPop) return;
-        window.simideIpLabelCtx = g ? { part: g.getAttribute("data-ip-part"), pin: g.getAttribute("data-ip-pin") } : null;
-        setTimeout(() => { const b = document.getElementById("btnRotateIpLabel"); if (b) b.classList.toggle("hidden", !window.simideIpLabelCtx); }, 0);
+        window.simideIpLabelCtx = simideBind__("simideIpLabelCtx", g ? { part: g.getAttribute("data-ip-part"), pin: g.getAttribute("data-ip-pin") } : null);
+        setTimeout(() => { const b = document.getElementById("btnRotateIpLabel"); if (b) b.classList.toggle("hidden", !simideIpLabelCtx); }, 0);
       }, true);
       window.simideRotateIpLabel = function (partId, pinName) {
-        const ctx = partId ? { part: partId, pin: pinName } : window.simideIpLabelCtx;
+        const ctx = partId ? { part: partId, pin: pinName } : simideIpLabelCtx;
         if (!ctx) return null;
         const part = (currentSchematic.parts || []).find(p => p && String(p.id) === String(ctx.part));
         if (!part) return null;
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Rotate interruption point");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Rotate interruption point");
         part.attrs = part.attrs || {};
         const k = "ipr:" + ctx.pin;
         if (part.attrs[k] === "90") delete part.attrs[k]; else part.attrs[k] = "90";
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("ip-label", { canvas: "full", sync: true });
         else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         return part.attrs[k] === "90" ? 90 : 0;
       };
     })();
 
-    function getCrossProbedNetInfo(schemObj = null) {
+    export function getCrossProbedNetInfo(schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.connections)) {
         return { active: false, netLabel: "Idle", wireIndices: new Set(), pinKeys: new Set(), partIds: new Set() };
@@ -962,11 +999,11 @@
     }
     window.getCrossProbedNetInfo = getCrossProbedNetInfo;
 
-    // Runs every rule registered in window.SIMIDE_ERC_RULES. Each returned message is normalised to
+    // Runs every rule registered in SIMIDE_ERC_RULES. Each returned message is normalised to
     // { severity: "error"|"warning"|"info", code, text, deviceTag?, pin?, rule }. A rule that throws
     // never breaks the Check run: it is reported as one "info" message (code ERC-RULE-FAILED).
-    function runRegisteredErcRules(schem, netGraph) {
-      const rules = Array.isArray(window.SIMIDE_ERC_RULES) ? window.SIMIDE_ERC_RULES : [];
+    export function runRegisteredErcRules(schem, netGraph) {
+      const rules = SIMIDE_ERC_RULES;
       const messages = [];
       if (rules.length === 0) return messages;
       const activeNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id) || null;
@@ -1009,7 +1046,7 @@
     window.runRegisteredErcRules = runRegisteredErcRules;
 
     // EPLAN-style "Message" list rendering for the Check run panel.
-    function renderErcRuleMessagesHtml(messages) {
+    export function renderErcRuleMessagesHtml(messages) {
       if (!messages || messages.length === 0) return "";
       const sevCls = { error: "border-rose-500 text-rose-300", warning: "border-amber-400 text-amber-300", info: "border-cyan-500 text-cyan-300" };
       const sevTag = { error: "E", warning: "W", info: "I" };
@@ -1032,7 +1069,7 @@
     }
     window.renderErcRuleMessagesHtml = renderErcRuleMessagesHtml;
 
-    function computeLiveErcSummary(schemObj = null) {
+    export function computeLiveErcSummary(schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) {
         return { ok: true, faultCount: 0, warnCount: 0, totalIssues: 0, cutWires: [], missingRoles: [], floatingPowerParts: [], domainWarnings: [], messages: [], ruleErrors: 0, ruleWarnings: 0, ruleInfos: 0 };
@@ -1095,14 +1132,14 @@
     }
     window.computeLiveErcSummary = computeLiveErcSummary;
 
-    const simideFastSelState = new WeakMap();
+    export const simideFastSelState = new WeakMap();
     // Toolbar ERC badge: this toolbar refreshes on every live simulation tick, so the Check run summary
     // is reused while its inputs are unchanged (sheet geometry + conductors, net graphs, expected list,
     // registered rules, active node firmware) and recomputed at least every 2 s for rules that read live
     // simulation values. Explicit Check runs (computeLiveErcSummary) are never cached.
-    let simideToolbarErcCache = null;
+    export let simideToolbarErcCache = null;
     // P88: single ERC button in the menu bar (#ercSummaryBadge); the canvas toolbar duplicate was removed.
-    function simideUpdateErcMenuButton() {
+    export function simideUpdateErcMenuButton() {
       const ercBtn = document.getElementById("ercSummaryBadge");
       if (!ercBtn || typeof currentSchematic === "undefined") return;
       const base = "px-2 py-0.5 rounded font-bold cursor-pointer transition border ";
@@ -1131,14 +1168,14 @@
     window.simideOpenErcVerify = function () {
       const tab = document.querySelector('[data-tab="circuit"]');
       if (tab && !tab.classList.contains("active")) tab.click();
-      if (typeof window.handleCanvasMenuAction === "function") window.handleCanvasMenuAction("verify");
+      if (typeof handleCanvasMenuAction === "function") handleCanvasMenuAction("verify");
     };
 
-    function simideToolbarErcSummary(schem) {
+    export function simideToolbarErcSummary(schem) {
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : schem;
       const tree = simState.projectTree;
       const node = (tree && Array.isArray(tree.nodes)) ? tree.nodes.find(n => n.id === tree.active_node_id) : null;
-      const rules = Array.isArray(window.SIMIDE_ERC_RULES) ? window.SIMIDE_ERC_RULES : [];
+      const rules = SIMIDE_ERC_RULES;
       let key = simideSchematicGeometryKey(schem) + "\u0000" + simideObjToken(buildSchematicNetGraph(schem)) + "|" + simideObjToken(buildSchematicNetGraph(root)) +
         "|" + simideExpectedConnectionsKey() + "|" + simState.activePreset + "|" + rules.length;
       rules.forEach(r => { key += "," + simideObjToken(r); });
@@ -1153,8 +1190,8 @@
     // opts.live (simideRenderLiveCanvas, structure unchanged): skip every DOM write when nothing the
     // toolbar shows changed (view / display modes, selection + net graph for the cross-probe badge,
     // Check run summary identity from the cache above, active page).
-    let simideToolbarLiveState = null;
-    function syncSynchronizedViewToolbarUi(opts = null) {
+    export let simideToolbarLiveState = null;
+    export function syncSynchronizedViewToolbarUi(opts = null) {
       if (typeof document === "undefined") return;
       if (opts && opts.live) {
         const ercNow = simideToolbarErcSummary(currentSchematic);
@@ -1191,11 +1228,11 @@
       const menuBadgeView = document.getElementById("menuBadgeCanvasViewMode");
 
       const fastSel = document.getElementById("schemFastPageSelect");
-      if (fastSel && typeof window.getSchematicPages === "function") {
-        const pages = window.getSchematicPages(currentSchematic);
-        const actPageId = window.getActiveSchemPageId(currentSchematic);
+      if (fastSel && typeof getSchematicPages === "function") {
+        const pages = getSchematicPages(currentSchematic);
+        const actPageId = getActiveSchemPageId(currentSchematic);
         const actPgObj = pages.find(pg => pg.id === actPageId) || pages[0] || { id: "page_1", num: 1, title: "Page 1 — Main Circuit" };
-        const actCount = (currentSchematic?.parts || []).filter(p => window.getPartSchemPageId(p, currentSchematic) === actPgObj.id).length;
+        const actCount = (currentSchematic?.parts || []).filter(p => getPartSchemPageId(p, currentSchematic) === actPgObj.id).length;
         // When in Wiring View (!isSchem), keep a hidden placeholder selected (__wiring_mode__)
         // so selecting P.1 (even when there is only 1 schematic sheet!) ALWAYS changes fastSel.value and fires onchange!
         const fastSelHtml = [
@@ -1203,7 +1240,7 @@
             `<option value="__wiring_mode__" selected hidden>📄 P.${actPgObj.num} — ${actPgObj.title} (${actCount})</option>`
           ] : []),
           ...pages.map(pg => {
-            const pCount = (currentSchematic?.parts || []).filter(p => window.getPartSchemPageId(p, currentSchematic) === pg.id).length;
+            const pCount = (currentSchematic?.parts || []).filter(p => getPartSchemPageId(p, currentSchematic) === pg.id).length;
             const isSel = isSchem && (pg.id === actPageId);
             return `<option value="${simideA(pg.id)}" class="bg-slate-900 text-amber-200 font-bold" ${isSel ? "selected" : ""}>📄 P.${pg.num} — ${simideH(pg.title)} (${pCount})</option>`;
           }),
@@ -1239,11 +1276,11 @@
       const schemBar = document.getElementById("schemBottomFloatingBar");
       if (schemBar) schemBar.style.display = isSchem ? "" : "none";
       const collapsedSchemTxt = document.getElementById("lblBottomSchemCollapsedText");
-      if (collapsedSchemTxt && typeof window.getSchematicPages === "function") {
-        const pgs = window.getSchematicPages(currentSchematic);
-        const actId = window.getActiveSchemPageId(currentSchematic);
+      if (collapsedSchemTxt && typeof getSchematicPages === "function") {
+        const pgs = getSchematicPages(currentSchematic);
+        const actId = getActiveSchemPageId(currentSchematic);
         const actPg = pgs.find(x => x.id === actId) || pgs[0] || { num: 1 };
-        { const inf = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(currentSchematic, actPg, pgs.length) : { num: actPg.num, total: pgs.length }; collapsedSchemTxt.textContent = `📄 P.${inf.num}/${inf.total}`; collapsedSchemTxt.classList.toggle("hidden", simState.bottomSchemBarOpen !== false); }
+        { const inf = (typeof simideDisplayPageInfo === "function") ? simideDisplayPageInfo(currentSchematic, actPg, pgs.length) : { num: actPg.num, total: pgs.length }; collapsedSchemTxt.textContent = `📄 P.${inf.num}/${inf.total}`; collapsedSchemTxt.classList.toggle("hidden", simState.bottomSchemBarOpen !== false); }
       }
       if (btnRats) {
         btnRats.className = showRats
@@ -1271,17 +1308,17 @@
     }
     window.syncSynchronizedViewToolbarUi = syncSynchronizedViewToolbarUi;
 
-    function setCanvasViewMode(mode = "physical") {
+    export function setCanvasViewMode(mode = "physical") {
       const nextMode = (mode === "schematic") ? "schematic" : "physical";
       simState.canvasViewMode = nextMode;
-      if (nextMode === "schematic" && typeof window.ensureSchematicModePositionsInitialized === "function") {
-        window.ensureSchematicModePositionsInitialized(currentSchematic);
+      if (nextMode === "schematic" && typeof ensureSchematicModePositionsInitialized === "function") {
+        ensureSchematicModePositionsInitialized(currentSchematic);
       }
-      if (window.useEditorStore && typeof window.useEditorStore.getState === "function") {
-        window.useEditorStore.getState().setCanvasViewMode(nextMode);
+      if (useEditorStore && typeof useEditorStore.getState === "function") {
+        useEditorStore.getState().setCanvasViewMode(nextMode);
       }
       renderSchematicCanvas();
-      if (simState.canvasSpaceMode === 'paper' && typeof window.renderActiveCadLayout === 'function') window.renderActiveCadLayout();
+      if (simState.canvasSpaceMode === 'paper' && typeof renderActiveCadLayout === 'function') renderActiveCadLayout();
       syncSynchronizedViewToolbarUi();
       if (typeof showToast === "function") {
         showToast(
@@ -1302,13 +1339,13 @@
       const vals = Array.from(sel.options).map(o => o.value).filter(v => v && v.indexOf("__") !== 0);
       const i = vals.indexOf(sel.value);
       const next = vals[Math.max(0, Math.min(vals.length - 1, (i < 0 ? 0 : i) + (dir < 0 ? -1 : 1)))];
-      if (next && next !== sel.value) window.handleSchemFastPageSelect(next);
+      if (next && next !== sel.value) handleSchemFastPageSelect(next);
     };
 
-    window.handleSchemFastPageSelect = function(val) {
+    window.handleSchemFastPageSelect = simideBind__("handleSchemFastPageSelect", function(val) {
       if (!val || val === "__wiring_mode__") return;
       if (val === "__new__") {
-        const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [];
+        const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [];
         const nextNum = pages.length + 1;
         let customTitle = `Page ${nextNum} — Sub-Circuit`;
         if (typeof window.prompt === "function") {
@@ -1317,19 +1354,19 @@
             if (pVal !== null && String(pVal).trim()) customTitle = String(pVal).trim();
           } catch (e) {}
         }
-        const created = window.createNewSchematicPage(customTitle, currentSchematic);
-        window.setActiveSchemPageId(created.id, currentSchematic, true);
-        if (typeof window.showToast === "function") {
-          window.showToast(`📄 Created & switched to "${created.title}" (P.${created.num})`, "success");
+        const created = createNewSchematicPage(customTitle, currentSchematic);
+        setActiveSchemPageId(created.id, currentSchematic, true);
+        if (typeof showToast === "function") {
+          showToast(`📄 Created & switched to "${created.title}" (P.${created.num})`, "success");
         }
         return created.id;
       }
-      return window.setActiveSchemPageId(val, currentSchematic, true);
-    };
+      return setActiveSchemPageId(val, currentSchematic, true);
+    });
 
     // P106: the selected device follows the view toggle — Wiring -> its schematic page, Pages -> Wiring —
     // stays selected (cross-probe highlight) and is centred in the viewport.
-    window.simideCenterOnPartDom = function (partId) {
+    window.simideCenterOnPartDom = simideBind__("simideCenterOnPartDom", function (partId) {
       const vp = document.getElementById("schematicViewport");
       const el = vp && Array.from(vp.querySelectorAll("[data-part-id]")).find(e => e.getAttribute("data-part-id") === String(partId));
       if (!vp || !el) return false;
@@ -1338,22 +1375,22 @@
       vp.scrollLeft = Math.max(0, vp.scrollLeft + (r.left + r.width / 2) - (v.left + v.width / 2));
       vp.scrollTop = Math.max(0, vp.scrollTop + (r.top + r.height / 2) - (v.top + v.height / 2));
       return true;
-    };
-    function toggleCanvasViewMode() {
+    });
+    export function toggleCanvasViewMode() {
       const nextMode = isSchematicSymbolMode() ? "physical" : "schematic";
       const sel = simState.selectedPartId ? String(simState.selectedPartId) : null;
       const part = sel && ((currentSchematic && currentSchematic.parts) || []).find(p => p && String(p.id) === sel);
-      if (part && nextMode === "schematic" && typeof window.getPartSchemPageId === "function") {
+      if (part && nextMode === "schematic" && typeof getPartSchemPageId === "function") {
         // set the page before the one render of setCanvasViewMode (no extra render)
-        const pid = window.getPartSchemPageId(part, currentSchematic);
+        const pid = getPartSchemPageId(part, currentSchematic);
         if (pid && (currentSchematic.schemPages || []).some(pg => pg && pg.id === pid)) { currentSchematic.activeSchemPageId = pid; simState.activeSchemPageId = pid; }
       }
       const r = setCanvasViewMode(nextMode);
       if (part) {
         simState.selectedPartId = part.id;
         simState.selectedWireIdx = null;
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("view-toggle-select", { sync: false });
-        if (!window.simideCenterOnPartDom(part.id) && typeof requestAnimationFrame === "function") requestAnimationFrame(() => window.simideCenterOnPartDom(part.id));
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("view-toggle-select", { sync: false });
+        if (!simideCenterOnPartDom(part.id) && typeof requestAnimationFrame === "function") requestAnimationFrame(() => simideCenterOnPartDom(part.id));
       }
       return r;
     }
@@ -1369,8 +1406,8 @@
       const bodyEl = document.getElementById("schemBottomBarCollapsibleBody");
       const arrowEl = document.getElementById("lblBottomSchemBarArrow");
       const collapsedTxt = document.getElementById("lblBottomSchemCollapsedText");
-      const pages = (typeof window.getSchematicPages === "function") ? window.getSchematicPages(currentSchematic) : [{ num: 1 }];
-      const actId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(currentSchematic) : "page_1";
+      const pages = (typeof getSchematicPages === "function") ? getSchematicPages(currentSchematic) : [{ num: 1 }];
+      const actId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(currentSchematic) : "page_1";
       const actPg = pages.find(x => x.id === actId) || pages[0] || { num: 1 };
 
       if (bodyEl) {
@@ -1390,15 +1427,15 @@
           collapsedTxt.classList.add("hidden");
         } else {
           collapsedTxt.classList.remove("hidden");
-          { const inf = (typeof window.simideDisplayPageInfo === "function") ? window.simideDisplayPageInfo(currentSchematic, actPg, pages.length) : { num: actPg.num, total: pages.length }; collapsedTxt.textContent = `📄 P.${inf.num}/${inf.total}`; }
+          { const inf = (typeof simideDisplayPageInfo === "function") ? simideDisplayPageInfo(currentSchematic, actPg, pages.length) : { num: actPg.num, total: pages.length }; collapsedTxt.textContent = `📄 P.${inf.num}/${inf.total}`; }
         }
       }
     };
 
-    function toggleRatsnestOverlay() {
+    export function toggleRatsnestOverlay() {
       simState.showRatsnest = (simState.showRatsnest === false);
-      if (window.useEditorStore && typeof window.useEditorStore.getState === "function") {
-        window.useEditorStore.getState().setShowRatsnest(simState.showRatsnest);
+      if (useEditorStore && typeof useEditorStore.getState === "function") {
+        useEditorStore.getState().setShowRatsnest(simState.showRatsnest);
       }
       renderSchematicWires();
       syncSynchronizedViewToolbarUi();
@@ -1409,7 +1446,7 @@
     // ========================================================================
     // ERC FOCUS HIGHLIGHT (Request 42): severity-coded part/pin/wire highlight + dim unrelated items
     // ========================================================================
-    function simideErcPinMatches(part, connPin, targetPin) {
+    export function simideErcPinMatches(part, connPin, targetPin) {
       const a = String(connPin || "").trim().toUpperCase();
       const b = String(targetPin || "").trim().toUpperCase();
       if (!a || !b) return false;
@@ -1430,7 +1467,7 @@
     // ========================================================================
     // CONNECTION HIGHLIGHT (Request 43): toggleable selection focus for wires & parts
     // ========================================================================
-    function simideIsConnectionHighlightEnabled() {
+    export function simideIsConnectionHighlightEnabled() {
       if (simState.connectionHighlightEnabled === undefined) {
         let saved = null;
         try { saved = localStorage.getItem("simide_connection_highlight"); } catch (e) {}
@@ -1440,16 +1477,16 @@
     }
     window.simideIsConnectionHighlightEnabled = simideIsConnectionHighlightEnabled;
 
-    function simideSetConnectionHighlightEnabled(enabled) {
+    export function simideSetConnectionHighlightEnabled(enabled) {
       simState.connectionHighlightEnabled = !!enabled;
       try { localStorage.setItem("simide_connection_highlight", simState.connectionHighlightEnabled ? "1" : "0"); } catch (e) {}
-      if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom({ force: true });
+      if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom({ force: true });
       if (typeof renderSchematicWires === "function") renderSchematicWires();
       return simState.connectionHighlightEnabled;
     }
     window.simideSetConnectionHighlightEnabled = simideSetConnectionHighlightEnabled;
 
-    function simideGetActiveVisualFocus(schem) {
+    export function simideGetActiveVisualFocus(schem) {
       const s = schem || currentSchematic;
       if (simState.ercHighlight) {
         const hl = simState.ercHighlight;
@@ -1513,7 +1550,7 @@
     }
     window.simideGetActiveVisualFocus = simideGetActiveVisualFocus;
 
-    function simideApplyErcFocusToPartsDom(opts) {
+    export function simideApplyErcFocusToPartsDom(opts) {
       const hl = simideGetActiveVisualFocus(currentSchematic);
       const focusKey = hl ? hl.key : "";
       const force = !!(opts && opts.force);
@@ -1544,7 +1581,7 @@
     }
     window.simideApplyErcFocusToPartsDom = simideApplyErcFocusToPartsDom;
 
-    function simideClearErcHighlight(opts) {
+    export function simideClearErcHighlight(opts) {
       if (!simState.ercHighlight) return false;
       simState.ercHighlight = null;
       simideApplyErcFocusToPartsDom({ force: true });
@@ -1555,7 +1592,7 @@
     }
     window.simideClearErcHighlight = simideClearErcHighlight;
 
-    function simideFocusErcMessage(opts) {
+    export function simideFocusErcMessage(opts) {
       const o = opts || {};
       const s = currentSchematic;
       if (!s || !Array.isArray(s.parts)) return false;
@@ -1573,7 +1610,7 @@
       const wireIndices = new Set();
       const pins = [];
       let primaryPart = null;
-      const dtOf = p => (p && typeof window.getIecDesignatorForPart === "function") ? window.getIecDesignatorForPart(p, s).code : (p ? p.id : "");
+      const dtOf = p => (p && typeof getIecDesignatorForPart === "function") ? getIecDesignatorForPart(p, s).code : (p ? p.id : "");
 
       if (o.cutFrom || o.cutTo) {
         const [fId, fPin] = String(o.cutFrom || "").split(":");
@@ -1602,9 +1639,9 @@
       } else {
         const ref = String(o.gotoRef || "");
         primaryPart = parts.find(p => p && String(p.id) === ref);
-        if (!primaryPart && typeof window.getIecDesignatorForPart === "function") {
+        if (!primaryPart && typeof getIecDesignatorForPart === "function") {
           const tag = ref.startsWith("-") ? ref : "-" + ref;
-          primaryPart = parts.find(p => p && window.getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
+          primaryPart = parts.find(p => p && getIecDesignatorForPart(p, s).code.toUpperCase() === tag.toUpperCase());
         }
         if (!primaryPart) {
           if (typeof showToast === "function") showToast(`Device '${ref}' is not on this schematic.`, "warning");
@@ -1651,10 +1688,10 @@
       }
 
       let switchedPage = false;
-      if (primaryPart && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode() && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function" && typeof window.setActiveSchemPageId === "function") {
-        const targetPage = window.getPartSchemPageId(primaryPart, s);
-        if (targetPage && targetPage !== window.getActiveSchemPageId(s)) {
-          window.setActiveSchemPageId(targetPage, s, true);
+      if (primaryPart && typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode() && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function" && typeof setActiveSchemPageId === "function") {
+        const targetPage = getPartSchemPageId(primaryPart, s);
+        if (targetPage && targetPage !== getActiveSchemPageId(s)) {
+          setActiveSchemPageId(targetPage, s, true);
           switchedPage = true;
         }
       }
@@ -1679,8 +1716,8 @@
           if (p0) focusPt = getPinCoordinates(p0, pins[0].pin);
         }
         if (!focusPt) {
-          const l = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(primaryPart) : (Number(primaryPart.left) || 0);
-          const t = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(primaryPart) : (Number(primaryPart.top) || 0);
+          const l = (typeof getPartModeLeft === "function") ? getPartModeLeft(primaryPart) : (Number(primaryPart.left) || 0);
+          const t = (typeof getPartModeTop === "function") ? getPartModeTop(primaryPart) : (Number(primaryPart.top) || 0);
           focusPt = { x: l + CANVAS_PAD_X + 60, y: t + CANVAS_PAD_Y + 40 };
         }
         const z = simState.zoom || 1;

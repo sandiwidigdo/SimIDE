@@ -107,6 +107,9 @@ function htmlModules() {
   const list = [];
   let m;
   while ((m = re.exec(html))) list.push({ rel: m[1], v: m[2] || "" });
+  // FND-A2: JS comes from the ES module import chain of the one entry tag, all carrying the entry's ?v=
+  const entry = /<script\s+type="module"\s+src="src\/main\.js(?:\?v=([^"]*))?"/.exec(html);
+  if (entry) for (const rel of require("./tools/module_order.js").moduleOrder(ROOT)) list.push({ rel, v: entry[1] || "" });
   return list;
 }
 function stripJsComments(src) {
@@ -187,7 +190,7 @@ function staticSuites() {
       .filter((f) => f.endsWith(".js"))
       .map((f) => "src/" + f);
     const loaded = new Set(jsMods.map((m) => m.rel));
-    const orphan = onDisk.filter((f) => !loaded.has(f));
+    const orphan = onDisk.filter((f) => !loaded.has(f) && f !== "src/main.js"); // main.js = the ES module entry (FND-A2)
     const versions = new Set(mods.map((m) => m.v));
     if (orphan.length) return `orphan modules: ${orphan.join(", ")}`;
     if (versions.size !== 1 || versions.has("")) return `cache-busters differ or missing: ${[...versions].join(" | ")}`;
@@ -471,7 +474,12 @@ function staticSuites() {
         [js4, "!realFirmwareRuns"],
         [py, '"/sim/avr/hex"'],
         [html, "assets/vendor/avr8js/avr8js.js"],
-        [html, "src/04f_avr_emulator.js?v="],
+        [
+          htmlModules()
+            .map((m) => m.rel)
+            .join(" "),
+          "src/04f_avr_emulator.js",
+        ],
         [html, "<span>AVR emulator</span>"],
       ];
       const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
@@ -560,7 +568,7 @@ function staticSuites() {
         html = read("simide_studio_modular.html"),
         py = read("simide_bridge.py");
       const need = [
-        [js, "window.simideTwin = {"],
+        [js, 'window.simideTwin = simideBind__("simideTwin", {'],
         [js, 'owner: "canvas"'],
         [js, "function computePartStates"],
         [js, "function wireModel"],
@@ -568,12 +576,17 @@ function staticSuites() {
         [js, "simide-fx-flow"],
         [js, "window.simideGenericPanelHtml"],
         [js, "restore: nothing the twin wrote is saved"],
-        [js4, "window.simideTwinApplyPartAttrs(schem)"],
-        [js3b, "window.simideGenericPanelHtml(part)"],
+        [js4, "simideTwinApplyPartAttrs(schem)"],
+        [js3b, "simideGenericPanelHtml(part)"],
         [js3b, 'part.attrs?.fwTwin === "1" ? part.attrs.running'],
         [css, "@keyframes simide-fx-flow"],
         [css, ".schem-part.simide-fx-active"],
-        [html, "src/04e_live_circuit_fx.js?v="],
+        [
+          htmlModules()
+            .map((m) => m.rel)
+            .join(" "),
+          "src/04e_live_circuit_fx.js",
+        ],
         [py, "reuse: bool = False"],
       ];
       const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
@@ -718,7 +731,7 @@ function staticSuites() {
     const offenders = [];
     for (const m of jsMods) {
       const src = read(m.rel);
-      const setMainStart = src.search(/window\.serverSetMainPy\s*=\s*(?:async\s+)?function/);
+      const setMainStart = src.search(/window\.serverSetMainPy\s*=\s*(?:simideBind__\("serverSetMainPy",\s*)?(?:async\s+)?function/);
       let setMainEnd = -1;
       if (setMainStart >= 0) {
         let depth = 0,
@@ -1066,7 +1079,8 @@ function staticSuites() {
       [...allSrc.matchAll(/\{ order: \d+, key: "([^"]+)", family: "([^"]+)",\n {8}match:/g)]
         .filter((m) => m[2] !== "view")
         .forEach((m) => bad.push(m[1] + " has its own match() (put the rule in SIMIDE_PART_KEY_RULES)"));
-      if (!/window\.SIMIDE_PART_KEY_RULES = \{/.test(read0(files[0]))) bad.push("SIMIDE_PART_KEY_RULES missing");
+      if (!/window\.SIMIDE_PART_KEY_RULES = (?:simideBind__\("SIMIDE_PART_KEY_RULES", )?\{/.test(read0(files[0])))
+        bad.push("SIMIDE_PART_KEY_RULES missing");
       try {
         require("child_process").execFileSync(process.execPath, [path.join(ROOT, "tests_js/test_part_renderer_keys.js")], {
           stdio: "pipe",
@@ -1171,23 +1185,24 @@ function staticSuites() {
   );
   check(
     "S5.23",
-    "ES modules (P147 CLEAN-4 / P148 CLEAN-4b): src/00b_esm_modules.gen.js is exactly what tools/build_esm_modules.py links from src/modules/*.mjs (edit the .mjs, never the generated file); it loads right after src/00, and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)",
+    "ES modules (CLEAN-4 / FND-A2 M3): src/00b_esm_core.js imports every src/modules/*.mjs and loads right after src/00 (esbuild bundles them, no committed linker output), and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)",
     () => {
-      const r = require("child_process").spawnSync("python3", ["-B", path.join(ROOT, "tools/build_esm_modules.py"), "--check"], {
-        cwd: ROOT,
-        encoding: "utf8",
-      });
-      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
-      if (r.status !== 0) return out || "build_esm_modules.py --check failed";
-      const html = read("simide_studio_modular.html");
-      const order = [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => m[1]);
-      if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_modules.gen.js")
-        return "src/00b_esm_modules.gen.js must be the second script, right after src/00";
+      if (exists("src/00b_esm_modules.gen.js"))
+        return "src/00b_esm_modules.gen.js is back — the app bundles src/modules with esbuild (ADR-0002)";
+      const order = htmlModules()
+        .map((m) => m.rel)
+        .filter((r) => r.endsWith(".js"));
+      if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_core.js")
+        return "src/00b_esm_core.js must be the second module, right after src/00";
+      const core = read("src/00b_esm_core.js");
       const bad = [];
       const mods = fs
         .readdirSync(path.join(ROOT, "src/modules"))
         .filter((f) => f.endsWith(".mjs"))
         .map((f) => f.slice(0, -4));
+      mods
+        .filter((m) => !core.includes(`from "./modules/${m}.mjs"`))
+        .forEach((m) => bad.push(`${m}.mjs not imported by src/00b_esm_core.js`));
       const calls = order.flatMap((f) => [...read0(f).matchAll(/simideEsmPublish\("([\w]+)"\)/g)].map((m) => m[1]));
       for (const m of mods) {
         const n = calls.filter((c) => c === m).length;
@@ -1364,6 +1379,14 @@ function staticSuites() {
       return done && +done[1] !== last ? `checkpoint 'In progress' says P${done[1]} DONE, context log reaches Request ${last}` : true;
     },
   );
+  check(
+    "S5.33",
+    "window coupling ratchet (FND-A2 M2): reads of project names through window.X per src module never rise above tools/window_coupling_baseline.json — use an import (tools/window_coupling.js)",
+    () => {
+      const r = run(process.execPath, ["tools/window_coupling.js"]);
+      return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");
@@ -1393,6 +1416,10 @@ function staticSuites() {
           "run_full_simide_qa.js",
           "qa/simide_runtime_suites.js",
           "tools/build_code_index.js",
+          ...fs
+            .readdirSync(path.join(ROOT, "src/modules"))
+            .filter((f) => f.endsWith(".mjs"))
+            .map((f) => "src/modules/" + f),
         ]
           .filter(exists)
           .map(read),
@@ -1464,8 +1491,9 @@ function unitSuites() {
     const sandbox = { location: { href: "http://127.0.0.1:5055/", port: "5055" }, URL, Headers, Map, Set, console };
     sandbox.window = sandbox;
     sandbox.addEventListener = () => {};
+    sandbox.simState = undefined; // FND-A2: src/00 imports simState from src/02, not loaded here
     vm.createContext(sandbox);
-    vm.runInContext(read("src/00_simide_core_utils.js"), sandbox);
+    vm.runInContext(require("./tests_js/esm_source.js").esmScript(read("src/00_simide_core_utils.js")), sandbox);
     const w = sandbox;
     const errs = [];
     if (w.simideEscapeHtml(`<a href="x">'&`) !== "&lt;a href=&quot;x&quot;&gt;&#39;&amp;") errs.push("escapeHtml");

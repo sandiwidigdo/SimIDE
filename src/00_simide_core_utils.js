@@ -1,3 +1,32 @@
+import { simState } from "./02_boards_and_subassembly_presets.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideDecorateDialogs, simideEscapeAttr, simideEscapeHtml, simideSafeRelPath, simideScopeSvgIds;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideDecorateDialogs":
+      simideDecorateDialogs = value;
+      break;
+    case "simideEscapeAttr":
+      simideEscapeAttr = value;
+      break;
+    case "simideEscapeHtml":
+      simideEscapeHtml = value;
+      break;
+    case "simideSafeRelPath":
+      simideSafeRelPath = value;
+      break;
+    case "simideScopeSvgIds":
+      simideScopeSvgIds = value;
+      break;
+  }
+  return value;
+}
+// FND-A2: writing a const name on window turns its accessor into a plain property, as in a classic script.
+Object.assign(globalThis, {
+  simideWindowValue(n, v) {
+    Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });
+  },
+});
 /*
  * SimIDE — Core Utilities (src/00_simide_core_utils.js)
  * ======================================================
@@ -127,8 +156,8 @@
 
   function bridgePort() {
     try {
-      if (window.simState && window.simState.bridgeUrl) {
-        var u = new URL(window.simState.bridgeUrl, location.href);
+      if (simState && simState.bridgeUrl) {
+        var u = new URL(simState.bridgeUrl, location.href);
         if (u.port) return u.port;
       }
     } catch (e) { /* ignore */ }
@@ -170,10 +199,10 @@
     window.fetch = wrapped;
   }
 
-  window.simideEscapeHtml = simideEscapeHtml;
-  window.simideEscapeAttr = simideEscapeAttr;
-  window.simideSafeRelPath = simideSafeRelPath;
-  window.simideScopeSvgIds = simideScopeSvgIds;
+  window.simideEscapeHtml = simideBind__("simideEscapeHtml", simideEscapeHtml);
+  window.simideEscapeAttr = simideBind__("simideEscapeAttr", simideEscapeAttr);
+  window.simideSafeRelPath = simideBind__("simideSafeRelPath", simideSafeRelPath);
+  window.simideScopeSvgIds = simideBind__("simideScopeSvgIds", simideScopeSvgIds);
   window.simideIsBridgeUrl = simideIsBridgeUrl;
   if (typeof window.SIMIDE_BRIDGE_TOKEN !== "string") window.SIMIDE_BRIDGE_TOKEN = "";
 })();
@@ -198,9 +227,9 @@
     const head = card.firstElementChild;
     if (head && card.children.length > 1 && !head.querySelector("input,select,textarea,button,table") && (head.textContent || "").trim().length < 140) head.classList.add("simide-dlg-title");
   }
-  window.simideDecorateDialogs = function (root) { (root || document).querySelectorAll(".fixed.inset-0, body > div[style*='position']").forEach(decorate); };
+  window.simideDecorateDialogs = simideBind__("simideDecorateDialogs", function (root) { (root || document).querySelectorAll(".fixed.inset-0, body > div[style*='position']").forEach(decorate); });
   function start() {
-    window.simideDecorateDialogs(document);
+    simideDecorateDialogs(document);
     if (typeof MutationObserver === "function") new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { decorate(n); if (n.querySelectorAll) n.querySelectorAll(".fixed.inset-0").forEach(decorate); } }))).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else if (document.body) start();

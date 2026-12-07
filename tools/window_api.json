@@ -1,0 +1,19 @@
+{
+  "_doc": "FND-A2 M2 (ADR-0002 §3): the ONLY project names src modules may still read through window.X — each is written from outside the module graph (bridge, desktop app, QA suites) or is a deliberate runtime seam / state flag. tools/window_coupling.js fails on a read of any other project name; this list may only shrink.",
+  "test-seam (QA suites replace it at runtime)": ["verifyActiveInoCode", "fetch"],
+  "injected from outside src (bridge / desktop inline script)": ["SIMIDE_BRIDGE_TOKEN", "__simideNativeShell"],
+  "runtime state flags shared with QA and the scenario runner": [
+    "__simideErrorLog",
+    "__simideScenarioContext",
+    "simideRunScenario",
+    "simideTraceClock",
+    "simideAnalyzerVisible",
+    "__simideHwCatalogRendered",
+    "__simideHwActiveCat",
+    "__simideHwSearchQuery",
+    "__simideSettingsCat",
+    "__simideDomInitialized",
+    "simide05InitServerWorkspace",
+    "simide05InitProjectTree"
+  ]
+}

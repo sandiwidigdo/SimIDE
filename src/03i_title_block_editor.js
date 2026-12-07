@@ -1,3 +1,39 @@
+import "./03h_schematic_tree.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, showToast } from "./03_canvas_svg_and_wiring.js";
+import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_and_part_specs.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
+import { saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { getActiveCadLayoutForQa, renderActiveCadLayout, simideLayoutTitleBlockCells } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideDisplayPageInfo } from "./03h_schematic_tree.js";
+import { simideGetProjectTitleBlock, simideSetProjectTitleBlock, simideTitleBlockDate, simideTitleBlockNodeName } from "./03g_schematic_pages_eplan.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideCloseTitleBlockEditor, simideCloseTitleBlockProperties, simideGetTitleBlockTemplate, simideOpenTitleBlockEditor, simideOpenTitleBlockProperties, simideSetTitleBlockTemplate;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideCloseTitleBlockEditor":
+      simideCloseTitleBlockEditor = value;
+      break;
+    case "simideCloseTitleBlockProperties":
+      simideCloseTitleBlockProperties = value;
+      break;
+    case "simideGetTitleBlockTemplate":
+      simideGetTitleBlockTemplate = value;
+      break;
+    case "simideOpenTitleBlockEditor":
+      simideOpenTitleBlockEditor = value;
+      break;
+    case "simideOpenTitleBlockProperties":
+      simideOpenTitleBlockProperties = value;
+      break;
+    case "simideSetTitleBlockTemplate":
+      simideSetTitleBlockTemplate = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 03i: Title block template + editor (Request 31)
 // ---------------------------------------------------------------------------------------------
 // Purpose: the user draws the title block: rectangles of any size, normal text and attribute text (values that are
@@ -21,7 +57,7 @@
 // Depends on: src/03g (title block cells, project title block store), runtime only.
 
     // @@SIMIDE_TB_TEMPLATE_BEGIN
-    window.simideEsmPublish("title_block_template"); // pure core: src/modules/title_block_template.mjs (P148 CLEAN-4b)
+    simideEsmPublish("title_block_template"); // pure core: src/modules/title_block_template.mjs (P148 CLEAN-4b)
     // @@SIMIDE_TB_TEMPLATE_END
 
     // ========================================================================
@@ -29,37 +65,37 @@
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
-      const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
+      const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+      const A = v => (typeof simideEscapeAttr === "function" ? simideEscapeAttr(v) : H(v));
       const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       const clone = o => JSON.parse(JSON.stringify(o));
 
-      window.simideGetTitleBlockTemplate = function () {
+      window.simideGetTitleBlockTemplate = simideBind__("simideGetTitleBlockTemplate", function () {
         const t = simState.projectTree && simState.projectTree.title_block_template;
         return window.simideNormalizeTitleBlockTemplate(t);
-      };
-      window.simideSetTitleBlockTemplate = function (tpl) {
+      });
+      window.simideSetTitleBlockTemplate = simideBind__("simideSetTitleBlockTemplate", function (tpl) {
         const clean = window.simideNormalizeTitleBlockTemplate(tpl);
         const tree = simState.projectTree || (simState.projectTree = { nodes: [] });
         tree.title_block_template = clean;
-        if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+        if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
         try {
           fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title_block_template: clean }) }).catch(() => {});
         } catch (e) { /* offline: localStorage keeps it */ }
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-        if (simState.canvasSpaceMode === "paper" && typeof window.renderActiveCadLayout === "function") window.renderActiveCadLayout();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
+        if (simState.canvasSpaceMode === "paper" && typeof renderActiveCadLayout === "function") renderActiveCadLayout();
         return clean;
-      };
+      });
       // Values of the current sheet (active page of the active node) for the editor preview.
       function previewValues(project) {
         try {
           const rootS = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
-          const pages = window.getSchematicPages(rootS);
-          const pg = pages.find(p => p.id === window.getActiveSchemPageId(rootS)) || pages[0];
-          const info = window.simideDisplayPageInfo ? window.simideDisplayPageInfo(rootS, pg, pages.length) : { num: pg.num, total: pages.length };
+          const pages = getSchematicPages(rootS);
+          const pg = pages.find(p => p.id === getActiveSchemPageId(rootS)) || pages[0];
+          const info = simideDisplayPageInfo ? simideDisplayPageInfo(rootS, pg, pages.length) : { num: pg.num, total: pages.length };
           const cells = window.simideTitleBlockCells({
-            project, drawing: pg ? pg.title : "", description: pg ? pg.desc : "", node: window.simideTitleBlockNodeName(rootS),
-            format: window.simidePageFrameOf(rootS).format, pageNum: info.num, pageTotal: info.total, date: window.simideTitleBlockDate()
+            project, drawing: pg ? pg.title : "", description: pg ? pg.desc : "", node: simideTitleBlockNodeName(rootS),
+            format: window.simidePageFrameOf(rootS).format, pageNum: info.num, pageTotal: info.total, date: simideTitleBlockDate()
           });
           return window.simideTitleBlockValuesFromCells(cells, project.extra);
         } catch (e) { return {}; }
@@ -152,12 +188,12 @@
       }
       function refresh(all) { renderStage(); renderToolbar(); if (all !== false) { renderProps(); } }
 
-      window.simideOpenTitleBlockEditor = function (opts) {
+      window.simideOpenTitleBlockEditor = simideBind__("simideOpenTitleBlockEditor", function (opts) {
         const o = opts || {};
-        window.simideCloseTitleBlockEditor();
+        simideCloseTitleBlockEditor();
         ed.open = true;
-        ed.tpl = clone(window.simideGetTitleBlockTemplate());
-        const P = window.simideGetProjectTitleBlock();
+        ed.tpl = clone(simideGetTitleBlockTemplate());
+        const P = simideGetProjectTitleBlock();
         ed.project = { project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra: Object.assign({}, P.extra || {}) };
         ed.layout = o.layout || null;
         ed.sel = null; ed.tool = "select"; ed.pick = "all"; ed.hist = []; ed.drag = null; ed.libName = "";
@@ -206,22 +242,22 @@
         renderValues();
         try { div.focus(); } catch (e) { /* ignore */ }
         return true;
-      };
-      window.simideCloseTitleBlockEditor = function () {
+      });
+      window.simideCloseTitleBlockEditor = simideBind__("simideCloseTitleBlockEditor", function () {
         document.getElementById("simideTbEditor")?.remove();
         ed.open = false; ed.drag = null;
-      };
+      });
       window.simideTitleBlockEditorState = () => ed; // QA / debugging
 
       function save() {
-        window.simideSetTitleBlockTemplate(ed.tpl);
+        simideSetTitleBlockTemplate(ed.tpl);
         // values are edited in Title block properties; drop values of own attributes that were removed here
         const keep = new Set(ed.tpl.attributes.map(a => a.key));
-        const P = window.simideGetProjectTitleBlock();
+        const P = simideGetProjectTitleBlock();
         const extra = {};
         Object.keys(P.extra || {}).forEach(k => { if (keep.has(k)) extra[k] = P.extra[k]; });
-        window.simideSetProjectTitleBlock({ project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra });
-        window.simideCloseTitleBlockEditor();
+        simideSetProjectTitleBlock({ project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra });
+        simideCloseTitleBlockEditor();
         toast("Title block saved for every page and layout.", "success");
       }
 
@@ -351,12 +387,12 @@
         if (cmd === "lib-save") return libSave();
         if (cmd === "lib-load") return libOpen();
         if (cmd === "props") {
-          return window.simideOpenTitleBlockProperties({
+          return simideOpenTitleBlockProperties({
             layout: ed.layout, attributes: ed.tpl.attributes,
-            onSaved: () => { const P = window.simideGetProjectTitleBlock(); ed.project = { project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra: Object.assign({}, P.extra || {}) }; renderStage(); }
+            onSaved: () => { const P = simideGetProjectTitleBlock(); ed.project = { project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra: Object.assign({}, P.extra || {}) }; renderStage(); }
           });
         }
-        if (cmd === "cancel") return window.simideCloseTitleBlockEditor();
+        if (cmd === "cancel") return simideCloseTitleBlockEditor();
         if (cmd === "reset") { pushHist(); ed.tpl = Object.assign(window.simideDefaultTitleBlockTemplate(), { attributes: ed.tpl.attributes }); ed.sel = null; refresh(); return; }
         if (cmd === "undo") return undo();
         if (cmd === "del") return delSel();
@@ -477,14 +513,14 @@
       // Two columns: attribute name | value. Project fields and the user's own attributes are editable; automatic values
       // (page title, node, date, format, page x / N) are shown read-only. OK saves once for every sheet.
       const pp = { open: false, opts: null };
-      window.simideOpenTitleBlockProperties = function (opts) {
+      window.simideOpenTitleBlockProperties = simideBind__("simideOpenTitleBlockProperties", function (opts) {
         const o = opts || {};
-        window.simideCloseTitleBlockProperties();
+        simideCloseTitleBlockProperties();
         pp.open = true; pp.opts = o;
-        const P = window.simideGetProjectTitleBlock();
-        const attrs = Array.isArray(o.attributes) ? o.attributes : window.simideGetTitleBlockTemplate().attributes;
-        const auto = (o.layout && typeof window.simideLayoutTitleBlockCells === "function")
-          ? window.simideTitleBlockValuesFromCells(window.simideLayoutTitleBlockCells(o.layout), {}) : previewValues(P);
+        const P = simideGetProjectTitleBlock();
+        const attrs = Array.isArray(o.attributes) ? o.attributes : simideGetTitleBlockTemplate().attributes;
+        const auto = (o.layout && typeof simideLayoutTitleBlockCells === "function")
+          ? window.simideTitleBlockValuesFromCells(simideLayoutTitleBlockCells(o.layout), {}) : previewValues(P);
         const cell = "padding:4px 6px;border-bottom:1px solid #1e293b;vertical-align:middle";
         const row = (label, key, value, kind) => `<tr><td style="${cell};color:#cbd5e1;width:42%">${H(label)}${kind === "own" ? ` <span style="color:#64748b">(${H(key)})</span>` : ""}</td>
           <td style="${cell}"><input data-tbp-${kind}="${A(key)}" type="text" maxlength="80" value="${A(value || "")}" style="${css.inp}"></td></tr>`;
@@ -515,24 +551,24 @@
         const first = div.querySelector("input");
         if (first) { try { first.focus(); first.select(); } catch (e) { /* ignore */ } }
         return true;
-      };
-      window.simideCloseTitleBlockProperties = function () {
+      });
+      window.simideCloseTitleBlockProperties = simideBind__("simideCloseTitleBlockProperties", function () {
         document.getElementById("simideTbProps")?.remove();
         pp.open = false;
-      };
+      });
       function propsOk() {
         const box = document.getElementById("simideTbProps");
         if (!box) return null;
-        const P = window.simideGetProjectTitleBlock();
+        const P = simideGetProjectTitleBlock();
         const next = { project: P.project, drawn_by: P.drawn_by, revision: P.revision, extra: Object.assign({}, P.extra || {}) };
         box.querySelectorAll("[data-tbp-field]").forEach(i => { next[i.getAttribute("data-tbp-field")] = i.value; });
         box.querySelectorAll("[data-tbp-own]").forEach(i => { next.extra[i.getAttribute("data-tbp-own")] = i.value; });
         const lay = pp.opts && pp.opts.layout;
         const dt = box.querySelector('[data-tbp-layout="drawing_title"]');
         if (lay && dt) lay.drawingTitle = dt.value.trim();
-        const saved = window.simideSetProjectTitleBlock(next);
+        const saved = simideSetProjectTitleBlock(next);
         const cb = pp.opts && pp.opts.onSaved;
-        window.simideCloseTitleBlockProperties();
+        simideCloseTitleBlockProperties();
         if (typeof cb === "function") cb(saved);
         toast("Title block values saved for every page and layout.", "success");
         return saved;
@@ -543,14 +579,14 @@
         if (!b) return;
         const cmd = b.getAttribute("data-tbp-cmd");
         if (cmd === "ok") propsOk();
-        else if (cmd === "cancel") window.simideCloseTitleBlockProperties();
-        else if (cmd === "editor") { const lay = pp.opts && pp.opts.layout; window.simideCloseTitleBlockProperties(); window.simideOpenTitleBlockEditor({ layout: lay }); }
+        else if (cmd === "cancel") simideCloseTitleBlockProperties();
+        else if (cmd === "editor") { const lay = pp.opts && pp.opts.layout; simideCloseTitleBlockProperties(); simideOpenTitleBlockEditor({ layout: lay }); }
       });
       // window capture: runs before the editor's and the canvas' key handlers
       window.addEventListener("keydown", ev => {
         if (!pp.open) return;
         ev.stopPropagation();
-        if (ev.key === "Escape") { ev.preventDefault(); window.simideCloseTitleBlockProperties(); }
+        if (ev.key === "Escape") { ev.preventDefault(); simideCloseTitleBlockProperties(); }
         else if (ev.key === "Enter") { ev.preventDefault(); propsOk(); }
       }, true);
       // Double-click the title block: on the Paper Layout sheet, or on the page frame in the Schematic canvas.
@@ -559,8 +595,8 @@
         const lt = ev.target.closest("#layoutIsoTitleBlock");
         if (lt) {
           if (ev.target.closest("button")) return;
-          const lay = typeof window.getActiveCadLayoutForQa === "function" ? window.getActiveCadLayoutForQa() : null;
-          window.simideOpenTitleBlockProperties({ layout: lay });
+          const lay = typeof getActiveCadLayoutForQa === "function" ? getActiveCadLayoutForQa() : null;
+          simideOpenTitleBlockProperties({ layout: lay });
           return;
         }
         const plane = ev.target.closest("#schematicPlane");
@@ -571,15 +607,15 @@
         const schem = currentSchematic;
         const frame = window.simidePageFrameOf(schem);
         if (!frame.show) return;
-        const tb = window.simideTitleBlockRect(frame, CANVAS_PAD_X, CANVAS_PAD_Y, window.simideGetTitleBlockTemplate());
-        if (x >= tb.x && x <= tb.x + tb.w && y >= tb.y && y <= tb.y + tb.h) { ev.preventDefault(); ev.stopPropagation(); window.simideOpenTitleBlockProperties(); }
+        const tb = window.simideTitleBlockRect(frame, CANVAS_PAD_X, CANVAS_PAD_Y, simideGetTitleBlockTemplate());
+        if (x >= tb.x && x <= tb.x + tb.w && y >= tb.y && y <= tb.y + tb.h) { ev.preventDefault(); ev.stopPropagation(); simideOpenTitleBlockProperties(); }
       }, true);
 
       document.addEventListener("keydown", ev => {
         if (!ed.open) return;
         const typing = ev.target && /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName);
         ev.stopPropagation(); // the canvas shortcuts (delete part, PageUp, ...) must not act while the editor is open
-        if (ev.key === "Escape") { if (ed.sel) { ed.sel = null; refresh(); } else window.simideCloseTitleBlockEditor(); ev.preventDefault(); return; }
+        if (ev.key === "Escape") { if (ed.sel) { ed.sel = null; refresh(); } else simideCloseTitleBlockEditor(); ev.preventDefault(); return; }
         if (typing) return;
         if ((ev.ctrlKey || ev.metaKey) && (ev.key === "z" || ev.key === "Z")) { ev.preventDefault(); undo(); return; }
         if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); delSel(); return; }

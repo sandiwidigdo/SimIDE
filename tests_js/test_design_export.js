@@ -3,6 +3,7 @@
 // rules (ERC-CON / ERC-PWR / ERC-DRC / ERC-TAG) and the device tag renumber plan.
 // No npm packages: run with `node tests_js/test_design_export.js`.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 
 const fs = require("fs");
 const path = require("path");
@@ -10,7 +11,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const read = (rel) => esmScript(fs.readFileSync(path.join(ROOT, rel), "utf8"));
 function sliceBetween(text, startMarker, endMarker) {
   const a = text.indexOf(startMarker);
   const b = text.indexOf(endMarker, a + startMarker.length);
@@ -31,8 +32,8 @@ const W = { console };
 W.window = W;
 W.globalThis = W;
 vm.createContext(W);
-vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, {
-  filename: "src00b_esm_modules.gen.js",
+vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), W, {
+  filename: "esm_core_for_tests.js",
 }); // CLEAN-4b: ES modules (published by the slices below)
 vm.runInContext(PURE_04, W, { filename: "src04_pure_block.js" });
 vm.runInContext(PURE_03F, W, { filename: "src03f_pure_block.js" });

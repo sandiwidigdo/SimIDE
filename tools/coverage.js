@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SimIDE test-coverage ratchet (P154 CLEAN-9) — 100% offline.
 //   JS: the pure core src/modules/*.mjs, measured with Node's built-in V8 block coverage (NODE_V8_COVERAGE, no npm
-//       package) while tests_js/*.js run. The tests load the linked file src/00b_esm_modules.gen.js through vm, so
+//       package) while tests_js/*.js run. The tests load the linked file tests_js/.generated/esm_core.js through vm, so
 //       ranges are mapped back to each module by its "// ---- module ./<name>.mjs" header.
 //   Python: bridge_parts/ and tools/ with coverage.py --branch while tests/ run (coverage.py lives in the devtools venv
 //       outside the project: python3 tools/setup_devtools.py).
@@ -18,7 +18,7 @@ const fs = require("fs"),
   cp = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
 const BASELINE = path.join(__dirname, "coverage_baseline.json");
-const GEN = "src/00b_esm_modules.gen.js";
+const GEN = "tests_js/.generated/esm_core.js"; // FND-A2 M3: test-only link of src/modules (tests_js/link_esm_for_tests.py)
 const TOLERANCE = 0.1;
 const NEW_CORE_MIN_BRANCH = 80;
 const PY_SOURCES = ["bridge_parts", "tools"];
@@ -64,6 +64,7 @@ function charCounts(fns, length) {
   return counts;
 }
 function collectJs() {
+  require("../tests_js/esm_core_script.js").esmCoreFile(); // generate GEN first: a fresh checkout has none yet
   const src = fs.readFileSync(path.join(ROOT, GEN), "utf8");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "simide-v8cov-"));
   const tests = fs
@@ -85,7 +86,7 @@ function collectJs() {
   fs.readdirSync(dir).forEach((f) => {
     const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
     j.result
-      .filter((s) => /00b_esm_modules\.gen\.js$/.test(s.url))
+      .filter((s) => /esm_core_for_tests\.js$/.test(s.url))
       .forEach((s) => {
         const counts = charCounts(s.functions, src.length);
         for (let i = 0; i < src.length; i++) if (counts[i] > 0) hitChars[i] = 1;

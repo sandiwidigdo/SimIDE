@@ -1,8 +1,37 @@
+import "./03b2_board_svgs_and_iec_symbols.js";
+import { isInternalSubRoleConnected, simState } from "./02_boards_and_subassembly_presets.js";
+import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { getIecDesignatorForPart, isRoleConnected, simideA } from "./03_canvas_svg_and_wiring.js";
+import { ESP32_C3_SUPERMINI_PURE_SVG, buildWokwiDirectInteractiveVisual, renderAjSr04mPureSvg, renderLm2596BuckPureSvg, renderLogicLevelShifterPureSvg, renderLr7843MosfetPureSvg, renderTtlToRs485PureSvg, renderWokwiElementPure1To1, resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
+import { renderAuthenticArduinoMega2560Svg, renderIecSchematicSymbolSvg, renderOfflineBuzzerSvg, renderOfflineGenericCatalogPartInner, renderOfflineLedSvg, renderOfflinePushbuttonSvg, renderOfflineResistorSvg, renderOfflineSlideSwitchSvg } from "./03b2_board_svgs_and_iec_symbols.js";
+import { isSchematicSymbolMode } from "./03e_canvas_erc_crossprobe.js";
+import { isWokwiDirectPart } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { simideGenericPanelHtml } from "./04e_live_circuit_fx.js";
+// FND-A2 M2: the part renderer table is one exported array (also on window for QA)
+export const SIMIDE_PART_RENDERERS = [];
+window.SIMIDE_PART_RENDERERS = SIMIDE_PART_RENDERERS;
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_PART_KEY_RULES, simidePartKeys;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_PART_KEY_RULES":
+      SIMIDE_PART_KEY_RULES = value;
+      break;
+    case "simidePartKeys":
+      simidePartKeys = value;
+      break;
+  }
+  return value;
+}
+Object.assign(window, { simidePartRenderers });
+Object.defineProperties(window, {
+  simidePartRenderersSorted: { configurable: true, get: () => simidePartRenderersSorted, set: (v) => { simidePartRenderersSorted = v; } },
+});
 // SimIDE Studio v3.0 — Module 03b3: buildPartVisualInner = dispatcher over the part renderer table SIMIDE_PART_RENDERERS
 // (P144 MOD-5). View entries (Schematic symbol view, Wokwi-direct view) live here; part families in src/03b5 and src/03b6.
 // Part renderer table (P144 MOD-5): each entry was one `if (...) { ... }` branch of buildPartVisualInner; the branch body is
 // unchanged. Entries run in `order` (the original branch order); a render that returns undefined falls through like before.
-    (window.SIMIDE_PART_RENDERERS = window.SIMIDE_PART_RENDERERS || []).push(
+    SIMIDE_PART_RENDERERS.push(
       // ======================================================================
       // SYNCHRONIZED IEC 60617 / EPLAN SCHEMATIC SYMBOL VIEW
       // Shares 100% of netlist, pin coordinates, and simulation state with
@@ -31,7 +60,7 @@
       // natural dimensions so `element.pinInfo` coordinates match 100%!
       // ======================================================================
       { order: 2, key: "wokwi-direct-view", family: "view",
-        match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => (typeof window.isWokwiDirectPart === "function" && window.isWokwiDirectPart(part)),
+        match: (part, plotStyleOverride, isMega2, activeNode, maxTank) => (typeof isWokwiDirectPart === "function" && isWokwiDirectPart(part)),
         render(part, plotStyleOverride, isMega2, activeNode, maxTank) { {  // inner block keeps the original branch scope (a branch may redeclare activeNode etc.)
         const eff = getEffectivePartLayout(part);
         const tag = eff.wokwiTag || resolveWokwiElementTag(part);
@@ -110,7 +139,7 @@
           return `
             <div class="wokwi-pure-stage relative select-none" data-wokwi-pure-tag="wokwi-esp32-c3-supermini" style="width:${w0}px; height:${h0}px; overflow:visible;">
               <div style="position:absolute; left:0; top:0; width:${w0}px; height:${h0}px; pointer-events:none;">
-                ${window.ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
+                ${ESP32_C3_SUPERMINI_PURE_SVG || ESP32_C3_SUPERMINI_PURE_SVG}
               </div>
             </div>
           `;
@@ -299,13 +328,13 @@
     // something wins (the same fall-through as the old if-chain). Entries with their own `match` (the two view
     // modes, or add-ons) still work.
     /** @type {Record<string, SimidePartKeyRule>} */
-    window.SIMIDE_PART_KEY_RULES = {
+    window.SIMIDE_PART_KEY_RULES = simideBind__("SIMIDE_PART_KEY_RULES", {
       "ultrasonic": { ids: ["us1", "us2"], types: ["simide-hc-sr04", "simide-aj-sr04m"] },
       "arduino-pico-board": { ids: ["mcu1"], idUnlessTypeIncludes: "esp32", typeIncludes: ["arduino", "pico", "nucleo", "stm32"] },
       "slide-switch": { types: ["simide-slide-switch"] },
       "relay-module": { types: ["simide-relay-module"] },
       "operator-panel-generated": { types: ["part-operator-panel-vertical"], notIds: ["btn_panel"],
-        when: (part) => !!(part.attrs && part.attrs.ledCount !== undefined && typeof window.simideGenericPanelHtml === "function") },
+        when: (part) => !!(part.attrs && part.attrs.ledCount !== undefined && typeof simideGenericPanelHtml === "function") },
       "operator-panel-vertical": { types: ["part-operator-panel-vertical"] },
       "operator-panel": { ids: ["btn_panel"], types: ["part-operator-panel"] },
       "rtc-ds1307": { ids: ["rtc1"], types: ["simide-ds1307", "wokwi-ds1307"] },
@@ -327,9 +356,9 @@
       "led": { types: ["simide-led", "wokwi-led"] },
       "buzzer": { types: ["simide-buzzer", "wokwi-buzzer"] },
       "pump-motor": { types: ["simide-pump-motor"] },
-    };
+    });
     /** @param {SimidePartKeyRule} rule @param {string} id @param {string} type @param {SimidePart} part @returns {boolean} */
-    function simidePartRuleMatches(rule, id, type, part) {
+    export function simidePartRuleMatches(rule, id, type, part) {
       const byId = (!!rule.ids && rule.ids.includes(id) && !(rule.idUnlessTypeIncludes && type.includes(rule.idUnlessTypeIncludes)))
         || (!!rule.idPrefix && id.startsWith(rule.idPrefix));
       const byType = (!!rule.types && rule.types.includes(type)) || (!!rule.typeIncludes && rule.typeIncludes.some((t) => type.includes(t)));
@@ -338,9 +367,9 @@
       return !rule.when || !!rule.when(part);
     }
     // Index: exact type and exact id go straight to their keys; only rules with a prefix / "contains" are scanned.
-    let simidePartKeyIndex = null, simidePartKeyIndexRules = null;
-    function simidePartKeyIndexGet() {
-      const rules = window.SIMIDE_PART_KEY_RULES;
+    export let simidePartKeyIndex = null, simidePartKeyIndexRules = null;
+    export function simidePartKeyIndexGet() {
+      const rules = SIMIDE_PART_KEY_RULES;
       if (simidePartKeyIndex && simidePartKeyIndexRules === rules && simidePartKeyIndex.n === Object.keys(rules).length) return simidePartKeyIndex;
       const byType = new Map(), byId = new Map(), scan = [];
       const add = (m, k, key) => { if (!m.has(k)) m.set(k, []); m.get(k).push(key); };
@@ -354,18 +383,18 @@
     }
     // All renderer keys whose rule matches this part (unordered set; the dispatcher orders them).
     /** @param {SimidePart} part @returns {Set<string>} */
-    window.simidePartKeys = function (part) {
+    window.simidePartKeys = simideBind__("simidePartKeys", function (part) {
       const id = String((part && part.id) || ""), type = String((part && part.type) || "");
-      const ix = simidePartKeyIndexGet(), rules = window.SIMIDE_PART_KEY_RULES, out = new Set();
+      const ix = simidePartKeyIndexGet(), rules = SIMIDE_PART_KEY_RULES, out = new Set();
       for (const key of [...(ix.byType.get(type) || []), ...(ix.byId.get(id) || []), ...ix.scan]) {
         if (!out.has(key) && simidePartRuleMatches(rules[key], id, type, part)) out.add(key);
       }
       return out;
-    };
-    let simidePartRenderersSorted = null, simidePartRenderersSortedLen = -1;
+    });
+    export let simidePartRenderersSorted = null, simidePartRenderersSortedLen = -1;
     /** @returns {SimidePartRenderer[]} */
-    function simidePartRenderers() {
-      const all = window.SIMIDE_PART_RENDERERS;
+    export function simidePartRenderers() {
+      const all = SIMIDE_PART_RENDERERS;
       if (simidePartRenderersSortedLen !== all.length) {
         simidePartRenderersSorted = all.slice().sort((a, b) => a.order - b.order);
         simidePartRenderersSortedLen = all.length;
@@ -376,8 +405,8 @@
     // Renderer entries to try for this part, in order: entries with their own match() (view modes, add-ons) plus
     // the entries whose key SIMIDE_PART_KEY_RULES gives for the part.
     /** @param {SimidePart} part @returns {SimidePartRenderer[]} */
-    function simidePartCandidates(part, plotStyleOverride, isMega2, activeNode, maxTank) {
-      const keys = window.simidePartKeys(part);
+    export function simidePartCandidates(part, plotStyleOverride, isMega2, activeNode, maxTank) {
+      const keys = simidePartKeys(part);
       return simidePartRenderers().filter((r) => (r.match ? r.match(part, plotStyleOverride, isMega2, activeNode, maxTank) : keys.has(r.key)));
     }
     // Which table entry draws this part (null = generic catalog SVG). Same order and fall-through as buildPartVisualInner.
@@ -392,7 +421,7 @@
     };
 
     /** @param {SimidePart} part @returns {string} visual markup for the part body */
-    function buildPartVisualInner(part, plotStyleOverride = null) {
+    export function buildPartVisualInner(part, plotStyleOverride = null) {
       const isMega2 = (simState.activePreset === "mega2");
       const activeNode = isMega2 ? simState.mega2 : simState.mega1;
       const maxTank = isMega2 ? 200 : 260;

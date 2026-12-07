@@ -3,6 +3,7 @@
 // cross-references, frame SVG, page reordering, page duplication plan and the multi-page PDF assembler.
 // No npm packages: run with `node tests_js/test_schematic_pages.js`.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 
 const fs = require("fs");
 const path = require("path");
@@ -10,7 +11,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const SRC = fs.readFileSync(path.join(ROOT, "src/03g_schematic_pages_eplan.js"), "utf8");
+const SRC = esmScript(fs.readFileSync(path.join(ROOT, "src/03g_schematic_pages_eplan.js"), "utf8"));
 const a = SRC.indexOf("// @@SIMIDE_PAGES_BEGIN"),
   b = SRC.indexOf("// @@SIMIDE_PAGES_END");
 if (a < 0 || b < 0) throw new Error("markers not found");
@@ -18,8 +19,8 @@ const W = { console, TextEncoder };
 W.window = W;
 W.globalThis = W;
 vm.createContext(W);
-vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, {
-  filename: "src00b_esm_modules.gen.js",
+vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), W, {
+  filename: "esm_core_for_tests.js",
 }); // CLEAN-4b: ES modules (published by the slices below)
 vm.runInContext(SRC.slice(a, b), W, { filename: "src03g_pure.js" });
 const plain = (x) => JSON.parse(JSON.stringify(x));

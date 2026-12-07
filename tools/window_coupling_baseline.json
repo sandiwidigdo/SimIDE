@@ -1,0 +1,11 @@
+{
+  "total": 41,
+  "files": {
+    "src/00_simide_core_utils.js": 11,
+    "src/04_json_sync_and_firmware_sim.js": 2,
+    "src/04b_signal_trace_and_bus_timing.js": 5,
+    "src/04c_scenario_runner.js": 6,
+    "src/05_project_tree_and_node_bundle.js": 16,
+    "src/05b_project_tree_sidebar.js": 1
+  }
+}

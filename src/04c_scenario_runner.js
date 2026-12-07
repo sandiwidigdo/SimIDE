@@ -1,3 +1,38 @@
+import "./04b_signal_trace_and_bus_timing.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { executeSerialCommand, simideModelFirmware, stepFirmwareSimulation, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
+import { appendSerialLog, getIecDesignatorForPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideAnalyzerState, simideDownloadTrace, simideRenderBusTiming, simideRenderLogicAnalyzer, simideRenderSerialPlotter, simideSampleTrace, simideTrace } from "./04b_signal_trace_and_bus_timing.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideBuildGenericScenarios, simideLastScenarioResult, simideLoadScenarioLibrary, simideRenderAnalyzerTab, simideRenderScenarioPanel, simideRunScenario, simideScenarioLibrary;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideBuildGenericScenarios":
+      simideBuildGenericScenarios = value;
+      break;
+    case "simideLastScenarioResult":
+      simideLastScenarioResult = value;
+      break;
+    case "simideLoadScenarioLibrary":
+      simideLoadScenarioLibrary = value;
+      break;
+    case "simideRenderAnalyzerTab":
+      simideRenderAnalyzerTab = value;
+      break;
+    case "simideRenderScenarioPanel":
+      simideRenderScenarioPanel = value;
+      break;
+    case "simideRunScenario":
+      simideRunScenario = value;
+      break;
+    case "simideScenarioLibrary":
+      simideScenarioLibrary = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 04c: scenario test runner (fault scenarios vs firmware state transitions)
 // ---------------------------------------------------------------------------------------------
 // Purpose: run scenarios — timed actions (open / restore a conductor, set a part attribute or model field,
@@ -20,7 +55,7 @@
 //   simideModelFirmware), src/03 / 03f (net graph, getIecDesignatorForPart, simideCollectDesign), src/06 (none).
 
     // @@SIMIDE_SCENARIO_BEGIN
-    window.simideEsmPublish("scenario_runner"); // pure core: src/modules/scenario_runner.mjs (P148 CLEAN-4b)
+    simideEsmPublish("scenario_runner"); // pure core: src/modules/scenario_runner.mjs (P148 CLEAN-4b)
     // @@SIMIDE_SCENARIO_END
 
     // ========================================================================
@@ -28,7 +63,7 @@
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v));
+      const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
 
       function rootPage() { return (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic; }
       function allPages() {
@@ -60,11 +95,11 @@
         return (t && Array.isArray(t.nodes)) ? (t.nodes.find(n => n.id === t.active_node_id) || null) : null;
       }
       function targetFirmware(target) {
-        try { return (typeof window.simideModelFirmware === "function") ? window.simideModelFirmware(target, "mcu") : null; } catch (e) { return null; }
+        try { return (typeof simideModelFirmware === "function") ? simideModelFirmware(target, "mcu") : null; } catch (e) { return null; }
       }
       function laneResolver(target) {
         const fw = targetFirmware(target);
-        const br = (() => { try { return window.simideModelFirmware(target, "bridge"); } catch (e) { return null; } })();
+        const br = (() => { try { return simideModelFirmware(target, "bridge"); } catch (e) { return null; } })();
         return name => {
           const n = String(name || "");
           const m = n.match(/^signal:(.+)$/);
@@ -135,13 +170,13 @@
         simState.speed = 1;
         try {
           steps.filter(st => Number(st.at) === 0).forEach(apply);
-          window.simideSampleTrace(trace, 0);
+          simideSampleTrace(trace, 0);
           for (let t = 1; t <= dur; t++) {
             steps.filter(st => Number(st.at) > t - 1 - 1e-9 && Number(st.at) <= t - 1 + 1e-9 && Number(st.at) !== 0).forEach(apply);
             ctx.t = t;
             simState.uptimeSec = (Number(simState.uptimeSec) || 0) + 1;
             stepFirmwareSimulation(1.0);
-            window.simideSampleTrace(trace, t);
+            simideSampleTrace(trace, t);
           }
         } catch (err) {
           notes.push("runner error: " + ((err && err.message) || err));
@@ -152,7 +187,7 @@
           restoreObj(simState.mega2, snap.mega2);
           Object.assign(simState, snap.sim);
           window.__simideScenarioContext = null;
-          if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("scenario-restore", { canvas: "full" });
+          if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("scenario-restore", { canvas: "full" });
           try { if (typeof updateHardwareUI === "function") updateHardwareUI(); } catch (e) { /* UI refresh only */ }
         }
         const elapsedMs = performance.now() - t0;
@@ -166,15 +201,15 @@
         const deviations = transitions.filter(x => !x.ok).length;
         const status = notes.some(n => /runner error/.test(n)) ? "ERROR" : (!evaluation.pass ? "FAIL" : (golden && !golden.match ? "GOLDEN-DIFF" : (deviations ? "PASS*" : "PASS")));
         const res = { scenario: sc, target, trace, evaluation, transitions, golden, notes, errors, elapsedMs, status, firmware: fw ? fw.filename : "" };
-        window.simideLastScenarioResult = res;
-        if (typeof window.appendSerialLog === "function" && !o.silentLog) {
-          window.appendSerialLog("SCENARIO", `${sc.name}: ${status} (${evaluation.results.filter(r => r.pass).length}/${evaluation.results.length} checks, ${dur} s simulated in ${elapsedMs.toFixed(0)} ms)`, status === "PASS" ? "text-emerald-300" : (status === "PASS*" ? "text-amber-300" : "text-rose-400"));
+        window.simideLastScenarioResult = simideBind__("simideLastScenarioResult", res);
+        if (typeof appendSerialLog === "function" && !o.silentLog) {
+          appendSerialLog("SCENARIO", `${sc.name}: ${status} (${evaluation.results.filter(r => r.pass).length}/${evaluation.results.length} checks, ${dur} s simulated in ${elapsedMs.toFixed(0)} ms)`, status === "PASS" ? "text-emerald-300" : (status === "PASS*" ? "text-amber-300" : "text-rose-400"));
         }
         return res;
       };
 
       // ---- generic scenarios from the design + firmware of the active project
-      window.simideBuildGenericScenarios = function () {
+      window.simideBuildGenericScenarios = simideBind__("simideBuildGenericScenarios", function () {
         const target = simState.activePreset || "mega1";
         const root = rootPage();
         if (!root) return [];
@@ -199,7 +234,7 @@
           uartPins.forEach(g => (fw.usage.pins[g].buses || []).forEach(b => { const port = b.split(" ")[0]; if (/^Serial\d/.test(port)) (byPort[port] = byPort[port] || []).push(...touching(`mcu1:${g}`)); }));
           Object.keys(byPort).forEach(port => links.push({ name: port, conductors: byPort[port] }));
         }
-        const des = p => { try { return window.getIecDesignatorForPart(p, root); } catch (e) { return { code: p.id }; } };
+        const des = p => { try { return getIecDesignatorForPart(p, root); } catch (e) { return { code: p.id }; } };
         const sensors = [], supplies = [];
         (root.parts || []).forEach(p => {
           if (!p || !p.id) return;
@@ -210,10 +245,10 @@
           if (/^-G\d/.test(d.code)) supplies.push({ tag: d.code, title: d.title, conductors: cs.filter((c, i) => i < 2) });
         });
         return window.simideGenerateGenericScenarios({ target, inputs, sensors, links, supplies });
-      };
+      });
 
       // ---- library: project scenarios (bridge), examples (assets), generic, drafts
-      window.simideScenarioLibrary = window.simideScenarioLibrary || { project: [], examples: [], generic: [], drafts: [], loadedFor: "" };
+      window.simideScenarioLibrary = simideBind__("simideScenarioLibrary", simideScenarioLibrary || { project: [], examples: [], generic: [], drafts: [], loadedFor: "" });
       function nodeFolder() { const n = activeNode(); return n ? (n.folder || n.name || "") : ""; }
       async function fetchJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); }
       function exampleApplies(sc) {
@@ -223,8 +258,8 @@
         const syms = (req.firmwareSymbols || []).every(sym => !!(fw && fw.usage && Object.keys(fw.usage.pins || {}).some(g => (fw.usage.pins[g].symbols || []).indexOf(sym) !== -1)));
         return parts && syms;
       }
-      window.simideLoadScenarioLibrary = async function () {
-        const lib = window.simideScenarioLibrary;
+      window.simideLoadScenarioLibrary = simideBind__("simideLoadScenarioLibrary", async function () {
+        const lib = simideScenarioLibrary;
         const folder = nodeFolder();
         lib.project = [];
         lib.examples = [];
@@ -243,14 +278,14 @@
             }
           }
         } catch (e) { /* no examples */ }
-        lib.generic = window.simideBuildGenericScenarios();
+        lib.generic = simideBuildGenericScenarios();
         const target = simState.activePreset || "mega1";
         const fw = targetFirmware(target);
         const modelKeys = new Set(Object.keys(simState[target] || {}).map(k => `${target}.${k}`));
         lib.drafts = fw && fw.code ? window.simideDraftScenarios(fw.code, target, modelKeys) : [];
         lib.loadedFor = folder + "|" + target;
         return lib;
-      };
+      });
       async function saveProjectScenario(sc) {
         const folder = nodeFolder();
         if (!folder) throw new Error("No active project node");
@@ -269,7 +304,7 @@
 
       // ---- Analyzer tab
       function findScenario(group, id) {
-        const lib = window.simideScenarioLibrary;
+        const lib = simideScenarioLibrary;
         return (lib[group] || []).find(s => s && s.id === id) || null;
       }
       function badge(status) {
@@ -291,10 +326,10 @@
           </div>`;
         }).join("") + `</div>`;
       }
-      window.simideRenderScenarioPanel = function () {
+      window.simideRenderScenarioPanel = simideBind__("simideRenderScenarioPanel", function () {
         const host = document.getElementById("scenarioListView");
         if (!host) return;
-        const lib = window.simideScenarioLibrary;
+        const lib = simideScenarioLibrary;
         host.innerHTML = [
           lib.loadError ? `<div class="text-[11px] text-amber-300">${H(lib.loadError)}</div>` : "",
           groupHtml("Project scenarios (approved)", "project", lib.project, "none yet — import an example, save a generic scenario or approve a draft"),
@@ -302,7 +337,7 @@
           groupHtml("Generic (generated from design + firmware)", "generic", lib.generic, "no wired firmware inputs, sensors, links or supplies found"),
           groupHtml("Drafts from firmware (need review)", "drafts", lib.drafts, "no enum state machine found in the firmware")
         ].join("");
-      };
+      });
       function resultHtml(res, group) {
         if (res.error) return `<div class="text-[11px] text-rose-300">${H(res.error)}</div>`;
         const ev = res.evaluation;
@@ -341,27 +376,27 @@
           <button type="button" class="px-1.5 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/15 text-cyan-200" data-scn-action="try-draft">Run edited draft</button></div></div>`;
       }
 
-      window.simideRenderAnalyzerTab = async function (opts) {
+      window.simideRenderAnalyzerTab = simideBind__("simideRenderAnalyzerTab", async function (opts) {
         window.simideAnalyzerVisible = true;
-        const lib = window.simideScenarioLibrary;
+        const lib = simideScenarioLibrary;
         const key = nodeFolder() + "|" + (simState.activePreset || "mega1");
         if ((opts && opts.reload) || lib.loadedFor !== key) {
           const host = document.getElementById("scenarioListView");
           if (host) host.innerHTML = `<div class="text-[11px] text-slate-400">Loading scenarios…</div>`;
-          await window.simideLoadScenarioLibrary();
+          await simideLoadScenarioLibrary();
         }
-        window.simideRenderScenarioPanel();
-        window.simideRenderLogicAnalyzer();
-        window.simideRenderSerialPlotter();
-        window.simideRenderBusTiming();
+        simideRenderScenarioPanel();
+        simideRenderLogicAnalyzer();
+        simideRenderSerialPlotter();
+        simideRenderBusTiming();
         renderLanePicker();
-      };
+      });
 
       function renderLanePicker() {
         const host = document.getElementById("analyzerLanePicker");
         if (!host) return;
-        const st = window.simideAnalyzerState;
-        const tr = (st.source === "scenario" && st.scenarioTrace) ? st.scenarioTrace : window.simideTrace;
+        const st = simideAnalyzerState;
+        const tr = (st.source === "scenario" && st.scenarioTrace) ? st.scenarioTrace : simideTrace;
         const filter = String((document.getElementById("analyzerLaneFilter") || {}).value || "").toLowerCase();
         const shown = new Set(st.renderedLanes || []);
         const plots = new Set(st.renderedPlotLanes || []);
@@ -381,15 +416,15 @@
         lastStatus[group + ":" + id] = res.status || "ERROR";
         window.simideScenarioLastGroup = group;
         showResult(res, group);
-        window.simideRenderScenarioPanel();
+        simideRenderScenarioPanel();
         if (res.trace) {
-          window.simideAnalyzerState.source = "scenario";
-          window.simideAnalyzerState.scenarioTrace = res.trace;
+          simideAnalyzerState.source = "scenario";
+          simideAnalyzerState.scenarioTrace = res.trace;
           const src = document.getElementById("analyzerSource");
           if (src) src.value = "scenario";
-          window.simideAnalyzerState.lanes = scenarioLanes(res);
-          window.simideRenderLogicAnalyzer();
-          window.simideRenderSerialPlotter();
+          simideAnalyzerState.lanes = scenarioLanes(res);
+          simideRenderLogicAnalyzer();
+          simideRenderSerialPlotter();
           renderLanePicker();
         }
         return res;
@@ -413,14 +448,14 @@
         try {
           if (act === "run") await runFromUi(group, id);
           else if (act === "run-all") {
-            const lib = window.simideScenarioLibrary;
+            const lib = simideScenarioLibrary;
             let pass = 0, total = 0;
             for (const [g, list] of [["project", lib.project], ["examples", lib.examples.filter(s => s.__applies)], ["generic", lib.generic]]) {
               for (const sc of list) { total++; const r = window.simideRunScenario(sc, { silentLog: true }); lastStatus[g + ":" + sc.id] = r.status || "ERROR"; if (/^PASS/.test(r.status)) pass++; }
             }
-            window.simideRenderScenarioPanel();
+            simideRenderScenarioPanel();
             if (typeof showToast === "function") showToast(`Scenarios: ${pass}/${total} passed`, pass === total ? "success" : "warning");
-          } else if (act === "reload") await window.simideRenderAnalyzerTab({ reload: true });
+          } else if (act === "reload") await simideRenderAnalyzerTab({ reload: true });
           else if (act === "view") showDraft(findScenario(group, id));
           else if (act === "try-draft") {
             const sc = JSON.parse(document.getElementById("scenarioDraftEditor").value);
@@ -430,15 +465,15 @@
             sc.tier = "approved";
             const name = await saveProjectScenario(sc);
             if (typeof showToast === "function") showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
-            await window.simideRenderAnalyzerTab({ reload: true });
+            await simideRenderAnalyzerTab({ reload: true });
           } else if (act === "save") {
             const sc = Object.assign({}, findScenario(group, id), { tier: "approved" });
             const name = await saveProjectScenario(sc);
             if (typeof showToast === "function") showToast(`Scenario saved to projects/${nodeFolder()}/scenarios/${name}`, "success");
-            await window.simideRenderAnalyzerTab({ reload: true });
+            await simideRenderAnalyzerTab({ reload: true });
           } else if (act === "golden") {
             const sc = findScenario(group, id);
-            const res = window.simideLastScenarioResult;
+            const res = simideLastScenarioResult;
             if (!sc || !res || res.scenario !== sc) { if (typeof showToast === "function") showToast("Run the scenario first, then approve its trace.", "warning"); return; }
             const keys = res.trace.keys().filter(k => (k.startsWith("pin:") || /^mega[12]\.(state_|override_state|data_src|pump_|fan_on|error_|perm_|toren_lt5_valid|sensor_active)/.test(k)) && res.trace.lane(k).points.length > 0);
             sc.golden = Object.assign(window.simideGoldenFromTrace(res.trace, keys), { approvedAt: new Date().toISOString(), firmware: res.firmware });
@@ -448,12 +483,12 @@
             const tabBtn = document.getElementById("logicAnalyzerView");
             if (tabBtn && tabBtn.scrollIntoView) tabBtn.scrollIntoView({ block: "nearest" });
           } else if (act === "export-csv" || act === "export-vcd") {
-            window.simideDownloadTrace(act === "export-vcd" ? "vcd" : "csv");
+            simideDownloadTrace(act === "export-vcd" ? "vcd" : "csv");
           } else if (act === "clear-live") {
-            window.simideTrace.clear();
+            simideTrace.clear();
             window.simideTraceClock = 0;
-            window.simideRenderLogicAnalyzer();
-            window.simideRenderSerialPlotter();
+            simideRenderLogicAnalyzer();
+            simideRenderSerialPlotter();
           }
         } catch (err) {
           if (typeof showToast === "function") showToast(`Scenario: ${(err && err.message) || err}`, "error");
@@ -462,9 +497,9 @@
       document.addEventListener("change", ev => {
         const t = ev.target;
         if (!t) return;
-        const st = window.simideAnalyzerState;
-        if (t.id === "analyzerSource") { st.source = t.value; st.lanes = null; st.plotLanes = null; window.simideRenderLogicAnalyzer(); window.simideRenderSerialPlotter(); renderLanePicker(); }
-        else if (t.id === "analyzerSpan") { st.spanS = Number(t.value) || 120; window.simideRenderLogicAnalyzer(); window.simideRenderSerialPlotter(); }
+        const st = simideAnalyzerState;
+        if (t.id === "analyzerSource") { st.source = t.value; st.lanes = null; st.plotLanes = null; simideRenderLogicAnalyzer(); simideRenderSerialPlotter(); renderLanePicker(); }
+        else if (t.id === "analyzerSpan") { st.spanS = Number(t.value) || 120; simideRenderLogicAnalyzer(); simideRenderSerialPlotter(); }
         else if (t.getAttribute && t.getAttribute("data-lane-key")) {
           const key = t.getAttribute("data-lane-key");
           const kind = t.getAttribute("data-lane-kind");
@@ -474,7 +509,7 @@
           if (t.checked && i === -1) cur.push(key);
           if (!t.checked && i !== -1) cur.splice(i, 1);
           st[listKey] = cur;
-          if (kind === "plot") window.simideRenderSerialPlotter(); else window.simideRenderLogicAnalyzer();
+          if (kind === "plot") simideRenderSerialPlotter(); else simideRenderLogicAnalyzer();
         }
       });
       document.addEventListener("input", ev => { if (ev.target && ev.target.id === "analyzerLaneFilter") renderLanePicker(); });

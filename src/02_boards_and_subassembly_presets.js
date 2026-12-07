@@ -1,8 +1,53 @@
+import "./02f_example_schematics_data.js";
+import { ensureSchematicPagesInitialized } from "./02d_schematic_pages_and_part_specs.js";
+import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { showToast } from "./03_canvas_svg_and_wiring.js";
+import { SIMIDE_EXAMPLE_SCHEMATICS } from "./02f_example_schematics_data.js";
+import { getDynamicTargetLabelMap } from "./05b_project_tree_sidebar.js";
+import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
+import { centerViewportOnSchematic } from "./06_cad_paper_layout_and_custom_parts.js";
+import { autoArrangeSchematicParts } from "./03c_canvas_wire_router.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let closeSubAssemblyView, openSubAssemblyView, simideNameSubAssemblyPages, upgradeSchematicWithPowerAndRs485Chain;
+function simideBind__(name, value) {
+  switch (name) {
+    case "closeSubAssemblyView":
+      closeSubAssemblyView = value;
+      break;
+    case "openSubAssemblyView":
+      openSubAssemblyView = value;
+      break;
+    case "simideNameSubAssemblyPages":
+      simideNameSubAssemblyPages = value;
+      break;
+    case "upgradeSchematicWithPowerAndRs485Chain":
+      upgradeSchematicWithPowerAndRs485Chain = value;
+      break;
+  }
+  return value;
+}
+Object.assign(window, { getRootMainSchematic, createSimIdeStore });
+Object.defineProperties(window, {
+  WOKWI_BOARDS: { configurable: true, get: () => WOKWI_BOARDS, set: (v) => simideWindowValue("WOKWI_BOARDS", v) },
+  OLED_ERROR_REF: { configurable: true, get: () => OLED_ERROR_REF, set: (v) => simideWindowValue("OLED_ERROR_REF", v) },
+  simState: { configurable: true, get: () => simState, set: (v) => simideWindowValue("simState", v) },
+  SUB_ASSEMBLY_CATALOG_META: { configurable: true, get: () => SUB_ASSEMBLY_CATALOG_META, set: (v) => simideWindowValue("SUB_ASSEMBLY_CATALOG_META", v) },
+  _origCreateDefaultSchematic: { configurable: true, get: () => _origCreateDefaultSchematic, set: (v) => simideWindowValue("_origCreateDefaultSchematic", v) },
+  currentSchematic: { configurable: true, get: () => currentSchematic, set: (v) => { currentSchematic = v; } },
+  useEditorStore: { configurable: true, get: () => useEditorStore, set: (v) => simideWindowValue("useEditorStore", v) },
+  useSimulatorStore: { configurable: true, get: () => useSimulatorStore, set: (v) => simideWindowValue("useSimulatorStore", v) },
+  useProjectStore: { configurable: true, get: () => useProjectStore, set: (v) => simideWindowValue("useProjectStore", v) },
+  useElectricalStore: { configurable: true, get: () => useElectricalStore, set: (v) => simideWindowValue("useElectricalStore", v) },
+  useVfsStore: { configurable: true, get: () => useVfsStore, set: (v) => simideWindowValue("useVfsStore", v) },
+  SimIdeStores: { configurable: true, get: () => SimIdeStores, set: (v) => simideWindowValue("SimIdeStores", v) },
+});
 // SimIDE Studio v3.0 — Module 02: MCU Boards, State, Sub-Assembly Presets & Pinout Specs
     // ========================================================================
     // 1. KATALOG LENGKAP 27 BOARD RESMI WOKWI
     // ========================================================================
-    const WOKWI_BOARDS = [
+    export const WOKWI_BOARDS = [
       { id: "simide-arduino-mega", name: "Arduino Mega 2560 (ATmega2560)", family: "AVR (avr8js)", element: "wokwi-arduino-mega", pioBoard: "megaatmega2560", pioPlatform: "atmelavr", fwExt: ".hex" },
       { id: "simide-arduino-uno", name: "Arduino Uno R3 (ATmega328P)", family: "AVR (avr8js)", element: "wokwi-arduino-uno", pioBoard: "uno", pioPlatform: "atmelavr", fwExt: ".hex" },
       { id: "simide-arduino-nano", name: "Arduino Nano (ATmega328P)", family: "AVR (avr8js)", element: "wokwi-arduino-nano", pioBoard: "nanoatmega328", pioPlatform: "atmelavr", fwExt: ".hex" },
@@ -33,7 +78,7 @@
       { id: "board-stm32-bluepill", name: "STM32 Bluepill (STM32F103C8)", family: "STM32 ARM", element: "wokwi-arduino-nano", pioBoard: "bluepill_f103c8", pioPlatform: "ststm32", fwExt: ".bin" }
     ];
 
-    const OLED_ERROR_REF = {
+    export const OLED_ERROR_REF = {
       "SENSOR1 ERR": { judul: "SENSOR 1 RUSAK", saran: "Cek kabel sensor 1" },
       "SENSOR2 ERR": { judul: "SENSOR 2 RUSAK", saran: "Cek kabel sensor 2" },
       "SENSOR1&2 ERR": { judul: "SENSOR 1&2 RUSAK", saran: "Cek 2 sensor US" },
@@ -60,7 +105,7 @@
     // ========================================================================
     // 2. STATE ENGINE SIMULATOR & PER-SENSOR INDEPENDENT READINGS
     // ========================================================================
-    const simState = {
+    export const simState = {
       running: true,
       speed: 1,
       physics: true,
@@ -264,7 +309,7 @@
     // ========================================================================
     // 3B. HIERARCHICAL SUB-ASSEMBLY SCHEMATICS GENERATOR (DETAILED INTERNAL WIRING)
     // ========================================================================
-    const SUB_ASSEMBLY_CATALOG_META = {
+    export const SUB_ASSEMBLY_CATALOG_META = {
       btn_panel: {
         sub_id: "btn_panel",
         filename: "sub_operator_panel.json",
@@ -295,7 +340,7 @@
       }
     };
 
-    function isPartSubAssembly(part) {
+    export function isPartSubAssembly(part) {
       if (!part) return false;
       if (part.sub_schematic && Array.isArray(part.sub_schematic.parts)) return true;
       if (SUB_ASSEMBLY_CATALOG_META[part.id]) return true;
@@ -303,7 +348,7 @@
       return false;
     }
 
-    function getSubAssemblyMetaForPart(part) {
+    export function getSubAssemblyMetaForPart(part) {
       if (!part) return null;
       if (SUB_ASSEMBLY_CATALOG_META[part.id]) {
         const base = SUB_ASSEMBLY_CATALOG_META[part.id];
@@ -335,7 +380,7 @@
       return null;
     }
 
-    function buildCustomSubAssemblySchematic(subId, title, filename, pinNamesList) {
+    export function buildCustomSubAssemblySchematic(subId, title, filename, pinNamesList) {
       const cleanPins = (Array.isArray(pinNamesList) && pinNamesList.length > 0)
         ? pinNamesList.map(x => String(x).trim()).filter(Boolean)
         : ["VCC_5V", "GND_0V", "IN_1", "IN_2", "OUT_1", "OUT_2"];
@@ -369,37 +414,37 @@
       };
     }
 
-    function createDefaultSubAssemblySchematic(subKey, preset = "mega1") {
+    export function createDefaultSubAssemblySchematic(subKey, preset = "mega1") {
       const isMega2 = (preset === "mega2");
 
       // 1. OPERATOR PUSHBUTTON & PILOT STATION SUB-ASSEMBLY (btn_panel)
       if (subKey === "btn_panel" || subKey.startsWith("operator_panel")) {
-        return window.SIMIDE_EXAMPLE_SCHEMATICS["sub_operator_panel"]({ subKey, isMega2 });
+        return SIMIDE_EXAMPLE_SCHEMATICS["sub_operator_panel"]({ subKey, isMega2 });
       }
 
       // 2. PUMP CONTACTOR & MOTOR POWER PANEL SUB-ASSEMBLY (relay_pumps)
       if (subKey === "relay_pumps") {
-        return window.SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_pumps"]({ isMega2 });
+        return SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_pumps"]({ isMega2 });
       }
 
       // 3. 3x FAILOVER INTERLOCK RELAY MATRIX SUB-ASSEMBLY (relay_failover)
       if (subKey === "relay_failover") {
-        return window.SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_failover"]();
+        return SIMIDE_EXAMPLE_SCHEMATICS["sub_relay_failover"]();
       }
 
       // 4. INDUSTRIAL MULTI-RAIL DC POWER SUPPLY SUB-ASSEMBLY (pwr1)
-      return window.SIMIDE_EXAMPLE_SCHEMATICS["sub_power_supply"]({ subKey });
+      return SIMIDE_EXAMPLE_SCHEMATICS["sub_power_supply"]({ subKey });
     }
 
     /** @returns {SimideSchematic} the node's main schematic (not a sub-assembly) */
-    function getRootMainSchematic() {
+    export function getRootMainSchematic() {
       if (simState.activeSubAssemblyId && simState.mainSchematicRef) {
         return simState.mainSchematicRef;
       }
       return currentSchematic;
     }
 
-    function isInternalSubRoleConnected(subPartId, subRolesList, requiredPartIds = []) {
+    export function isInternalSubRoleConnected(subPartId, subRolesList, requiredPartIds = []) {
       const rootSchem = getRootMainSchematic();
       if (!rootSchem || !Array.isArray(rootSchem.parts)) return true;
       const parentPart = rootSchem.parts.find(p => p.id === subPartId);
@@ -415,7 +460,7 @@
       return true;
     }
 
-    function updateSubAssemblyBreadcrumbBar() {
+    export function updateSubAssemblyBreadcrumbBar() {
       const rootSchem = getRootMainSchematic();
       ensureSubAssembliesInitializedOnSchematic(rootSchem, simState.activePreset === "mega2" ? "mega2" : "mega1");
       const btnMain = document.getElementById("crumbMainSchematicBtn");
@@ -425,8 +470,8 @@
       const actName = document.getElementById("crumbActiveSubName");
       const quickBox = document.getElementById("crumbQuickSubLinks");
 
-      const targetMap = (typeof window.getDynamicTargetLabelMap === "function")
-        ? window.getDynamicTargetLabelMap()
+      const targetMap = (typeof getDynamicTargetLabelMap === "function")
+        ? getDynamicTargetLabelMap()
         : {};
       const nodes = simState.projectTree?.nodes || [];
       const activeNode = nodes.find(n => n.id === simState.projectTree?.active_node_id) || nodes[0];
@@ -436,7 +481,7 @@
         nodeSel.innerHTML = nodes.map(n => {
           const isOnline = ((n.ino_file || "").trim() !== "" || (n.companion_ino_file || "").trim() !== "" || (n.diagram_file || "").trim() !== "");
           const tLbl = targetMap[n.target_key] || "";
-          return `<option value="${(window.simideEscapeAttr||String)(n.id)}">${isOnline ? "[ON]" : "[OFF]"} ${(window.simideEscapeHtml||String)(n.name)}${tLbl ? ` (${(window.simideEscapeHtml||String)(tLbl)})` : ""}</option>`;
+          return `<option value="${(simideEscapeAttr||String)(n.id)}">${isOnline ? "[ON]" : "[OFF]"} ${(simideEscapeHtml||String)(n.name)}${tLbl ? ` (${(simideEscapeHtml||String)(tLbl)})` : ""}</option>`;
         }).join("");
         if (activeNode) nodeSel.value = activeNode.id;
       }
@@ -449,10 +494,10 @@
       const subParts = (rootSchem.parts || []).filter(p => isPartSubAssembly(p));
       if (subSel) {
         const mainDiagFile = activeNode?.diagram_file || "diagram.json";
-        const opts = [`<option value="">Main sheet (${(window.simideEscapeHtml||String)(mainDiagFile)})</option>`];
+        const opts = [`<option value="">Main sheet (${(simideEscapeHtml||String)(mainDiagFile)})</option>`];
         subParts.forEach(sp => {
           const m = getSubAssemblyMetaForPart(sp);
-          opts.push(`<option value="${(window.simideEscapeAttr||String)(sp.id)}">${(window.simideEscapeHtml||String)(m.shortTitle)} (${(window.simideEscapeHtml||String)(m.filename)})</option>`);
+          opts.push(`<option value="${(simideEscapeAttr||String)(sp.id)}">${(simideEscapeHtml||String)(m.shortTitle)} (${(simideEscapeHtml||String)(m.filename)})</option>`);
         });
         subSel.innerHTML = opts.join("");
         subSel.value = simState.activeSubAssemblyId || "";
@@ -471,24 +516,24 @@
     window.handleCrumbSubAssemblySelectChange = function(subPartId) {
       if (!subPartId || subPartId === "main") {
         if (simState.activeSubAssemblyId) {
-          window.closeSubAssemblyView();
+          closeSubAssemblyView();
         }
       } else {
-        window.openSubAssemblyView(subPartId);
+        openSubAssemblyView(subPartId);
       }
     };
 
     // Request 56: a sub-assembly page still carrying the generated title ("Page 1 — Main Circuit") is named after the
     // sub-assembly, so its title block / PDF bookmark say what the page shows.
-    window.simideNameSubAssemblyPages = function (hostPart) {
+    window.simideNameSubAssemblyPages = simideBind__("simideNameSubAssemblyPages", function (hostPart) {
       const sub = hostPart && hostPart.sub_schematic;
       if (!sub || !Array.isArray(sub.parts)) return;
       if (typeof ensureSchematicPagesInitialized === "function") ensureSchematicPagesInitialized(sub);
       (sub.schemPages || []).forEach((pg, i, all) => {
         if (pg && /^Page \d+( — Main Circuit)?$/.test(String(pg.title || "").trim())) pg.title = String(hostPart.label || hostPart.id) + (all.length > 1 ? ` (${i + 1})` : "");
       });
-    };
-    window.openSubAssemblyView = function(subPartId) {
+    });
+    window.openSubAssemblyView = simideBind__("openSubAssemblyView", function(subPartId) {
       const rootSchem = getRootMainSchematic();
       ensureSubAssembliesInitializedOnSchematic(rootSchem, simState.activePreset === "mega2" ? "mega2" : "mega1");
       let targetPart = (rootSchem.parts || []).find(p => p.id === subPartId);
@@ -509,8 +554,8 @@
           renderSchematicCanvas();
           evaluateCircuitVerification();
           if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
-          if (typeof window.centerViewportOnSchematic === "function") {
-            setTimeout(() => window.centerViewportOnSchematic(false), 20);
+          if (typeof centerViewportOnSchematic === "function") {
+            setTimeout(() => centerViewportOnSchematic(false), 20);
           }
           showToast("Opened Sub-Assembly: 3x Failover Interlock Matrix (sub_relay_failover.json)", "info");
           return;
@@ -526,7 +571,7 @@
       simState.mainSchematicRef = rootSchem;
       simState.activeSubAssemblyId = subPartId;
       currentSchematic = targetPart.sub_schematic;
-      window.simideNameSubAssemblyPages(targetPart);
+      simideNameSubAssemblyPages(targetPart);
       simState.selectedPartId = null;
       simState.selectedWireIdx = null;
       document.getElementById("componentPopover")?.classList.add("hidden");
@@ -539,14 +584,14 @@
       renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
-      if (typeof window.centerViewportOnSchematic === "function") {
-        setTimeout(() => window.centerViewportOnSchematic(false), 20);
+      if (typeof centerViewportOnSchematic === "function") {
+        setTimeout(() => centerViewportOnSchematic(false), 20);
       }
       const meta = getSubAssemblyMetaForPart(targetPart);
       showToast(`Opened Sub-Assembly: ${meta ? meta.title : subPartId}`, "info");
-    };
+    });
 
-    window.closeSubAssemblyView = function() {
+    window.closeSubAssemblyView = simideBind__("closeSubAssemblyView", function() {
       if (!simState.activeSubAssemblyId) return;
       if (simState.mainSchematicRef) {
         currentSchematic = simState.mainSchematicRef;
@@ -564,13 +609,13 @@
       renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
-      if (typeof window.centerViewportOnSchematic === "function") {
-        setTimeout(() => window.centerViewportOnSchematic(false), 20);
+      if (typeof centerViewportOnSchematic === "function") {
+        setTimeout(() => centerViewportOnSchematic(false), 20);
       }
       showToast("Returned to Main sheet", "info");
-    };
+    });
 
-    function ensureSubAssembliesInitializedOnSchematic(schemObj, preset = "mega1") {
+    export function ensureSubAssembliesInitializedOnSchematic(schemObj, preset = "mega1") {
       if (!schemObj || !Array.isArray(schemObj.parts)) return schemObj;
       schemObj.parts.forEach(p => {
         if (isPartSubAssembly(p)) {
@@ -587,7 +632,7 @@
     }
 
     /** @param {string} preset @returns {SimideSchematic} */
-    function createDefaultSchematic(preset) {
+    export function createDefaultSchematic(preset) {
       if (preset === "blank") {
         return {
           version: 1,
@@ -598,23 +643,23 @@
         };
       }
       if (preset === "mega2") {
-        return window.SIMIDE_EXAMPLE_SCHEMATICS["mega2"]();
+        return SIMIDE_EXAMPLE_SCHEMATICS["mega2"]();
       }
 
       // Default: Mega 1 Ground Tank v22.8 + Power Supply Chain (Adaptor >5V -> Step-Down 5V) + Logic Level Shifter + RS485 -> ESP32-C3 Bridge
-      return window.SIMIDE_EXAMPLE_SCHEMATICS["mega1"]();
+      return SIMIDE_EXAMPLE_SCHEMATICS["mega1"]();
     }
 
     // Automatic schematic upgrader so cached localStorage / old diagram.json files get the Power Supply + Step-Down + Level Shifter + RS485 chain
-    window.upgradeSchematicWithPowerAndRs485Chain = function(schem, presetKey = "mega1") {
+    window.upgradeSchematicWithPowerAndRs485Chain = simideBind__("upgradeSchematicWithPowerAndRs485Chain", function(schem, presetKey = "mega1") {
       if (!schem || !Array.isArray(schem.parts)) return schem;
       if (schem.strictInoParse || schem.parts.some(p => p.attrs && p.attrs.strictInoParse === "1")) {
         return schem;
       }
       if (presetKey !== "mega1") {
         const mcu2 = schem.parts.find(p => p.id === "mcu1");
-        if (mcu2 && (mcu2.top || 0) < 260 && typeof window.autoArrangeSchematicParts === "function") {
-          window.autoArrangeSchematicParts(schem);
+        if (mcu2 && (mcu2.top || 0) < 260 && typeof autoArrangeSchematicParts === "function") {
+          autoArrangeSchematicParts(schem);
         }
         return schem;
       }
@@ -706,8 +751,8 @@
       if (hasPwr && hasBuck && hasBuck3v3 && hasMosfetFan && hasFanEsp32 && hasLls && hasRs485 && hasTbDist && hasUnified8Ch && hasVertOpPanel && hasMccLoad && hasDualSideTb) {
         const rpPart = schem.parts.find(p => p.id === "relay_pumps");
         if ((mcuPart && (mcuPart.top || 0) < 280) || (rpPart && (rpPart.left || 0) < 1040)) {
-          if (typeof window.autoArrangeSchematicParts === "function") {
-            window.autoArrangeSchematicParts(schem);
+          if (typeof autoArrangeSchematicParts === "function") {
+            autoArrangeSchematicParts(schem);
           } else {
             const freshPos = createDefaultSchematic("mega1");
             const posMap = {};
@@ -734,15 +779,15 @@
         fresh.active_layout_id = schem.active_layout_id;
       }
       return fresh;
-    };
-    const _origCreateDefaultSchematic = createDefaultSchematic;
+    });
+    export const _origCreateDefaultSchematic = createDefaultSchematic;
     // eslint-disable-next-line no-func-assign -- deliberate wrapper: every caller gets sub-assemblies initialised
     createDefaultSchematic = function(preset) {
       const s = _origCreateDefaultSchematic(preset);
       return ensureSubAssembliesInitializedOnSchematic(s, preset === "mega2" ? "mega2" : "mega1");
     };
 
-    let currentSchematic = createDefaultSchematic("mega1");
+    export let currentSchematic = createDefaultSchematic("mega1");
     simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
 
     // ========================================================================
@@ -766,7 +811,7 @@
      * @param {(set: Function, get: () => T, api: any) => Record<string, any>} [actionsFactory]
      * @returns {import('./types').SimIdeStoreApi<T> & ((selector?: (s: T) => any) => any)}
      */
-    function createSimIdeStore(storeName, initialState, actionsFactory) {
+    export function createSimIdeStore(storeName, initialState, actionsFactory) {
       const listeners = new Set();
       const selectorListeners = new Set();
       const history = [];
@@ -895,7 +940,7 @@
     // 1. useEditorStore — Kanvas, Zoom, Seleksi, Routing Kabel & Tema CAD
     // ------------------------------------------------------------------------
     /** @type {import('./types').SimIdeStoreApi<import('./types').EditorStoreState>} */
-    const useEditorStore = createSimIdeStore('useEditorStore', {
+    export const useEditorStore = createSimIdeStore('useEditorStore', {
       zoom: simState.zoom || 1.0,
       panX: 0,
       panY: 0,
@@ -991,7 +1036,7 @@
     // 2. useSimulatorStore — Loop Simulasi, Kecepatan, Fisika & Telemetri MCU
     // ------------------------------------------------------------------------
     /** @type {import('./types').SimIdeStoreApi<import('./types').SimulatorStoreState>} */
-    const useSimulatorStore = createSimIdeStore('useSimulatorStore', {
+    export const useSimulatorStore = createSimIdeStore('useSimulatorStore', {
       running: Boolean(simState.running),
       speed: Number(simState.speed || 1),
       physics: Boolean(simState.physics),
@@ -1073,7 +1118,7 @@
     // 3. useProjectStore — Skematik Aktif, Parts, Connections, Sheets & History
     // ------------------------------------------------------------------------
     /** @type {import('./types').SimIdeStoreApi<import('./types').ProjectStoreState>} */
-    const useProjectStore = createSimIdeStore('useProjectStore', {
+    export const useProjectStore = createSimIdeStore('useProjectStore', {
       projectName: 'mega1_groundtank_v22_8',
       activePreset: simState.activePreset || 'mega1',
       activeBoardId: simState.activeBoardId || 'simide-arduino-mega',
@@ -1097,7 +1142,7 @@
           dirty: true,
           lastModifiedAt: Date.now()
         }, actionLabel);
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       addPart(part) {
         if (!part || !part.id || !currentSchematic) return;
@@ -1108,7 +1153,7 @@
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/addPart');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       updatePart(partId, patch) {
         if (!partId || !patch || !currentSchematic || !Array.isArray(currentSchematic.parts)) return;
@@ -1142,7 +1187,7 @@
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/removePart');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       addConnection(conn) {
         if (!Array.isArray(conn) || conn.length < 2 || !currentSchematic) return;
@@ -1153,7 +1198,7 @@
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/addConnection');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       removeConnection(wireIdx) {
         if (!currentSchematic || !Array.isArray(currentSchematic.connections)) return;
@@ -1164,7 +1209,7 @@
           dirty: true,
           lastModifiedAt: Date.now()
         }, 'project/removeConnection');
-        if (typeof window.renderSchematicCanvas === 'function') window.renderSchematicCanvas();
+        if (typeof renderSchematicCanvas === 'function') renderSchematicCanvas();
       },
       markDirty(dirty = true) {
         set({ dirty: Boolean(dirty), lastModifiedAt: Date.now() }, 'project/markDirty');
@@ -1191,7 +1236,7 @@
     // 4. useElectricalStore — Netlist Solver, Pin States, GPIO Matrix & LEDC
     // ------------------------------------------------------------------------
     /** @type {import('./types').SimIdeStoreApi<import('./types').ElectricalStoreState>} */
-    const useElectricalStore = createSimIdeStore('useElectricalStore', {
+    export const useElectricalStore = createSimIdeStore('useElectricalStore', {
       netValues: {},
       analogNetValues: {},
       pinToNet: {},
@@ -1238,7 +1283,7 @@
     // 5. useVfsStore — Virtual File System (.ino, diagram.json & Project Tree)
     // ------------------------------------------------------------------------
     /** @type {import('./types').SimIdeStoreApi<import('./types').VfsStoreState>} */
-    const useVfsStore = createSimIdeStore('useVfsStore', {
+    export const useVfsStore = createSimIdeStore('useVfsStore', {
       firmwareFiles: simState.firmwareFiles || {},
       projectTree: simState.projectTree || null,
       activeFileKey: 'mega1_ino',
@@ -1336,7 +1381,7 @@
       });
     })();
 
-    const SimIdeStores = {
+    export const SimIdeStores = {
       createSimIdeStore,
       useEditorStore,
       useSimulatorStore,
@@ -1401,3 +1446,7 @@
     // ========================================================================
     // 3B. FULL PINOUT GENERATOR (70+ PIN ARDUINO MEGA, ESP32, UNO, PICO)
     //     & KATALOG LENGKAP KOMPONEN WOKWI + KOMPONEN PANEL INDUSTRI
+
+export function simideSet__currentSchematic(v) {
+  return (currentSchematic = v);
+}

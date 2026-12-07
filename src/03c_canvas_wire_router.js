@@ -1,3 +1,109 @@
+import "./03b4_part_render_api_and_live_canvas.js";
+import { currentSchematic, getRootMainSchematic, isPartSubAssembly, openSubAssemblyView, simState } from "./02_boards_and_subassembly_presets.js";
+import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { SIMIDE_IEC_SYMBOL, ensureSchematicModePositionsInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, resolveSchematicModePartOverlaps } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_WIRE_STYLE, buildSchematicNetGraph, getConnModeWaypoints, getExpectedConnectionsForPreset, getPinCoordinates, hasConnModeCustomRoute, isActualPartPinMode, isRoleConnected, setConnModeWaypoints, showToast, simideApplyProIconsIfNeeded, simideClaimRenderedNodes, simideH, simideNotifySchematicChanged, simideObjToken, simideSchematicGeometryKey, simideSet__simideGeomKeyMemo, simideWireLayerState, simideWokwiSpecFingerprint } from "./03_canvas_svg_and_wiring.js";
+import { handlePinTerminalClick, openWirePopover, simidePartClick, simideSet__dragContext } from "./03d_canvas_component_popovers.js";
+import { getConnSchemDisplayMode, getCrossProbedNetInfo, getSchemWireDisplayMode, isSchematicSymbolMode, renderSchematicTargetPortFlagsSvg, simideApplyErcFocusToPartsDom, simideGetActiveVisualFocus, simideInterruptionFlagRects } from "./03e_canvas_erc_crossprobe.js";
+import { saveAllNodeJsonFiles, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simideCanvasTextScale, simideFitFrameToContent, simidePageBackgroundOf, simidePageFitIssues, simidePaperLook } from "./03j_sheets_and_viewports.js";
+import { simideEscapeHtml } from "./00_simide_core_utils.js";
+import { simideConductorAnnotRects, simideRenderIecAnnotationsSvg } from "./03k_iec_annotations.js";
+import { simideRenderPageFrameSvg } from "./03g_schematic_pages_eplan.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let SIMIDE_CONDUCTOR_STYLE_IEC, arrangeSchematicWiresAndParts, autoArrangeSchematicParts, computeAllArrangedWirePolylines, isConductorLocked, isSchematicPartLocked, setConductorLocked, simideAvoidFourWayJunctions, simideCanvasPlotStyle, simideChannelRoutePass, simideConductorStroke, simideConductorStyle, simideFanInTrackPass, simideFourWayJunctions, simideGapCongestionNeeds, simideInterruptionLeaderLength, simideIsLabelPinPoint, simideNormalizeConductorStyle, simideNormalizeInterruptionStyle, simideRepairSpacingViolations, simideRouteSegments, simideRouteSpacingViolations, simideSetConductorStyle, simideStraightenRouteJogs, simideWidenSchematicCorridors, syncArrangeControlsUi, syncWirePopoverLockUi;
+function simideBind__(name, value) {
+  switch (name) {
+    case "SIMIDE_CONDUCTOR_STYLE_IEC":
+      SIMIDE_CONDUCTOR_STYLE_IEC = value;
+      break;
+    case "arrangeSchematicWiresAndParts":
+      arrangeSchematicWiresAndParts = value;
+      break;
+    case "autoArrangeSchematicParts":
+      autoArrangeSchematicParts = value;
+      break;
+    case "computeAllArrangedWirePolylines":
+      computeAllArrangedWirePolylines = value;
+      break;
+    case "isConductorLocked":
+      isConductorLocked = value;
+      break;
+    case "isSchematicPartLocked":
+      isSchematicPartLocked = value;
+      break;
+    case "setConductorLocked":
+      setConductorLocked = value;
+      break;
+    case "simideAvoidFourWayJunctions":
+      simideAvoidFourWayJunctions = value;
+      break;
+    case "simideCanvasPlotStyle":
+      simideCanvasPlotStyle = value;
+      break;
+    case "simideChannelRoutePass":
+      simideChannelRoutePass = value;
+      break;
+    case "simideConductorStroke":
+      simideConductorStroke = value;
+      break;
+    case "simideConductorStyle":
+      simideConductorStyle = value;
+      break;
+    case "simideFanInTrackPass":
+      simideFanInTrackPass = value;
+      break;
+    case "simideFourWayJunctions":
+      simideFourWayJunctions = value;
+      break;
+    case "simideGapCongestionNeeds":
+      simideGapCongestionNeeds = value;
+      break;
+    case "simideInterruptionLeaderLength":
+      simideInterruptionLeaderLength = value;
+      break;
+    case "simideIsLabelPinPoint":
+      simideIsLabelPinPoint = value;
+      break;
+    case "simideNormalizeConductorStyle":
+      simideNormalizeConductorStyle = value;
+      break;
+    case "simideNormalizeInterruptionStyle":
+      simideNormalizeInterruptionStyle = value;
+      break;
+    case "simideRepairSpacingViolations":
+      simideRepairSpacingViolations = value;
+      break;
+    case "simideRouteSegments":
+      simideRouteSegments = value;
+      break;
+    case "simideRouteSpacingViolations":
+      simideRouteSpacingViolations = value;
+      break;
+    case "simideSetConductorStyle":
+      simideSetConductorStyle = value;
+      break;
+    case "simideStraightenRouteJogs":
+      simideStraightenRouteJogs = value;
+      break;
+    case "simideWidenSchematicCorridors":
+      simideWidenSchematicCorridors = value;
+      break;
+    case "syncArrangeControlsUi":
+      syncArrangeControlsUi = value;
+      break;
+    case "syncWirePopoverLockUi":
+      syncWirePopoverLockUi = value;
+      break;
+  }
+  return value;
+}
+Object.assign(window, { getArrangeConfig });
+Object.defineProperties(window, {
+  simideRouteDerivedMemo: { configurable: true, get: () => simideRouteDerivedMemo, set: (v) => simideWindowValue("simideRouteDerivedMemo", v) },
+});
 // SimIDE Studio v3.0 — Module 03c: auto-arrange engine, wire router (cached) and conductor rendering
 // --------------------------------------------------------------------------------------------------
 // Purpose: arrange configuration + popover, Inventor-style auto-arrange, orthogonal wire router with jump bridges
@@ -14,7 +120,7 @@
     //     - Semicircular CAD Wire Jump/Bridge Arcs (⌒) on non-connected crossings
     //     - Solid CAD Electrical Junction Dots (●) on shared-net T-junctions
     // ========================================================================
-    function getArrangeConfig() {
+    export function getArrangeConfig() {
       if (!simState.arrangeConfig) {
         let saved = null;
         try {
@@ -48,71 +154,71 @@
     // hop), connections only as T-junctions with a dot (no 4-way junction), all conductors in one line colour.
     // "custom" lets the user switch hops, 4-way junctions, junction dots and the colour mode ("iec" | "user").
     // ------------------------------------------------------------------------------------------------
-    window.SIMIDE_CONDUCTOR_STYLE_IEC = Object.freeze({ preset: "iec", hops: false, fourWay: false, dots: true, color: "iec" });
+    window.SIMIDE_CONDUCTOR_STYLE_IEC = simideBind__("SIMIDE_CONDUCTOR_STYLE_IEC", Object.freeze({ preset: "iec", hops: false, fourWay: false, dots: true, color: "iec" }));
     // Interruption points (Request 64): IEC 61082-1 asks for the identification of the continuation (target
     // device:terminal + /page.column) at the end of the interrupted conductor; it does not prescribe a frame, so the
     // shape is free in both presets: "flag" (framed pentagon, default), "arrow" (arrow head + text, no frame) or
     // "text" (text only). ipLead = extra conductor length before the label, in 4 mm grid steps (0..8).
-    window.simideNormalizeInterruptionStyle = function (o) {
+    window.simideNormalizeInterruptionStyle = simideBind__("simideNormalizeInterruptionStyle", function (o) {
       const shape = (o && (o.ipShape === "arrow" || o.ipShape === "text")) ? o.ipShape : "flag";
       const lead = Math.max(0, Math.min(8, Math.round(Number(o && o.ipLead) || 0)));
       const note = String((o && o.defaultNote) || "").replace(/[<>"'`]/g, "").trim().slice(0, 48); // P68: project default conductor note
       return note ? { ipShape: shape, ipLead: lead, defaultNote: note } : { ipShape: shape, ipLead: lead };
-    };
-    window.simideNormalizeConductorStyle = function (o) {
-      const ip = window.simideNormalizeInterruptionStyle(o);
-      if (!o || typeof o !== "object" || o.preset !== "custom") return Object.assign({}, window.SIMIDE_CONDUCTOR_STYLE_IEC, ip);
+    });
+    window.simideNormalizeConductorStyle = simideBind__("simideNormalizeConductorStyle", function (o) {
+      const ip = simideNormalizeInterruptionStyle(o);
+      if (!o || typeof o !== "object" || o.preset !== "custom") return Object.assign({}, SIMIDE_CONDUCTOR_STYLE_IEC, ip);
       return Object.assign({ preset: "custom", hops: !!o.hops, fourWay: !!o.fourWay, dots: o.dots !== false, color: o.color === "user" ? "user" : "iec" }, ip);
-    };
+    });
     // Plane length of the conductor stub between a pin and its interruption-point label (16 = default leader).
-    window.simideInterruptionLeaderLength = function () {
+    window.simideInterruptionLeaderLength = simideBind__("simideInterruptionLeaderLength", function () {
       let lead = 0;
-      try { lead = window.simideConductorStyle().ipLead || 0; } catch (e) { lead = 0; }
-      return 16 + lead * (((window.SIMIDE_IEC_SYMBOL || {}).grid) || 32);
-    };
-    window.simideConductorStyle = function () {
+      try { lead = simideConductorStyle().ipLead || 0; } catch (e) { lead = 0; }
+      return 16 + lead * (((SIMIDE_IEC_SYMBOL || {}).grid) || 32);
+    });
+    window.simideConductorStyle = simideBind__("simideConductorStyle", function () {
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
-      return window.simideNormalizeConductorStyle(root && root.conductorStyle);
-    };
-    window.simideSetConductorStyle = function (o) {
+      return simideNormalizeConductorStyle(root && root.conductorStyle);
+    });
+    window.simideSetConductorStyle = simideBind__("simideSetConductorStyle", function (o) {
       const root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
       if (!root) return null;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Conductor style");
-      root.conductorStyle = window.simideNormalizeConductorStyle(o);
-      if (typeof window.syncArrangeControlsUi === "function") window.syncArrangeControlsUi();
-      if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("conductor-style", { canvas: "full", sync: true });
-      else if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Conductor style");
+      root.conductorStyle = simideNormalizeConductorStyle(o);
+      if (typeof syncArrangeControlsUi === "function") syncArrangeControlsUi();
+      if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("conductor-style", { canvas: "full", sync: true });
+      else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
       return root.conductorStyle;
-    };
+    });
     // Surface the schematic canvas is drawn on: "white" when the page is paper-coloured (Paper look, or a light page
     // background), so symbols, conductors and flags use exactly the print palette (canvas = print, 1:1).
-    window.simideCanvasPlotStyle = function () {
-      if (typeof window.isSchematicSymbolMode !== "function" || !window.isSchematicSymbolMode()) return null;
+    window.simideCanvasPlotStyle = simideBind__("simideCanvasPlotStyle", function () {
+      if (typeof isSchematicSymbolMode !== "function" || !isSchematicSymbolMode()) return null;
       let bg = "";
       try {
         const s = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
-        bg = (typeof window.simidePageBackgroundOf === "function" && typeof window.getActiveSchemPageId === "function") ? window.simidePageBackgroundOf(s, window.getActiveSchemPageId(s)) : "";
+        bg = (typeof simidePageBackgroundOf === "function" && typeof getActiveSchemPageId === "function") ? simidePageBackgroundOf(s, getActiveSchemPageId(s)) : "";
       } catch (e) { bg = ""; }
       if (bg) return (typeof window.simidePageBackgroundIsDark === "function" && window.simidePageBackgroundIsDark(bg)) ? null : "white";
-      return (typeof window.simidePaperLook === "function" && window.simidePaperLook()) ? "white" : null;
-    };
+      return (typeof simidePaperLook === "function" && simidePaperLook()) ? "white" : null;
+    });
     // Stroke colour of a conductor for a plot style (null = dark canvas) — shared by canvas and PDF.
-    window.simideConductorStroke = function (color, plotStyle, isCut) {
-      const WS = window.SIMIDE_WIRE_STYLE;
+    window.simideConductorStroke = simideBind__("simideConductorStroke", function (color, plotStyle, isCut) {
+      const WS = SIMIDE_WIRE_STYLE;
       if (isCut) return plotStyle === "monochrome" ? "#dc2626" : WS.cutColor;
       if (plotStyle === "monochrome") return "#0f172a";
-      const st = window.simideConductorStyle();
+      const st = simideConductorStyle();
       const light = plotStyle === "white";
       if (st.color === "iec") return light ? "#0f172a" : "#cbd5e1";
       const c = color || WS.defaultColor;
       return (light && c === WS.defaultColor) ? "#0284c7" : c;
-    };
+    });
 
     // Conductor Style dialog (canvas ⋮ menu → "Conductor Style…"), Request 52.
     window.simideOpenConductorStyleDialog = function () {
       document.getElementById("simideConductorStyleDialog")?.remove();
-      const E = (v) => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v));
-      const cur = window.simideConductorStyle();
+      const E = (v) => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v));
+      const cur = simideConductorStyle();
       const btn = "padding:4px 10px;border:1px solid #334155;border-radius:4px;background:#1e293b;color:#e2e8f0;cursor:pointer";
       const row = (key, label, hint) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:3px 0"><input type="checkbox" data-cs="${key}" style="margin-top:2px"><span><span style="color:#e2e8f0">${E(label)}</span><br><span style="color:#64748b">${E(hint)}</span></span></label>`;
       const div = document.createElement("div");
@@ -156,7 +262,7 @@
         q("preset-iec").checked = st.preset === "iec"; q("preset-custom").checked = st.preset === "custom";
         q("hops").checked = st.hops; q("fourWay").checked = st.fourWay; q("dots").checked = st.dots;
         q("color-iec").checked = st.color === "iec"; q("color-user").checked = st.color === "user";
-        const ip = window.simideNormalizeInterruptionStyle(st);
+        const ip = simideNormalizeInterruptionStyle(st);
         q("ip-flag").checked = ip.ipShape === "flag"; q("ip-arrow").checked = ip.ipShape === "arrow"; q("ip-text").checked = ip.ipShape === "text";
         q("ip-lead").value = String(ip.ipLead);
         q("default-note").value = ip.defaultNote || "";
@@ -167,26 +273,26 @@
         ipShape: q("ip-arrow").checked ? "arrow" : (q("ip-text").checked ? "text" : "flag"), ipLead: Number(q("ip-lead").value) || 0, defaultNote: q("default-note").value });
       fill(cur);
       div.addEventListener("change", e => {
-        if (e.target && e.target.name === "csPreset") { const ip = window.simideNormalizeInterruptionStyle(read()); fill(e.target.value === "iec" ? Object.assign({}, window.SIMIDE_CONDUCTOR_STYLE_IEC, ip) : Object.assign({}, read(), { preset: "custom" })); }
+        if (e.target && e.target.name === "csPreset") { const ip = simideNormalizeInterruptionStyle(read()); fill(e.target.value === "iec" ? Object.assign({}, SIMIDE_CONDUCTOR_STYLE_IEC, ip) : Object.assign({}, read(), { preset: "custom" })); }
       });
       div.addEventListener("click", e => {
         if (e.target === div) { div.remove(); return; }
         const c = e.target.closest && e.target.closest("[data-cscmd]");
         if (!c) return;
-        if (c.getAttribute("data-cscmd") === "ok") window.simideSetConductorStyle(read());
+        if (c.getAttribute("data-cscmd") === "ok") simideSetConductorStyle(read());
         div.remove();
       });
       document.body.appendChild(div);
       return div;
     };
 
-    function saveArrangeConfig() {
+    export function saveArrangeConfig() {
       try {
         localStorage.setItem("simide_arrange_config_v1", JSON.stringify(getArrangeConfig()));
       } catch (e) {}
     }
 
-    window.syncArrangeControlsUi = function() {
+    window.syncArrangeControlsUi = simideBind__("syncArrangeControlsUi", function() {
       const cfg = getArrangeConfig();
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -204,14 +310,14 @@
       setTxt("lblArrangeJumpRadiusVal", `${cfg.jumpRadius} px`);
 
       setChk("chkArrangeAutoShiftParts", cfg.autoShiftParts);
-      const cst = (typeof window.simideConductorStyle === "function") ? window.simideConductorStyle() : { hops: cfg.showJumpBridges };
+      const cst = (typeof simideConductorStyle === "function") ? simideConductorStyle() : { hops: cfg.showJumpBridges };
       setChk("chkArrangeShowJumpBridges", cst.hops);
       setChk("chkTopArrangeAutoShift", cfg.autoShiftParts);
       setChk("chkTopArrangeJumpBridges", cst.hops);
       setChk("chkTopArrangeAnnotSpace", getArrangeConfig().annotSpace !== false);
       setVal("inpTopArrangeWireSpacing", cfg.wireSpacing);
       setVal("inpTopArrangePartClearance", cfg.partClearance);
-    };
+    });
 
     window.updateArrangeConfig = function(partial, runArrangeNow = false) {
       const cfg = getArrangeConfig();
@@ -223,23 +329,23 @@
         if (partial.showJumpBridges !== undefined) {
           // Request 52: hops belong to the Conductor Style (switching them makes the style "custom")
           cfg.showJumpBridges = !!partial.showJumpBridges;
-          const cur = window.simideConductorStyle();
-          if (cur.hops !== cfg.showJumpBridges) { window.simideSetConductorStyle(Object.assign({}, cur, { preset: "custom", hops: cfg.showJumpBridges })); }
+          const cur = simideConductorStyle();
+          if (cur.hops !== cfg.showJumpBridges) { simideSetConductorStyle(Object.assign({}, cur, { preset: "custom", hops: cfg.showJumpBridges })); }
         }
       }
       saveArrangeConfig();
-      window.syncArrangeControlsUi();
+      syncArrangeControlsUi();
       if (runArrangeNow) {
-        window.arrangeSchematicWiresAndParts({ silent: false });
+        arrangeSchematicWiresAndParts({ silent: false });
       } else {
-        window.simideNotifySchematicChanged("arrange-config", { canvas: "wires", sync: true });
+        simideNotifySchematicChanged("arrange-config", { canvas: "wires", sync: true });
       }
     };
 
     window.toggleArrangePopover = function(forceState) {
       const pop = document.getElementById("arrangeSettingsPopover");
       if (!pop) return;
-      window.syncArrangeControlsUi();
+      syncArrangeControlsUi();
       const show = (forceState !== undefined) ? forceState : pop.classList.contains("hidden");
       if (show) {
         const threeDotMenu = document.getElementById("floatingThreeDotMenu");
@@ -252,7 +358,7 @@
       pop.classList.toggle("hidden", !show);
     };
 
-    function _nudgePartXToAvoidPinCollisions(part, existingXs, rawMinSep, minAllowedLeft = null) {
+    export function _nudgePartXToAvoidPinCollisions(part, existingXs, rawMinSep, minAllowedLeft = null) {
       const targetSep = Math.max(8, Number(rawMinSep) || 12);
       const baseLeft = Math.max(16, minAllowedLeft !== null ? Math.max(part.left || 0, minAllowedLeft) : (part.left || 0));
       let bestLeft = baseLeft;
@@ -284,7 +390,7 @@
       part.left = bestLeft;
     }
 
-    function _nudgePartYToAvoidPinCollisions(part, existingYs, rawMinSep, minAllowedTop = null) {
+    export function _nudgePartYToAvoidPinCollisions(part, existingYs, rawMinSep, minAllowedTop = null) {
       const targetSep = Math.max(8, Number(rawMinSep) || 12);
       const baseTop = Math.max(16, minAllowedTop !== null ? Math.max(part.top || 0, minAllowedTop) : (part.top || 0));
       let bestTop = baseTop;
@@ -322,54 +428,54 @@
     // Auto-Arrange; the devices at both ends stay where they are, and every router pass treats it as a fixed obstacle.
     // Stored per view in the conductor meta: conn[4].schemLocked (schematic) / conn[4].locked (wiring).
     // ------------------------------------------------------------------------------------------------
-    window.isConductorLocked = function (conn, forceMode = null) {
+    window.isConductorLocked = simideBind__("isConductorLocked", function (conn, forceMode = null) {
       if (!conn || !conn[4]) return false;
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       return isSchem ? conn[4].schemLocked === true : conn[4].locked === true;
-    };
-    window.setConductorLocked = function (wireIdx, locked) {
+    });
+    window.setConductorLocked = simideBind__("setConductorLocked", function (wireIdx, locked) {
       const conn = currentSchematic && currentSchematic.connections && currentSchematic.connections[wireIdx];
       if (!conn) return false;
-      const isSchem = typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode();
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(locked ? "Lock conductor route" : "Unlock conductor route");
+      const isSchem = typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode();
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory(locked ? "Lock conductor route" : "Unlock conductor route");
       conn[4] = conn[4] || {};
       if (locked) {
         // freeze exactly what is drawn now
         let pts = simState._lastRenderedWirePolylines && simState._lastRenderedWirePolylines[wireIdx];
-        if (!pts || pts.length < 2) { const r = window.computeAllArrangedWirePolylines(currentSchematic, getArrangeConfig()); pts = r.polylines[wireIdx]; }
+        if (!pts || pts.length < 2) { const r = computeAllArrangedWirePolylines(currentSchematic, getArrangeConfig()); pts = r.polylines[wireIdx]; }
         if (pts && pts.length >= 2) setConnModeWaypoints(conn, pts.map(([x, y]) => [Math.round(x - CANVAS_PAD_X), Math.round(y - CANVAS_PAD_Y)]), true);
         if (isSchem) conn[4].schemLocked = true; else conn[4].locked = true;
       } else {
         if (isSchem) delete conn[4].schemLocked; else delete conn[4].locked;
       }
       if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
-      window.simideNotifySchematicChanged("conductor-lock", { sync: true });
-      if (typeof window.syncWirePopoverLockUi === "function") window.syncWirePopoverLockUi(conn);
+      simideNotifySchematicChanged("conductor-lock", { sync: true });
+      if (typeof syncWirePopoverLockUi === "function") syncWirePopoverLockUi(conn);
       if (typeof showToast === "function") showToast(locked ? "Conductor route locked — Auto-Arrange keeps it (and its two devices) in place." : "Conductor route unlocked — Auto-Arrange may re-route it.", "info");
       return true;
-    };
+    });
     window.toggleSelectedConductorLock = function () {
       const idx = simState.selectedWireIdx;
       if (idx === null || idx === undefined) return;
       const conn = currentSchematic.connections[idx];
-      window.setConductorLocked(idx, !window.isConductorLocked(conn));
+      setConductorLocked(idx, !isConductorLocked(conn));
     };
-    window.syncWirePopoverLockUi = function (conn) {
+    window.syncWirePopoverLockUi = simideBind__("syncWirePopoverLockUi", function (conn) {
       const b = document.getElementById("btnToggleWireLock");
       if (!b) return;
-      const on = window.isConductorLocked(conn);
+      const on = isConductorLocked(conn);
       b.textContent = on ? "🔒 Route locked" : "🔓 Lock route";
       b.title = on ? "Locked: Auto-Arrange keeps this route and its two devices — click to unlock" : "Lock this route so Auto-Arrange keeps it (and its two devices) in place";
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.style.color = on ? "#fbbf24" : "";
       b.style.borderColor = on ? "rgba(251,191,36,0.65)" : "";
       b.style.background = on ? "rgba(251,191,36,0.16)" : "";
-    };
+    });
 
-    window.isSchematicPartLocked = function(part, forceMode = null) {
+    window.isSchematicPartLocked = simideBind__("isSchematicPartLocked", function(part, forceMode = null) {
       if (!part) return false;
       if (simState._arrangePinnedParts && simState._arrangePinnedParts.has(part.id)) return true; // Request 53: ends of locked conductors
-      const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
+      const isSchem = forceMode ? (forceMode === "schematic") : (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       if (isSchem) {
         return Boolean(
           part.schemLocked === true ||
@@ -382,14 +488,14 @@
         String(part.attrs?.locked || "") === "1" ||
         String(part.attrs?.locked || "").toLowerCase() === "true"
       );
-    };
+    });
 
-    function _nudgeUnlockedPartClearOfLocked(p, parts, minSepX, minSepY, direction = "right") {
+    export function _nudgeUnlockedPartClearOfLocked(p, parts, minSepX, minSepY, direction = "right") {
       const eff = getEffectivePartLayout(p);
       for (let pass = 0; pass < 6; pass++) {
         let adjusted = false;
         for (const other of parts) {
-          if (other.id === p.id || !window.isSchematicPartLocked(other)) continue;
+          if (other.id === p.id || !isSchematicPartLocked(other)) continue;
           const oEff = getEffectivePartLayout(other);
           const ox = Math.min((p.left || 0) + eff.w, (other.left || 0) + oEff.w) - Math.max(p.left || 0, other.left || 0);
           const oy = Math.min((p.top || 0) + eff.h, (other.top || 0) + oEff.h) - Math.max(p.top || 0, other.top || 0);
@@ -406,8 +512,8 @@
       }
     }
 
-    function _resolvePartOverlapsRespectingLocks(parts, partClearance, wireSpacing, lockedCoords = null) {
-      const isLocked = (p) => (lockedCoords && lockedCoords.has(p.id)) || window.isSchematicPartLocked(p);
+    export function _resolvePartOverlapsRespectingLocks(parts, partClearance, wireSpacing, lockedCoords = null) {
+      const isLocked = (p) => (lockedCoords && lockedCoords.has(p.id)) || isSchematicPartLocked(p);
       const minBoxSepX = Math.max(32, partClearance + wireSpacing);
       for (let pass = 0; pass < 16; pass++) {
         let movedAny = false;
@@ -469,7 +575,7 @@
       }
     }
 
-    window.autoArrangeSchematicParts = function(schem, cfgOverride) {
+    window.autoArrangeSchematicParts = simideBind__("autoArrangeSchematicParts", function(schem, cfgOverride) {
       const targetSchem = schem || currentSchematic;
       if (!targetSchem || !Array.isArray(targetSchem.parts) || targetSchem.parts.length === 0) return;
       const cfg = Object.assign({}, getArrangeConfig(), cfgOverride || {});
@@ -481,7 +587,7 @@
       const conns = targetSchem.connections || [];
       const partsMap = {};
       const lockedCoords = new Map();
-      const isLocked = (p) => window.isSchematicPartLocked(p);
+      const isLocked = (p) => isSchematicPartLocked(p);
       parts.forEach(p => {
         partsMap[p.id] = p;
         if (isLocked(p)) {
@@ -819,9 +925,9 @@
 
       // 5. Convergent Part-to-Part Non-Overlap Guard (respecting locked parts — unlocked parts shift around locked parts!)
       _resolvePartOverlapsRespectingLocks(parts, partClearance, wireSpacing, lockedCoords);
-    };
+    });
 
-    window.computeAllArrangedWirePolylines = function(schem, cfgOverride) {
+    window.computeAllArrangedWirePolylines = simideBind__("computeAllArrangedWirePolylines", function(schem, cfgOverride) {
       const targetSchem = schem || currentSchematic;
       if (!targetSchem || !Array.isArray(targetSchem.parts) || !Array.isArray(targetSchem.connections)) {
         return { polylines: [], netKeyByIdx: [], usedH: [], usedV: [] };
@@ -833,21 +939,21 @@
       const partsMap = {};
       const partBoxes = [];
       const boxById = {};
-      const isSchemRouteMode = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
-      if (isSchemRouteMode && typeof window.ensureSchematicModePositionsInitialized === "function") {
-        window.ensureSchematicModePositionsInitialized(targetSchem);
+      const isSchemRouteMode = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
+      if (isSchemRouteMode && typeof ensureSchematicModePositionsInitialized === "function") {
+        ensureSchematicModePositionsInitialized(targetSchem);
       }
-      const activeSchemPageId = (isSchemRouteMode && typeof window.getActiveSchemPageId === "function")
-        ? window.getActiveSchemPageId(targetSchem)
+      const activeSchemPageId = (isSchemRouteMode && typeof getActiveSchemPageId === "function")
+        ? getActiveSchemPageId(targetSchem)
         : null;
       targetSchem.parts.forEach(p => {
         partsMap[p.id] = p;
-        if (isSchemRouteMode && activeSchemPageId && typeof window.getPartSchemPageId === "function") {
-          if (window.getPartSchemPageId(p, targetSchem) !== activeSchemPageId) return;
+        if (isSchemRouteMode && activeSchemPageId && typeof getPartSchemPageId === "function") {
+          if (getPartSchemPageId(p, targetSchem) !== activeSchemPageId) return;
         }
         const eff = getEffectivePartLayout(p);
-        const pLeft = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(p) : (p.left || 0);
-        const pTop = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(p) : (p.top || 0);
+        const pLeft = (typeof getPartModeLeft === "function") ? getPartModeLeft(p) : (p.left || 0);
+        const pTop = (typeof getPartModeTop === "function") ? getPartModeTop(p) : (p.top || 0);
         const px = pLeft + CANVAS_PAD_X;
         const py = pTop + CANVAS_PAD_Y;
         const b = { id: p.id, x1: px, y1: py, x2: px + eff.w, y2: py + eff.h };
@@ -855,8 +961,8 @@
         boxById[p.id] = b;
       });
       // Request 54: interruption-point labels are obstacles (2-unit pad), so no conductor runs under a label
-      if (isSchemRouteMode && typeof window.simideInterruptionFlagRects === "function") {
-        try { window.simideInterruptionFlagRects(targetSchem).forEach(r => partBoxes.push(r)); } catch (e) { /* no flags */ }
+      if (isSchemRouteMode && typeof simideInterruptionFlagRects === "function") {
+        try { simideInterruptionFlagRects(targetSchem).forEach(r => partBoxes.push(r)); } catch (e) { /* no flags */ }
       }
       const deviceBoxes = partBoxes.filter(b => !b.flag);
       const mainMcuPart = partsMap["mcu1"] || targetSchem.parts.find(p => /arduino|pico|nucleo|stm32/i.test(p.type || ""));
@@ -1318,8 +1424,8 @@
         const netKey = ufFind(String(fromRef));
         netKeyByIdx[idx] = netKey;
         if (!pa || !pb) return { idx, valid: false, priority: 99, k1: 0, k2: 0, k3: "" };
-        if (isSchemRouteMode && activeSchemPageId && typeof window.getPartSchemPageId === "function") {
-          if (window.getPartSchemPageId(pa, targetSchem) !== activeSchemPageId || window.getPartSchemPageId(pb, targetSchem) !== activeSchemPageId) {
+        if (isSchemRouteMode && activeSchemPageId && typeof getPartSchemPageId === "function") {
+          if (getPartSchemPageId(pa, targetSchem) !== activeSchemPageId || getPartSchemPageId(pb, targetSchem) !== activeSchemPageId) {
             return { idx, valid: false, priority: 99, k1: 0, k2: 0, k3: "" };
           }
         }
@@ -2058,23 +2164,23 @@
       const fixedSnapshot = new Map(Array.from(fixedIdx).map(i => [i, polylines[i]]));
       // Request 52: facing pin rows are routed as channels (one track per conductor, pin columns kept)
       let channelNeeds = [];
-      if (isSchemRouteMode && typeof window.simideChannelRoutePass === "function") {
-        const ch = window.simideChannelRoutePass(polylines, netKeyByIdx, targetSchem.connections, boxById, { wireSpacing, partClearance, fixed: fixedIdx });
+      if (isSchemRouteMode && typeof simideChannelRoutePass === "function") {
+        const ch = simideChannelRoutePass(polylines, netKeyByIdx, targetSchem.connections, boxById, { wireSpacing, partClearance, fixed: fixedIdx });
         channelNeeds = ch.needs;
-        if (typeof window.simideFanInTrackPass === "function") {
-          const fi = window.simideFanInTrackPass(polylines, netKeyByIdx, targetSchem.connections, boxById, deviceBoxes, { wireSpacing, partClearance }, new Set([...ch.routedIdx, ...fixedIdx]));
+        if (typeof simideFanInTrackPass === "function") {
+          const fi = simideFanInTrackPass(polylines, netKeyByIdx, targetSchem.connections, boxById, deviceBoxes, { wireSpacing, partClearance }, new Set([...ch.routedIdx, ...fixedIdx]));
           if (fi && fi.needs) channelNeeds = channelNeeds.concat(fi.needs);
         }
       }
       // Request 52: straighten short jogs so conductors run straight into their pins (fewer bends, pin pitch kept)
-      if (isSchemRouteMode && typeof window.simideStraightenRouteJogs === "function") {
+      if (isSchemRouteMode && typeof simideStraightenRouteJogs === "function") {
         const endBoxes = targetSchem.connections.map(c => [boxById[String(c && c[0] || "").split(":")[0]] || null, boxById[String(c && c[1] || "").split(":")[0]] || null]);
-        window.simideStraightenRouteJogs(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
-        if (typeof window.simideRepairSpacingViolations === "function") {
-          window.simideRepairSpacingViolations(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
+        simideStraightenRouteJogs(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
+        if (typeof simideRepairSpacingViolations === "function") {
+          simideRepairSpacingViolations(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
         }
-        if (typeof window.simideConductorStyle === "function" && !window.simideConductorStyle().fourWay && typeof window.simideAvoidFourWayJunctions === "function") {
-          window.simideAvoidFourWayJunctions(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
+        if (typeof simideConductorStyle === "function" && !simideConductorStyle().fourWay && typeof simideAvoidFourWayJunctions === "function") {
+          simideAvoidFourWayJunctions(polylines, netKeyByIdx, partBoxes, endBoxes, { wireSpacing, partClearance, fixed: fixedIdx });
         }
         fixedSnapshot.forEach((pts, i) => { polylines[i] = pts; });
       }
@@ -2101,7 +2207,7 @@
       let annotFlags = [];
       try {
         const annCfg = Object.assign({}, getArrangeConfig(), cfgOverride || {});
-        if (annCfg.annotSpace !== false && typeof window.simideConductorAnnotRects === "function") annotFlags = window.simideConductorAnnotRects(targetSchem, polylines);
+        if (annCfg.annotSpace !== false && typeof simideConductorAnnotRects === "function") annotFlags = simideConductorAnnotRects(targetSchem, polylines);
       } catch (e) { annotFlags = []; }
       // Request 54: a label that runs into another device → Auto-Arrange makes room (label length + clearance)
       partBoxes.filter(b => b.flag).concat(annotFlags).forEach(f => {
@@ -2123,17 +2229,17 @@
         });
       });
       channelNeeds = channelNeeds.filter(n => n.extra > 0.5);
-      if (isSchemRouteMode && typeof window.simideGapCongestionNeeds === "function") {
-        channelNeeds = channelNeeds.concat(window.simideGapCongestionNeeds(polylines, netKeyByIdx, deviceBoxes, { wireSpacing, partClearance, flags: partBoxes.filter(b => b.flag) }));
+      if (isSchemRouteMode && typeof simideGapCongestionNeeds === "function") {
+        channelNeeds = channelNeeds.concat(simideGapCongestionNeeds(polylines, netKeyByIdx, deviceBoxes, { wireSpacing, partClearance, flags: partBoxes.filter(b => b.flag) }));
       }
       simState.lastRouteDiagnostics = { fallbackCount, usedHCount: usedH.length, usedVCount: usedV.length, channelNeeds: channelNeeds.length };
       return { polylines, netKeyByIdx, usedH, usedV, channelNeeds };
-    };
+    });
 
 
     // Request 52 — route refinement helpers (pure; canvas plane coordinates).
     // simideRouteSegments: every orthogonal segment {h, c (y for H / x for V), a, b (range), idx, k, net}.
-    window.simideRouteSegments = function (polylines, netKeyByIdx) {
+    window.simideRouteSegments = simideBind__("simideRouteSegments", function (polylines, netKeyByIdx) {
       const out = [];
       (polylines || []).forEach((pts, idx) => {
         if (!pts || pts.length < 2) return;
@@ -2144,10 +2250,10 @@
         }
       });
       return out;
-    };
+    });
     // Pairs of parallel segments of DIFFERENT nets closer than the Wire-to-Wire Spacing (0 = drawn on top of each other).
-    window.simideRouteSpacingViolations = function (polylines, netKeyByIdx, wireSpacing) {
-      const segs = window.simideRouteSegments(polylines, netKeyByIdx), out = [];
+    window.simideRouteSpacingViolations = simideBind__("simideRouteSpacingViolations", function (polylines, netKeyByIdx, wireSpacing) {
+      const segs = simideRouteSegments(polylines, netKeyByIdx), out = [];
       for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
         const s = segs[i], t = segs[j];
         if (s.h !== t.h || s.net === t.net) continue;
@@ -2155,9 +2261,9 @@
         if (d < wireSpacing - 0.5 && ov > 1) out.push({ h: s.h, d, c: (s.c + t.c) / 2, at: Math.max(s.a, t.a), len: ov, i: s.idx, j: t.idx });
       }
       return out;
-    };
+    });
     // Remove short jogs (H-V-H or V-H-V) by moving one of the parallel segments onto the other's line, pin legs never move.
-    window.simideStraightenRouteJogs = function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
+    window.simideStraightenRouteJogs = simideBind__("simideStraightenRouteJogs", function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const clean = (pts) => {
         const r = [];
@@ -2205,7 +2311,7 @@
             // prefer the option that lines the conductor up with a pin (its new line equals a pin coordinate)
             const pinCoords = [pts[0][axis], pts[pts.length - 1][axis]];
             options.sort((o1, o2) => (pinCoords.some(v => Math.abs(v - o2.to) < 0.5) ? 1 : 0) - (pinCoords.some(v => Math.abs(v - o1.to) < 0.5) ? 1 : 0));
-            const segs = window.simideRouteSegments(polylines, netKeyByIdx);
+            const segs = simideRouteSegments(polylines, netKeyByIdx);
             for (const o of options) {
               const trial = pts.map(p => [p[0], p[1]]);
               trial[o.seg][axis] = o.to; trial[o.seg + 1][axis] = o.to;
@@ -2231,7 +2337,7 @@
         if (!changed) break;
       }
       return moved;
-    };
+    });
 
 
     // Request 52 — channel router for facing pin rows (bottom pins of an upper device ↔ top pins of a lower device,
@@ -2240,7 +2346,7 @@
     // Wire-to-Part Clearance from both devices; a column shared by an upper and a lower pin orders the two tracks so the
     // legs never lie on top of each other. Returns the extra channel depth each device pair still needs (Auto-Arrange
     // moves the lower / right device by that much and routes again). Channels that cannot be solved keep their routes.
-    window.simideChannelRoutePass = function (polylines, netKeyByIdx, conns, boxById, cfg) {
+    window.simideChannelRoutePass = simideBind__("simideChannelRoutePass", function (polylines, netKeyByIdx, conns, boxById, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const pid = (ep) => String(ep || "").split(":")[0];
       const E = 2;
@@ -2348,13 +2454,13 @@
         });
       });
       return { needs, routed, routedIdx };
-    };
+    });
 
 
     // Request 52 — conductors that arrive at one pin row from outside (lane → track → pin leg): re-stack their tracks
     // Wire-to-Wire Spacing apart, starting Wire-to-Part Clearance from the device, shortest connection nearest the device
     // (pin legs are never crossed by the tracks of the same row). Only moves a track when the new lane / pin leg is clear.
-    window.simideFanInTrackPass = function (polylines, netKeyByIdx, conns, boxById, boxes, cfg, skip) {
+    window.simideFanInTrackPass = simideBind__("simideFanInTrackPass", function (polylines, netKeyByIdx, conns, boxById, boxes, cfg, skip) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const pid = (ep) => String(ep || "").split(":")[0];
       const E = 2, groups = new Map();
@@ -2405,7 +2511,7 @@
           const lo = Math.min(it.laneP, it.pinP), hi = Math.max(it.laneP, it.pinP);
           // other conductors' segments; members of this row not re-stacked yet ignore their track + pin leg (they move next)
           const pending = new Map(items.filter(o => o !== it && !assigned.some(a => a.it === o)).map(o => [o.idx, polylines[o.idx].length]));
-          const others = window.simideRouteSegments(polylines, netKeyByIdx).filter(t => {
+          const others = simideRouteSegments(polylines, netKeyByIdx).filter(t => {
             if (t.idx === it.idx) return false;
             if (!pending.has(t.idx)) return true;
             const L = pending.get(t.idx), o = items.find(q => q.idx === t.idx);
@@ -2447,19 +2553,19 @@
         });
       });
       return { moved, needs };
-    };
+    });
 
 
     // Request 52 — generic spacing repair: two parallel conductors of different nets closer than the Wire-to-Wire
     // Spacing (or drawn on top of each other) → shift one inner segment (a lane or a track, never the pin itself) by
     // multiples of the spacing until it is clear of every other conductor and keeps the Wire-to-Part Clearance.
     // Request 55: the pin point of an interruption-point label (a conductor from that pin may pass along its own label)
-    window.simideIsLabelPinPoint = function (p, f) {
+    window.simideIsLabelPinPoint = simideBind__("simideIsLabelPinPoint", function (p, f) {
       if (!p || !f || !f.flag) return false;
       const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
       return [[f.x1, cy], [f.x2, cy], [cx, f.y1], [cx, f.y2]].some(q => Math.abs(q[0] - p[0]) < 1.5 && Math.abs(q[1] - p[1]) < 1.5);
-    };
-    window.simideRepairSpacingViolations = function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
+    });
+    window.simideRepairSpacingViolations = simideBind__("simideRepairSpacingViolations", function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
       const clean = (pts) => {
         const r = [];
@@ -2481,7 +2587,7 @@
           if (Math.abs(t.c - c) < sp - 0.5 && Math.min(t.b, b) - Math.max(t.a, a) > 0.5) return false;
         }
         for (const bx of boxes) {
-          if (bx.flag && (window.simideIsLabelPinPoint(s0, bx) || window.simideIsLabelPinPoint(s1, bx))) continue; // own label
+          if (bx.flag && (simideIsLabelPinPoint(s0, bx) || simideIsLabelPinPoint(s1, bx))) continue; // own label
           const own = ends && (bx === ends[0] || bx === ends[1]);
           const pd = own ? -0.5 : (bx.flag ? 2 : pad);
           if (h ? (c > bx.y1 - pd && c < bx.y2 + pd && Math.max(a, bx.x1 - pd) < Math.min(b, bx.x2 + pd))
@@ -2508,10 +2614,10 @@
         }
         return n;
       };
-      const countFor = (idx) => window.simideRouteSpacingViolations(polylines, netKeyByIdx, sp).filter(v => v.i === idx || v.j === idx).length + flagHits(idx);
+      const countFor = (idx) => simideRouteSpacingViolations(polylines, netKeyByIdx, sp).filter(v => v.i === idx || v.j === idx).length + flagHits(idx);
       let fixed = 0;
       for (let round = 0; round < 8; round++) {
-        const viol = window.simideRouteSpacingViolations(polylines, netKeyByIdx, sp);
+        const viol = simideRouteSpacingViolations(polylines, netKeyByIdx, sp);
         if (flags.length) polylines.forEach((pts, idx) => { if (pts && flagHits(idx)) viol.push({ i: idx, j: idx }); });
         if (!viol.length) break;
         let any = false;
@@ -2525,7 +2631,7 @@
             if (!pts || pts.length < 4) continue;
             const before = countFor(idx);
             if (!before) continue;
-            const others = window.simideRouteSegments(polylines, netKeyByIdx).filter(t => t.idx !== idx);
+            const others = simideRouteSegments(polylines, netKeyByIdx).filter(t => t.idx !== idx);
             const ends = endBoxes && endBoxes[idx];
             // last resort for a pin leg lying on another net's pin leg (facing pins in line): a short dogleg one or more
             // spacings away, Wire-to-Part Clearance from the own device (2 extra bends, the pin stays put)
@@ -2593,14 +2699,14 @@
         if (!any) break;
       }
       return fixed;
-    };
+    });
 
 
     // Request 52 — gap congestion: for two neighbouring devices (nothing between them) count the distinct nets whose
     // conductors run lengthwise through the gap; the gap must hold them all: 2 × clearance + (nets − 1) × spacing.
-    window.simideGapCongestionNeeds = function (polylines, netKeyByIdx, boxes, cfg) {
+    window.simideGapCongestionNeeds = simideBind__("simideGapCongestionNeeds", function (polylines, netKeyByIdx, boxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12), clr = Math.max(12, Number(cfg && cfg.partClearance) || 26);
-      const segs = window.simideRouteSegments(polylines, netKeyByIdx), needs = [];
+      const segs = simideRouteSegments(polylines, netKeyByIdx), needs = [];
       // Request 55: a label can be the left / upper side of a gap (the device to move is always a real device)
       const sides = boxes.concat((cfg && cfg.flags) || []);
       const pairs = (horiz) => {
@@ -2635,15 +2741,15 @@
       pairs(true); pairs(false);
       needs.sort((a, b) => b.extra - a.extra);
       return needs;
-    };
+    });
 
 
     // Request 52 — 4-way junctions (IEC 60617: a connection of four conductors is drawn as two T-junctions offset by
     // one step). Finds points where one net leaves in all four directions and moves one branch along the trunk.
-    window.simideFourWayJunctions = function (polylines, netKeyByIdx) {
+    window.simideFourWayJunctions = simideBind__("simideFourWayJunctions", function (polylines, netKeyByIdx) {
       const byPt = new Map();
       const add = (net, x, y, dir) => { const k = net + "@" + Math.round(x) + "," + Math.round(y); if (!byPt.has(k)) byPt.set(k, { net, x: Math.round(x), y: Math.round(y), dirs: new Set() }); byPt.get(k).dirs.add(dir); };
-      const segs = window.simideRouteSegments(polylines, netKeyByIdx);
+      const segs = simideRouteSegments(polylines, netKeyByIdx);
       segs.forEach(t => {
         if (t.h) { add(t.net, t.a, t.c, "E"); add(t.net, t.b, t.c, "W"); } else { add(t.net, t.c, t.a, "S"); add(t.net, t.c, t.b, "N"); }
       });
@@ -2656,12 +2762,12 @@
         });
       });
       return Array.from(byPt.values()).filter(pt => pt.dirs.size === 4);
-    };
-    window.simideAvoidFourWayJunctions = function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
+    });
+    window.simideAvoidFourWayJunctions = simideBind__("simideAvoidFourWayJunctions", function (polylines, netKeyByIdx, boxes, endBoxes, cfg) {
       const sp = Math.max(6, Number(cfg && cfg.wireSpacing) || 12);
       let fixed = 0;
       for (let round = 0; round < 6; round++) {
-        const list = window.simideFourWayJunctions(polylines, netKeyByIdx);
+        const list = simideFourWayJunctions(polylines, netKeyByIdx);
         if (!list.length) break;
         let any = false;
         for (const J of list) {
@@ -2679,10 +2785,10 @@
                 for (const off of [sp, -sp, 2 * sp, -2 * sp]) {
                   const trial = pts.map(p => [p[0], p[1]]);
                   trial[seg][ax] += off; trial[seg + 1][ax] += off;
-                  const before = window.simideRouteSpacingViolations(polylines, netKeyByIdx, sp).length;
+                  const before = simideRouteSpacingViolations(polylines, netKeyByIdx, sp).length;
                   polylines[idx] = trial;
-                  const still = window.simideFourWayJunctions(polylines, netKeyByIdx).some(q => q.net === J.net && q.x === J.x && q.y === J.y);
-                  const after = window.simideRouteSpacingViolations(polylines, netKeyByIdx, sp).length;
+                  const still = simideFourWayJunctions(polylines, netKeyByIdx).some(q => q.net === J.net && q.x === J.x && q.y === J.y);
+                  const after = simideRouteSpacingViolations(polylines, netKeyByIdx, sp).length;
                   const hit = boxes.some(bx => {
                     const own = endBoxes && endBoxes[idx] && (bx === endBoxes[idx][0] || bx === endBoxes[idx][1]);
                     for (let q = Math.max(0, seg - 1); q <= Math.min(trial.length - 2, seg + 1); q++) {
@@ -2702,15 +2808,15 @@
         if (!any) break;
       }
       return fixed;
-    };
+    });
 
     // Router cache: the result depends only on the schematic geometry (simideSchematicGeometryKey),
     // the view / pin mode, the arrange config and the live Wokwi spec sizes. A simulation tick that
     // changes no geometry reuses the previous result (the router costs ~30 ms on a 80-conductor sheet).
     // Results are shared and must be treated as read-only (all callers map/copy them).
-    function simideRouterCacheKey(schem, cfgOverride) {
+    export function simideRouterCacheKey(schem, cfgOverride) {
       const cfg = Object.assign({}, getArrangeConfig(), cfgOverride || {});
-      const fourWay = (typeof window.simideConductorStyle === "function") ? window.simideConductorStyle().fourWay : true;
+      const fourWay = (typeof simideConductorStyle === "function") ? simideConductorStyle().fourWay : true;
       const target = schem || currentSchematic;
       const disp = (target && target.connections || []).map(c => { const m = (c && c[4]) || {}; return (m.schemDisplay || "") + (m.xsec || m.ctype || m.ccode || m.terminal ? "|" + [m.xsec, m.ctype, m.ccode, m.terminal].join(",") : ""); }).join(";"); // P54 flags + P69 annotations = obstacles
       let frameK = 1; // labels are annotative: their size follows the page frame scale
@@ -2719,11 +2825,11 @@
         "\u0000" + simideWokwiSpecFingerprint() + "\u0000" + simideSchematicGeometryKey(schem);
     }
     (function installSimideRouterCache() {
-      const rawRouter = window.computeAllArrangedWirePolylines;
+      const rawRouter = computeAllArrangedWirePolylines;
       const cache = new WeakMap();
       const stats = { hits: 0, misses: 0 };
       window.simideRouterCacheStats = stats;
-      window.computeAllArrangedWirePolylines = function (schem, cfgOverride) {
+      window.computeAllArrangedWirePolylines = simideBind__("computeAllArrangedWirePolylines", function (schem, cfgOverride) {
         const target = schem || currentSchematic;
         if (!target || typeof target !== "object" || !Array.isArray(target.parts) || !Array.isArray(target.connections)) {
           return rawRouter(schem, cfgOverride);
@@ -2740,35 +2846,35 @@
         stats.misses++;
         const res = rawRouter(schem, cfgOverride);
         // The router may normalise parts (sizes, schematic positions): key the entry on the state after the call.
-        simideGeomKeyMemo = null;
+        simideSet__simideGeomKeyMemo(null);
         list.unshift({ key: simideRouterCacheKey(target, cfgOverride), res, diag: Object.assign({}, simState.lastRouteDiagnostics) });
         if (list.length > 4) list.length = 4;
         cache.set(target, list);
         return res;
-      };
+      });
     })();
 
     // Request 51: schematic Auto-Arrange widens every clean column/row gap on the active page until it can hold
     // the wires that must cross it (2 × partClearance + wires × wireSpacing, rounded up to the 4 mm symbol grid).
     // IEC symbols grew in Request 49/50; fixed default gaps then left corridors too narrow and the router fell
     // back to straight lines through parts. Generic: works on any page, never moves locked parts.
-    window.simideWidenSchematicCorridors = function(schem, cfg) {
+    window.simideWidenSchematicCorridors = simideBind__("simideWidenSchematicCorridors", function(schem, cfg) {
       const S = schem || currentSchematic;
       if (!S || !Array.isArray(S.parts) || !Array.isArray(S.connections)) return { shifts: 0 };
       const c = Object.assign({}, getArrangeConfig(), cfg || {});
       const wireSpacing = Math.max(6, Number(c.wireSpacing) || 12);
       const partClearance = Math.max(12, Number(c.partClearance) || 26);
-      const grid = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
-      const pageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(S) : null;
-      const onPage = S.parts.filter(p => !pageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, S) === pageId);
+      const grid = (SIMIDE_IEC_SYMBOL && SIMIDE_IEC_SYMBOL.grid) || 32;
+      const pageId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(S) : null;
+      const onPage = S.parts.filter(p => !pageId || typeof getPartSchemPageId !== "function" || getPartSchemPageId(p, S) === pageId);
       if (onPage.length < 2) return { shifts: 0 };
-      const isLocked = (p) => typeof window.isSchematicPartLocked === "function" && window.isSchematicPartLocked(p);
+      const isLocked = (p) => typeof isSchematicPartLocked === "function" && isSchematicPartLocked(p);
       const pid = (ep) => String(ep || "").split(":")[0];
       const ids = new Set(onPage.map(p => p.id));
       const links = S.connections.filter(cn => cn && ids.has(pid(cn[0])) && ids.has(pid(cn[1])) && pid(cn[0]) !== pid(cn[1]));
       const box = (p) => {
         const e = getEffectivePartLayout(p);
-        const x = window.getPartModeLeft(p, "schematic"), y = window.getPartModeTop(p, "schematic");
+        const x = getPartModeLeft(p, "schematic"), y = getPartModeTop(p, "schematic");
         return { x1: x, y1: y, x2: x + e.w, y2: y + e.h };
       };
       let shifts = 0;
@@ -2791,8 +2897,8 @@
             if (!movable.length) continue;
             const delta = Math.ceil((need - gap) / grid) * grid;
             movable.forEach(p => {
-              const x = window.getPartModeLeft(p, "schematic"), y = window.getPartModeTop(p, "schematic");
-              window.setPartModeCoords(p, axis === "x" ? x + delta : x, axis === "x" ? y : y + delta, "schematic");
+              const x = getPartModeLeft(p, "schematic"), y = getPartModeTop(p, "schematic");
+              setPartModeCoords(p, axis === "x" ? x + delta : x, axis === "x" ? y : y + delta, "schematic");
             });
             shifts++;
             changed = true;
@@ -2804,75 +2910,75 @@
       widen("x");
       widen("y");
       return { shifts };
-    };
+    });
 
-    window.arrangeSchematicWiresAndParts = function(options = {}) {
+    window.arrangeSchematicWiresAndParts = simideBind__("arrangeSchematicWiresAndParts", function(options = {}) {
       const tgt = options.schematic || currentSchematic;
       const pinned = new Set();
-      (tgt && tgt.connections || []).forEach(c => { if (window.isConductorLocked(c)) { pinned.add(String(c[0]).split(":")[0]); pinned.add(String(c[1]).split(":")[0]); } });
+      (tgt && tgt.connections || []).forEach(c => { if (isConductorLocked(c)) { pinned.add(String(c[0]).split(":")[0]); pinned.add(String(c[1]).split(":")[0]); } });
       const prevPinned = simState._arrangePinnedParts;
       simState._arrangePinnedParts = pinned.size ? pinned : null;
       try { return simideArrangeSchematicWiresAndPartsImpl(options); } finally { simState._arrangePinnedParts = prevPinned || null; }
-    };
-    function simideArrangeSchematicWiresAndPartsImpl(options = {}) {
+    });
+    export function simideArrangeSchematicWiresAndPartsImpl(options = {}) {
       const targetSchem = options.schematic || currentSchematic;
       if (!targetSchem || !Array.isArray(targetSchem.parts)) return;
       const cfg = Object.assign({}, getArrangeConfig(), options.config || {});
       const wireSpacing = Math.max(6, Number(cfg.wireSpacing) || 12);
       const partClearance = Math.max(12, Number(cfg.partClearance) || 26);
-      const isSchem = (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
-      if (!options.skipHistory && typeof window.pushSchematicHistory === "function") {
-        window.pushSchematicHistory("Auto-Arrange Wires & Parts");
+      const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
+      if (!options.skipHistory && typeof pushSchematicHistory === "function") {
+        pushSchematicHistory("Auto-Arrange Wires & Parts");
       }
       if (isSchem) {
         if (!options.preserveCustomRoutes) {
           targetSchem.connections.forEach(c => {
-            if (c && c[4] && c[4].schemCustomRoute && !window.isConductorLocked(c)) delete c[4].schemCustomRoute;
+            if (c && c[4] && c[4].schemCustomRoute && !isConductorLocked(c)) delete c[4].schemCustomRoute;
           });
         }
         // Reset schematic positions to clean EPLAN signal flow grid if autoShiftParts is enabled
         // Request 54: only the devices of the ACTIVE page are re-placed (before, arranging one page reset every page)
-        const arrPageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
-        const onArrPage = (p) => !arrPageId || typeof window.getPartSchemPageId !== "function" || window.getPartSchemPageId(p, targetSchem) === arrPageId;
+        const arrPageId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(targetSchem) : null;
+        const onArrPage = (p) => !arrPageId || typeof getPartSchemPageId !== "function" || getPartSchemPageId(p, targetSchem) === arrPageId;
         if (cfg.autoShiftParts) {
           targetSchem.parts.forEach(p => {
-            if (onArrPage(p) && !window.isSchematicPartLocked(p)) {
+            if (onArrPage(p) && !isSchematicPartLocked(p)) {
               delete p.schemLeft;
               delete p.schemTop;
               if (p.attrs) { delete p.attrs.schemLeft; delete p.attrs.schemTop; }
             }
           });
-          if (typeof window.ensureSchematicModePositionsInitialized === "function") {
-            window.ensureSchematicModePositionsInitialized(targetSchem);
+          if (typeof ensureSchematicModePositionsInitialized === "function") {
+            ensureSchematicModePositionsInitialized(targetSchem);
           }
         }
-        if (typeof window.resolveSchematicModePartOverlaps === "function") {
-          window.resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
+        if (typeof resolveSchematicModePartOverlaps === "function") {
+          resolveSchematicModePartOverlaps(targetSchem, Math.max(84, partClearance * 2 + wireSpacing * 2), Math.max(72, partClearance * 2 + wireSpacing));
         }
         // Request 52 (IEC 61082 / EPLAN): symbols sit on the 4 mm grid, so every connection point is on the grid and
         // pins of different devices are either in line or at least one grid step apart (no 1–6 unit near-collinear legs).
         if (cfg.autoShiftParts) {
-          const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
+          const g = (SIMIDE_IEC_SYMBOL && SIMIDE_IEC_SYMBOL.grid) || 32;
           targetSchem.parts.forEach(p => {
-            if (!onArrPage(p) || window.isSchematicPartLocked(p)) return;
-            const l = window.getPartModeLeft(p, "schematic"), t = window.getPartModeTop(p, "schematic");
-            window.setPartModeCoords(p, Math.round(l / g) * g, Math.round(t / g) * g, "schematic");
+            if (!onArrPage(p) || isSchematicPartLocked(p)) return;
+            const l = getPartModeLeft(p, "schematic"), t = getPartModeTop(p, "schematic");
+            setPartModeCoords(p, Math.round(l / g) * g, Math.round(t / g) * g, "schematic");
           });
         }
-        if (cfg.autoShiftParts) window.simideWidenSchematicCorridors(targetSchem, cfg);
-        let routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+        if (cfg.autoShiftParts) simideWidenSchematicCorridors(targetSchem, cfg);
+        let routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
         const satisfyNeeds = () => {
         // Request 52: give every pin-row channel the depth its tracks need (insert space below / right of it), then route again
           if (cfg.autoShiftParts) {
-          const grid = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
-          const pageId = (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(targetSchem) : null;
-          const onPage = targetSchem.parts.filter(p => !pageId || window.getPartSchemPageId(p, targetSchem) === pageId);
+          const grid = (SIMIDE_IEC_SYMBOL && SIMIDE_IEC_SYMBOL.grid) || 32;
+          const pageId = (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(targetSchem) : null;
+          const onPage = targetSchem.parts.filter(p => !pageId || getPartSchemPageId(p, targetSchem) === pageId);
           for (let it = 0; it < 10 && routeRes.channelNeeds && routeRes.channelNeeds.length; it++) {
             // every need this round: the largest per (axis, device to move), devices that exist here and are not locked
             const byKey = new Map();
             routeRes.channelNeeds.forEach(n => {
               const lp = onPage.find(p => p.id === n.lower);
-              if (!lp || window.isSchematicPartLocked(lp)) return;
+              if (!lp || isSchematicPartLocked(lp)) return;
               const k = n.ax + "|" + n.lower;
               if (!byKey.has(k) || byKey.get(k).extra < n.extra) byKey.set(k, n);
             });
@@ -2880,18 +2986,18 @@
             // apply from the far side inwards so earlier shifts do not change later edges
             const list = Array.from(byKey.values()).map(nd => {
               const lower = onPage.find(p => p.id === nd.lower);
-              return { nd, edge: nd.ax === "v" ? window.getPartModeTop(lower, "schematic") : window.getPartModeLeft(lower, "schematic") };
+              return { nd, edge: nd.ax === "v" ? getPartModeTop(lower, "schematic") : getPartModeLeft(lower, "schematic") };
             }).sort((x, y) => y.edge - x.edge);
             list.forEach(({ nd, edge }) => {
               const delta = Math.ceil(nd.extra / grid) * grid;
               const v = nd.ax === "v";
               onPage.forEach(p => {
-                if (window.isSchematicPartLocked(p)) return;
-                const l = window.getPartModeLeft(p, "schematic"), t = window.getPartModeTop(p, "schematic");
-                if ((v ? t : l) >= edge - 0.5) window.setPartModeCoords(p, v ? l : l + delta, v ? t + delta : t, "schematic");
+                if (isSchematicPartLocked(p)) return;
+                const l = getPartModeLeft(p, "schematic"), t = getPartModeTop(p, "schematic");
+                if ((v ? t : l) >= edge - 0.5) setPartModeCoords(p, v ? l : l + delta, v ? t + delta : t, "schematic");
               });
             });
-            routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+            routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
           }
         }
         };
@@ -2899,10 +3005,10 @@
         const fitFrame = () => {
           // Request 51: a wider arrangement must stay inside the page frame and off the title block — fit the frame
           // (print scale) when a device ended up outside it.
-          if (cfg.autoShiftParts && !options.skipFrameFit && typeof window.simidePageFitIssues === "function" && typeof window.simideFitFrameToContent === "function") {
+          if (cfg.autoShiftParts && !options.skipFrameFit && typeof simidePageFitIssues === "function" && typeof simideFitFrameToContent === "function") {
             try {
-              const iss = window.simidePageFitIssues();
-              if (iss && iss.outside && iss.outside.length) { window.simideFitFrameToContent(null, { noHistory: true }); return true; }
+              const iss = simidePageFitIssues();
+              if (iss && iss.outside && iss.outside.length) { simideFitFrameToContent(null, { noHistory: true }); return true; }
             } catch (e) { /* no page frame in this view */ }
           }
           return false;
@@ -2911,13 +3017,13 @@
         // scale) — after a fit, make room again and route again until the layout is stable.
         for (let pass = 0; pass < 3; pass++) {
           if (!fitFrame()) break;
-          routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+          routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
           if (!routeRes.channelNeeds || !routeRes.channelNeeds.length) break;
           satisfyNeeds();
         }
         const polylines = routeRes.polylines;
         targetSchem.connections.forEach((conn, idx) => {
-          if (window.isConductorLocked(conn)) return; // Request 53: keep the locked route as drawn
+          if (isConductorLocked(conn)) return; // Request 53: keep the locked route as drawn
           const pts = polylines[idx] || [];
           setConnModeWaypoints(conn, pts.map(([x, y]) => [Math.round(x - CANVAS_PAD_X), Math.round(y - CANVAS_PAD_Y)]), false, "schematic");
         });
@@ -2929,11 +3035,11 @@
       }
       if (!options.preserveCustomRoutes) {
         targetSchem.connections.forEach(c => {
-          if (c && c[4] && c[4].customRoute && !window.isConductorLocked(c)) delete c[4].customRoute;
+          if (c && c[4] && c[4].customRoute && !isConductorLocked(c)) delete c[4].customRoute;
         });
       }
-      window.autoArrangeSchematicParts(targetSchem, cfg);
-      let routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+      autoArrangeSchematicParts(targetSchem, cfg);
+      let routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
 
       // Tight Corridor Compaction Pass: Snap BOTH Top Corridor (mcu.top) and Bottom Corridor (botTopY)
       // directly to (actual last horizontal track + partClearance) — including tb_pwr_dist in topParts (Audit Finding #5 & #8b/c)!
@@ -2954,15 +3060,15 @@
           }
           const idealMcuTop = Math.round((maxUsedTopCorrY - CANVAS_PAD_Y) + partClearance);
           const deltaTopY = idealMcuTop - (mcu.top || 0);
-          if (!window.isSchematicPartLocked(mcu) && Math.abs(deltaTopY) >= 1) {
+          if (!isSchematicPartLocked(mcu) && Math.abs(deltaTopY) >= 1) {
             const topIds = new Set(topParts.map(p => p.id));
             targetSchem.parts.forEach(p => {
-              if (!topIds.has(p.id) && !window.isSchematicPartLocked(p)) {
+              if (!topIds.has(p.id) && !isSchematicPartLocked(p)) {
                 p.top = Math.round((p.top || 0) + deltaTopY);
               }
             });
             _resolvePartOverlapsRespectingLocks(targetSchem.parts, partClearance, wireSpacing);
-            routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+            routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
           }
         }
 
@@ -2970,7 +3076,7 @@
         const midParts = targetSchem.parts.filter(p => midIds.has(p.id));
         const midBotCanvasY = Math.max(...midParts.map(p => (p.top || 0) + getEffectivePartLayout(p).h)) + CANVAS_PAD_Y;
         const botParts = targetSchem.parts.filter(p => ["btn_panel", "rtc1", "oled1", "level_shifter", "rs485_mod", "esp_bridge", "buck_3v3", "fan_esp32", "mosfet_fan"].includes(p.id));
-        const unlockedBotParts = botParts.filter(p => !window.isSchematicPartLocked(p));
+        const unlockedBotParts = botParts.filter(p => !isSchematicPartLocked(p));
         if (unlockedBotParts.length > 0) {
           const curBotTop = Math.min(...unlockedBotParts.map(p => p.top || 99999));
           const curBotTopCanvasY = curBotTop + CANVAS_PAD_Y;
@@ -2985,7 +3091,7 @@
           if (Math.abs(deltaBotY) >= 1) {
             unlockedBotParts.forEach(p => { p.top = Math.round((p.top || 0) + deltaBotY); });
             _resolvePartOverlapsRespectingLocks(targetSchem.parts, partClearance, wireSpacing);
-            routeRes = window.computeAllArrangedWirePolylines(targetSchem, cfg);
+            routeRes = computeAllArrangedWirePolylines(targetSchem, cfg);
           }
         }
       }
@@ -2998,17 +3104,17 @@
       if (!options.skipRender) {
         syncDiagramJsonTextFromSchematic();
         const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
-        if (actNode && typeof window.saveAllNodeJsonFiles === "function") {
-          window.saveAllNodeJsonFiles(actNode.id, false);
+        if (actNode && typeof saveAllNodeJsonFiles === "function") {
+          saveAllNodeJsonFiles(actNode.id, false);
         }
-        window.simideNotifySchematicChanged("arrange", { canvas: "full", sync: true });
+        simideNotifySchematicChanged("arrange", { canvas: "full", sync: true });
       }
       if (!options.silent) {
         showToast(`[Arrange] Wires & parts arranged (Wire Spacing: ${cfg.wireSpacing}px, Part Clearance: ${cfg.partClearance}px)`, "success");
       }
     };
 
-    function computeOrthogonalWirePath(pt1, pt2, indexOffset = 0) {
+    export function computeOrthogonalWirePath(pt1, pt2, indexOffset = 0) {
       const cfg = getArrangeConfig();
       const stub = Math.max(18, cfg.partClearance || 24) + (indexOffset % 5) * (cfg.wireSpacing || 12);
       let sx = pt1.x, sy = pt1.y;
@@ -3038,7 +3144,7 @@
       return `M ${sx} ${sy} L ${s1x} ${s1y} L ${e1x} ${s1y} L ${e1x} ${e1y} L ${ex} ${ey}`;
     }
 
-    function buildSvgPathFromPolylineWithJumpBridges(pts, wireIdx, netKey, allVSegments, showBridges, baseRadius) {
+    export function buildSvgPathFromPolylineWithJumpBridges(pts, wireIdx, netKey, allVSegments, showBridges, baseRadius) {
       if (!pts || pts.length < 2) return "";
       let d = `M ${pts[0][0]} ${pts[0][1]}`;
       const R = Math.max(3, Math.min(9, baseRadius || 5.5));
@@ -3102,15 +3208,15 @@
       return d;
     }
 
-    const simideRouteDerivedMemo = new WeakMap();
-    function renderSchematicWires() {
+    export const simideRouteDerivedMemo = new WeakMap();
+    export function renderSchematicWires() {
       const svg = document.getElementById("schematicSvgLayer");
       if (!svg) return;
       const partsMap = {};
       currentSchematic.parts.forEach(p => { partsMap[p.id] = p; });
 
       const cfg = getArrangeConfig();
-      const routeRes = window.computeAllArrangedWirePolylines(currentSchematic, cfg);
+      const routeRes = computeAllArrangedWirePolylines(currentSchematic, cfg);
       const { polylines, netKeyByIdx, usedH, usedV } = routeRes;
       simState._lastRenderedWirePolylines = polylines;
       // Pin coordinates and jump-bridge path strings depend only on the geometry the router result
@@ -3185,7 +3291,7 @@
       // Conductor markup memo (Wiring view, no routing / segment drag in progress): the router result
       // identity covers geometry, colours, cut flags and waypoints; the key adds everything else the
       // markup reads (selection / cross-probe, running state, display mode, net graph, ratsnest).
-      const activeVisualFocus = (typeof window.simideGetActiveVisualFocus === "function") ? window.simideGetActiveVisualFocus(currentSchematic) : (simState.ercHighlight || null);
+      const activeVisualFocus = (typeof simideGetActiveVisualFocus === "function") ? simideGetActiveVisualFocus(currentSchematic) : (simState.ercHighlight || null);
       const wireMemoKey = (!isSchematicSymbolMode() && !simState.wiringFromPin && !simState.activeWireSegDrag)
         ? [String(simState.selectedPartId ?? ""), (simState.selectedPartIds || []).join(","), String(simState.selectedWireIdx ?? ""), (simState.running && !isActualPartPinMode()) ? 1 : 0,
           getSchemWireDisplayMode(), simideObjToken(buildSchematicNetGraph(currentSchematic)),
@@ -3203,10 +3309,10 @@
         info:    { stroke: "#38bdf8", bg: "#082f49", text: "#bae6fd" }
       }[ercHl.severity] || { stroke: "#f59e0b", bg: "#451a03", text: "#fde68a" }) : null;
       const isSchemMode = isSchematicSymbolMode();
-      const WS = window.SIMIDE_WIRE_STYLE;
+      const WS = SIMIDE_WIRE_STYLE;
       const schemWireMode = getSchemWireDisplayMode();
-      const condStyle = window.simideConductorStyle();
-      const canvasPlot = window.simideCanvasPlotStyle();
+      const condStyle = simideConductorStyle();
+      const canvasPlot = simideCanvasPlotStyle();
       currentSchematic.connections.forEach((conn, idx) => {
         const [fromRef, toRef, color, , metaObj] = conn;
         const meta = metaObj || {};
@@ -3215,9 +3321,9 @@
         const partA = partsMap[fromId];
         const partB = partsMap[toId];
         if (!partA || !partB) return;
-        if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-          const actPg = window.getActiveSchemPageId(currentSchematic);
-          if (window.getPartSchemPageId(partA, currentSchematic) !== actPg || window.getPartSchemPageId(partB, currentSchematic) !== actPg) {
+        if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+          const actPg = getActiveSchemPageId(currentSchematic);
+          if (getPartSchemPageId(partA, currentSchematic) !== actPg || getPartSchemPageId(partB, currentSchematic) !== actPg) {
             return;
           }
         }
@@ -3234,7 +3340,7 @@
           routeMemo.paths.set(dKey, d);
         }
         const isCut = !!meta.cut;
-        const strokeColor = isSchemMode ? window.simideConductorStroke(color, canvasPlot, isCut) : (isCut ? WS.cutColor : (color || WS.defaultColor));
+        const strokeColor = isSchemMode ? simideConductorStroke(color, canvasPlot, isCut) : (isCut ? WS.cutColor : (color || WS.defaultColor));
 
         // Place cut marker at the midpoint of the longest segment of the polyline
         let midX = Math.round((pt1.x + pt2.x) / 2);
@@ -3270,12 +3376,12 @@
             <path d="${d}" fill="none" pointer-events="stroke" style="fill:none;pointer-events:stroke;" class="wire-hit"></path>
             <path d="${d}" fill="none" pointer-events="stroke" style="fill:none;pointer-events:stroke;" stroke="${strokeColor}" class="wire-path ${isCut ? 'wire-cut-dash' : (simState.running && !isActualPartPinMode() ? 'wire-signal-active' : '')}"></path>
             ${isSelectedWire ? `<path d="${d}" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="6 5" opacity="0.88" class="pointer-events-none"></path>` : ''}
-            ${window.isConductorLocked(conn) && !isCut ? `<g data-wire-locked="${idx}" class="pointer-events-none" transform="translate(${midX - 5} ${midY - 13})"><title>Route locked (kept by Auto-Arrange)</title><rect x="0" y="4.5" width="10" height="7.5" rx="1.5" fill="#fbbf24" stroke="#78350f" stroke-width="0.8"></rect><path d="M2.4 4.5V3a2.6 2.6 0 0 1 5.2 0v1.5" fill="none" stroke="#78350f" stroke-width="1.1"></path></g>` : ''}
+            ${isConductorLocked(conn) && !isCut ? `<g data-wire-locked="${idx}" class="pointer-events-none" transform="translate(${midX - 5} ${midY - 13})"><title>Route locked (kept by Auto-Arrange)</title><rect x="0" y="4.5" width="10" height="7.5" rx="1.5" fill="#fbbf24" stroke="#78350f" stroke-width="0.8"></rect><path d="M2.4 4.5V3a2.6 2.6 0 0 1 5.2 0v1.5" fill="none" stroke="#78350f" stroke-width="1.1"></path></g>` : ''}
             ${showErcPill ? `
               <rect x="${(midX - ercPillW / 2).toFixed(1)}" y="${midY - 22}" width="${ercPillW.toFixed(1)}" height="14" rx="4" fill="${ercPalette.bg}" stroke="${ercPalette.stroke}" stroke-width="1.2" class="pointer-events-none"></rect>
-              <text x="${midX}" y="${midY - 12.5}" text-anchor="middle" fill="${ercPalette.text}" font-family="monospace" font-weight="bold" font-size="${(window.SIMIDE_IEC_SYMBOL || {}).textMin || 7.2}" class="pointer-events-none">${simideH(ercPillText)}</text>
+              <text x="${midX}" y="${midY - 12.5}" text-anchor="middle" fill="${ercPalette.text}" font-family="monospace" font-weight="bold" font-size="${(SIMIDE_IEC_SYMBOL || {}).textMin || 7.2}" class="pointer-events-none">${simideH(ercPillText)}</text>
             ` : (isCrossProbedWire && !isCut ? `
-              <text x="${midX}" y="${midY - 5}" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-weight="bold" font-size="${(window.SIMIDE_IEC_SYMBOL || {}).textMin || 6.8}" class="pointer-events-none">${netTagLabel.slice(0, 14)}</text>
+              <text x="${midX}" y="${midY - 5}" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-weight="bold" font-size="${(SIMIDE_IEC_SYMBOL || {}).textMin || 6.8}" class="pointer-events-none">${netTagLabel.slice(0, 14)}</text>
             ` : '')}
             ${isCut ? `
               <circle cx="${midX}" cy="${midY}" r="${WS.cutMarkerRadius}" fill="var(--bg-input)" stroke="var(--err)" stroke-width="${WS.cutMarkerStrokeWidth}" style="pointer-events:all;cursor:pointer;"></circle>
@@ -3292,7 +3398,7 @@
       if (!(isSchemMode && schemWireMode === "ports") && !(isSchemMode && !condStyle.dots)) {
         const jdOpacityAttr = ercHl ? ' opacity="0.16"' : '';
         junctionDots.forEach(jd => {
-          svgHtml += `<circle cx="${jd.x}" cy="${jd.y}" r="${WS.junctionRadius}" fill="${isSchemMode ? window.simideConductorStroke(jd.color, canvasPlot, false) : jd.color}" stroke="${WS.junctionStroke}" stroke-width="${WS.junctionStrokeWidth}"${jdOpacityAttr} class="pointer-events-none"></circle>`;
+          svgHtml += `<circle cx="${jd.x}" cy="${jd.y}" r="${WS.junctionRadius}" fill="${isSchemMode ? simideConductorStroke(jd.color, canvasPlot, false) : jd.color}" stroke="${WS.junctionStroke}" stroke-width="${WS.junctionStrokeWidth}"${jdOpacityAttr} class="pointer-events-none"></circle>`;
         });
       }
 
@@ -3304,9 +3410,9 @@
           const pA = partsMap[fId];
           const pB = partsMap[tId];
           if (!pA || !pB) return;
-          if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-            const actPg = window.getActiveSchemPageId(currentSchematic);
-            if (window.getPartSchemPageId(pA, currentSchematic) !== actPg || window.getPartSchemPageId(pB, currentSchematic) !== actPg) {
+          if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+            const actPg = getActiveSchemPageId(currentSchematic);
+            if (getPartSchemPageId(pA, currentSchematic) !== actPg || getPartSchemPageId(pB, currentSchematic) !== actPg) {
               return;
             }
           }
@@ -3325,14 +3431,14 @@
       }
 
       // Render Standard IEC 60617 / EPLAN Target Pin Code Port Flags (-Designator:Pin) in Schematic Mode
-      if (isSchemMode && typeof window.simideRenderPageFrameSvg === "function") {
-        svgHtml = window.simideRenderPageFrameSvg(currentSchematic, canvasPlot || "blueprint", { canvas: true }) + svgHtml; // page frame behind conductors (src/03g)
+      if (isSchemMode && typeof simideRenderPageFrameSvg === "function") {
+        svgHtml = simideRenderPageFrameSvg(currentSchematic, canvasPlot || "blueprint", { canvas: true }) + svgHtml; // page frame behind conductors (src/03g)
       }
       if (isSchemMode && typeof renderSchematicTargetPortFlagsSvg === "function") {
         svgHtml += renderSchematicTargetPortFlagsSvg(currentSchematic, canvasPlot || "blueprint");
       }
-      if (isSchemMode && typeof window.simideRenderIecAnnotationsSvg === "function") {
-        svgHtml += window.simideRenderIecAnnotationsSvg(currentSchematic, canvasPlot || "blueprint"); // P68: conductor data, inline terminals, contact mirrors (src/03k)
+      if (isSchemMode && typeof simideRenderIecAnnotationsSvg === "function") {
+        svgHtml += simideRenderIecAnnotationsSvg(currentSchematic, canvasPlot || "blueprint"); // P68: conductor data, inline terminals, contact mirrors (src/03k)
       }
 
       // Render ERC Focus Highlight pulsing target rings & pin badges (Request 42)
@@ -3340,9 +3446,9 @@
         ercHl.pins.forEach(ep => {
           const pObj = partsMap[ep.partId];
           if (!pObj) return;
-          if (isSchemMode && typeof window.getPartSchemPageId === "function" && typeof window.getActiveSchemPageId === "function") {
-            const actPg = window.getActiveSchemPageId(currentSchematic);
-            if (window.getPartSchemPageId(pObj, currentSchematic) !== actPg) return;
+          if (isSchemMode && typeof getPartSchemPageId === "function" && typeof getActiveSchemPageId === "function") {
+            const actPg = getActiveSchemPageId(currentSchematic);
+            if (getPartSchemPageId(pObj, currentSchematic) !== actPg) return;
           }
           const pt = pinPt(pObj, ep.pin);
           const badgeTxt = String(ep.label || `${ep.partId}:${ep.pin}`).slice(0, 20);
@@ -3407,7 +3513,7 @@
 
       // Live ticks usually produce the exact same conductor markup: keep the DOM (and the listeners
       // attached when it was written) unless the markup changed or someone else touched the layer.
-      if (typeof window.simideApplyErcFocusToPartsDom === "function") window.simideApplyErcFocusToPartsDom();
+      if (typeof simideApplyErcFocusToPartsDom === "function") simideApplyErcFocusToPartsDom();
       const wireDomState = simideWireLayerState.get(svg);
       if (wireDomState && wireDomState.html === svgHtml && wireDomState.first === svg.firstChild && wireDomState.count === svg.childNodes.length) {
         return;
@@ -3415,7 +3521,7 @@
       svg.innerHTML = svgHtml;
       simideClaimRenderedNodes(svg.childNodes);
       simideApplyProIconsIfNeeded(svg, svgHtml);
-      if (typeof window.simideCanvasTextScale === "function") window.simideCanvasTextScale(); // annotative text on scaled page frames (src/03j)
+      if (typeof simideCanvasTextScale === "function") simideCanvasTextScale(); // annotative text on scaled page frames (src/03j)
       simideWireLayerState.set(svg, { html: svgHtml, first: svg.firstChild, count: svg.childNodes.length });
 
       function findPartOrPinUnderClientPoint(clientX, clientY) {
@@ -3460,7 +3566,7 @@
           }
           if (hit && hit.type === "part") {
             e.stopPropagation();
-            dragContext = {
+            simideSet__dragContext({
               part: hit.part,
               partEl: hit.partEl,
               startX: e.clientX,
@@ -3468,14 +3574,14 @@
               origLeft: getPartModeLeft(hit.part),
               origTop: getPartModeTop(hit.part),
               moved: false
-            };
+            });
           }
         });
         g.addEventListener("dblclick", (e) => {
           const hit = findPartOrPinUnderClientPoint(e.clientX, e.clientY);
           if (hit && hit.type === "part" && hit.part && isPartSubAssembly(hit.part) && !simState.activeSubAssemblyId) {
             e.stopPropagation();
-            window.openSubAssemblyView(hit.part.id);
+            openSubAssemblyView(hit.part.id);
           }
         });
         g.addEventListener("click", (e) => {
@@ -3493,7 +3599,7 @@
               return;
             }
             if (hit.type === "part" && hit.part) {
-              window.simidePartClick(hit.part.id, e);
+              simidePartClick(hit.part.id, e);
               return;
             }
           }
@@ -3517,7 +3623,7 @@
       });
     }
 
-    function startWireSegmentDrag(wireIdx, segIdx, mouseEvt) {
+    export function startWireSegmentDrag(wireIdx, segIdx, mouseEvt) {
       const conn = currentSchematic.connections[wireIdx];
       if (!conn) return;
       const renderedPts = (simState._lastRenderedWirePolylines && simState._lastRenderedWirePolylines[wireIdx])

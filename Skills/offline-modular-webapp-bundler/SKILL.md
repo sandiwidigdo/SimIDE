@@ -68,3 +68,40 @@ Confirm all commands exit `0`, module counts match expected load order, and zero
 - Keep the app version in a `VERSION` file (semver) and derive `?v=<semver>-<sha256 over the sorted source files>[:8]` with a small script (`--stamp` writes every tag, `--check` fails a QA gate when the HTML differs). Hash only the sources, never the HTML that holds the value (no circularity).
 - Any tool that reads `?v=` back must accept `.` and `-` (a `[A-Za-z0-9_]+` regex silently returned `0`).
 - Releases: `--release patch|minor|major` bumps `VERSION`, moves `## [Unreleased]` in a Keep-a-Changelog `CHANGELOG.md`, restamps; tag `vX.Y.Z` on the merged main.
+
+## Converting classic `<script>` files to ES modules + esbuild (proven, SimIDE FND-A2)
+Do it with a reproducible codemod driven by scope analysis (espree + eslint-scope), never by hand:
+1. `export` every top-level declaration; turn every bare cross-file reference into `import { … } from "./owner.js"`.
+2. Keep the old load order: each module's first line imports its predecessor (`import "./prev.js";`) and the entry imports only
+   the LAST file. ES modules evaluate depth-first, and while module i runs all later modules are still on the stack, so their
+   imports never evaluate them early. Check the order in esbuild's output (`// src/…` comments).
+3. Classic top-level `let`/`const`/`class` were visible to every classic script (inline `onclick=` handlers, injected test
+   scripts). Re-expose them with lazy `Object.defineProperties(window, { x: { get, set } })` (lazy = no TDZ at module start);
+   top-level functions with `Object.assign(window, { … })` at the top of the module (hoisted).
+4. Find functions that another file replaces via `window.f = g` and call them through `window.f` everywhere — an import
+   would keep calling the original.
+5. Imported bindings are read-only: route cross-file writes to a `let` through an exported setter.
+6. Module scripts are deferred, so any script injected after the entry (a QA harness) needs `defer` too.
+7. Tools that listed `<script src>` tags (lint, typecheck, code index, QA gates) read the order from the import chain instead;
+   Node tests that `vm`-evaluate source slices strip `import` lines and the `export` keyword first.
+
+### After the conversion: removing `window.X` coupling (proven, SimIDE FND-A2 M2)
+- Ratchet first: count reads of project names through `window.X` per file; the count may only fall (QA gate).
+- Reads of exported names → imports (skip reads at load time in a module that loads before the owner: TDZ).
+- Names published by `window.X = …` inside IIFEs → `export let X` + a per-module `bind(name, value)` helper used as
+  `window.X = bind("X", value)` (works even when an IIFE local shadows X). Exclude names written outside the module graph
+  (server-injected inline scripts, test harnesses) — their module binding would never update.
+- Functions wrapped or silenced through `window.X` → hoisted exported dispatcher + `swap(fn)` / `current()`; callable before
+  the owner module runs.
+- Finish with an explicit, tested allow-list of the window API (test seams, injected values, state flags) and shrink any
+  blanket window exposure to names reachable from inline handlers, generated markup, tests and the host app.
+
+
+### Retiring a custom ESM linker after an esbuild migration (verified)
+- Replace the generated classic script with one real ES module that imports every pure module as a namespace and
+  exposes the old "publish" contract as an export; legacy files import it instead of reading `window`.
+- Keep the old linker only as a test-time generator (output gitignored, built on demand once per test process) when
+  Node `vm` tests and coverage mapping depend on one classic script; record that deviation in the ADR.
+- Include the pure modules in the bundle's stamp hash, and turn the old "generated file is fresh" gate into
+  "generated file must not exist + core imports every module + each module published once".
+- Doc gates that search "the code" for symbols must now also search the `.mjs` sources.

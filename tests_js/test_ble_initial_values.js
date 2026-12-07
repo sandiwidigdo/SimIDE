@@ -2,6 +2,7 @@
 // SimIDE — BLE virtual peripheral (src/04d): payload fields start from the firmware's own initial values
 // (#define, globals, enum members) instead of zeros (Request 130). Run: node tests_js/test_ble_initial_values.js
 "use strict";
+const { esmScript } = require("./esm_source.js");
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm"),
@@ -9,7 +10,7 @@ const fs = require("fs"),
 const ROOT = path.resolve(__dirname, "..");
 const ctx = { window: { addEventListener() {} }, console, TextEncoder, TextDecoder };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(ROOT, "src/04d_ble_virtual.js"), "utf8"), ctx);
+vm.runInContext(esmScript(fs.readFileSync(path.join(ROOT, "src/04d_ble_virtual.js"), "utf8")), ctx);
 const W = ctx.window;
 
 const INO = `

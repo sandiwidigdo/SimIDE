@@ -1,3 +1,122 @@
+import "./03i_title_block_editor.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
+import { currentSchematic, getRootMainSchematic, openSubAssemblyView, simState } from "./02_boards_and_subassembly_presets.js";
+import { getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
+import { saveAllNodeJsonFiles, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
+import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { setCanvasViewMode, simideInterruptionFlagRects } from "./03e_canvas_erc_crossprobe.js";
+import { renderSchematicCanvas, simideSwap__renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { simideEscapeAttr, simideEscapeHtml } from "./00_simide_core_utils.js";
+import { renderProjectSchematicSubTab, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { centerViewportOnSchematic, pushSchematicHistory, simideCaptureCanvasHtml } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideGetTitleBlockTemplate } from "./03i_title_block_editor.js";
+import { simideWithSchemPage } from "./03g_schematic_pages_eplan.js";
+import { setCanvasZoom } from "./05_project_tree_and_node_bundle.js";
+import { simideCurrent__pushSchematicHistory, simideSwap__pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+// FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
+export let simideAddViewport, simideApplyTextScale, simideCanvasTextScale, simideDeleteViewport, simideFitFrameToContent, simideGoToNamedView, simideIsDiagramDirty, simideJumpToViewportSource, simideMarkDiagramDirty, simideOnPageSheetSelect, simideOpenNamedViewsPanel, simideOpenViewportDialog, simideOpenViewportProperties, simidePageBackgroundHtml, simidePageBackgroundOf, simidePageFitIssues, simidePageSheetFormat, simidePaperLook, simideProjectSheetFormat, simideRefreshSaveButton, simideRenderPageViewports, simideResetFrame, simideSaveNamedView, simideSaveNow, simideSaveViewport, simideSetFrameAdjust, simideSetPageBackground, simideSetPageSheetFormat, simideSetProjectSheetFormat, simideViewportContentFor, simideViewportLayerHtml, simideZoomToPlaneRect;
+function simideBind__(name, value) {
+  switch (name) {
+    case "simideAddViewport":
+      simideAddViewport = value;
+      break;
+    case "simideApplyTextScale":
+      simideApplyTextScale = value;
+      break;
+    case "simideCanvasTextScale":
+      simideCanvasTextScale = value;
+      break;
+    case "simideDeleteViewport":
+      simideDeleteViewport = value;
+      break;
+    case "simideFitFrameToContent":
+      simideFitFrameToContent = value;
+      break;
+    case "simideGoToNamedView":
+      simideGoToNamedView = value;
+      break;
+    case "simideIsDiagramDirty":
+      simideIsDiagramDirty = value;
+      break;
+    case "simideJumpToViewportSource":
+      simideJumpToViewportSource = value;
+      break;
+    case "simideMarkDiagramDirty":
+      simideMarkDiagramDirty = value;
+      break;
+    case "simideOnPageSheetSelect":
+      simideOnPageSheetSelect = value;
+      break;
+    case "simideOpenNamedViewsPanel":
+      simideOpenNamedViewsPanel = value;
+      break;
+    case "simideOpenViewportDialog":
+      simideOpenViewportDialog = value;
+      break;
+    case "simideOpenViewportProperties":
+      simideOpenViewportProperties = value;
+      break;
+    case "simidePageBackgroundHtml":
+      simidePageBackgroundHtml = value;
+      break;
+    case "simidePageBackgroundOf":
+      simidePageBackgroundOf = value;
+      break;
+    case "simidePageFitIssues":
+      simidePageFitIssues = value;
+      break;
+    case "simidePageSheetFormat":
+      simidePageSheetFormat = value;
+      break;
+    case "simidePaperLook":
+      simidePaperLook = value;
+      break;
+    case "simideProjectSheetFormat":
+      simideProjectSheetFormat = value;
+      break;
+    case "simideRefreshSaveButton":
+      simideRefreshSaveButton = value;
+      break;
+    case "simideRenderPageViewports":
+      simideRenderPageViewports = value;
+      break;
+    case "simideResetFrame":
+      simideResetFrame = value;
+      break;
+    case "simideSaveNamedView":
+      simideSaveNamedView = value;
+      break;
+    case "simideSaveNow":
+      simideSaveNow = value;
+      break;
+    case "simideSaveViewport":
+      simideSaveViewport = value;
+      break;
+    case "simideSetFrameAdjust":
+      simideSetFrameAdjust = value;
+      break;
+    case "simideSetPageBackground":
+      simideSetPageBackground = value;
+      break;
+    case "simideSetPageSheetFormat":
+      simideSetPageSheetFormat = value;
+      break;
+    case "simideSetProjectSheetFormat":
+      simideSetProjectSheetFormat = value;
+      break;
+    case "simideViewportContentFor":
+      simideViewportContentFor = value;
+      break;
+    case "simideViewportLayerHtml":
+      simideViewportLayerHtml = value;
+      break;
+    case "simideZoomToPlaneRect":
+      simideZoomToPlaneRect = value;
+      break;
+  }
+  return value;
+}
 // SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
@@ -25,7 +144,7 @@
 //   (buildViewportCapturedCanvasHtml, exposed as window.simideCaptureCanvasHtml); runtime only.
 
     // @@SIMIDE_SHEETS_BEGIN
-    window.simideEsmPublish("sheets_viewports"); // pure core: src/modules/sheets_viewports.mjs (P148 CLEAN-4b)
+    simideEsmPublish("sheets_viewports"); // pure core: src/modules/sheets_viewports.mjs (P148 CLEAN-4b)
     // @@SIMIDE_SHEETS_END
 
     // ========================================================================
@@ -33,8 +152,8 @@
     // ========================================================================
     (function () {
       if (typeof window === "undefined" || typeof document === "undefined") return;
-      const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
-      const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
+      const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+      const A = v => (typeof simideEscapeAttr === "function" ? simideEscapeAttr(v) : H(v));
       const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
       // Request 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
       // like the other pages: frame, Paper look, page background, viewports, fit).
@@ -43,44 +162,43 @@
         return (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || currentSchematic;
       };
       const isPagesView = () => simState.canvasViewMode === "schematic";
-      const activePageId = s => (typeof window.getActiveSchemPageId === "function") ? window.getActiveSchemPageId(s) : null;
+      const activePageId = s => (typeof getActiveSchemPageId === "function") ? getActiveSchemPageId(s) : null;
       const pageObj = (s, id) => (s.schemPages || []).find(p => p && p.id === id) || null;
       const btnCss = "padding:3px 8px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:11px monospace;cursor:pointer";
       const onCss = "padding:3px 8px;border-radius:5px;border:1px solid #f59e0b;background:#78350f;color:#fde68a;font:11px monospace;cursor:pointer";
       const inpCss = "width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;border-radius:4px;color:#e2e8f0;font:11px monospace;padding:2px 4px;user-select:text;-webkit-user-select:text";
       const afterEdit = () => {
-        if (typeof window.syncDiagramJsonTextFromSchematic === "function") window.syncDiagramJsonTextFromSchematic();
-        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("sheet");
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-        if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+        if (typeof syncDiagramJsonTextFromSchematic === "function") syncDiagramJsonTextFromSchematic();
+        if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("sheet");
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
+        if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
       };
-      const history = label => { if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label); };
+      const history = label => { if (typeof pushSchematicHistory === "function") pushSchematicHistory(label); };
 
       // project default sheet for the pure frame code of src/03g (read live from the project tree)
       try { Object.defineProperty(window, "__simideProjectSheetFormat", { configurable: true, get() { return (simState.projectTree && simState.projectTree.sheet_format) || null; } }); } catch (e) { /* ignore */ }
       // viewports follow every full canvas render (never the simulation tick, which uses simideRenderLiveCanvas)
       (function wrapCanvasRender() {
-        const base = window.renderSchematicCanvas;
-        if (typeof base !== "function" || base.__simideViewports) return;
-        const wrapped = function () { const r = base.apply(this, arguments); try { window.simideRenderPageViewports(); if (window.simideCanvasTextScale) window.simideCanvasTextScale(); if (window.simideRefreshSaveButton) window.simideRefreshSaveButton(); } catch (e) { /* never break the canvas */ } return r; };
+        let base = null;
+        const wrapped = function () { const r = base.apply(this, arguments); try { simideRenderPageViewports(); if (simideCanvasTextScale) simideCanvasTextScale(); if (simideRefreshSaveButton) simideRefreshSaveButton(); } catch (e) { /* never break the canvas */ } return r; };
         wrapped.__simideViewports = true;
-        window.renderSchematicCanvas = wrapped;
+        base = simideSwap__renderSchematicCanvas(wrapped);
       })();
 
       // ---- sheet formats
-      window.simideProjectSheetFormat = function () {
+      window.simideProjectSheetFormat = simideBind__("simideProjectSheetFormat", function () {
         return window.simideNormalizeSheetFormat((simState.projectTree || {}).sheet_format);
-      };
-      window.simideSetProjectSheetFormat = function (fmt) {
+      });
+      window.simideSetProjectSheetFormat = simideBind__("simideSetProjectSheetFormat", function (fmt) {
         const clean = window.simideNormalizeSheetFormat(fmt);
         (simState.projectTree || (simState.projectTree = {})).sheet_format = clean;
-        if (typeof window.saveTreeToLocalStorage === "function") window.saveTreeToLocalStorage();
+        if (typeof saveTreeToLocalStorage === "function") saveTreeToLocalStorage();
         try { fetch(`${simState.bridgeUrl}/sim/tree/save_state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sheet_format: clean }) }).catch(() => {}); } catch (e) { /* offline */ }
         afterEdit();
         return clean;
-      };
+      });
       // null / "default" -> follow the project default
-      window.simideSetPageSheetFormat = function (pageId, fmt) {
+      window.simideSetPageSheetFormat = simideBind__("simideSetPageSheetFormat", function (pageId, fmt) {
         const s = rootSchem();
         const pg = pageObj(s, pageId);
         if (!pg) return null;
@@ -89,44 +207,44 @@
         else pg.sheet = window.simideNormalizeSheetFormat(fmt);
         afterEdit();
         return pg.sheet || null;
-      };
-      window.simidePageSheetFormat = function (schem, pageId) {
+      });
+      window.simidePageSheetFormat = simideBind__("simidePageSheetFormat", function (schem, pageId) {
         const s = schem || rootSchem();
-        return window.simideSheetFormatOf(pageObj(s, pageId || activePageId(s)), window.simideProjectSheetFormat());
-      };
+        return window.simideSheetFormatOf(pageObj(s, pageId || activePageId(s)), simideProjectSheetFormat());
+      });
 
-      window.simideOnPageSheetSelect = function (pageId, value) {
-        if (value === "default") return window.simideSetPageSheetFormat(pageId, null);
+      window.simideOnPageSheetSelect = simideBind__("simideOnPageSheetSelect", function (pageId, value) {
+        if (value === "default") return simideSetPageSheetFormat(pageId, null);
         if (value === "custom") {
-          const cur = window.simidePageSheetFormat(rootSchem(), pageId);
+          const cur = simidePageSheetFormat(rootSchem(), pageId);
           const ans = window.prompt("Custom paper size in mm (width x height), e.g. 1000x500:", `${Math.round(cur.w_mm)}x${Math.round(cur.h_mm)}`);
           const m = ans && ans.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/i);
-          if (!m) { if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab(); return null; }
+          if (!m) { if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab(); return null; }
           const w = Number(m[1]), h = Number(m[2]);
-          return window.simideSetPageSheetFormat(pageId, { size: "custom", orientation: w >= h ? "landscape" : "portrait", w_mm: w, h_mm: h });
+          return simideSetPageSheetFormat(pageId, { size: "custom", orientation: w >= h ? "landscape" : "portrait", w_mm: w, h_mm: h });
         }
         const [size, orientation] = String(value).split("|");
-        return window.simideSetPageSheetFormat(pageId, { size, orientation });
-      };
+        return simideSetPageSheetFormat(pageId, { size, orientation });
+      });
       window.simidePromptProjectSheet = function () {
-        const cur = window.simideProjectSheetFormat();
+        const cur = simideProjectSheetFormat();
         const ans = window.prompt("Project default paper for pages without their own size.\nA4 / A3 / A2 / A1 / A0, add 'portrait' if needed, or WIDTHxHEIGHT in mm:", cur.size === "custom" ? `${cur.w_mm}x${cur.h_mm}` : `${cur.size}${cur.orientation === "portrait" ? " portrait" : ""}`);
         if (ans === null) return null;
         const m = ans.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/i);
-        if (m) { const w = Number(m[1]), h = Number(m[2]); return window.simideSetProjectSheetFormat({ size: "custom", orientation: w >= h ? "landscape" : "portrait", w_mm: w, h_mm: h }); }
+        if (m) { const w = Number(m[1]), h = Number(m[2]); return simideSetProjectSheetFormat({ size: "custom", orientation: w >= h ? "landscape" : "portrait", w_mm: w, h_mm: h }); }
         const size = (ans.match(/A[0-4]/i) || ["A3"])[0].toUpperCase();
-        return window.simideSetProjectSheetFormat({ size, orientation: /portrait/i.test(ans) ? "portrait" : "landscape" });
+        return simideSetProjectSheetFormat({ size, orientation: /portrait/i.test(ans) ? "portrait" : "landscape" });
       };
 
       // ---- paper look (canvas option, per viewer)
       let paperLook = false;
       try { paperLook = localStorage.getItem("simide_paper_look") === "1"; } catch (e) { paperLook = false; }
-      window.simidePaperLook = () => paperLook;
+      window.simidePaperLook = simideBind__("simidePaperLook", () => paperLook);
       window.simideSetPaperLook = function (on) {
         paperLook = !!on;
         try { localStorage.setItem("simide_paper_look", paperLook ? "1" : "0"); } catch (e) { /* ignore */ }
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
-        if (typeof window.renderProjectSchematicSubTab === "function") window.renderProjectSchematicSubTab();
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
+        if (typeof renderProjectSchematicSubTab === "function") renderProjectSchematicSubTab();
         return paperLook;
       };
 
@@ -143,8 +261,8 @@
         try { return fn(); } finally { simState.canvasViewMode = prev; }
       }
       function partPlaneBox(p) {
-        const l = (typeof window.getPartModeLeft === "function") ? window.getPartModeLeft(p) : (p.left || 0);
-        const t = (typeof window.getPartModeTop === "function") ? window.getPartModeTop(p) : (p.top || 0);
+        const l = (typeof getPartModeLeft === "function") ? getPartModeLeft(p) : (p.left || 0);
+        const t = (typeof getPartModeTop === "function") ? getPartModeTop(p) : (p.top || 0);
         const eff = (typeof getEffectivePartLayout === "function") ? getEffectivePartLayout(p) : { w: p.w || 180, h: p.h || 110 };
         return { x: l + CANVAS_PAD_X, y: t + CANVAS_PAD_Y, w: eff.w || p.w || 180, h: eff.h || p.h || 110 };
       }
@@ -155,11 +273,11 @@
           namedView: id => (Array.isArray(r.namedViews) ? r.namedViews : []).find(v => v && v.id === id) || null
         });
       }
-      window.simideViewportContentFor = function (vp) {
+      window.simideViewportContentFor = simideBind__("simideViewportContentFor", function (vp) {
         const src = sourceSchem(vp);
         if (!src) return { rect: null, missing: [], warning: "Source missing", empty: true };
         return withViewMode(vp.mode, () => contentFor(vp, src));
-      };
+      });
 
       // HTML of one viewport in plane units (used by the canvas layer and by print). Static picture: no live values.
       function viewportHtml(vp, rect, opts) {
@@ -173,7 +291,7 @@
           const res = withViewMode(vp.mode, () => {
             const c = contentFor(vp, src);
             if (c.empty) return { html: "", warn: c.warning };
-            const cap = window.simideCaptureCanvasHtml(src, innerW, innerH, o.plotStyle || "white", vp.show_grid,
+            const cap = simideCaptureCanvasHtml(src, innerW, innerH, o.plotStyle || "white", vp.show_grid,
               { view: `sheet-${o.pageId || "p"}-${vp.id}`, fitRect: c.rect || null, pageId: vp.content && vp.content.pageId, frameTitleBlock: false, noPageFrame: true,
                 onlyPartIds: vp.content && vp.content.kind === "parts" ? vp.content.partIds : null });
             return { html: cap.html, warn: c.warning };
@@ -193,19 +311,19 @@
         </div>`;
       }
       // ---- page background (Request 48): fills the page frame on the canvas, in the PDF and in print
-      window.simidePageBackgroundOf = function (schem, pageId) {
+      window.simidePageBackgroundOf = simideBind__("simidePageBackgroundOf", function (schem, pageId) {
         const pg = pageObj(schem || rootSchem(), pageId);
         return pg ? window.simideNormalizePageBackground(pg.background) : "";
-      };
-      window.simidePageBackgroundHtml = function (schem, pageId) {
+      });
+      window.simidePageBackgroundHtml = simideBind__("simidePageBackgroundHtml", function (schem, pageId) {
         const s = schem || rootSchem();
-        const bg = window.simidePageBackgroundOf(s, pageId);
+        const bg = simidePageBackgroundOf(s, pageId);
         const frm = window.simidePageFrameOf(s, pageId);
         if (!bg || !frm || frm.show === false) return "";
         const fr = window.simidePageFrameRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y);
         return `<div data-page-bg="${A(bg)}" style="position:absolute;left:${fr.x}px;top:${fr.y}px;width:${fr.w}px;height:${fr.h}px;background:${bg}"></div>`;
-      };
-      window.simideSetPageBackground = function (pageId, color, opts) {
+      });
+      window.simideSetPageBackground = simideBind__("simideSetPageBackground", function (pageId, color, opts) {
         const s = rootSchem();
         const o = opts || {};
         const bg = window.simideNormalizePageBackground(color);
@@ -214,9 +332,9 @@
         history(o.allPages ? "Page background (all pages)" : "Page background");
         pages.forEach(pg => { if (bg) pg.background = bg; else delete pg.background; });
         afterEdit();
-        if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas(); // frame + title block colours
+        if (typeof renderSchematicCanvas === "function") renderSchematicCanvas(); // frame + title block colours
         return bg;
-      };
+      });
       window.simideOpenPageBackgroundDialog = function () {
         document.getElementById("simidePageBgDialog")?.remove();
         const s = rootSchem(); const pid = activePageId(s); const pg = pageObj(s, pid);
@@ -248,7 +366,7 @@
           if (pb) { chosen = pb.getAttribute("data-bg-preset"); div.querySelectorAll("[data-bg-preset]").forEach(b => { b.style.outline = b === pb ? "2px solid #f59e0b" : ""; }); if (chosen) div.querySelector('[data-bgf="color"]').value = chosen; return; }
           const c = e.target.closest && e.target.closest("[data-bgcmd]");
           if (!c) return;
-          if (c.getAttribute("data-bgcmd") === "ok") window.simideSetPageBackground(pid, chosen, { allPages: div.querySelector('[data-bgf="all"]').checked });
+          if (c.getAttribute("data-bgcmd") === "ok") simideSetPageBackground(pid, chosen, { allPages: div.querySelector('[data-bgf="all"]').checked });
           div.remove();
         });
         div.querySelector('[data-bgf="color"]').addEventListener("input", e => { chosen = e.target.value; div.querySelectorAll("[data-bg-preset]").forEach(b => { b.style.outline = ""; }); });
@@ -257,7 +375,7 @@
       };
 
       // All viewports of a page, in plane units (frame of that page). plotStyle "white" (paper).
-      window.simideViewportLayerHtml = function (schem, pageId, opts) {
+      window.simideViewportLayerHtml = simideBind__("simideViewportLayerHtml", function (schem, pageId, opts) {
         const s = schem || rootSchem();
         const pg = pageObj(s, pageId);
         if (!pg || !Array.isArray(pg.viewports) || !pg.viewports.length) return "";
@@ -267,7 +385,7 @@
           const vp = window.simideNormalizeViewport(v, i);
           return viewportHtml(vp, window.simideViewportPlaneRect(fr, vp, frm.scale), Object.assign({ pageId }, opts || {}));
         }).join("");
-      };
+      });
 
       // ---- canvas layer (Pages view, root schematic only). Rebuilt on structural renders, never per tick.
       const st = { key: "", sel: null, drag: null, draw: null };
@@ -294,7 +412,7 @@
         });
         return sig + JSON.stringify(r.namedViews || []);
       }
-      window.simideRenderPageViewports = function (force) {
+      window.simideRenderPageViewports = simideBind__("simideRenderPageViewports", function (force) {
         const el = layerEl();
         if (!el) return;
         const s = rootSchem();
@@ -304,19 +422,19 @@
         const vps = Array.isArray(pg.viewports) ? pg.viewports : [];
         const frm = window.simidePageFrameOf(s, pid);
         const fr = window.simidePageFrameRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y);
-        const paper = window.simidePageBackgroundHtml(s, pid) ||
+        const paper = simidePageBackgroundHtml(s, pid) ||
           (paperLook && window.simidePageFrameOf(s, pid).show ? `<div data-paper-look="1" style="position:absolute;left:${fr.x}px;top:${fr.y}px;width:${fr.w}px;height:${fr.h}px;background:#f8fafc;opacity:0.96"></div>` : "");
         renderFrameHandles(frm, fr);
         const key = [pid, paperLook, pg.background || "", st.sel, JSON.stringify(vps), JSON.stringify(fr), vps.length ? sourceSignature(vps) : ""].join("|");
         if (!force && key === st.key) return;
         st.key = key;
-        el.innerHTML = paper + window.simideViewportLayerHtml(s, pid, { interactive: true, selected: false }).replace(`data-vp-id="${st.sel}" style="`, `data-vp-id="${st.sel}" style="outline:6px solid #f59e0b;outline-offset:2px;`) +
+        el.innerHTML = paper + simideViewportLayerHtml(s, pid, { interactive: true, selected: false }).replace(`data-vp-id="${st.sel}" style="`, `data-vp-id="${st.sel}" style="outline:6px solid #f59e0b;outline-offset:2px;`) +
           (st.sel && vps.some(v => v && v.id === st.sel) ? (() => { const v = window.simideNormalizeViewport(vps.find(x => x.id === st.sel)); const r = window.simideViewportPlaneRect(fr, v, frm.scale); return `<div data-vp-resize="${A(v.id)}" style="position:absolute;left:${r.x + r.w - 28}px;top:${r.y + r.h - 28}px;width:28px;height:28px;background:#f59e0b;cursor:nwse-resize;pointer-events:auto"></div>`; })() : "");
-      };
+      });
 
       // ---- annotative text on the canvas / print: drawing text x k (frame scale) so it prints at one size on every page.
       // The page frame and the title block are skipped (they already scale with the frame). Original sizes kept in data-fs0.
-      window.simideApplyTextScale = function (rootEl, k) {
+      window.simideApplyTextScale = simideBind__("simideApplyTextScale", function (rootEl, k) {
         if (!rootEl) return 0;
         const f = Number(k) > 0 ? Number(k) : 1;
         let n = 0;
@@ -349,17 +467,17 @@
           n++;
         });
         return n;
-      };
+      });
       function canvasTextScale() {
         const plane = document.getElementById("schematicPlane");
         if (!plane) return;
         const s = rootSchem();
         const k = (isPagesView() && simState.canvasSpaceMode !== "paper") ? ((window.simidePageFrameOf(s, activePageId(s)) || {}).scale || 1) : 1;
         if (Math.abs(k - 1) < 1e-6 && !plane.querySelector("[data-fs0]")) return;
-        window.simideApplyTextScale(document.getElementById("schematicPartsLayer"), k);
-        window.simideApplyTextScale(document.getElementById("schematicSvgLayer"), k);
+        simideApplyTextScale(document.getElementById("schematicPartsLayer"), k);
+        simideApplyTextScale(document.getElementById("schematicSvgLayer"), k);
       }
-      window.simideCanvasTextScale = canvasTextScale;
+      window.simideCanvasTextScale = simideBind__("simideCanvasTextScale", canvasTextScale);
 
       // ---- page frame: move + proportional resize on the canvas, Fit to content, Reset (Request 38)
       function frameHandleLayer() {
@@ -381,7 +499,7 @@
         const u = 1 / z; // 1 screen px in plane units
         const pct = Math.round((1 / (frm.scale || 1)) * 100);
         el.innerHTML = `<div data-frame-handle="move" title="Drag to move the page frame over the drawing (the paper does not change)" style="position:absolute;left:${fr.x}px;top:${fr.y - 26 * u}px;height:${22 * u}px;padding:0 ${8 * u}px;display:flex;align-items:center;gap:${6 * u}px;background:rgba(15,23,42,.92);border:${1.5 * u}px solid #f59e0b;border-radius:${6 * u}px;color:#fde68a;font:bold ${12 * u}px monospace;cursor:move;pointer-events:auto;white-space:nowrap">⠿ Frame · Drawing ${pct}%
-            ${(() => { let iss = null; try { iss = window.simidePageFitIssues(); } catch (e) { iss = null; }
+            ${(() => { let iss = null; try { iss = simidePageFitIssues(); } catch (e) { iss = null; }
               const n = iss ? iss.outside.length + iss.overlaps.length : 0;
               if (!n) return "";
               const tip = [iss.outside.length ? `Outside the drawing area / on the title block: ${iss.outside.join(", ")}` : "", iss.overlaps.length ? `Overlapping: ${iss.overlaps.map(p => p.join("↔")).join(", ")}` : ""].filter(Boolean).join(" · ");
@@ -390,44 +508,44 @@
             <span data-frame-handle="reset" title="Back to 100% at the standard position" style="padding:0 ${5 * u}px;border:${1 * u}px solid #64748b;border-radius:${4 * u}px;color:#cbd5e1;cursor:pointer">Reset</span></div>
           <div data-frame-handle="resize" title="Drag to resize the frame proportionally (smaller frame = bigger print)" style="position:absolute;left:${fr.x + fr.w - 9 * u}px;top:${fr.y + fr.h - 9 * u}px;width:${18 * u}px;height:${18 * u}px;background:#f59e0b;border:${1.5 * u}px solid #78350f;cursor:nwse-resize;pointer-events:auto"></div>`;
       }
-      window.simideSetFrameAdjust = function (pageId, adj, opts) {
+      window.simideSetFrameAdjust = simideBind__("simideSetFrameAdjust", function (pageId, adj, opts) {
         const s = rootSchem(); const pg = pageObj(s, pageId || activePageId(s));
         if (!pg) return null;
         if (!(opts && opts.noHistory)) history("Page frame");
         const clean = window.simideNormalizeFrameAdjust(adj);
         if (clean.dx === 0 && clean.dy === 0 && clean.scale === 1) delete pg.frameAdjust; else pg.frameAdjust = clean;
-        if (!(opts && opts.live)) afterEdit(); else if (typeof window.renderSchematicCanvas === "function") window.renderSchematicCanvas();
+        if (!(opts && opts.live)) afterEdit(); else if (typeof renderSchematicCanvas === "function") renderSchematicCanvas();
         return clean;
-      };
-      window.simideResetFrame = pageId => window.simideSetFrameAdjust(pageId, null);
+      });
+      window.simideResetFrame = simideBind__("simideResetFrame", pageId => simideSetFrameAdjust(pageId, null));
       // Page fit check (Request 49): with IEC symbol sizes a page can overflow. Devices whose symbol leaves the drawing
       // area (frame inside the zone strips) or covers the title block, and pairs of overlapping symbols.
-      window.simidePageFitIssues = function (pageId) {
+      window.simidePageFitIssues = simideBind__("simidePageFitIssues", function (pageId) {
         const s = rootSchem(); const pid = pageId || activePageId(s);
         const frm = window.simidePageFrameOf(s, pid);
         if (!frm || frm.show === false) return { outside: [], overlaps: [] };
         const fr = window.simidePageFrameRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y);
         const z = frm.zone, inner = { x: fr.x + z, y: fr.y + z, w: fr.w - 2 * z, h: fr.h - 2 * z };
-        let tb = null; try { tb = window.simideTitleBlockRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y, window.simideGetTitleBlockTemplate ? window.simideGetTitleBlockTemplate() : undefined); } catch (e) { tb = null; }
-        const boxes = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(p => Object.assign({ id: p.id }, partPlaneBox(p))));
+        let tb = null; try { tb = window.simideTitleBlockRect(frm, CANVAS_PAD_X, CANVAS_PAD_Y, simideGetTitleBlockTemplate ? simideGetTitleBlockTemplate() : undefined); } catch (e) { tb = null; }
+        const boxes = withViewMode("schematic", () => ((typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => getPartSchemPageId(p, s) === pid).map(p => Object.assign({ id: p.id }, partPlaneBox(p))));
         const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
         const outside = boxes.filter(b => b.x < inner.x || b.y < inner.y || b.x + b.w > inner.x + inner.w || b.y + b.h > inner.y + inner.h || (tb && hit(b, tb))).map(b => b.id);
         const overlaps = [];
         for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (hit(boxes[i], boxes[j])) overlaps.push([boxes[i].id, boxes[j].id]);
         return { outside, overlaps };
-      };
+      });
 
       // Fit: smallest proportional frame that holds every device of the page above the title block, centred.
-      window.simideFitFrameToContent = function (pageId, opts) {
+      window.simideFitFrameToContent = simideBind__("simideFitFrameToContent", function (pageId, opts) {
         const s = rootSchem(); const pid = pageId || activePageId(s); const pg = pageObj(s, pid);
         if (!pg) return null;
-        const parts = withViewMode("schematic", () => ((typeof window.getVisiblePartsForSchematicMode === "function")
-          ? window.getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => window.getPartSchemPageId(p, s) === pid).map(partPlaneBox));
+        const parts = withViewMode("schematic", () => ((typeof getVisiblePartsForSchematicMode === "function")
+          ? getVisiblePartsForSchematicMode(s, "schematic") : (s.parts || [])).filter(p => getPartSchemPageId(p, s) === pid).map(partPlaneBox));
         if (!parts.length) { toast("No devices on this page to fit.", "warning"); return null; }
         // Request 70: interruption-point labels and contact mirrors belong to the drawing too
         try {
-          if (typeof window.simideInterruptionFlagRects === "function") withViewMode("schematic", () => window.simideWithSchemPage ? window.simideWithSchemPage(s, pid, () => window.simideInterruptionFlagRects(s)) : window.simideInterruptionFlagRects(s))
+          if (typeof simideInterruptionFlagRects === "function") withViewMode("schematic", () => simideWithSchemPage ? simideWithSchemPage(s, pid, () => simideInterruptionFlagRects(s)) : simideInterruptionFlagRects(s))
             .forEach(r => { if (r && Number.isFinite(r.x1)) parts.push({ x: r.x1, y: r.y1, w: r.x2 - r.x1, h: r.y2 - r.y1 }); });
         } catch (e) { /* devices only */ }
         const m = 60;
@@ -435,23 +553,23 @@
         const bw = Math.max(...parts.map(b => b.x + b.w)) + m - bx, bh = Math.max(...parts.map(b => b.y + b.h)) + m - by;
         const cur = window.simidePageFrameOf(s, pid);
         const base = { w: cur.width / cur.scale, h: cur.height / cur.scale, z: cur.zone / cur.scale, x0: cur.originX - cur.dx, y0: cur.originY - cur.dy };
-        const tb = window.simideTitleBlockRect(Object.assign({}, cur, { width: base.w, height: base.h, zone: base.z, mmScale: cur.mmScale / cur.scale }), 0, 0, window.simideGetTitleBlockTemplate ? window.simideGetTitleBlockTemplate() : null);
+        const tb = window.simideTitleBlockRect(Object.assign({}, cur, { width: base.w, height: base.h, zone: base.z, mmScale: cur.mmScale / cur.scale }), 0, 0, simideGetTitleBlockTemplate ? simideGetTitleBlockTemplate() : null);
         const iw = base.w - 2 * base.z, ih = base.h - 2 * base.z - tb.h;
         // opts.scale: one drawing scale for several pages (same symbol size on every page, as EPLAN); never smaller than needed
         const kNeed = Math.max(bw / iw, bh / ih);
         const k = Math.max(0.2, Math.min(5, Math.max(kNeed, Number(opts && opts.scale) || 0)));
         const fx = bx - (iw * k - bw) / 2 - base.z * k, fy = by - (ih * k - bh) / 2 - base.z * k;
-        const res = window.simideSetFrameAdjust(pid, { dx: Math.round(fx - CANVAS_PAD_X - base.x0), dy: Math.round(fy - CANVAS_PAD_Y - base.y0), scale: k }, opts && opts.noHistory ? { noHistory: true } : undefined);
+        const res = simideSetFrameAdjust(pid, { dx: Math.round(fx - CANVAS_PAD_X - base.x0), dy: Math.round(fy - CANVAS_PAD_Y - base.y0), scale: k }, opts && opts.noHistory ? { noHistory: true } : undefined);
         if (!(opts && opts.silent)) toast(`Frame fitted: print ${Math.round(100 / k)}% of the drawing size.`, "success");
         return Object.assign({}, res || {}, { scale: k, needed: kNeed });
-      };
+      });
       document.addEventListener("pointerdown", ev => {
         const h = ev.target && ev.target.closest ? ev.target.closest("[data-frame-handle]") : null;
         if (!h || !isPagesView()) return;
         ev.preventDefault(); ev.stopPropagation();
         const kind = h.getAttribute("data-frame-handle");
-        if (kind === "fit") { window.simideFitFrameToContent(); return; }
-        if (kind === "reset") { window.simideResetFrame(); return; }
+        if (kind === "fit") { simideFitFrameToContent(); return; }
+        if (kind === "reset") { simideResetFrame(); return; }
         const s = rootSchem(); const pid = activePageId(s);
         const cur = window.simidePageFrameOf(s, pid);
         st.fdrag = { kind, pid, start: toPlane(ev), orig: { dx: cur.dx, dy: cur.dy, scale: cur.scale, w: cur.width }, pushed: false, raf: 0 };
@@ -467,46 +585,46 @@
         if (d.kind === "move") next = { dx: Math.round(d.orig.dx + ddx), dy: Math.round(d.orig.dy + ddy), scale: d.orig.scale };
         else { const k = d.orig.scale * Math.max(0.05, (d.orig.w + Math.max(ddx, ddy * Math.SQRT2)) / d.orig.w); next = { dx: d.orig.dx, dy: d.orig.dy, scale: Math.round(k * 1000) / 1000 }; }
         d.next = next;
-        if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (st.fdrag === d && d.next) window.simideSetFrameAdjust(d.pid, d.next, { noHistory: true, live: true }); });
+        if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (st.fdrag === d && d.next) simideSetFrameAdjust(d.pid, d.next, { noHistory: true, live: true }); });
       }, true);
       document.addEventListener("pointerup", () => {
         const d = st.fdrag;
         if (!d) return;
         st.fdrag = null;
-        if (d.pushed && d.next) window.simideSetFrameAdjust(d.pid, d.next, { noHistory: true });
+        if (d.pushed && d.next) simideSetFrameAdjust(d.pid, d.next, { noHistory: true });
       }, true);
 
       // ---- editing: select, move, resize, delete, properties, jump
       const toPlane = ev => { const p = document.getElementById("schematicPlane"); const r = p.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 24000 / r.width, y: (ev.clientY - r.top) * 18000 / r.height }; };
       function vpById(id) { const s = rootSchem(); const pg = pageObj(s, activePageId(s)); return pg && Array.isArray(pg.viewports) ? pg.viewports.find(v => v && v.id === id) : null; }
-      window.simideSelectViewport = function (id) { st.sel = id || null; window.simideRenderPageViewports(true); };
+      window.simideSelectViewport = function (id) { st.sel = id || null; simideRenderPageViewports(true); };
       window.simideSelectedViewport = () => st.sel;
       // Properties of an existing viewport: the ⚙ in its title bar or a right-click on it (Request 48)
-      window.simideOpenViewportProperties = function (id) { if (!vpById(id)) return null; st.sel = id; window.simideRenderPageViewports(true); return window.simideOpenViewportDialog(id); };
+      window.simideOpenViewportProperties = simideBind__("simideOpenViewportProperties", function (id) { if (!vpById(id)) return null; st.sel = id; simideRenderPageViewports(true); return simideOpenViewportDialog(id); });
       document.addEventListener("pointerdown", ev => {
         const g = isPagesView() && ev.target && ev.target.closest && ev.target.closest("#schematicViewportLayer [data-vp-props]");
         if (!g) return;
         ev.preventDefault(); ev.stopPropagation();
-        window.simideOpenViewportProperties(g.getAttribute("data-vp-props"));
+        simideOpenViewportProperties(g.getAttribute("data-vp-props"));
       }, true);
       document.addEventListener("contextmenu", ev => {
         if (!isPagesView() || !ev.target || !ev.target.closest) return;
         const box = ev.target.closest("#schematicViewportLayer .simide-sheet-vp");
         if (!box) return;
         ev.preventDefault(); ev.stopPropagation();
-        window.simideOpenViewportProperties(box.getAttribute("data-vp-id"));
+        simideOpenViewportProperties(box.getAttribute("data-vp-id"));
       }, true);
       document.addEventListener("pointerdown", ev => {
         if (!isPagesView() || !ev.target || !ev.target.closest) return;
         if (ev.button === 2) return; // right-click = Properties
         const rz = ev.target.closest("[data-vp-resize]");
         const box = ev.target.closest("#schematicViewportLayer .simide-sheet-vp");
-        if (!rz && !box) { if (st.sel && ev.target.closest("#schematicPlane")) { st.sel = null; window.simideRenderPageViewports(true); } return; }
+        if (!rz && !box) { if (st.sel && ev.target.closest("#schematicPlane")) { st.sel = null; simideRenderPageViewports(true); } return; }
         ev.preventDefault(); ev.stopPropagation();
         const id = rz ? rz.getAttribute("data-vp-resize") : box.getAttribute("data-vp-id");
         const vp = vpById(id);
         if (!vp) return;
-        if (st.sel !== id) { st.sel = id; window.simideRenderPageViewports(true); }
+        if (st.sel !== id) { st.sel = id; simideRenderPageViewports(true); }
         st.drag = { id, mode: rz ? "resize" : "move", start: toPlane(ev), orig: { x: vp.x_mm, y: vp.y_mm, w: vp.w_mm, h: vp.h_mm }, pushed: false };
       }, true);
       document.addEventListener("pointermove", ev => {
@@ -520,7 +638,7 @@
         if (!st.drag.pushed) { history(st.drag.mode === "move" ? "Move viewport" : "Resize viewport"); st.drag.pushed = true; }
         if (st.drag.mode === "move") { vp.x_mm = st.drag.orig.x + dx; vp.y_mm = st.drag.orig.y + dy; }
         else { vp.w_mm = Math.max(10, st.drag.orig.w + dx); vp.h_mm = Math.max(10, st.drag.orig.h + dy); }
-        window.simideRenderPageViewports(true);
+        simideRenderPageViewports(true);
       }, true);
       document.addEventListener("pointerup", () => {
         if (!st.drag) return;
@@ -533,7 +651,7 @@
         const box = ev.target.closest("#schematicViewportLayer .simide-sheet-vp");
         if (!box) return;
         ev.preventDefault(); ev.stopPropagation();
-        window.simideJumpToViewportSource(box.getAttribute("data-vp-id"));
+        simideJumpToViewportSource(box.getAttribute("data-vp-id"));
       }, true);
       window.addEventListener("keydown", ev => {
         if (!st.sel || !isPagesView() || document.querySelector("#simideVpDialog,#simideTbEditor,#simideTbProps,#simideSaveProblem")) return;
@@ -541,10 +659,10 @@
         if (ev.target && /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return;
         if (ev.key === "Delete" || ev.key === "Backspace") {
           ev.preventDefault(); ev.stopPropagation();
-          window.simideDeleteViewport(st.sel);
-        } else if (ev.key === "Escape") { st.sel = null; window.simideRenderPageViewports(true); }
+          simideDeleteViewport(st.sel);
+        } else if (ev.key === "Escape") { st.sel = null; simideRenderPageViewports(true); }
       }, true);
-      window.simideDeleteViewport = function (id) {
+      window.simideDeleteViewport = simideBind__("simideDeleteViewport", function (id) {
         const s = rootSchem(); const pg = pageObj(s, activePageId(s));
         if (!pg || !Array.isArray(pg.viewports) || !pg.viewports.some(v => v.id === id)) return false;
         history("Delete viewport");
@@ -552,37 +670,37 @@
         if (st.sel === id) st.sel = null;
         afterEdit();
         return true;
-      };
+      });
 
       // ---- zoom / jump
-      window.simideZoomToPlaneRect = function (rect, margin) {
+      window.simideZoomToPlaneRect = simideBind__("simideZoomToPlaneRect", function (rect, margin) {
         const vpEl = document.getElementById("schematicViewport");
         if (!vpEl || !rect) return;
         const m = margin == null ? 0.88 : margin;
         const z = Math.max(0.18, Math.min(3.5, Math.min(vpEl.clientWidth / rect.w, vpEl.clientHeight / rect.h) * m));
-        if (typeof window.setCanvasZoom === "function") window.setCanvasZoom(z);
+        if (typeof setCanvasZoom === "function") setCanvasZoom(z);
         const zz = simState.zoom || z;
         vpEl.scrollLeft = Math.max(0, Math.round((rect.x + rect.w / 2) * zz - vpEl.clientWidth / 2));
         vpEl.scrollTop = Math.max(0, Math.round((rect.y + rect.h / 2) * zz - vpEl.clientHeight / 2));
-      };
-      window.simideJumpToViewportSource = function (id) {
+      });
+      window.simideJumpToViewportSource = simideBind__("simideJumpToViewportSource", function (id) {
         const raw = vpById(id);
         if (!raw) return false;
         const vp = window.simideNormalizeViewport(raw);
-        const c = window.simideViewportContentFor(vp);
-        if (vp.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(vp.source.id);
-        if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
-        if (vp.mode === "schematic" && vp.content.pageId && typeof window.setActiveSchemPageId === "function") window.setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
+        const c = simideViewportContentFor(vp);
+        if (vp.source.type === "sub" && typeof openSubAssemblyView === "function") openSubAssemblyView(vp.source.id);
+        if (typeof setCanvasViewMode === "function") setCanvasViewMode(vp.mode === "schematic" ? "schematic" : "physical");
+        if (vp.mode === "schematic" && vp.content.pageId && typeof setActiveSchemPageId === "function") setActiveSchemPageId(vp.content.pageId, currentSchematic, true);
         setTimeout(() => {
-          if (c.rect) window.simideZoomToPlaneRect(c.rect);
-          else if (typeof window.centerViewportOnSchematic === "function") window.centerViewportOnSchematic(true);
+          if (c.rect) simideZoomToPlaneRect(c.rect);
+          else if (typeof centerViewportOnSchematic === "function") centerViewportOnSchematic(true);
         }, 60);
         return true;
-      };
+      });
 
       // ---- add viewport: drag a rectangle on the page, then the properties dialog
-      window.simideAddViewport = function () {
-        if (!isPagesView() && typeof window.setCanvasViewMode === "function") window.setCanvasViewMode("schematic");
+      window.simideAddViewport = simideBind__("simideAddViewport", function () {
+        if (!isPagesView() && typeof setCanvasViewMode === "function") setCanvasViewMode("schematic");
         const vpEl = document.getElementById("schematicViewport");
         if (!vpEl) return false;
         document.getElementById("simideVpDrawOverlay")?.remove();
@@ -616,12 +734,12 @@
           let x = (Math.min(start.p.x, end.x) - fr.x) / kmm, y = (Math.min(start.p.y, end.y) - fr.y) / kmm;
           let w = Math.abs(end.x - start.p.x) / kmm, h = Math.abs(end.y - start.p.y) / kmm;
           if (w < 10 || h < 10) { x = 20; y = 20; w = 160; h = 100; }
-          window.simideOpenViewportDialog(null, { x_mm: Math.round(x), y_mm: Math.round(y), w_mm: Math.round(w), h_mm: Math.round(h) });
+          simideOpenViewportDialog(null, { x_mm: Math.round(x), y_mm: Math.round(y), w_mm: Math.round(w), h_mm: Math.round(h) });
         });
         return true;
-      };
+      });
       // Create (id = null, geometry given) or edit (id) a viewport of the active page.
-      window.simideOpenViewportDialog = function (id, geom, draft) {
+      window.simideOpenViewportDialog = simideBind__("simideOpenViewportDialog", function (id, geom, draft) {
         document.getElementById("simideVpDialog")?.remove();
         const s = rootSchem(); const pid = activePageId(s); const pg = pageObj(s, pid);
         if (!pg) return null;
@@ -630,7 +748,7 @@
         const subs = (s.parts || []).filter(p => p && p.sub_schematic);
         const srcSchem = sourceSchem(vp) || s;
         const parts = (srcSchem.parts || []).filter(p => p && p.id);
-        const tag = p => { try { return window.getIecDesignatorForPart(p, srcSchem).code; } catch (e) { return p.id; } };
+        const tag = p => { try { return getIecDesignatorForPart(p, srcSchem).code; } catch (e) { return p.id; } };
         const views = (Array.isArray(s.namedViews) ? s.namedViews : []).map((v, i) => window.simideNormalizeNamedView(v, i));
         const sel = new Set(vp.content.kind === "parts" ? vp.content.partIds : []);
         const radio = (v, l) => `<label style="display:flex;gap:6px;align-items:center;color:#cbd5e1"><input type="radio" name="vpkind" value="${v}"${vp.content.kind === v ? " checked" : ""}> ${l}</label>`;
@@ -678,14 +796,14 @@
             show_grid: div.querySelector('[data-vpf="show_grid"]').checked, background: div.querySelector('[data-vpf="background"]').value,
             content: kind === "parts" ? { kind: "parts", partIds: [] } : (kind === "named_view" ? { kind: "named_view", viewId: div.querySelector('[data-vpf="view"]').value } : { kind: "all" })
           };
-          window.simideOpenViewportDialog(existing ? existing.id : null, existing ? null : { x_mm: vp.x_mm, y_mm: vp.y_mm, w_mm: vp.w_mm, h_mm: vp.h_mm }, keep);
+          simideOpenViewportDialog(existing ? existing.id : null, existing ? null : { x_mm: vp.x_mm, y_mm: vp.y_mm, w_mm: vp.w_mm, h_mm: vp.h_mm }, keep);
         });
         div.addEventListener("click", e => {
           const b = e.target.closest && e.target.closest("[data-vpcmd]");
           if (!b) return;
           const cmd = b.getAttribute("data-vpcmd");
           if (cmd === "cancel") { div.remove(); return; }
-          if (cmd === "delete") { div.remove(); window.simideDeleteViewport(existing.id); return; }
+          if (cmd === "delete") { div.remove(); simideDeleteViewport(existing.id); return; }
           const kind = (div.querySelector('input[name="vpkind"]:checked') || {}).value || "all";
           const srcVal = div.querySelector('[data-vpf="source"]').value;
           const next = Object.assign({}, vp, {
@@ -703,11 +821,11 @@
           else if (kind === "named_view") next.content = { kind: "named_view", viewId: div.querySelector('[data-vpf="view"]').value };
           else next.content = Object.assign({ kind: "all" }, vp.content && vp.content.pageId ? { pageId: vp.content.pageId } : {});
           div.remove();
-          window.simideSaveViewport(existing ? existing.id : null, next);
+          simideSaveViewport(existing ? existing.id : null, next);
         });
         return div;
-      };
-      window.simideSaveViewport = function (id, data) {
+      });
+      window.simideSaveViewport = simideBind__("simideSaveViewport", function (id, data) {
         const s = rootSchem(); const pg = pageObj(s, activePageId(s));
         if (!pg) return null;
         history(id ? "Edit viewport" : "Add viewport");
@@ -720,7 +838,7 @@
         st.sel = vid;
         afterEdit();
         return clean;
-      };
+      });
 
       // "Views" button next to the Pages | Wiring toggle (named views are made in Wiring, used by page viewports)
       function ensureViewsButton() {
@@ -730,7 +848,7 @@
         b.id = "btnSimideNamedViews"; b.type = "button"; b.textContent = "Views";
         b.title = "Named views: save the visible area or a device; page viewports can show them";
         b.setAttribute("style", "margin-left:6px;height:32px;padding:0 10px;border-radius:999px;border:1px solid #38bdf8;background:rgba(15,23,42,.92);color:#7dd3fc;font:bold 11px monospace;cursor:pointer");
-        b.addEventListener("click", e => { e.stopPropagation(); window.simideOpenNamedViewsPanel(); });
+        b.addEventListener("click", e => { e.stopPropagation(); simideOpenNamedViewsPanel(); });
         tog.insertAdjacentElement("afterend", b);
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureViewsButton); else ensureViewsButton();
@@ -740,17 +858,17 @@
       // the marker shows edits that have not reached diagram.json yet (bridge offline, refused save, read-only node).
       simState.diagramDirty = simState.diagramDirty || {};
       const activeNodeId = () => (simState.projectTree || {}).active_node_id;
-      window.simideIsDiagramDirty = () => !!simState.diagramDirty[activeNodeId()];
-      window.simideMarkDiagramDirty = function (dirty, nodeId) {
+      window.simideIsDiagramDirty = simideBind__("simideIsDiagramDirty", () => !!simState.diagramDirty[activeNodeId()]);
+      window.simideMarkDiagramDirty = simideBind__("simideMarkDiagramDirty", function (dirty, nodeId) {
         const id = nodeId || activeNodeId();
         if (!id) return;
         simState.diagramDirty[id] = !!dirty;
-        window.simideRefreshSaveButton();
-      };
-      window.simideRefreshSaveButton = function () {
+        simideRefreshSaveButton();
+      });
+      window.simideRefreshSaveButton = simideBind__("simideRefreshSaveButton", function () {
         const b = document.getElementById("btnSimideSave");
         if (!b) return;
-        const dirty = window.simideIsDiagramDirty();
+        const dirty = simideIsDiagramDirty();
         const ro = !!(simState.readOnlyNodes && simState.readOnlyNodes[activeNodeId()]);
         const srLbl = document.getElementById("simideSaveSrLabel");
         const dot = document.getElementById("simideSaveDirtyDot");
@@ -770,10 +888,10 @@
         b.style.color = ro ? "#94a3b8" : (dirty ? "#fde68a" : "#86efac");
         b.style.backgroundColor = ro ? "rgba(100,116,139,0.12)" : (dirty ? "rgba(245,158,11,0.14)" : "rgba(34,197,94,0.10)");
         b.title = ro ? "Opened read-only (saved by a newer SimIDE)" : (dirty ? "Unsaved changes — click or press Ctrl/Cmd+S to save diagram.json now" : "diagram.json is saved (Ctrl/Cmd+S saves again)");
-      };
-      window.simideSaveNow = async function () {
+      });
+      window.simideSaveNow = simideBind__("simideSaveNow", async function () {
         const id = activeNodeId();
-        if (!id || typeof window.saveAllNodeJsonFiles !== "function") return null;
+        if (!id || typeof saveAllNodeJsonFiles !== "function") return null;
         const b = document.getElementById("btnSimideSave");
         const srLbl = document.getElementById("simideSaveSrLabel");
         if (b) {
@@ -782,13 +900,13 @@
           b.disabled = true;
         }
         let res = null;
-        try { res = await window.saveAllNodeJsonFiles(id, false, false); } finally { if (b) b.disabled = false; window.simideRefreshSaveButton(); }
-        return res || { status: window.simideIsDiagramDirty() ? "not_saved" : "ok" };
-      };
+        try { res = await saveAllNodeJsonFiles(id, false, false); } finally { if (b) b.disabled = false; simideRefreshSaveButton(); }
+        return res || { status: simideIsDiagramDirty() ? "not_saved" : "ok" };
+      });
       function ensureSaveButton() {
         const existing = document.getElementById("btnSimideSave");
         if (existing) {
-          window.simideRefreshSaveButton();
+          simideRefreshSaveButton();
           return;
         }
         const anchor = document.getElementById("btnSimideNamedViews") || document.getElementById("btnFloatingViewModeToggle");
@@ -796,17 +914,17 @@
         const b = document.createElement("button");
         b.id = "btnSimideSave"; b.type = "button";
         b.setAttribute("style", "margin-left:6px;height:32px;padding:0 10px;border-radius:999px;border:1px solid #22c55e;background:rgba(15,23,42,.92);color:#86efac;font:bold 11px monospace;cursor:pointer");
-        b.addEventListener("click", e => { e.stopPropagation(); window.simideSaveNow(); });
+        b.addEventListener("click", e => { e.stopPropagation(); simideSaveNow(); });
         anchor.insertAdjacentElement("afterend", b);
-        window.simideRefreshSaveButton();
+        simideRefreshSaveButton();
       }
       // every model edit goes through pushSchematicHistory first -> mark unsaved (auto-save clears it on success)
       function hookHistory() {
-        const base = window.pushSchematicHistory;
+        const base = simideCurrent__pushSchematicHistory();
         if (typeof base !== "function" || base.__simideDirty) return !!(base && base.__simideDirty);
-        const wrapped = function () { const r = base.apply(this, arguments); try { window.simideMarkDiagramDirty(true); } catch (e) { /* ignore */ } return r; };
+        const wrapped = function () { const r = base.apply(this, arguments); try { simideMarkDiagramDirty(true); } catch (e) { /* ignore */ } return r; };
         wrapped.__simideDirty = true;
-        window.pushSchematicHistory = wrapped;
+        simideSwap__pushSchematicHistory(wrapped);
         return true;
       }
       const boot = () => { ensureViewsButton(); ensureSaveButton(); hookHistory(); };
@@ -816,7 +934,7 @@
         if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || String(ev.key).toLowerCase() !== "s") return;
         ev.preventDefault(); // never the browser's "save page"
         ev.stopPropagation();
-        window.simideSaveNow();
+        simideSaveNow();
       }, true);
 
       // ---- named views (Wiring and Schematic): save the visible area or the selected device
@@ -827,7 +945,7 @@
         const k = 24000 / p.width;
         return { x: (v.left - p.left) * k, y: (v.top - p.top) * k, w: v.width * k, h: v.height * k };
       }
-      window.simideSaveNamedView = function (name, fromSelection) {
+      window.simideSaveNamedView = simideBind__("simideSaveNamedView", function (name, fromSelection) {
         const s = rootSchem();
         let rect = null;
         if (fromSelection) {
@@ -847,17 +965,17 @@
         afterEdit();
         toast(`Named view "${nv.name}" saved.`, "success");
         return nv;
-      };
-      window.simideGoToNamedView = function (id) {
+      });
+      window.simideGoToNamedView = simideBind__("simideGoToNamedView", function (id) {
         const s = rootSchem();
         const nv = (s.namedViews || []).find(v => v.id === id);
         if (!nv) return false;
-        if (nv.source.type === "sub" && typeof window.openSubAssemblyView === "function") window.openSubAssemblyView(nv.source.id);
-        if (typeof window.setCanvasViewMode === "function") window.setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
-        setTimeout(() => window.simideZoomToPlaneRect(nv.rect, 0.98), 60);
+        if (nv.source.type === "sub" && typeof openSubAssemblyView === "function") openSubAssemblyView(nv.source.id);
+        if (typeof setCanvasViewMode === "function") setCanvasViewMode(nv.mode === "schematic" ? "schematic" : "physical");
+        setTimeout(() => simideZoomToPlaneRect(nv.rect, 0.98), 60);
         return true;
-      };
-      window.simideOpenNamedViewsPanel = function () {
+      });
+      window.simideOpenNamedViewsPanel = simideBind__("simideOpenNamedViewsPanel", function () {
         document.getElementById("simideNvPanel")?.remove();
         const s = rootSchem();
         const views = (Array.isArray(s.namedViews) ? s.namedViews : []).map((v, i) => window.simideNormalizeNamedView(v, i));
@@ -875,13 +993,13 @@
           if (!b) return;
           const act = b.getAttribute("data-nv"), id = b.getAttribute("data-nv-id");
           if (act === "close") return div.remove();
-          if (act === "save" || act === "save-sel") { const name = window.prompt("Name of the view:", ""); if (name === null) return; window.simideSaveNamedView(name, act === "save-sel"); return window.simideOpenNamedViewsPanel(); }
-          if (act === "go") return window.simideGoToNamedView(id);
+          if (act === "save" || act === "save-sel") { const name = window.prompt("Name of the view:", ""); if (name === null) return; simideSaveNamedView(name, act === "save-sel"); return simideOpenNamedViewsPanel(); }
+          if (act === "go") return simideGoToNamedView(id);
           const nv = (s.namedViews || []).find(v => v.id === id);
           if (!nv) return;
-          if (act === "ren") { const name = window.prompt("New name:", nv.name); if (name === null) return; history("Rename named view"); nv.name = String(name).slice(0, 60); afterEdit(); return window.simideOpenNamedViewsPanel(); }
-          if (act === "del") { if (!window.confirm(`Delete the named view "${nv.name}"? Viewports that use it show "Named view missing".`)) return; history("Delete named view"); s.namedViews = s.namedViews.filter(v => v.id !== id); afterEdit(); return window.simideOpenNamedViewsPanel(); }
+          if (act === "ren") { const name = window.prompt("New name:", nv.name); if (name === null) return; history("Rename named view"); nv.name = String(name).slice(0, 60); afterEdit(); return simideOpenNamedViewsPanel(); }
+          if (act === "del") { if (!window.confirm(`Delete the named view "${nv.name}"? Viewports that use it show "Named view missing".`)) return; history("Delete named view"); s.namedViews = s.namedViews.filter(v => v.id !== id); afterEdit(); return simideOpenNamedViewsPanel(); }
         });
         return div;
-      };
+      });
     })();

@@ -21,7 +21,9 @@ HTML = os.path.join(ROOT, "simide_studio_modular.html")
 VERSION_FILE = os.path.join(ROOT, "VERSION")
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
-V_RE = re.compile(r'(<(?:script\s+src|link\s+rel="stylesheet"\s+href)="src/[A-Za-z0-9_.\-]+\.(?:js|css))(?:\?v=[^"]*)?"')
+V_RE = re.compile(
+    r'(<(?:script\s+(?:type="module"\s+)?src|link\s+rel="stylesheet"\s+href)="src/[A-Za-z0-9_.\-]+\.(?:js|css))(?:\?v=[^"]*)?"'
+)
 
 
 def read(path):
