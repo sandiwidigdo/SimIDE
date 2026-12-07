@@ -46,3 +46,37 @@ class HostsimPortableTimeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HostCompilerFallbackTests(unittest.TestCase):
+    """FND-13: a toolchain that cannot build (clang++ + a mismatched MSVC library on Windows) must not hide g++."""
+
+    def setUp(self):
+        import sys
+
+        sys.path.insert(0, ROOT)
+        from bridge_parts import b30_host_firmware_twin as b30
+
+        self.b30 = b30
+
+    def test_windows_prefers_gpp(self):
+        from unittest import mock
+
+        with mock.patch.object(self.b30.sys, "platform", "win32"), mock.patch("shutil.which", side_effect=lambda n: "/x/" + n):
+            self.assertEqual([os.path.basename(p) for p in self.b30.find_host_cxx_all()], ["g++", "clang++", "c++"])
+
+    def test_next_compiler_is_tried_after_a_compile_error(self):
+        from unittest import mock
+
+        calls = []
+
+        def fake(cxx, *a):
+            calls.append(cxx)
+            return {"ok": cxx == "g++", "reason": None if cxx == "g++" else "compile_error"}
+
+        with (
+            mock.patch.object(self.b30, "find_host_cxx_all", return_value=["clang++", "g++"]),
+            mock.patch.object(self.b30, "_build_host_firmware_with", side_effect=fake),
+        ):
+            self.assertTrue(self.b30.build_host_firmware("void setup(){} void loop(){}")["ok"])
+        self.assertEqual(calls, ["clang++", "g++"])

@@ -12,6 +12,8 @@ const fs = require("fs"),
   cp = require("child_process");
 const { createRequire } = require("module");
 const ROOT = path.resolve(__dirname, "..");
+// FND-13: baseline keys use forward slashes on every OS (Windows paths would never match)
+const relPosix = (p) => path.relative(ROOT, p).split(path.sep).join("/");
 const DEVTOOLS =
   process.env.SIMIDE_DEVTOOLS ||
   (process.platform === "darwin"
@@ -182,10 +184,9 @@ async function lintJs() {
   });
   for (const r of await warnLint.lintFiles([...files, ...esmFiles()]))
     for (const m of r.messages)
-      if (m.ruleId) out.push({ file: path.relative(ROOT, r.filePath), rule: "simide/long-function", line: m.line, msg: m.message });
+      if (m.ruleId) out.push({ file: relPosix(r.filePath), rule: "simide/long-function", line: m.line, msg: m.message });
   for (const r of results)
-    for (const m of r.messages)
-      out.push({ file: path.relative(ROOT, r.filePath), rule: m.ruleId || "parse", line: m.line, msg: m.message });
+    for (const m of r.messages) out.push({ file: relPosix(r.filePath), rule: m.ruleId || "parse", line: m.line, msg: m.message });
   return out;
 }
 
@@ -220,7 +221,7 @@ function lintPy() {
   });
   if (r.error) throw r.error;
   return JSON.parse(r.stdout || "[]").map((m) => ({
-    file: path.relative(ROOT, m.filename),
+    file: relPosix(m.filename),
     rule: "ruff/" + m.code,
     line: m.location.row,
     msg: m.message,
