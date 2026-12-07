@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""SimIDE ES module linker (CLEAN-4) — zero dependencies, 100% offline.
+"""
+FND-A2 M3 (P178): TEST-ONLY. The app bundles src/modules/*.mjs with esbuild through src/00b_esm_core.js. Node tests
+evaluate legacy slices in a vm sandbox and need the pure core as one classic script there; this links it into
+tests_js/.generated/esm_core.js (gitignored) with the module headers tools/coverage.js maps coverage back by.
+Former production linker (CLEAN-4), kept for tests; historical notes follow — zero dependencies, 100% offline.
 
 New code is written as real ES modules in src/modules/*.mjs (explicit imports/exports, strict mode, no shared
 global scope). The app itself still runs as classic <script> files (WKWebView file://, single-file bundle), so
@@ -25,7 +29,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD_DIR = os.path.join(ROOT, "src", "modules")
-OUT = os.path.join(ROOT, "src", "00b_esm_modules.gen.js")
+OUT = os.path.join(ROOT, "tests_js", ".generated", "esm_core.js")  # FND-A2 M3: test-only, never committed
 
 IMPORT_RE = re.compile(r'^import\s*\{([^}]*)\}\s*from\s*["\']\./([A-Za-z0-9_]+)\.mjs["\'];?\s*$')
 EXPORT_DECL_RE = re.compile(r"^export\s+((?:async\s+)?function\*?|class|const|let)\s+([A-Za-z_$][\w$]*)")
@@ -144,16 +148,12 @@ def render(mods):
 
 def main():
     text = render(load_modules())
-    if "--check" in sys.argv:
-        cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-        if cur != text:
-            print("STALE: src/00b_esm_modules.gen.js differs from src/modules/*.mjs — run python3 tools/build_esm_modules.py")
-            sys.exit(1)
-        print("OK: src/00b_esm_modules.gen.js is up to date")
-        return
-    with open(OUT, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print(f"wrote {os.path.relpath(OUT, ROOT)} ({len(text)} bytes)")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+    if cur != text:
+        with open(OUT, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    print(OUT)
 
 
 if __name__ == "__main__":

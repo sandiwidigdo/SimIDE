@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174–P177 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, **M2** (window coupling 2 792 → 41, all in the explicit `tools/window_api.json`; M1 exposure −121 names; full QA green). Next: M3 — remove `tools/build_esm_modules.py` + `src/00b_esm_modules.gen.js` (import src/modules directly), asset version = content hash (imported modules carry no `?v=`), CODE_MAP/docs, desktop test macOS + Windows, cutover. Pending side request: 3D HD illustration of a Parker JF-32-style float switch.
+- **P174–P178 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2, **M3** (custom ESM linker retired: `src/00b_esm_core.js` imports `src/modules/*.mjs`, esbuild bundles; linker kept only as test-time `tests_js/link_esm_for_tests.py`; full QA green). Next: desktop test macOS (SimIDE.app) + Windows (user), then cutover PR via `tools/pr_merge.py` + Drive sync.
 
 ## Drive sync PENDING
 

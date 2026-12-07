@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): netlist / BOM / design export and the design Check run rules (pure)
-// Pure core moved verbatim from src/03f_design_export_and_checks.js (block @@SIMIDE_DESIGN_EXPORT_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/03f_design_export_and_checks.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/03f_design_export_and_checks.js (block @@SIMIDE_DESIGN_EXPORT_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03f_design_export_and_checks.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 
 // ------------------------------------------------------------------ pin classification

@@ -1,4 +1,5 @@
 import "./03i_title_block_editor.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, openSubAssemblyView, simState } from "./02_boards_and_subassembly_presets.js";
 import { getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
@@ -143,7 +144,7 @@ function simideBind__(name, value) {
 //   (buildViewportCapturedCanvasHtml, exposed as window.simideCaptureCanvasHtml); runtime only.
 
     // @@SIMIDE_SHEETS_BEGIN
-    window.simideEsmPublish("sheets_viewports"); // pure core: src/modules/sheets_viewports.mjs (P148 CLEAN-4b)
+    simideEsmPublish("sheets_viewports"); // pure core: src/modules/sheets_viewports.mjs (P148 CLEAN-4b)
     // @@SIMIDE_SHEETS_END
 
     // ========================================================================

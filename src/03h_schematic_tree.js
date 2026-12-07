@@ -1,4 +1,5 @@
 import "./03g_schematic_pages_eplan.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState, simideNameSubAssemblyPages } from "./02_boards_and_subassembly_presets.js";
 import { getIecDesignatorForPart, showToast } from "./03_canvas_svg_and_wiring.js";
 import { syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
@@ -68,7 +69,7 @@ function simideBind__(name, value) {
 //   src/03g (page ops, PDF assembler), src/05 (loadNodeIntoWorkspace), src/06 (plot helpers); runtime only.
 
     // @@SIMIDE_SCHEM_TREE_BEGIN
-    window.simideEsmPublish("schematic_tree"); // pure core: src/modules/schematic_tree.mjs (P148 CLEAN-4b)
+    simideEsmPublish("schematic_tree"); // pure core: src/modules/schematic_tree.mjs (P148 CLEAN-4b)
     // @@SIMIDE_SCHEM_TREE_END
 
     // ========================================================================

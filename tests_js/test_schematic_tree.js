@@ -21,8 +21,8 @@ const W = { console, TextEncoder };
 W.window = W;
 W.globalThis = W;
 vm.createContext(W);
-vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, {
-  filename: "src00b_esm_modules.gen.js",
+vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), W, {
+  filename: "esm_core_for_tests.js",
 }); // CLEAN-4b: ES modules (published by the slices below)
 vm.runInContext(slice(read("src/03h_schematic_tree.js"), "// @@SIMIDE_SCHEM_TREE_BEGIN", "// @@SIMIDE_SCHEM_TREE_END"), W, {
   filename: "src03h_pure.js",

@@ -1,5 +1,5 @@
 import "./00_simide_core_utils.js";
-import "./00b_esm_modules.gen.js";
+import "./00b_esm_core.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_EXAMPLE_SCHEMATICS;
 function simideBind__(name, value) {

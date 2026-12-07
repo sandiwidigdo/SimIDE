@@ -50,8 +50,8 @@ function makeSandbox(extra) {
   sb.window = sb;
   sb.globalThis = sb;
   vm.createContext(sb);
-  vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), sb, {
-    filename: "src00b_esm_modules.gen.js",
+  vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), sb, {
+    filename: "esm_core_for_tests.js",
   }); // CLEAN-4b: ES modules (published by the slices below)
   vm.runInContext(PURE_SRC, sb, { filename: "src04_pure_block.js" });
   return sb;
@@ -425,8 +425,8 @@ function makeConsole() {
   // FND-A2: appendSerialLog is replaced via window by src/04b, so callers reach it as window.appendSerialLog
   sb.window = Object.assign(sb.window || sb, { appendSerialLog: sb.appendSerialLog });
   vm.createContext(sb);
-  vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), sb, {
-    filename: "src00b_esm_modules.gen.js",
+  vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), sb, {
+    filename: "esm_core_for_tests.js",
   }); // CLEAN-4b: ES modules (published by the slices below)
   vm.runInContext(CMD_SRC, sb);
   return sb;

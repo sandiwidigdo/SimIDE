@@ -1,4 +1,5 @@
 import "./03h_schematic_tree.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, showToast } from "./03_canvas_svg_and_wiring.js";
 import { getActiveSchemPageId, getSchematicPages } from "./02d_schematic_pages_and_part_specs.js";
@@ -56,7 +57,7 @@ function simideBind__(name, value) {
 // Depends on: src/03g (title block cells, project title block store), runtime only.
 
     // @@SIMIDE_TB_TEMPLATE_BEGIN
-    window.simideEsmPublish("title_block_template"); // pure core: src/modules/title_block_template.mjs (P148 CLEAN-4b)
+    simideEsmPublish("title_block_template"); // pure core: src/modules/title_block_template.mjs (P148 CLEAN-4b)
     // @@SIMIDE_TB_TEMPLATE_END
 
     // ========================================================================

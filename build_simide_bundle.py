@@ -70,8 +70,12 @@ def collect_sources():
     em = ENTRY_TAG_RE.search(shell)
     if em:  # every ES module source counts for the stamp, in a stable order
         src_dir = os.path.join(BASE_DIR, "src")
-        for i, name in enumerate(sorted(f for f in os.listdir(src_dir) if f.endswith(".js"))):
-            found.append((em.start() + i / 1000.0, "js", "src/" + name, em.group(2) or ""))
+        rels = ["src/" + f for f in sorted(os.listdir(src_dir)) if f.endswith(".js")]
+        mod_dir = os.path.join(src_dir, "modules")  # FND-A2 M3: the pure core is bundled too
+        if os.path.isdir(mod_dir):
+            rels += ["src/modules/" + f for f in sorted(os.listdir(mod_dir)) if f.endswith(".mjs")]
+        for i, rel in enumerate(rels):
+            found.append((em.start() + i / 1000.0, "js", rel, em.group(2) or ""))
     found.sort(key=lambda t: t[0])
     if not any(k == "js" for _, k, _, _ in found):
         raise RuntimeError("No <script src=\"src/...js\"> or module entry found in simide_studio_modular.html")

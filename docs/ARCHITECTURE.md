@@ -21,7 +21,7 @@
 |  load order: 00>01>02>02b>03>03b-03j>04>04b>04c>05>06                      |
 |                                                                             |
 |  00_simide_core_utils.js                : Escape, safe path, token fetch    |
-|  00b_esm_modules.gen.js                 : Linked ES modules (CLEAN-4/4b)    |
+|  00b_esm_core.js                        : imports src/modules/*.mjs (FND-A2)|
 |  01_offline_tailwind.css                : Offline CSS utilities & CAD style |
 |  02_boards_and_subassembly_presets.js   : Board catalog, pinInfo, presets   |
 |  02f_example_schematics_data.js         : Example schematic data (P147)     |
@@ -78,7 +78,7 @@
 | :--- | :--- | :--- |
 | `simide_studio_modular.html` | Main DOM shell, modals, code panel, and `src/` module loader (single `?v=` cache-buster for all tags). | ~3,700 lines |
 | `src/00_simide_core_utils.js` | **Loaded first.** HTML/attribute escaping, safe relative paths, per-instance SVG ID scoping, bridge URL detection, token-bearing `fetch`, `__simideErrorLog`. | 179 lines |
-| `src/00b_esm_modules.gen.js` | **Generated file** (`tools/build_esm_modules.py`, P147 CLEAN-4 / P148 CLEAN-4b) from the native ES modules `src/modules/*.mjs`: `trace_bus`, `design_export`, `schematic_pages`, `schematic_tree`, `title_block_template`, `sheets_viewports`, `firmware_pin_usage`, `scenario_runner`. Loaded second (after src/00) and only *defines* modules (strict IIFE, frozen exports); each module's `SIMIDE_GLOBALS` is attached to `window` when the legacy file calls `simideEsmPublish("<name>")` at its original position (load order unchanged). Do not edit; QA S5.23. |
+| `src/00b_esm_core.js` | **ES module** (FND-A2 M3, P178) that imports and esbuild bundles the native ES modules `src/modules/*.mjs`: `trace_bus`, `design_export`, `schematic_pages`, `schematic_tree`, `title_block_template`, `sheets_viewports`, `firmware_pin_usage`, `scenario_runner`. Loaded second (after src/00) and only *defines* modules (strict IIFE, frozen exports); each module's `SIMIDE_GLOBALS` is attached to `window` when the legacy file calls `simideEsmPublish("<name>")` at its original position (load order unchanged). Do not edit; QA S5.23. |
 | `src/01_offline_tailwind.css` | Offline CSS utilities, theme variables, `--simide-*` variables from `SIMIDE_WIRE_STYLE`, PDF print styles. | 1,384 lines |
 | `src/02_boards_and_subassembly_presets.js` | `WOKWI_NATIVE_PIN_INFO` (the single source of pins), board catalog, sub-assembly presets, neutral default firmware, `simideLoadExampleAsset`. | 6,842 lines (371 KB, down from 906 KB) |
 | `src/02b_wokwi_offline_svgs.js` | `SIMIDE_WOKWI_OFFLINE_SVG` (41 static part images: 38 captures of `@wokwi/elements` 1.9.2 MIT + SimIDE-made Pi Pico, ATtiny85, MAX7219), `simideOfflinePartSvg(tag)` — used automatically by `renderWokwiElementPure1To1` / `renderWokwiElementScaled` (src/03b) |
@@ -836,7 +836,7 @@ The `DOMContentLoaded` handler in `src/05` (325 KB) is split: the Project Tree s
 
 ### Update 5 Dec 2026 (Request 147 — CLEAN-4, ES modules pilot)
 
-* New code may be written as native ES modules in `src/modules/*.mjs` (subset: `import {a as b} from "./x.mjs"`, `export function/class/const/let`, `export {…}`). `tools/build_esm_modules.py` (dependency-free) links them in topological order into a single classic script `src/00b_esm_modules.gen.js`, so file:// WKWebView and the single-file bundle keep working offline.
+* New code may be written as native ES modules in `src/modules/*.mjs` (subset: `import {a as b} from "./x.mjs"`, `export function/class/const/let`, `export {…}`). `src/00b_esm_core.js` imports them and esbuild bundles them (FND-A2 M3; the former linker survives only as the test-time `tests_js/link_esm_for_tests.py``, so file:// WKWebView and the single-file bundle keep working offline.
 * Isolation is enforced by tooling: ESLint checks `.mjs` with `sourceType: module` and browser globals only (legacy globals = `no-undef`), TypeScript checks real imports. The only door into legacy code: the `SIMIDE_GLOBALS` export object.
 * Pilot: the pure core of src/04b (block `@@SIMIDE_TRACE_BUS_BEGIN/_END`) moved to `src/modules/trace_bus.mjs`; src/04b is now only browser glue. Evidence: 16/16 Node tests via the generated file; native ESM (`import()`) == link result.
 

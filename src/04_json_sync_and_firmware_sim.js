@@ -1,4 +1,5 @@
 import "./03k_iec_annotations.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, closeSubAssemblyView, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, openSubAssemblyView, simState, useElectricalStore, useSimulatorStore } from "./02_boards_and_subassembly_presets.js";
 import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
@@ -131,7 +132,7 @@ Object.defineProperties(window, {
     // between the @@SIMIDE_FW_PIN_USAGE markers.
     // ========================================================================
     // @@SIMIDE_FW_PIN_USAGE_BEGIN
-    window.simideEsmPublish("firmware_pin_usage"); // pure core: src/modules/firmware_pin_usage.mjs (P148 CLEAN-4b)
+    simideEsmPublish("firmware_pin_usage"); // pure core: src/modules/firmware_pin_usage.mjs (P148 CLEAN-4b)
     // @@SIMIDE_FW_PIN_USAGE_END
 
     // ------------------------------------------------------------------------

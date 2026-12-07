@@ -1,4 +1,5 @@
 import "./03f_design_export_and_checks.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, getIecDesignatorForPart, getPinCoordinates, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
 import { computeLiveErcSummary, isSchematicSymbolMode, simideClearErcHighlight, simideFocusErcMessage, syncSynchronizedViewToolbarUi } from "./03e_canvas_erc_crossprobe.js";
@@ -89,7 +90,7 @@ function simideBind__(name, value) {
 //   (getPinCoordinates, CANVAS_PAD_X/Y, getIecDesignatorForPart), src/03e (Check run); runtime: src/05, src/06.
 
     // @@SIMIDE_PAGES_BEGIN
-    window.simideEsmPublish("schematic_pages"); // pure core: src/modules/schematic_pages.mjs (P148 CLEAN-4b)
+    simideEsmPublish("schematic_pages"); // pure core: src/modules/schematic_pages.mjs (P148 CLEAN-4b)
     // @@SIMIDE_PAGES_END
 
     // ========================================================================
