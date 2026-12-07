@@ -18,13 +18,13 @@ CXX = next((c for c in ("clang++", "g++", "c++") if shutil.which(c)), None)
 
 class HostsimPortableTimeTests(unittest.TestCase):
     def test_shims_call_no_posix_only_time_functions(self):
-        bad = re.compile(r"\b(localtime_r|gmtime_r|tm_gmtoff)\b")
+        bad = re.compile(r"\b(localtime_r|gmtime_r|tm_gmtoff|timegm|fcntl|MSG_DONTWAIT)\b|::close\(|<sys/socket\.h>|<unistd\.h>")
         for name in sorted(os.listdir(HOSTSIM)):
-            if name == "simide_host.h" or not name.endswith((".h", ".cpp")):
+            if name in ("simide_host.h", "simide_net.h") or not name.endswith((".h", ".cpp")):
                 continue
             with open(os.path.join(HOSTSIM, name), encoding="utf-8") as f:
                 hits = [i + 1 for i, line in enumerate(f) if bad.search(line)]
-            self.assertEqual(hits, [], f"{name} lines {hits}: use simide_localtime / simide_gmtime / simide_utc_offset")
+            self.assertEqual(hits, [], f"{name} lines {hits}: use the portable helpers in simide_host.h / simide_net.h")
 
     @unittest.skipIf(CXX is None or os.name == "nt", "needs a POSIX C++ compiler to compare with tm_gmtoff")
     def test_utc_offset_matches_posix_tm_gmtoff(self):

@@ -2731,7 +2731,7 @@ bridge_parts/b20_boards_and_compiler.py:373      def     _compile_cache_put
 bridge_parts/b20_boards_and_compiler.py:391      def     _compile_cache_clear
 ```
 
-### `bridge_parts/b30_host_firmware_twin.py` — 1,258 lines
+### `bridge_parts/b30_host_firmware_twin.py` — 1,260 lines
 
 > Every host C++ compiler for the firmware twin, best first. On Windows g++ (MinGW, own C++ library) comes first:
 > clang++ there uses the Visual Studio C++ library, which refuses clang versions it was not built for (FND-13).
@@ -2746,40 +2746,40 @@ bridge_parts/b30_host_firmware_twin.py:85        def     _hostfw_board_define
 bridge_parts/b30_host_firmware_twin.py:97        def     _hostfw_generated_header
 bridge_parts/b30_host_firmware_twin.py:113       def     build_host_firmware
 bridge_parts/b30_host_firmware_twin.py:126       def     _build_host_firmware_with
-bridge_parts/b30_host_firmware_twin.py:175       def     _hostfw_find_library
-bridge_parts/b30_host_firmware_twin.py:204       def     build_avr_hex
-bridge_parts/b30_host_firmware_twin.py:239       def     _hostfw_twin
-bridge_parts/b30_host_firmware_twin.py:243       def     _hostfw_reader
-bridge_parts/b30_host_firmware_twin.py:283       def     stop_host_firmware
-bridge_parts/b30_host_firmware_twin.py:312       def     _hostfw_lines
-bridge_parts/b30_host_firmware_twin.py:339       def     start_host_firmware
-bridge_parts/b30_host_firmware_twin.py:368       def     send_host_firmware
-bridge_parts/b30_host_firmware_twin.py:385       def     link_host_firmware
-bridge_parts/b30_host_firmware_twin.py:398       def     host_firmware_events
-bridge_parts/b30_host_firmware_twin.py:419       def     _get_safe_ascii_build_root
-bridge_parts/b30_host_firmware_twin.py:428       def     _strip_ansi_codes
-bridge_parts/b30_host_firmware_twin.py:436       def     _heal_gdrive_duplicate_filenames
-bridge_parts/b30_host_firmware_twin.py:447       def·    _move_to_trash
-bridge_parts/b30_host_firmware_twin.py:498       def     find_espressif_qemu_binary
-bridge_parts/b30_host_firmware_twin.py:521       const   CORE_INDEX_URLS
-bridge_parts/b30_host_firmware_twin.py:528       const   CORE_TITLES
-bridge_parts/b30_host_firmware_twin.py:537       def     _core_of_fqbn
-bridge_parts/b30_host_firmware_twin.py:542       def     _cli_env_and_cfg
-bridge_parts/b30_host_firmware_twin.py:557       def     _installed_cores
-bridge_parts/b30_host_firmware_twin.py:577       def     toolchain_status
-bridge_parts/b30_host_firmware_twin.py:598       def     _cli_release_asset_name
-bridge_parts/b30_host_firmware_twin.py:609       def     _install_arduino_cli
-bridge_parts/b30_host_firmware_twin.py:614       def·    get
-bridge_parts/b30_host_firmware_twin.py:664       def     _run_cli_streaming
-bridge_parts/b30_host_firmware_twin.py:682       def     _toolchain_setup_worker
-bridge_parts/b30_host_firmware_twin.py:683       def·    log
-bridge_parts/b30_host_firmware_twin.py:725       def     start_toolchain_setup
-bridge_parts/b30_host_firmware_twin.py:740       def     find_arduino_cli_binary
-bridge_parts/b30_host_firmware_twin.py:799       def     _find_arduino15_and_user_dirs
-bridge_parts/b30_host_firmware_twin.py:835       def     _library_dir_access_report
-bridge_parts/b30_host_firmware_twin.py:862       def     _missing_headers_from_output
-bridge_parts/b30_host_firmware_twin.py:872       def     _parse_gcc_diagnostics
-bridge_parts/b30_host_firmware_twin.py:910       def     analyze_and_compile_ino
+bridge_parts/b30_host_firmware_twin.py:177       def     _hostfw_find_library
+bridge_parts/b30_host_firmware_twin.py:206       def     build_avr_hex
+bridge_parts/b30_host_firmware_twin.py:241       def     _hostfw_twin
+bridge_parts/b30_host_firmware_twin.py:245       def     _hostfw_reader
+bridge_parts/b30_host_firmware_twin.py:285       def     stop_host_firmware
+bridge_parts/b30_host_firmware_twin.py:314       def     _hostfw_lines
+bridge_parts/b30_host_firmware_twin.py:341       def     start_host_firmware
+bridge_parts/b30_host_firmware_twin.py:370       def     send_host_firmware
+bridge_parts/b30_host_firmware_twin.py:387       def     link_host_firmware
+bridge_parts/b30_host_firmware_twin.py:400       def     host_firmware_events
+bridge_parts/b30_host_firmware_twin.py:421       def     _get_safe_ascii_build_root
+bridge_parts/b30_host_firmware_twin.py:430       def     _strip_ansi_codes
+bridge_parts/b30_host_firmware_twin.py:438       def     _heal_gdrive_duplicate_filenames
+bridge_parts/b30_host_firmware_twin.py:449       def·    _move_to_trash
+bridge_parts/b30_host_firmware_twin.py:500       def     find_espressif_qemu_binary
+bridge_parts/b30_host_firmware_twin.py:523       const   CORE_INDEX_URLS
+bridge_parts/b30_host_firmware_twin.py:530       const   CORE_TITLES
+bridge_parts/b30_host_firmware_twin.py:539       def     _core_of_fqbn
+bridge_parts/b30_host_firmware_twin.py:544       def     _cli_env_and_cfg
+bridge_parts/b30_host_firmware_twin.py:559       def     _installed_cores
+bridge_parts/b30_host_firmware_twin.py:579       def     toolchain_status
+bridge_parts/b30_host_firmware_twin.py:600       def     _cli_release_asset_name
+bridge_parts/b30_host_firmware_twin.py:611       def     _install_arduino_cli
+bridge_parts/b30_host_firmware_twin.py:616       def·    get
+bridge_parts/b30_host_firmware_twin.py:666       def     _run_cli_streaming
+bridge_parts/b30_host_firmware_twin.py:684       def     _toolchain_setup_worker
+bridge_parts/b30_host_firmware_twin.py:685       def·    log
+bridge_parts/b30_host_firmware_twin.py:727       def     start_toolchain_setup
+bridge_parts/b30_host_firmware_twin.py:742       def     find_arduino_cli_binary
+bridge_parts/b30_host_firmware_twin.py:801       def     _find_arduino15_and_user_dirs
+bridge_parts/b30_host_firmware_twin.py:837       def     _library_dir_access_report
+bridge_parts/b30_host_firmware_twin.py:864       def     _missing_headers_from_output
+bridge_parts/b30_host_firmware_twin.py:874       def     _parse_gcc_diagnostics
+bridge_parts/b30_host_firmware_twin.py:912       def     analyze_and_compile_ino
 ```
 
 ### `bridge_parts/b40_node_state_and_libraries.py` — 461 lines

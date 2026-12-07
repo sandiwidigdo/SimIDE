@@ -18,6 +18,14 @@ inline void simide_gmtime(time_t t, struct tm* out) {
   gmtime_r(&t, out);
 #endif
 }
+// UTC broken-down time -> time_t (timegm is not in the Windows CRT)
+inline time_t simide_timegm(struct tm* t) {
+#ifdef _WIN32
+  return _mkgmtime(t);
+#else
+  return timegm(t);
+#endif
+}
 // seconds east of UTC for the host's local time at t (what tm_gmtoff gives on POSIX)
 inline long simide_utc_offset(time_t t) {
   struct tm l, g;

@@ -146,6 +146,8 @@ def _build_host_firmware_with(cxx: str, code: str, filename: str, board_id: str,
                                                          os.path.join(HOSTSIM_DIR, "simide_host_main.cpp")] + lib_srcs + ["-o", exe]
         if not sys.platform.startswith("win"):
             cmd.append("-pthread")
+        else:
+            cmd.append("-lws2_32")  # FND-13: Winsock for the WiFi / WebServer shims (simide_net.h)
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         except (OSError, subprocess.SubprocessError) as exc:

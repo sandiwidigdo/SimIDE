@@ -20,7 +20,7 @@ class DateTime {
   DateTime(uint32_t t = 946684800UL) : unix_s(t) { split(); }   // 2000-01-01
   DateTime(uint16_t y, uint8_t mo, uint8_t d, uint8_t h = 0, uint8_t mi = 0, uint8_t s = 0) {
     struct tm tmv = {}; tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d; tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = s;
-    unix_s = (uint32_t)timegm(&tmv); split();
+    unix_s = (uint32_t)simide_timegm(&tmv); split();
   }
   DateTime(const char* date, const char* time) {  // __DATE__ "Mmm dd yyyy", __TIME__ "hh:mm:ss"
     static const char* M = "JanFebMarAprMayJunJulAugSepOctNovDec";
