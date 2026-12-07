@@ -50,7 +50,7 @@ class DateTime {
   String timestamp() const { char b[24]; toString(b); b[10] = 'T'; return String(b); }
  private:
   uint32_t unix_s; uint16_t yy; uint8_t mo, dd, hh, mi, ss, dow;
-  void split() { time_t t = (time_t)unix_s; struct tm g; gmtime_r(&t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
+  void split() { time_t t = (time_t)unix_s; struct tm g; simide_gmtime(t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
 };
 class RTC_Base {
  public:
@@ -65,7 +65,7 @@ class RTC_Base {
   void writeSqwPinMode(int) {}
  private:
   int64_t offset = 0;
-  static int64_t hostLocal() { time_t t = time(nullptr); struct tm l; localtime_r(&t, &l); return (int64_t)t + l.tm_gmtoff; }
+  static int64_t hostLocal() { time_t t = time(nullptr); return (int64_t)t + simide_utc_offset(t); }
 };
 class RTC_DS3231 : public RTC_Base {};
 class RTC_DS1307 : public RTC_Base {};
