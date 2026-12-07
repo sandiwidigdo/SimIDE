@@ -2731,52 +2731,55 @@ bridge_parts/b20_boards_and_compiler.py:373      def     _compile_cache_put
 bridge_parts/b20_boards_and_compiler.py:391      def     _compile_cache_clear
 ```
 
-### `bridge_parts/b30_host_firmware_twin.py` — 1,240 lines
+### `bridge_parts/b30_host_firmware_twin.py` — 1,260 lines
 
-> Host C++ compiler for the firmware twin (clang++ / g++ / c++), or ''.
+> Every host C++ compiler for the firmware twin, best first. On Windows g++ (MinGW, own C++ library) comes first:
+> clang++ there uses the Visual Studio C++ library, which refuses clang versions it was not built for (FND-13).
 
 ```text
 bridge_parts/b30_host_firmware_twin.py:26        const   HOSTSIM_DIR
-bridge_parts/b30_host_firmware_twin.py:34        def     find_host_cxx
-bridge_parts/b30_host_firmware_twin.py:44        def     _hostsim_signature
-bridge_parts/b30_host_firmware_twin.py:58        def     _hostfw_preprocess
-bridge_parts/b30_host_firmware_twin.py:77        def     _hostfw_board_define
-bridge_parts/b30_host_firmware_twin.py:89        def     _hostfw_generated_header
-bridge_parts/b30_host_firmware_twin.py:105       def     build_host_firmware
-bridge_parts/b30_host_firmware_twin.py:157       def     _hostfw_find_library
-bridge_parts/b30_host_firmware_twin.py:186       def     build_avr_hex
-bridge_parts/b30_host_firmware_twin.py:221       def     _hostfw_twin
-bridge_parts/b30_host_firmware_twin.py:225       def     _hostfw_reader
-bridge_parts/b30_host_firmware_twin.py:265       def     stop_host_firmware
-bridge_parts/b30_host_firmware_twin.py:294       def     _hostfw_lines
-bridge_parts/b30_host_firmware_twin.py:321       def     start_host_firmware
-bridge_parts/b30_host_firmware_twin.py:350       def     send_host_firmware
-bridge_parts/b30_host_firmware_twin.py:367       def     link_host_firmware
-bridge_parts/b30_host_firmware_twin.py:380       def     host_firmware_events
-bridge_parts/b30_host_firmware_twin.py:401       def     _get_safe_ascii_build_root
-bridge_parts/b30_host_firmware_twin.py:410       def     _strip_ansi_codes
-bridge_parts/b30_host_firmware_twin.py:418       def     _heal_gdrive_duplicate_filenames
-bridge_parts/b30_host_firmware_twin.py:429       def·    _move_to_trash
-bridge_parts/b30_host_firmware_twin.py:480       def     find_espressif_qemu_binary
-bridge_parts/b30_host_firmware_twin.py:503       const   CORE_INDEX_URLS
-bridge_parts/b30_host_firmware_twin.py:510       const   CORE_TITLES
-bridge_parts/b30_host_firmware_twin.py:519       def     _core_of_fqbn
-bridge_parts/b30_host_firmware_twin.py:524       def     _cli_env_and_cfg
-bridge_parts/b30_host_firmware_twin.py:539       def     _installed_cores
-bridge_parts/b30_host_firmware_twin.py:559       def     toolchain_status
-bridge_parts/b30_host_firmware_twin.py:580       def     _cli_release_asset_name
-bridge_parts/b30_host_firmware_twin.py:591       def     _install_arduino_cli
-bridge_parts/b30_host_firmware_twin.py:596       def·    get
-bridge_parts/b30_host_firmware_twin.py:646       def     _run_cli_streaming
-bridge_parts/b30_host_firmware_twin.py:664       def     _toolchain_setup_worker
-bridge_parts/b30_host_firmware_twin.py:665       def·    log
-bridge_parts/b30_host_firmware_twin.py:707       def     start_toolchain_setup
-bridge_parts/b30_host_firmware_twin.py:722       def     find_arduino_cli_binary
-bridge_parts/b30_host_firmware_twin.py:781       def     _find_arduino15_and_user_dirs
-bridge_parts/b30_host_firmware_twin.py:817       def     _library_dir_access_report
-bridge_parts/b30_host_firmware_twin.py:844       def     _missing_headers_from_output
-bridge_parts/b30_host_firmware_twin.py:854       def     _parse_gcc_diagnostics
-bridge_parts/b30_host_firmware_twin.py:892       def     analyze_and_compile_ino
+bridge_parts/b30_host_firmware_twin.py:34        def     find_host_cxx_all
+bridge_parts/b30_host_firmware_twin.py:47        def     find_host_cxx
+bridge_parts/b30_host_firmware_twin.py:52        def     _hostsim_signature
+bridge_parts/b30_host_firmware_twin.py:66        def     _hostfw_preprocess
+bridge_parts/b30_host_firmware_twin.py:85        def     _hostfw_board_define
+bridge_parts/b30_host_firmware_twin.py:97        def     _hostfw_generated_header
+bridge_parts/b30_host_firmware_twin.py:113       def     build_host_firmware
+bridge_parts/b30_host_firmware_twin.py:126       def     _build_host_firmware_with
+bridge_parts/b30_host_firmware_twin.py:177       def     _hostfw_find_library
+bridge_parts/b30_host_firmware_twin.py:206       def     build_avr_hex
+bridge_parts/b30_host_firmware_twin.py:241       def     _hostfw_twin
+bridge_parts/b30_host_firmware_twin.py:245       def     _hostfw_reader
+bridge_parts/b30_host_firmware_twin.py:285       def     stop_host_firmware
+bridge_parts/b30_host_firmware_twin.py:314       def     _hostfw_lines
+bridge_parts/b30_host_firmware_twin.py:341       def     start_host_firmware
+bridge_parts/b30_host_firmware_twin.py:370       def     send_host_firmware
+bridge_parts/b30_host_firmware_twin.py:387       def     link_host_firmware
+bridge_parts/b30_host_firmware_twin.py:400       def     host_firmware_events
+bridge_parts/b30_host_firmware_twin.py:421       def     _get_safe_ascii_build_root
+bridge_parts/b30_host_firmware_twin.py:430       def     _strip_ansi_codes
+bridge_parts/b30_host_firmware_twin.py:438       def     _heal_gdrive_duplicate_filenames
+bridge_parts/b30_host_firmware_twin.py:449       def·    _move_to_trash
+bridge_parts/b30_host_firmware_twin.py:500       def     find_espressif_qemu_binary
+bridge_parts/b30_host_firmware_twin.py:523       const   CORE_INDEX_URLS
+bridge_parts/b30_host_firmware_twin.py:530       const   CORE_TITLES
+bridge_parts/b30_host_firmware_twin.py:539       def     _core_of_fqbn
+bridge_parts/b30_host_firmware_twin.py:544       def     _cli_env_and_cfg
+bridge_parts/b30_host_firmware_twin.py:559       def     _installed_cores
+bridge_parts/b30_host_firmware_twin.py:579       def     toolchain_status
+bridge_parts/b30_host_firmware_twin.py:600       def     _cli_release_asset_name
+bridge_parts/b30_host_firmware_twin.py:611       def     _install_arduino_cli
+bridge_parts/b30_host_firmware_twin.py:616       def·    get
+bridge_parts/b30_host_firmware_twin.py:666       def     _run_cli_streaming
+bridge_parts/b30_host_firmware_twin.py:684       def     _toolchain_setup_worker
+bridge_parts/b30_host_firmware_twin.py:685       def·    log
+bridge_parts/b30_host_firmware_twin.py:727       def     start_toolchain_setup
+bridge_parts/b30_host_firmware_twin.py:742       def     find_arduino_cli_binary
+bridge_parts/b30_host_firmware_twin.py:801       def     _find_arduino15_and_user_dirs
+bridge_parts/b30_host_firmware_twin.py:837       def     _library_dir_access_report
+bridge_parts/b30_host_firmware_twin.py:864       def     _missing_headers_from_output
+bridge_parts/b30_host_firmware_twin.py:874       def     _parse_gcc_diagnostics
+bridge_parts/b30_host_firmware_twin.py:912       def     analyze_and_compile_ino
 ```
 
 ### `bridge_parts/b40_node_state_and_libraries.py` — 461 lines
@@ -3438,6 +3441,24 @@ tests/test_host_firmware_twin.py:85              def·    test_build_is_cached_a
 tests/test_host_firmware_twin.py:93              def·    test_common_avr_libraries_build_and_run
 tests/test_host_firmware_twin.py:122             def·    test_two_twins_talk_over_a_linked_uart_and_stay_offline
 tests/test_host_firmware_twin.py:168             def·    test_canvas_inputs_become_protocol_lines
+```
+
+### `tests/test_hostsim_portable_time.py` — 83 lines
+
+> FND-13: the firmware-twin shims use portable time helpers (simide_host.h), never POSIX-only calls.
+> localtime_r / gmtime_r / tm_gmtoff do not exist in the Windows CRT, so a twin that used them failed to build
+> on Windows. The helpers must also give the same answer as POSIX where both exist.
+
+```text
+tests/test_hostsim_portable_time.py:14           const   ROOT
+tests/test_hostsim_portable_time.py:15           const   HOSTSIM
+tests/test_hostsim_portable_time.py:19           class   HostsimPortableTimeTests
+tests/test_hostsim_portable_time.py:20           def·    test_shims_call_no_posix_only_time_functions
+tests/test_hostsim_portable_time.py:30           def·    test_utc_offset_matches_posix_tm_gmtoff
+tests/test_hostsim_portable_time.py:51           class   HostCompilerFallbackTests
+tests/test_hostsim_portable_time.py:54           def·    setUp
+tests/test_hostsim_portable_time.py:62           def·    test_windows_prefers_gpp
+tests/test_hostsim_portable_time.py:68           def·    test_next_compiler_is_tried_after_a_compile_error
 ```
 
 ### `tests/test_ino_build_configs.py` — 93 lines

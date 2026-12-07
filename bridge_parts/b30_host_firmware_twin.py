@@ -31,14 +31,22 @@ _HOSTFW_LINKS = []       # [(id_a, port_a, id_b, port_b)] UART links: bytes out 
 _HOSTFW_MAX_EVENTS = 2000
 _HOSTFW_LIBS = {"at": 0.0, "map": {}}
 
-def find_host_cxx() -> str:
-    """Host C++ compiler for the firmware twin (clang++ / g++ / c++), or ''."""
+def find_host_cxx_all() -> list:
+    """Every host C++ compiler for the firmware twin, best first. On Windows g++ (MinGW, own C++ library) comes first:
+    clang++ there uses the Visual Studio C++ library, which refuses clang versions it was not built for (FND-13)."""
     import shutil
-    for name in ("clang++", "g++", "c++"):
+    names = ("g++", "clang++", "c++") if sys.platform.startswith("win") else ("clang++", "g++", "c++")
+    found = []
+    for name in names:
         p = shutil.which(name)
-        if p:
-            return p
-    return ""
+        if p and os.path.realpath(p) not in [os.path.realpath(x) for x in found]:
+            found.append(p)
+    return found
+
+
+def find_host_cxx() -> str:
+    """Preferred host C++ compiler for the firmware twin, or ''."""
+    return (find_host_cxx_all() or [""])[0]
 
 
 def _hostsim_signature() -> str:
@@ -103,9 +111,19 @@ def _hostfw_generated_header(code: str) -> str:
 
 
 def build_host_firmware(code: str, filename: str = "sketch.ino", board_id: str = "simide-esp32-devkit-v1", force: bool = False) -> dict:
-    cxx = find_host_cxx()
-    if not cxx:
+    compilers = find_host_cxx_all()
+    if not compilers:
         return {"ok": False, "reason": "no_compiler", "message": "No host C++ compiler (clang++ / g++) found — the BLE dashboard stays behavioral."}
+    first = None
+    for cxx in compilers:  # FND-13: a broken toolchain must not hide a working one (e.g. clang++ vs the MSVC library)
+        res = _build_host_firmware_with(cxx, code, filename, board_id, force)
+        if res.get("ok") or res.get("reason") != "compile_error":
+            return res
+        first = first or res
+    return first
+
+
+def _build_host_firmware_with(cxx: str, code: str, filename: str, board_id: str, force: bool) -> dict:
     key = hashlib.sha256("\0".join(["gen2", _hostsim_signature(), board_id or "", os.path.basename(filename or ""), code or ""]).encode("utf-8")).hexdigest()[:24]
     out_dir = os.path.join(_get_safe_ascii_build_root(), "hostfw", key)
     exe = os.path.join(out_dir, "twin.exe" if sys.platform.startswith("win") else "twin")
@@ -128,6 +146,8 @@ def build_host_firmware(code: str, filename: str = "sketch.ino", board_id: str =
                                                          os.path.join(HOSTSIM_DIR, "simide_host_main.cpp")] + lib_srcs + ["-o", exe]
         if not sys.platform.startswith("win"):
             cmd.append("-pthread")
+        else:
+            cmd.append("-lws2_32")  # FND-13: Winsock for the WiFi / WebServer shims (simide_net.h)
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         except (OSError, subprocess.SubprocessError) as exc:

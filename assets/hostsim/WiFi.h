@@ -7,13 +7,7 @@
 #include "simide_host.h"
 #include <functional>
 #include <vector>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <netinet/tcp.h>
-#include <arpa/inet.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <cerrno>
+#include "simide_net.h"  // FND-13: portable sockets (POSIX / Winsock)
 
 typedef enum { WL_NO_SHIELD = 255, WL_IDLE_STATUS = 0, WL_NO_SSID_AVAIL = 1, WL_SCAN_COMPLETED = 2, WL_CONNECTED = 3,
                WL_CONNECT_FAILED = 4, WL_CONNECTION_LOST = 5, WL_DISCONNECTED = 6 } wl_status_t;
@@ -88,11 +82,9 @@ class WiFiClient : public Stream {
       simide_emit(std::string("{\"ev\":\"net_blocked\",\"host\":") + simide_json_str(host ? host : "") + "}");
       return 0;  // the twin never reaches the internet (credentials / tokens stay local)
     }
-    fd = socket(AF_INET, SOCK_STREAM, 0);
+    fd = simide_socket();
     if (fd < 0) return 0;
-    struct timeval tv{timeout_ms / 1000, (timeout_ms % 1000) * 1000};
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
-    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
+    simide_sock_timeout(fd, timeout_ms);
     sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons(port); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (::connect(fd, (sockaddr*)&a, sizeof a) != 0) { stop(); return 0; }
     return 1;
@@ -102,7 +94,7 @@ class WiFiClient : public Stream {
   size_t write(const uint8_t* b, size_t n) override {
     if (fd < 0) return 0;
     size_t done = 0;
-    while (done < n) { ssize_t k = ::send(fd, b + done, n - done, 0); if (k <= 0) break; done += (size_t)k; }
+    while (done < n) { long k = simide_send(fd, b + done, n - done); if (k <= 0) break; done += (size_t)k; }
     return done;
   }
   using Print::write;
@@ -111,7 +103,7 @@ class WiFiClient : public Stream {
   int read(uint8_t* b, size_t n) { size_t k = 0; int c; while (k < n && (c = read()) >= 0) b[k++] = (uint8_t)c; return (int)k; }
   int peek() override { fill(); return pos < buf.size() ? (uint8_t)buf[pos] : -1; }
   void flush() {}
-  void stop() { if (fd >= 0) ::close(fd); fd = -1; buf.clear(); pos = 0; }
+  void stop() { if (fd >= 0) simide_sock_close(fd); fd = -1; buf.clear(); pos = 0; }
   uint8_t connected() { if (fd < 0) return 0; fill(); return closed && pos >= buf.size() ? 0 : 1; }
   operator bool() { return fd >= 0; }
   void setTimeout(uint32_t) {}
@@ -122,7 +114,7 @@ class WiFiClient : public Stream {
   void fill() {
     if (fd < 0 || closed) return;
     char t[1024];
-    ssize_t k = ::recv(fd, t, sizeof t, MSG_DONTWAIT);
+    long k = simide_recv_nowait(fd, t, sizeof t);
     if (k > 0) { if (pos > 4096) { buf.erase(0, pos); pos = 0; } buf.append(t, (size_t)k); }
     else if (k == 0) closed = true;
   }

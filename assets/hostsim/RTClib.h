@@ -20,7 +20,7 @@ class DateTime {
   DateTime(uint32_t t = 946684800UL) : unix_s(t) { split(); }   // 2000-01-01
   DateTime(uint16_t y, uint8_t mo, uint8_t d, uint8_t h = 0, uint8_t mi = 0, uint8_t s = 0) {
     struct tm tmv = {}; tmv.tm_year = y - 1900; tmv.tm_mon = mo - 1; tmv.tm_mday = d; tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = s;
-    unix_s = (uint32_t)timegm(&tmv); split();
+    unix_s = (uint32_t)simide_timegm(&tmv); split();
   }
   DateTime(const char* date, const char* time) {  // __DATE__ "Mmm dd yyyy", __TIME__ "hh:mm:ss"
     static const char* M = "JanFebMarAprMayJunJulAugSepOctNovDec";
@@ -50,7 +50,7 @@ class DateTime {
   String timestamp() const { char b[24]; toString(b); b[10] = 'T'; return String(b); }
  private:
   uint32_t unix_s; uint16_t yy; uint8_t mo, dd, hh, mi, ss, dow;
-  void split() { time_t t = (time_t)unix_s; struct tm g; gmtime_r(&t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
+  void split() { time_t t = (time_t)unix_s; struct tm g; simide_gmtime(t, &g); yy = g.tm_year + 1900; mo = g.tm_mon + 1; dd = g.tm_mday; hh = g.tm_hour; mi = g.tm_min; ss = g.tm_sec; dow = g.tm_wday; }
 };
 class RTC_Base {
  public:
@@ -65,7 +65,7 @@ class RTC_Base {
   void writeSqwPinMode(int) {}
  private:
   int64_t offset = 0;
-  static int64_t hostLocal() { time_t t = time(nullptr); struct tm l; localtime_r(&t, &l); return (int64_t)t + l.tm_gmtoff; }
+  static int64_t hostLocal() { time_t t = time(nullptr); return (int64_t)t + simide_utc_offset(t); }
 };
 class RTC_DS3231 : public RTC_Base {};
 class RTC_DS1307 : public RTC_Base {};
