@@ -1,0 +1,19 @@
+# FND-13: one line ending everywhere. Without this, a Windows checkout (core.autocrlf=true) turns text files into
+# CRLF and every hash/format/drift check (bundle, code index, roadmap HTML, skills zip, version stamp) fails.
+* text=auto eol=lf
+
+# Windows batch files must stay CRLF for cmd.exe
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Vendored files keep their exact bytes (checksums in VENDOR.json)
+assets/vendor/** -text
+
+# Binary
+*.png binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.pdf binary
+*.hex binary
+*.bin binary

@@ -268,6 +268,7 @@ class HardwareSerial : public Stream {
 #define SERIAL_7E1 0x8000016
 // ESP32 core extras (esp32-hal): ESP object, SNTP time
 #include <ctime>
+#include "simide_host.h"
 class EspClass {
  public:
   uint32_t getFreeHeap() { return 180000; }
@@ -314,7 +315,7 @@ inline BaseType_t xSemaphoreGive(SemaphoreHandle_t) { return pdTRUE; }
 inline void EspClass::restart() { esp_restart(); }
 inline void configTime(long, int, const char* = nullptr, const char* = nullptr, const char* = nullptr) {}
 inline void configTzTime(const char*, const char* = nullptr, const char* = nullptr, const char* = nullptr) {}
-inline bool getLocalTime(struct tm* info, uint32_t = 5000) { time_t t = time(nullptr); localtime_r(&t, info); return true; }
+inline bool getLocalTime(struct tm* info, uint32_t = 5000) { simide_localtime(time(nullptr), info); return true; }
 extern HardwareSerial Serial;
 extern HardwareSerial Serial1;
 extern HardwareSerial Serial2;

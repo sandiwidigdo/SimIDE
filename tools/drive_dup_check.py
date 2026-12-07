@@ -36,7 +36,7 @@ def find_duplicates(root):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
         for name in sorted(dirs + files):
             if is_duplicate_name(name):
-                found.append(os.path.normpath(os.path.join(rel, name)))
+                found.append(os.path.normpath(os.path.join(rel, name)).replace(os.sep, "/"))  # FND-13: same report on every OS
         dirs[:] = [x for x in dirs if not is_duplicate_name(x)]  # report a duplicated folder once
     return sorted(found)
 
