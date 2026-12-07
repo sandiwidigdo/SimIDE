@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174–P178 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2, **M3** (custom ESM linker retired: `src/00b_esm_core.js` imports `src/modules/*.mjs`, esbuild bundles; linker kept only as test-time `tests_js/link_esm_for_tests.py`; full QA green). Next: desktop test macOS (SimIDE.app) + Windows (user), then cutover PR via `tools/pr_merge.py` + Drive sync.
+- **P174–P178 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, rebased onto `main` 7 Dec 2026 so FND-13/P179 is included, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0, M1, M2, **M3** (custom ESM linker retired: `src/00b_esm_core.js` imports `src/modules/*.mjs`, esbuild bundles; linker kept only as test-time `tests_js/link_esm_for_tests.py`; full QA green). Next: desktop test macOS (SimIDE.app) + Windows (user), then cutover PR via `tools/pr_merge.py` + Drive sync.
 
 ## Drive sync PENDING
 

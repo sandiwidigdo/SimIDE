@@ -1454,6 +1454,12 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solution:** `src/00b_esm_core.js` (new ES module) imports the 8 `src/modules/*.mjs`, exports `SIMIDE_ESM_MODULES` + `simideEsmPublish`; legacy files import `simideEsmPublish` instead of reading `window`. `src/00b_esm_modules.gen.js` deleted; `tools/build_esm_modules.py` moved to `tests_js/link_esm_for_tests.py` (test-only, output `tests_js/.generated/esm_core.js`, gitignored, built on demand by `tests_js/esm_core_script.js`) so Node vm tests and coverage mapping keep working (documented deviation in ADR-0002 item 4). Bundle stamp hashes `src/modules/*.mjs` too. QA S5.23 rewritten (gen file must not exist, core imports every module, each module published once); S5.5 searches `.mjs`. CLAUDE.md, guardrails skill, CODE_MAP, ARCHITECTURE, `.mjs` headers updated. Typecheck baseline 774→771.
 **Result:** full QA green (see QA report Request 178). Remaining before cutover: desktop test macOS + Windows.
 
+### Request 179 — Windows QA on request, hostsim portable (7 Dec 2026)
+**User:** "Jalankan tes di environment cloud anda versi windows", then "Job windows-qa permanen ke CI jangan dijalankan otomatis, ini hanya jalan saat saya minta saja. Jalankan: 1. bug localtime_r; 2. .gitattributes; 3. menyelidiki sisa kegagalan"
+**Findings:** first Windows run 190 PASS / 12 FAIL: CRLF checkout drift (hashes/format), hostsim used POSIX-only `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff` and `sys/socket.h` (real bug: the firmware twin cannot compile for Windows users), clang++ paired with the MSVC STL (STL1000), backslash paths in lint baseline keys and `drive_dup_check` output.
+**Solution:** `.gitattributes` (`* text=auto eol=lf`, CRLF for .bat/.cmd, binaries); portable helpers in `assets/hostsim/simide_host.h` + new `simide_net.h` (winsock2); `b30` tries g++ first on Windows and falls through to the next compiler on a compile error, links `ws2_32`; POSIX paths in `tools/lint.js` and `tools/drive_dup_check.py`; `.github/workflows/windows-qa.yml` runs only via workflow_dispatch. Windows: 202 PASS / 0 FAIL / 1 WARN.
+**Numbering:** first opened as P174 in PR #15 (closed unmerged by the owner); P174–P178 are taken by FND-A2 on `migrate/esbuild`, Rev 139–143 too, so this work is P179 / Rev 144 / Batch 165 (Batches 160–164 left for P174–P178). Re-opened as a new PR on the user's choice (option A).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
@@ -1532,9 +1538,3 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 
 - CLEAN-4b moved the generated file to `src/00b_esm_modules.gen.js` (loaded second; owned by `tools/build_esm_modules.py`, do not edit).
 - CLEAN-5 stage 1: the user's condition was met (no new product problems after CLEAN-4b, no additional CLEAN tasks needed). The QA text-pin ratchet (`tools/qa_text_pins.js`, S5.24) went 139→121; pins covered by behaviour tests were removed; new R33.1. The remaining 121 pins → CLEAN-5b (`PENDING APPROVAL`).
-
-### Request 179 — Windows QA on request, hostsim portable (7 Dec 2026)
-**User:** "Jalankan tes di environment cloud anda versi windows", then "Job windows-qa permanen ke CI jangan dijalankan otomatis, ini hanya jalan saat saya minta saja. Jalankan: 1. bug localtime_r; 2. .gitattributes; 3. menyelidiki sisa kegagalan"
-**Findings:** first Windows run 190 PASS / 12 FAIL: CRLF checkout drift (hashes/format), hostsim used POSIX-only `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff` and `sys/socket.h` (real bug: the firmware twin cannot compile for Windows users), clang++ paired with the MSVC STL (STL1000), backslash paths in lint baseline keys and `drive_dup_check` output.
-**Solution:** `.gitattributes` (`* text=auto eol=lf`, CRLF for .bat/.cmd, binaries); portable helpers in `assets/hostsim/simide_host.h` + new `simide_net.h` (winsock2); `b30` tries g++ first on Windows and falls through to the next compiler on a compile error, links `ws2_32`; POSIX paths in `tools/lint.js` and `tools/drive_dup_check.py`; `.github/workflows/windows-qa.yml` runs only via workflow_dispatch. Windows: 202 PASS / 0 FAIL / 1 WARN.
-**Numbering:** first opened as P174 in PR #15 (closed unmerged by the owner); P174–P178 are taken by FND-A2 on `migrate/esbuild`, Rev 139–143 too, so this work is P179 / Rev 144 / Batch 165 (Batches 160–164 left for P174–P178). Re-opened as a new PR on the user's choice (option A).

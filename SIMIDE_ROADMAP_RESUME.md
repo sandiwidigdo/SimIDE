@@ -11,7 +11,7 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 7 Dec 2026
-* **Implementation Baseline:** Request 178 / Batch 159 (`?v=0.1.0-007d53c5`)
+* **Implementation Baseline:** Request 179 / Batch 165 (`?v=0.1.0-007d53c5`)
 * **QA Gate v2 Status:** **206 PASS · 0 FAIL · 1 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 7 Dec 2026)
 
 ## 1A. Phase Map (Proposed Order — Awaiting User Approval)
@@ -244,6 +244,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **7 Dec 2026 (Rev 144)** — Request 179: FND-13 `DONE` — Windows QA on request only (`workflow_dispatch`), hostsim portable to Windows (real user bug: firmware twin failed to compile on Windows), `.gitattributes` LF, path separators fixed; Windows gate 202 PASS / 0 FAIL.
 * **7 Dec 2026 (Rev 143)** — Request 178: FND-A2 **M3 done** on `migrate/esbuild`: the custom ESM linker and `src/00b_esm_modules.gen.js` are gone; `src/00b_esm_core.js` imports `src/modules/*.mjs` and esbuild bundles them; the linker survives only as the test-time `tests_js/link_esm_for_tests.py` (gitignored output). `?v=` is already a content hash. Next: desktop test macOS + Windows, then cutover PR.
 * **7 Dec 2026 (Rev 142)** — Request 177: FND-A2 **M2 done** on `migrate/esbuild`: late-bound hooks, shared registries, explicit window API `tools/window_api.json` (41 reads left, all listed), M1 window exposure shrunk by 121 names. Next: M3 (remove the custom ESM linker, content-hash asset version, desktop tests macOS + Windows, cutover).
 * **7 Dec 2026 (Rev 141)** — Request 176: FND-A2 M2 steps B + C on `migrate/esbuild`: 3 window-replaced functions became swap hooks, 365 window-published names became exports; window coupling 2 192 → 167 reads. Left in M2: the last 167 reads, the window accessors from M1 and the self-exposures, then M3.
