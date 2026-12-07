@@ -4,6 +4,7 @@
 // the serial command table, struct pin tables (Mega 2 ch[i]) and the firmware-driven OLED / status
 // panel. No npm packages: run with `node tests_js/test_firmware_pin_usage.js`.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 
 const fs = require("fs");
 const path = require("path");
@@ -11,7 +12,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const SRC04 = fs.readFileSync(path.join(ROOT, "src/04_json_sync_and_firmware_sim.js"), "utf8");
+const SRC04 = esmScript(fs.readFileSync(path.join(ROOT, "src/04_json_sync_and_firmware_sim.js"), "utf8"));
 const PROJ = path.join(ROOT, "projects/mega1_groundtank_v22_8");
 const MEGA_V23 = fs.readFileSync(path.join(PROJ, "mega_1_Groundtank_v22_12.ino"), "utf8");
 const C3_V13 = fs.readFileSync(path.join(PROJ, "Esp32_C3_Groundtank_V13.ino"), "utf8");
@@ -34,7 +35,7 @@ const CMD_SRC = sliceBetween(SRC04, "// One table drives both HELP and dispatch.
 // Real IEC designator helper from src/03 when available (read-only), else a stub.
 function loadDesignatorSource() {
   try {
-    const s03 = fs.readFileSync(path.join(ROOT, "src/03_canvas_svg_and_wiring.js"), "utf8");
+    const s03 = esmScript(fs.readFileSync(path.join(ROOT, "src/03_canvas_svg_and_wiring.js"), "utf8"));
     return (
       sliceBetween(s03, "function getIecDesignatorForPart(", "window.getIecDesignatorForPart = getIecDesignatorForPart;") +
       "window.getIecDesignatorForPart = getIecDesignatorForPart;"
@@ -421,6 +422,8 @@ function makeConsole() {
     appendSerialLog: (tag, text) => logs.push(`${tag}: ${text}`),
     syncFaultCheckboxes: () => {},
   };
+  // FND-A2: appendSerialLog is replaced via window by src/04b, so callers reach it as window.appendSerialLog
+  sb.window = Object.assign(sb.window || sb, { appendSerialLog: sb.appendSerialLog });
   vm.createContext(sb);
   vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), sb, {
     filename: "src00b_esm_modules.gen.js",

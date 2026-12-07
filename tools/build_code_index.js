@@ -29,7 +29,7 @@ function loadedModules() {
   const out = [];
   let m;
   while ((m = re.exec(html))) out.push(m[1]);
-  return out;
+  return out.concat(require("./module_order.js").moduleOrder(ROOT)); // FND-A2: JS from the import chain
 }
 
 // Leading comment block of a JS module (purpose / main globals / depends on), max 16 lines.
@@ -116,7 +116,7 @@ function htmlSymbols(lines) {
     if ((m = raw.match(/^\s*<!--\s*([A-Z0-9][^>]{8,110}?)\s*-->\s*$/)) && !/^[=\-\s]+$/.test(m[1])) {
       if (/[A-Z]{3,}/.test(m[1])) syms.push({ n: i + 1, kind: "section", name: m[1] });
     }
-    if ((m = raw.match(/<script src="(src\/[^"?]+)/))) syms.push({ n: i + 1, kind: "module", name: m[1] });
+    if ((m = raw.match(/<script (?:type="module" )?src="(src\/[^"?]+)/))) syms.push({ n: i + 1, kind: "module", name: m[1] });
   });
   return syms;
 }

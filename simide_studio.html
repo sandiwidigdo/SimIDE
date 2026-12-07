@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-97052df6;sha256=44b6ea8ce4d2cac7c569630a8c4e062df411c315c4023292aa143421b4f52775;built=2026-12-07T06:54:38Z">
+  <meta name="simide-bundle" content="v=0.1.0-b7754075;sha256=d4ebc000141f829f62162455b0cb4d96deeca0d6221c3ede5f74b3168db1cfcf;built=2026-12-07T07:03:46Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -6040,9 +6040,11 @@ diagram = "diagram.json"</pre>
   <script data-simide-src="src/main.js">
 (() => {
   // src/00_simide_core_utils.js
-  globalThis.simideWindowValue = function(n, v) {
-    Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });
-  };
+  Object.assign(globalThis, {
+    simideWindowValue(n, v) {
+      Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });
+    }
+  });
   (function() {
     "use strict";
     if (!Array.isArray(window.__simideErrorLog)) {
@@ -7081,7 +7083,7 @@ diagram = "diagram.json"</pre>
       function catalogEntryFor(boardId) {
         let list = null;
         try {
-          list = root2 && Array.isArray(root2.WOKWI_BOARDS) ? root2.WOKWI_BOARDS : typeof WOKWI_BOARDS !== "undefined" && Array.isArray(WOKWI_BOARDS) ? WOKWI_BOARDS : null;
+          list = root2 && Array.isArray(root2.WOKWI_BOARDS) ? root2.WOKWI_BOARDS : null;
         } catch (e) {
           list = null;
         }
@@ -12421,7 +12423,7 @@ ${xref}
   // src/02_boards_and_subassembly_presets.js
   Object.assign(window, { isPartSubAssembly, getSubAssemblyMetaForPart, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, getRootMainSchematic, isInternalSubRoleConnected, updateSubAssemblyBreadcrumbBar, ensureSubAssembliesInitializedOnSchematic, createDefaultSchematic, createSimIdeStore });
   Object.defineProperties(window, {
-    WOKWI_BOARDS: { configurable: true, get: () => WOKWI_BOARDS2, set: (v) => simideWindowValue("WOKWI_BOARDS", v) },
+    WOKWI_BOARDS: { configurable: true, get: () => WOKWI_BOARDS, set: (v) => simideWindowValue("WOKWI_BOARDS", v) },
     OLED_ERROR_REF: { configurable: true, get: () => OLED_ERROR_REF, set: (v) => simideWindowValue("OLED_ERROR_REF", v) },
     simState: { configurable: true, get: () => simState, set: (v) => simideWindowValue("simState", v) },
     SUB_ASSEMBLY_CATALOG_META: { configurable: true, get: () => SUB_ASSEMBLY_CATALOG_META, set: (v) => simideWindowValue("SUB_ASSEMBLY_CATALOG_META", v) },
@@ -12436,7 +12438,7 @@ ${xref}
     useVfsStore: { configurable: true, get: () => useVfsStore, set: (v) => simideWindowValue("useVfsStore", v) },
     SimIdeStores: { configurable: true, get: () => SimIdeStores, set: (v) => simideWindowValue("SimIdeStores", v) }
   });
-  var WOKWI_BOARDS2 = [
+  var WOKWI_BOARDS = [
     { id: "simide-arduino-mega", name: "Arduino Mega 2560 (ATmega2560)", family: "AVR (avr8js)", element: "wokwi-arduino-mega", pioBoard: "megaatmega2560", pioPlatform: "atmelavr", fwExt: ".hex" },
     { id: "simide-arduino-uno", name: "Arduino Uno R3 (ATmega328P)", family: "AVR (avr8js)", element: "wokwi-arduino-uno", pioBoard: "uno", pioPlatform: "atmelavr", fwExt: ".hex" },
     { id: "simide-arduino-nano", name: "Arduino Nano (ATmega328P)", family: "AVR (avr8js)", element: "wokwi-arduino-nano", pioBoard: "nanoatmega328", pioPlatform: "atmelavr", fwExt: ".hex" },
@@ -23468,15 +23470,15 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   function syncTargetBoardFromCanvas() {
     const rootSchem = typeof getRootMainSchematic === "function" ? getRootMainSchematic() : currentSchematic;
     if (!rootSchem || !Array.isArray(rootSchem.parts)) return;
-    const mcuPart = rootSchem.parts.find((p) => p.id === "mcu1") || rootSchem.parts.find((p) => WOKWI_BOARDS2.some((b) => b.id === p.type)) || rootSchem.parts.find((p) => /arduino|esp32|pico|nucleo|stm32|attiny/i.test(p.type || ""));
+    const mcuPart = rootSchem.parts.find((p) => p.id === "mcu1") || rootSchem.parts.find((p) => WOKWI_BOARDS.some((b) => b.id === p.type)) || rootSchem.parts.find((p) => /arduino|esp32|pico|nucleo|stm32|attiny/i.test(p.type || ""));
     if (mcuPart && mcuPart.type) {
-      const matchedBoard = WOKWI_BOARDS2.find((b) => b.id === mcuPart.type);
+      const matchedBoard = WOKWI_BOARDS.find((b) => b.id === mcuPart.type);
       const resolvedId = matchedBoard ? matchedBoard.id : mcuPart.type;
       const boardChanged = simState.activeBoardId !== resolvedId;
       simState.activeBoardId = resolvedId;
       const bSel = document.getElementById("boardSelect");
       if (bSel) bSel.value = resolvedId;
-      const bInfo = matchedBoard || WOKWI_BOARDS2[0];
+      const bInfo = matchedBoard || WOKWI_BOARDS[0];
       const tagLbl = document.getElementById("mcuElementTag");
       if (tagLbl && bInfo) tagLbl.textContent = `${sanitizeSimIdeType(bInfo.id)} (${bInfo.pioBoard})`;
       const adjLbl = document.getElementById("lblDetectedCanvasBoard");
@@ -27800,7 +27802,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const maxTank = isMega2 ? 200 : 260;
     pop.classList.remove("hidden");
     titleEl.textContent = part.label || part.id;
-    const cleanTypeSpec = PART_CATALOG_SPECS[part.type]?.label || WOKWI_BOARDS2.find((x) => x.id === part.type)?.name || sanitizeSimIdeType(part.type);
+    const cleanTypeSpec = PART_CATALOG_SPECS[part.type]?.label || WOKWI_BOARDS.find((x) => x.id === part.type)?.name || sanitizeSimIdeType(part.type);
     subEl.textContent = `ID: ${part.id} · Type: ${cleanTypeSpec}`;
     simideSyncPopoverDeviceTag(part);
     const hdrRotBtn = document.getElementById("btnHeaderRotatePart");
@@ -41725,7 +41727,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       "board-esp32-h2-devkitm-1": "esp32:esp32:esp32h2"
     };
     const groups = {};
-    WOKWI_BOARDS2.forEach((b) => {
+    WOKWI_BOARDS.forEach((b) => {
       if (!groups[b.family]) groups[b.family] = [];
       groups[b.family].push(b);
     });
@@ -41807,7 +41809,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   window.handleManualFwBoardSelect = function(newBoardId) {
     const fileKey = document.getElementById("codeFileSelect")?.value || "";
     const fwEntry = simState.firmwareFiles[fileKey];
-    const boardObj = WOKWI_BOARDS2.find((x) => x.id === newBoardId) || WOKWI_BOARDS2[0];
+    const boardObj = WOKWI_BOARDS.find((x) => x.id === newBoardId) || WOKWI_BOARDS[0];
     const fqbnMap = window.BOARD_FQBN_MAP || {};
     const fqbn = fqbnMap[boardObj.id] || (boardObj.family.includes("ESP32") ? "esp32:esp32:esp32" : "arduino:avr:mega");
     if (fwEntry) {
@@ -41823,7 +41825,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     window.showToast(`Target Board for ${fwEntry ? fwEntry.filename : fileKey} set to ${boardObj.name} [${fqbn}]`, "info");
   };
   function renderWokwiBoardElement(boardId) {
-    const b = WOKWI_BOARDS2.find((x) => x.id === boardId) || WOKWI_BOARDS2[0];
+    const b = WOKWI_BOARDS.find((x) => x.id === boardId) || WOKWI_BOARDS[0];
     const stage = document.getElementById("wokwiBoardStage");
     if (stage) {
       stage.innerHTML = renderOfflineBoardSvg(b.id, simState.activePreset === "mega2" ? simState.mega2 : simState.mega1);
@@ -42064,7 +42066,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     const fileKey = document.getElementById("codeFileSelect")?.value || "";
     const fwEntry = simState.firmwareFiles[fileKey];
     const effBoardId = fwEntry && fwEntry.board_id ? fwEntry.board_id : simState.activeBoardId;
-    const board = WOKWI_BOARDS2.find((x) => x.id === effBoardId) || WOKWI_BOARDS2[0];
+    const board = WOKWI_BOARDS.find((x) => x.id === effBoardId) || WOKWI_BOARDS[0];
     let codeText = "";
     if (fwEntry && fwEntry.code) {
       codeText = fwEntry.code;
@@ -46220,7 +46222,7 @@ monitor_speed = 115200`;
       simState.activeBoardId = e.target.value;
       renderWokwiBoardElement(simState.activeBoardId);
       updateCodeAndConfigEditors();
-      const b = WOKWI_BOARDS2.find((x) => x.id === simState.activeBoardId);
+      const b = WOKWI_BOARDS.find((x) => x.id === simState.activeBoardId);
       if (b) window.showToast(`Target MCU board switched to ${b.name}`, "info");
     });
     function syncPlayPauseButtonUi() {
@@ -56335,7 +56337,7 @@ ${xrefOffset}
       }
       window.pushSchematicHistory("Add Component");
       const spec = PART_CATALOG_SPECS[type];
-      const boardSpec = WOKWI_BOARDS2.find((b) => b.id === type);
+      const boardSpec = WOKWI_BOARDS.find((b) => b.id === type);
       const isMcuBoard = Boolean(boardSpec) || /arduino|esp32|pico|nucleo|stm32|attiny/i.test(type);
       const hasMcu1 = currentSchematic.parts.some((p) => p.id === "mcu1");
       const shortName = type.replace(/^(simide-|wokwi-|board-|part-)/i, "").replace(/[^a-z0-9]/gi, "_");

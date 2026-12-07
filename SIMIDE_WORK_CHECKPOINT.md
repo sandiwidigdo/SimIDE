@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0 esbuild pinned; M1 codemod `tools/refactor/to_esm_all.js` applied (35 files → ES modules, `src/main.js`, esbuild IIFE in the bundle, QA suite tag `defer`): **all runtime suites PASS**. Open in M1: 12 static gates still read the old `<script>` list / `?v=` (S1.4, S1.5, S2.19, S2.22, S5.4, S5.5, S5.19, S5.22, S5.23, S5.25, S5.29) and 5 tests_js that cut function text out of src files (now contains `export`).
+- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0 esbuild pinned; **M1 done, full QA green on the branch** (codemod `tools/refactor/to_esm_all.js`, `src/main.js`, esbuild IIFE bundle, `tools/module_order.js`, `tests_js/esm_source.js`). Next: M2 — replace internal `window.X` coupling and the window accessors by imports, file by file, with a ratchet. Note: imported modules carry no `?v=` (solved in M3 by content hash).
 
 ## Drive sync PENDING
 

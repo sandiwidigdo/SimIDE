@@ -106,8 +106,7 @@ const ZERO_RULES = new Set([
 ]); // P154 CLEAN-10: unused variables are never accepted
 
 function srcFiles() {
-  const html = fs.readFileSync(path.join(ROOT, "simide_studio_modular.html"), "utf8");
-  return [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => m[1]);
+  return require("./module_order.js").moduleOrder(ROOT); // FND-A2: the ES module import chain from src/main.js
 }
 
 function esmFiles() {
@@ -121,8 +120,8 @@ function esmFiles() {
     : [];
 }
 
-// Names visible to every script: everything declared in a file's top-level (global) scope — found with the
-// parser and scope analyser ESLint itself uses — plus window.X / globalThis.X assignments.
+// Names visible to every module without an import: window.X / globalThis.X assignments (FND-A2: top-level names are
+// module-scoped now and travel by import/export).
 function projectGlobals(files, req) {
   const eslintReq = createRequire(req.resolve("eslint"));
   const espree = eslintReq("espree"),
@@ -130,12 +129,12 @@ function projectGlobals(files, req) {
   const names = new Set();
   for (const f of files) {
     const s = fs.readFileSync(path.join(ROOT, f), "utf8");
-    const ast = espree.parse(s, { ecmaVersion: 2022, sourceType: "script", range: true, loc: true });
-    const sm = eslintScope.analyze(ast, { ecmaVersion: 2022, sourceType: "script" });
-    sm.globalScope.variables.forEach((v) => names.add(v.name));
+    const ast = espree.parse(s, { ecmaVersion: 2022, sourceType: "module", range: true, loc: true });
+    eslintScope.analyze(ast, { ecmaVersion: 2022, sourceType: "module" }); // parse check: the file must be a valid module
     for (const m of s.matchAll(/\b(?:window|globalThis|self)\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)) names.add(m[1]);
   }
   ["avr8js", "Chart"].forEach((n) => names.add(n)); // offline vendor libraries loaded before src/
+  names.add("simideWindowValue"); // FND-A2 helper installed by src/00 (tools/refactor/to_esm_all.js)
   names.add("module"); // `typeof module !== "undefined"` export guards for Node tests
   return names;
 }
@@ -156,7 +155,7 @@ async function lintJs() {
       {
         plugins: { simide: { rules: { "cognitive-complexity": require("./eslint_rules/cognitive_complexity.js") } } },
         files: ["**/*.js"],
-        languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: g },
+        languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: g },
         rules: RULES,
         linterOptions: { reportUnusedDisableDirectives: "off" },
       },

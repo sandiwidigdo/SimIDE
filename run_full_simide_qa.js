@@ -107,6 +107,9 @@ function htmlModules() {
   const list = [];
   let m;
   while ((m = re.exec(html))) list.push({ rel: m[1], v: m[2] || "" });
+  // FND-A2: JS comes from the ES module import chain of the one entry tag, all carrying the entry's ?v=
+  const entry = /<script\s+type="module"\s+src="src\/main\.js(?:\?v=([^"]*))?"/.exec(html);
+  if (entry) for (const rel of require("./tools/module_order.js").moduleOrder(ROOT)) list.push({ rel, v: entry[1] || "" });
   return list;
 }
 function stripJsComments(src) {
@@ -187,7 +190,7 @@ function staticSuites() {
       .filter((f) => f.endsWith(".js"))
       .map((f) => "src/" + f);
     const loaded = new Set(jsMods.map((m) => m.rel));
-    const orphan = onDisk.filter((f) => !loaded.has(f));
+    const orphan = onDisk.filter((f) => !loaded.has(f) && f !== "src/main.js"); // main.js = the ES module entry (FND-A2)
     const versions = new Set(mods.map((m) => m.v));
     if (orphan.length) return `orphan modules: ${orphan.join(", ")}`;
     if (versions.size !== 1 || versions.has("")) return `cache-busters differ or missing: ${[...versions].join(" | ")}`;
@@ -471,7 +474,12 @@ function staticSuites() {
         [js4, "!realFirmwareRuns"],
         [py, '"/sim/avr/hex"'],
         [html, "assets/vendor/avr8js/avr8js.js"],
-        [html, "src/04f_avr_emulator.js?v="],
+        [
+          htmlModules()
+            .map((m) => m.rel)
+            .join(" "),
+          "src/04f_avr_emulator.js",
+        ],
         [html, "<span>AVR emulator</span>"],
       ];
       const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
@@ -573,7 +581,12 @@ function staticSuites() {
         [js3b, 'part.attrs?.fwTwin === "1" ? part.attrs.running'],
         [css, "@keyframes simide-fx-flow"],
         [css, ".schem-part.simide-fx-active"],
-        [html, "src/04e_live_circuit_fx.js?v="],
+        [
+          htmlModules()
+            .map((m) => m.rel)
+            .join(" "),
+          "src/04e_live_circuit_fx.js",
+        ],
         [py, "reuse: bool = False"],
       ];
       const miss = need.filter(([src, k]) => src.indexOf(k) === -1).map(([, k]) => k);
@@ -1180,7 +1193,9 @@ function staticSuites() {
       const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
       if (r.status !== 0) return out || "build_esm_modules.py --check failed";
       const html = read("simide_studio_modular.html");
-      const order = [...html.matchAll(/<script\s+src="(src\/[^"?]+\.js)/g)].map((m) => m[1]);
+      const order = htmlModules()
+        .map((m) => m.rel)
+        .filter((r) => r.endsWith(".js"));
       if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_modules.gen.js")
         return "src/00b_esm_modules.gen.js must be the second script, right after src/00";
       const bad = [];

@@ -133,8 +133,8 @@ const TOOLCHAIN_IDENT_RE = /^(?:ARDUINO|ESP|CONFIG_|IDF_|_|AVR|TEENSY|CORE_|PLAT
 function catalogEntryFor(boardId) {
   let list = null;
   try {
-    list = (root && Array.isArray(root.WOKWI_BOARDS)) ? root.WOKWI_BOARDS
-      : ((typeof WOKWI_BOARDS !== "undefined" && Array.isArray(WOKWI_BOARDS)) ? WOKWI_BOARDS : null); // eslint-disable-line no-undef
+    // FND-A2: the board catalog is exposed on window by src/02 (no shared global lexical scope any more)
+    list = (root && Array.isArray(root.WOKWI_BOARDS)) ? root.WOKWI_BOARDS : null;
   } catch (e) { list = null; }
   if (!list) return null;
   return list.find(b => b && b.id === boardId) || null;

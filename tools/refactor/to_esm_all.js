@@ -111,8 +111,8 @@ for (const f of files) {
       } else if (p.type === "UpdateExpression" && p.prefix) {
         edits.push([p.range[0], p.range[1], `${setter(n)}(${n} ${p.operator[0]} 1)`]);
       } else throw new Error(`unsupported write to ${n} in ${f}`);
-      need(n);
-      imports[owner[n]].add(setter(n));
+      if (!(p.type === "AssignmentExpression" && p.operator === "=")) need(n); // the old value is read
+      (imports[owner[n]] = imports[owner[n]] || new Set()).add(setter(n));
       continue;
     }
     if (!own.has(n)) need(n);
@@ -139,10 +139,12 @@ for (const f of files) {
   const head = [];
   if (i === 0)
     head.push(
-      "// FND-A2: a write to a const exposed on window turns the accessor into a plain property (classic `window.X = …`).\n" +
-        "globalThis.simideWindowValue = function (n, v) {\n" +
-        "  Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });\n" +
-        "};",
+      "// FND-A2: writing a const name on window turns its accessor into a plain property, as in a classic script.\n" +
+        "Object.assign(globalThis, {\n" +
+        "  simideWindowValue(n, v) {\n" +
+        "    Object.defineProperty(window, n, { value: v, writable: true, configurable: true, enumerable: true });\n" +
+        "  },\n" +
+        "});",
     );
   if (i > 0) head.push(`import "${spec(chain[i - 1])}";`);
   if (i > 0 && files.indexOf(f) === files.indexOf(GENERATED) + 1) head.push(`import "${spec(GENERATED)}";`);

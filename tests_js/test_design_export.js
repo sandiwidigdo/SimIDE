@@ -3,6 +3,7 @@
 // rules (ERC-CON / ERC-PWR / ERC-DRC / ERC-TAG) and the device tag renumber plan.
 // No npm packages: run with `node tests_js/test_design_export.js`.
 "use strict";
+const { esmScript } = require("./esm_source.js");
 
 const fs = require("fs");
 const path = require("path");
@@ -10,7 +11,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const read = (rel) => esmScript(fs.readFileSync(path.join(ROOT, rel), "utf8"));
 function sliceBetween(text, startMarker, endMarker) {
   const a = text.indexOf(startMarker);
   const b = text.indexOf(endMarker, a + startMarker.length);
