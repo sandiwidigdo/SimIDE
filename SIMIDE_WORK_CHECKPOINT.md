@@ -10,7 +10,9 @@
 
 ## Drive sync PENDING
 
-(none) — format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
+- `5d257cc..9394cdb` 2026-12-07 FND-13 (P179, PR #17) — merged from a cloud session without Drive access
+
+format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
 - **7 Dec 2026 — P179:** FND-13 Windows QA: manual workflow `windows-qa.yml` (workflow_dispatch only, per user); hostsim time + socket calls made portable (`simide_host.h`, `simide_net.h`), g++-first compiler fallback on Windows, `.gitattributes` (LF), POSIX paths in `lint.js` baseline keys and `drive_dup_check.py`; test `tests/test_hostsim_portable_time.py`. Windows gate 12 FAIL → 0 FAIL (202 PASS). Branch `claude/fnd-13-windows`.
