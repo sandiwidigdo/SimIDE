@@ -6,7 +6,7 @@
 
 ## In progress
 
-(none — P173 DONE; next: remaining FND items, each needs the user's approval)
+- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`). Done: inventory, M0 esbuild 0.28.2 pinned. Next: M1 codemod, after the user picks the cutover scope.
 
 ## Drive sync PENDING
 
