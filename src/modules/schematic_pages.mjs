@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): EPLAN page frame geometry, columns, cross-references, page reordering (pure)
-// Pure core moved verbatim from src/03g_schematic_pages_eplan.js (block @@SIMIDE_PAGES_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/03g_schematic_pages_eplan.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/03g_schematic_pages_eplan.js (block @@SIMIDE_PAGES_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03g_schematic_pages_eplan.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 // Late-bound lookups of legacy runtime globals (the old IIFE parameter `root` was window).
 const root = /** @type {any} */ (globalThis);

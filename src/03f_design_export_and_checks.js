@@ -1,4 +1,5 @@
 import "./03e_canvas_erc_crossprobe.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { SIMIDE_ERC_RULES, getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideNotifySchematicChanged, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
@@ -46,7 +47,7 @@ function simideBind__(name, value) {
 //   and src/06 (pushSchematicHistory).
 
     // @@SIMIDE_DESIGN_EXPORT_BEGIN
-    window.simideEsmPublish("design_export"); // pure core: src/modules/design_export.mjs (P148 CLEAN-4b)
+    simideEsmPublish("design_export"); // pure core: src/modules/design_export.mjs (P148 CLEAN-4b)
     // @@SIMIDE_DESIGN_EXPORT_END
 
     // ========================================================================

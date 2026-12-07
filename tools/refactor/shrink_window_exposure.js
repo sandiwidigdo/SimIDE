@@ -34,7 +34,7 @@ const listDir = (d, re) =>
 const outsideFiles = [
   "simide_studio_modular.html",
   "simide_desktop.py",
-  "src/00b_esm_modules.gen.js", // pure ES modules read legacy names through root.X
+  ...listDir("src/modules", /\.mjs$/), // pure ES modules read legacy names through root.X
   ...listDir("bridge_parts", /\.py$/),
   ...listDir("qa", /\.js$/),
   ...listDir("tests_js", /\.js$/),

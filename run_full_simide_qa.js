@@ -1185,25 +1185,24 @@ function staticSuites() {
   );
   check(
     "S5.23",
-    "ES modules (P147 CLEAN-4 / P148 CLEAN-4b): src/00b_esm_modules.gen.js is exactly what tools/build_esm_modules.py links from src/modules/*.mjs (edit the .mjs, never the generated file); it loads right after src/00, and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)",
+    "ES modules (CLEAN-4 / FND-A2 M3): src/00b_esm_core.js imports every src/modules/*.mjs and loads right after src/00 (esbuild bundles them, no committed linker output), and every module's SIMIDE_GLOBALS is published exactly once by a legacy file via simideEsmPublish(name)",
     () => {
-      const r = require("child_process").spawnSync("python3", ["-B", path.join(ROOT, "tools/build_esm_modules.py"), "--check"], {
-        cwd: ROOT,
-        encoding: "utf8",
-      });
-      const out = (String(r.stdout || "") + String(r.stderr || "")).trim();
-      if (r.status !== 0) return out || "build_esm_modules.py --check failed";
-      const html = read("simide_studio_modular.html");
+      if (exists("src/00b_esm_modules.gen.js"))
+        return "src/00b_esm_modules.gen.js is back — the app bundles src/modules with esbuild (ADR-0002)";
       const order = htmlModules()
         .map((m) => m.rel)
         .filter((r) => r.endsWith(".js"));
-      if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_modules.gen.js")
-        return "src/00b_esm_modules.gen.js must be the second script, right after src/00";
+      if (order[0] !== "src/00_simide_core_utils.js" || order[1] !== "src/00b_esm_core.js")
+        return "src/00b_esm_core.js must be the second module, right after src/00";
+      const core = read("src/00b_esm_core.js");
       const bad = [];
       const mods = fs
         .readdirSync(path.join(ROOT, "src/modules"))
         .filter((f) => f.endsWith(".mjs"))
         .map((f) => f.slice(0, -4));
+      mods
+        .filter((m) => !core.includes(`from "./modules/${m}.mjs"`))
+        .forEach((m) => bad.push(`${m}.mjs not imported by src/00b_esm_core.js`));
       const calls = order.flatMap((f) => [...read0(f).matchAll(/simideEsmPublish\("([\w]+)"\)/g)].map((m) => m[1]));
       for (const m of mods) {
         const n = calls.filter((c) => c === m).length;
@@ -1417,6 +1416,10 @@ function staticSuites() {
           "run_full_simide_qa.js",
           "qa/simide_runtime_suites.js",
           "tools/build_code_index.js",
+          ...fs
+            .readdirSync(path.join(ROOT, "src/modules"))
+            .filter((f) => f.endsWith(".mjs"))
+            .map((f) => "src/modules/" + f),
         ]
           .filter(exists)
           .map(read),

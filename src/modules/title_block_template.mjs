@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): title block template: defaults, normalisation, values, SVG renderer, hit test (pure)
-// Pure core moved verbatim from src/03i_title_block_editor.js (block @@SIMIDE_TB_TEMPLATE_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/03i_title_block_editor.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/03i_title_block_editor.js (block @@SIMIDE_TB_TEMPLATE_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03i_title_block_editor.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 
 /** @typedef {{id: string, type: string, x: number, y: number, w: number, h: number, [extra: string]: any}} TemplateItem rect / text / attr box in mm */

@@ -96,3 +96,12 @@ Do it with a reproducible codemod driven by scope analysis (espree + eslint-scop
 - Finish with an explicit, tested allow-list of the window API (test seams, injected values, state flags) and shrink any
   blanket window exposure to names reachable from inline handlers, generated markup, tests and the host app.
 
+
+### Retiring a custom ESM linker after an esbuild migration (verified)
+- Replace the generated classic script with one real ES module that imports every pure module as a namespace and
+  exposes the old "publish" contract as an export; legacy files import it instead of reading `window`.
+- Keep the old linker only as a test-time generator (output gitignored, built on demand once per test process) when
+  Node `vm` tests and coverage mapping depend on one classic script; record that deviation in the ADR.
+- Include the pure modules in the bundle's stamp hash, and turn the old "generated file is fresh" gate into
+  "generated file must not exist + core imports every module + each module published once".
+- Doc gates that search "the code" for symbols must now also search the `.mjs` sources.

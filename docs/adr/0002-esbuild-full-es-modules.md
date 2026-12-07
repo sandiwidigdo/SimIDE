@@ -16,6 +16,7 @@
    (`migrate/esbuild`), one entry point; the esbuild output (IIFE format, single file) is inlined into `simide_studio.html` by the build.
 3. `window.X` only for intentionally exposed public APIs (QA/desktop bridge); the list is explicit and tested.
 4. `tools/build_esm_modules.py`, `src/00b_esm_modules.gen.js`, and the manual `?v=` are removed after cutover; the asset version = content hash.
+   *Implemented P178 (M3):* the gen file is gone and production bundles the `.mjs` via esbuild; the linker was kept as the test-only `tests_js/link_esm_for_tests.py` (output gitignored) so Node vm tests and coverage mapping keep working. `?v=` is already a content hash (`tools/version.py`).
 5. Cutover to `main` only after: full QA green, an old-vs-new behavior comparator (unit tests + runtime suites + the bundle opened
    with the sample project), and tests on SimIDE desktop macOS + Windows.
 

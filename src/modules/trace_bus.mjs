@@ -1,6 +1,6 @@
 // SimIDE ES module (CLEAN-4 pilot): pure signal trace + UART / RS485 bus timing (no DOM).
 // Source of truth for what src/04b used to hold between @@SIMIDE_TRACE_BUS_BEGIN/_END. Linked into the classic
-// script src/00b_esm_modules.gen.js by tools/build_esm_modules.py; src/04b publishes SIMIDE_GLOBALS via simideEsmPublish.
+// bundle by esbuild through src/00b_esm_core.js (FND-A2); src/04b publishes SIMIDE_GLOBALS via simideEsmPublish.
 
 // ------------------------------------------------------------------ trace
 // Lanes are change-only point lists [[t, value], ...]. kind: "digital" | "analog" | "text".

@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): firmware pin-usage extractor, board pin catalogue, firmware Check run builder (pure)
-// Pure core moved verbatim from src/04_json_sync_and_firmware_sim.js (block @@SIMIDE_FW_PIN_USAGE_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/04_json_sync_and_firmware_sim.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/04_json_sync_and_firmware_sim.js (block @@SIMIDE_FW_PIN_USAGE_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/04_json_sync_and_firmware_sim.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 // Late-bound lookups of legacy runtime globals (the old IIFE parameter `root` was window).
 const root = /** @type {any} */ (globalThis);

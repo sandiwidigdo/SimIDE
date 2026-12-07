@@ -1,6 +1,5 @@
 // SimIDE ES module (P148 CLEAN-4b): scenario runner, generic scenarios and firmware drafts (pure)
-// Pure core moved verbatim from src/04c_scenario_runner.js (block @@SIMIDE_SCENARIO_BEGIN/_END). Linked into src/00b_esm_modules.gen.js by
-// tools/build_esm_modules.py; src/04c_scenario_runner.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
+// Pure core moved verbatim from src/04c_scenario_runner.js (block @@SIMIDE_SCENARIO_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/04c_scenario_runner.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
 
 function stripComments(code) {

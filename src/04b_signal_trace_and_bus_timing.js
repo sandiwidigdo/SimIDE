@@ -1,4 +1,5 @@
 import "./04_json_sync_and_firmware_sim.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { SIMIDE_ERC_RULES, getIecDesignatorForPart } from "./03_canvas_svg_and_wiring.js";
 import { simideSwap__appendSerialLog } from "./03_canvas_svg_and_wiring.js";
@@ -47,7 +48,7 @@ function simideBind__(name, value) {
 //   Check run as ERC-BUS-001..003.
 // Time base: the behavioural model steps in whole seconds (stepFirmwareSimulation(dt)), so trace lanes have a
 //   1 s resolution; UART / RS485 frame timing is computed analytically in microseconds from the firmware.
-// Layout: the pure core is the ES module src/modules/trace_bus.mjs (linked into src/00b_esm_modules.gen.js),
+// Layout: the pure core is the ES module src/modules/trace_bus.mjs (bundled through src/00b_esm_core.js),
 //   tested by tests_js/test_trace_scenarios.js; this file is the browser glue wiring it to the live simulation.
 // Main globals: simideCreateTrace, simideTraceValueAt, simideTraceTransitions, simideParsePlotLine,
 //   simideTraceToCsv, simideTraceToVcd, simideUartTiming, simideExtractSerialConfigs, simideExtractRs485Control,
@@ -58,8 +59,8 @@ function simideBind__(name, value) {
 //   hook), src/03 (appendSerialLog, SIMIDE_ERC_RULES, simideEscapeHtml via simideH); at runtime src/05 (tree).
 
     // The pure trace / bus timing core lives in src/modules/trace_bus.mjs (CLEAN-4), linked into the generated
-    // src/00b_esm_modules.gen.js; its simide* globals are published here, at the old load position.
-    window.simideEsmPublish("trace_bus");
+    // src/00b_esm_core.js; its simide* globals are published here, at the old load position.
+    simideEsmPublish("trace_bus");
 
     // ========================================================================
     // Browser glue: live recorder, serial capture, Check run rule, Analyzer views

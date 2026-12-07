@@ -32,8 +32,8 @@ const W = { console };
 W.window = W;
 W.globalThis = W;
 vm.createContext(W);
-vm.runInContext(require("fs").readFileSync(require("path").join(__dirname, "..", "src/00b_esm_modules.gen.js"), "utf8"), W, {
-  filename: "src00b_esm_modules.gen.js",
+vm.runInContext(require("fs").readFileSync(require("./esm_core_script.js").esmCoreFile(), "utf8"), W, {
+  filename: "esm_core_for_tests.js",
 }); // CLEAN-4b: ES modules (published by the slices below)
 vm.runInContext(PURE_04, W, { filename: "src04_pure_block.js" });
 vm.runInContext(PURE_03F, W, { filename: "src03f_pure_block.js" });

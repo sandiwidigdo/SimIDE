@@ -1,4 +1,5 @@
 import "./04b_signal_trace_and_bus_timing.js";
+import { simideEsmPublish } from "./00b_esm_core.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { executeSerialCommand, simideModelFirmware, stepFirmwareSimulation, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 import { appendSerialLog, getIecDesignatorForPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
@@ -54,7 +55,7 @@ function simideBind__(name, value) {
 //   simideModelFirmware), src/03 / 03f (net graph, getIecDesignatorForPart, simideCollectDesign), src/06 (none).
 
     // @@SIMIDE_SCENARIO_BEGIN
-    window.simideEsmPublish("scenario_runner"); // pure core: src/modules/scenario_runner.mjs (P148 CLEAN-4b)
+    simideEsmPublish("scenario_runner"); // pure core: src/modules/scenario_runner.mjs (P148 CLEAN-4b)
     // @@SIMIDE_SCENARIO_END
 
     // ========================================================================
