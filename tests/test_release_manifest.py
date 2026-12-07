@@ -48,6 +48,15 @@ class ReleaseManifestTest(unittest.TestCase):
         self.put("src/a.js", "v2-draft")  # editing is not a rollback
         self.assertEqual(rm.check(self.root)[0], "ok")
 
+    def test_manifest_behind_context_log_is_stale(self):
+        self.release(1, "v1")
+        self.put("docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md", "### Request 1\n### Request 2\n")
+        st, msgs = rm.check(self.root)
+        self.assertEqual(st, "stale")
+        self.assertIn("Request 2", msgs[0])
+        os.environ["SIMIDE_MANIFEST_HOME"] = os.path.join(self.tmp, "other")  # CI: no local manifest
+        self.assertEqual(rm.check(self.root)[0], "stale")
+
     def test_whole_folder_rollback_is_detected(self):
         self.release(1, "v1")
         snap = os.path.join(self.tmp, "snap")

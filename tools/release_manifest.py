@@ -146,9 +146,15 @@ def write(root=ROOT):
 
 
 def check(root=ROOT):
-    """-> (status, messages); status 'ok' | 'skip' | 'rollback'"""
+    """-> (status, messages); status 'ok' | 'skip' | 'rollback' | 'stale'"""
     loc = load(local_path())
     proj = load(os.path.join(root, NAME))
+    cur = latest_request(root)
+    if proj and cur > int(proj.get("request") or 0):  # P173: --write was skipped after a request
+        return "stale", [
+            f"{NAME} records P{proj.get('request')} but the context log reaches Request {cur}: "
+            "run python3 -B tools/release_manifest.py --write"
+        ]
     if not loc:
         return "skip", ["no local manifest on this computer yet (first sync from here) — nothing to compare"]
     if not proj:
@@ -156,7 +162,7 @@ def check(root=ROOT):
             f"{NAME} is missing in the project but this computer recorded P{loc.get('request')} — folder restored from an old state?"
         ]
     msgs = []
-    lreq, preq, cur = int(loc.get("request") or 0), int(proj.get("request") or 0), latest_request(root)
+    lreq, preq = int(loc.get("request") or 0), int(proj.get("request") or 0)
     if lreq > preq:
         msgs.append(f"project manifest is P{preq}, this computer last released P{lreq}: the folder went back to an older version")
     if cur < preq:
@@ -177,8 +183,8 @@ def main():
         print(f"release manifest written: P{req}, {n} files (project + {local_path()})")
         return 0
     st, msgs = check()
-    print(("ROLLBACK: " if st == "rollback" else ("SKIP: " if st == "skip" else "OK: ")) + " | ".join(msgs))
-    return 1 if st == "rollback" else 0
+    print({"rollback": "ROLLBACK: ", "stale": "STALE: ", "skip": "SKIP: "}.get(st, "OK: ") + " | ".join(msgs))
+    return 1 if st in ("rollback", "stale") else 0
 
 
 if __name__ == "__main__":

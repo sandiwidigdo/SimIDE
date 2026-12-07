@@ -23,6 +23,7 @@ Internal QA checks (bundle hashes, code index checks, unit/runtime tests) cannot
      1. `release_manifest.json` inside the project root.
      2. A **local shadow copy outside the synced folder** (for example in `~/.<app>_release_history/<project_id>.json`) that appends each release's number and per-file historical SHA-256 list.
    - `--check`: run inside the static QA suite (e.g., `S5.13`) to compare the current workspace against the local shadow copy.
+   - Also fail when the manifest **lags** the project's version counter (e.g. the latest request in the log is newer than the manifest's): a guard that only detects going back silently accepts a manifest nobody rewrote for weeks. Run this staleness check before any "no local copy → skip", so CI catches it too.
 2. Flag `ROLLBACK` on four concrete conditions:
    - The local shadow copy recorded a strictly newer release number than the current project manifest.
    - `release_manifest.json` disappeared from the project folder after previously existing.

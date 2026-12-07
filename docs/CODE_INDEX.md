@@ -3053,7 +3053,7 @@ build_simide_bundle.py:105                       def·    inline_js
 build_simide_bundle.py:126                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,928 lines
+### `run_full_simide_qa.js` — 1,942 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -3070,20 +3070,20 @@ run_full_simide_qa.js:137                        fn      staticSuites
 run_full_simide_qa.js:895                        const   ID_MONTHS
 run_full_simide_qa.js:995                        const   SIZE_BUDGET
 run_full_simide_qa.js:996                        const   SIZE_CAPS
-run_full_simide_qa.js:1446                       fn      unitSuites
-run_full_simide_qa.js:1490                       fn      freePort
-run_full_simide_qa.js:1503                       fn      copyProject
-run_full_simide_qa.js:1535                       fn      purgeStaleQaTemp
-run_full_simide_qa.js:1552                       fn      findChromium
-run_full_simide_qa.js:1581                       fn      playwrightChromiums
-run_full_simide_qa.js:1613                       fn      headlessFlags
-run_full_simide_qa.js:1629                       fn      httpJson
-run_full_simide_qa.js:1645                       const   BANNER_CHECKS
-run_full_simide_qa.js:1646                       fn      writeTrackerBanners
-run_full_simide_qa.js:1715                       const   PERF_BASELINE
-run_full_simide_qa.js:1716                       fn      median
-run_full_simide_qa.js:1720                       fn      perfCheck
-run_full_simide_qa.js:1762                       fn      runtimeSuites
+run_full_simide_qa.js:1460                       fn      unitSuites
+run_full_simide_qa.js:1504                       fn      freePort
+run_full_simide_qa.js:1517                       fn      copyProject
+run_full_simide_qa.js:1549                       fn      purgeStaleQaTemp
+run_full_simide_qa.js:1566                       fn      findChromium
+run_full_simide_qa.js:1595                       fn      playwrightChromiums
+run_full_simide_qa.js:1627                       fn      headlessFlags
+run_full_simide_qa.js:1643                       fn      httpJson
+run_full_simide_qa.js:1659                       const   BANNER_CHECKS
+run_full_simide_qa.js:1660                       fn      writeTrackerBanners
+run_full_simide_qa.js:1729                       const   PERF_BASELINE
+run_full_simide_qa.js:1730                       fn      median
+run_full_simide_qa.js:1734                       fn      perfCheck
+run_full_simide_qa.js:1776                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines
@@ -3545,7 +3545,7 @@ tests/test_project_file.py:99                    def·    test_windows_command_p
 tests/test_project_file.py:104                   def·    test_native_file_dialog_is_limited_to_sim
 ```
 
-### `tests/test_release_manifest.py` — 78 lines
+### `tests/test_release_manifest.py` — 87 lines
 
 > Rollback guard (P116): tools/release_manifest.py detects a project folder or file that went back to an older release.
 
@@ -3558,9 +3558,10 @@ tests/test_release_manifest.py:32                def·    put
 tests/test_release_manifest.py:36                def·    release
 tests/test_release_manifest.py:41                def·    test_first_run_is_skipped
 tests/test_release_manifest.py:45                def·    test_current_release_and_work_in_progress_pass
-tests/test_release_manifest.py:51                def·    test_whole_folder_rollback_is_detected
-tests/test_release_manifest.py:62                def·    test_single_file_rollback_is_detected
-tests/test_release_manifest.py:70                def·    test_missing_project_manifest_is_reported
+tests/test_release_manifest.py:51                def·    test_manifest_behind_context_log_is_stale
+tests/test_release_manifest.py:60                def·    test_whole_folder_rollback_is_detected
+tests/test_release_manifest.py:71                def·    test_single_file_rollback_is_detected
+tests/test_release_manifest.py:79                def·    test_missing_project_manifest_is_reported
 ```
 
 ### `tests/test_secret_scan.py` — 25 lines
