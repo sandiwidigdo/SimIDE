@@ -1,3 +1,24 @@
+import "./02b_wokwi_offline_svgs.js";
+import { createDefaultSchematic, currentSchematic, getRootMainSchematic, isInternalSubRoleConnected, simState } from "./02_boards_and_subassembly_presets.js";
+import { getEffectivePartLayout, getPartSchemPageId, getSchemPageNumber } from "./02d_schematic_pages_and_part_specs.js";
+import { WIRE_ROLE_IMPACT, parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
+import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
+import { renderSchematicWires } from "./03c_canvas_wire_router.js";
+Object.assign(window, { simideH, simideA, simideJsArg, simideObjToken, simideGeometryPartView, simideSchematicGeometryKey, simideWokwiSpecFingerprint, simideConnectivitySig, simideDefaultPresetConnections, simideRafThrottle, simideClaimRenderedNodes, simideApplyProIconsIfNeeded, showToast, copyTextSafe, fallbackCopy, appendSerialLog, simideExpectedConnectionsKey, getExpectedConnectionsForPreset, simideComputeExpectedConnectionsForPreset, buildSchematicNetGraph, simideBuildDesignNetGraph, simideBuildSchematicNetGraphUncached, isPinPairConnected, getDynamicWireImpactForConnection, isRoleConnected, isActualPartPinMode, isMcuBoardPart, getPinPadInset, getConnModeWaypoints, hasConnModeCustomRoute, setConnModeWaypoints, getPinCoordinates, getIecDesignatorForPart, simideLocalDesignatorForPart, simideSubAssemblyParentOfPage, simideSubAssemblyParentTag, simideSubAssemblyXrefText, simideNormalizeDeviceTag, simideIecLetterForType, simideDeviceTagPages, simideFindPageOfPart, simideComputeDeviceTagMap, simideDeviceTagMap, simideEnforceIecDeviceTag, simideSetPartDeviceTag, simideAutoDesignatorForPart });
+Object.defineProperties(window, {
+  SIMIDE_LIVE_ATTR_KEYS: { configurable: true, get: () => SIMIDE_LIVE_ATTR_KEYS, set: (v) => simideWindowValue("SIMIDE_LIVE_ATTR_KEYS", v) },
+  SIMIDE_GEOMETRY_SKIP_TOP_KEYS: { configurable: true, get: () => SIMIDE_GEOMETRY_SKIP_TOP_KEYS, set: (v) => simideWindowValue("SIMIDE_GEOMETRY_SKIP_TOP_KEYS", v) },
+  simideObjTokenMap: { configurable: true, get: () => simideObjTokenMap, set: (v) => simideWindowValue("simideObjTokenMap", v) },
+  simideObjTokenSeq: { configurable: true, get: () => simideObjTokenSeq, set: (v) => { simideObjTokenSeq = v; } },
+  simideGeomKeyMemo: { configurable: true, get: () => simideGeomKeyMemo, set: (v) => { simideGeomKeyMemo = v; } },
+  simideDefaultPresetConnCache: { configurable: true, get: () => simideDefaultPresetConnCache, set: (v) => simideWindowValue("simideDefaultPresetConnCache", v) },
+  simideWireLayerState: { configurable: true, get: () => simideWireLayerState, set: (v) => simideWindowValue("simideWireLayerState", v) },
+  simideExpectedConnCache: { configurable: true, get: () => simideExpectedConnCache, set: (v) => { simideExpectedConnCache = v; } },
+  simideNetGraphCache: { configurable: true, get: () => simideNetGraphCache, set: (v) => simideWindowValue("simideNetGraphCache", v) },
+  CANVAS_PAD_X: { configurable: true, get: () => CANVAS_PAD_X, set: (v) => simideWindowValue("CANVAS_PAD_X", v) },
+  CANVAS_PAD_Y: { configurable: true, get: () => CANVAS_PAD_Y, set: (v) => simideWindowValue("CANVAS_PAD_Y", v) },
+  simideDeviceTagCache: { configurable: true, get: () => simideDeviceTagCache, set: (v) => simideWindowValue("simideDeviceTagCache", v) },
+});
 // SimIDE Studio v3.0 — Module 03 (core): shared render contracts, render caches, connectivity engine, canvas geometry
 // ------------------------------------------------------------------------------------------------------------------
 // Module 03 is split into classic scripts that share globals and load in this order (see simide_studio_modular.html):
@@ -19,16 +40,16 @@
     //    - window.simideRequestPaperRefresh : rAF-coalesced Paper Layout refresh after model edits
     //    - window.SIMIDE_ERC_RULES          : pluggable Check run rules, executed by computeLiveErcSummary
     // ========================================================================
-    function simideH(value) {
+    export function simideH(value) {
       if (typeof window.simideEscapeHtml === "function") return window.simideEscapeHtml(value);
       if (value === null || value === undefined) return "";
       return String(value).replace(/[&<>"'`]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[ch]));
     }
-    function simideA(value) {
+    export function simideA(value) {
       return (typeof window.simideEscapeAttr === "function") ? window.simideEscapeAttr(value) : simideH(value);
     }
     // Inline handler argument: JSON string literal, then attribute-escaped (safe inside onclick="...").
-    function simideJsArg(value) {
+    export function simideJsArg(value) {
       return simideA(JSON.stringify(value === null || value === undefined ? "" : String(value)));
     }
 
@@ -125,14 +146,14 @@
         const mode = pendingCanvas;
         pendingCanvas = null;
         if (mode === "wires") renderSchematicWires();
-        else if (mode) renderSchematicCanvas();
+        else if (mode) window.renderSchematicCanvas();
       }
       window.simideNotifySchematicChanged = function (reason = "", opts = {}) {
         const mode = (opts.canvas === undefined) ? "full" : opts.canvas;
         if (mode) {
           if (opts.sync) {
             if (mode === "wires") renderSchematicWires();
-            else renderSchematicCanvas();
+            else window.renderSchematicCanvas();
           } else {
             pendingCanvas = (pendingCanvas === "full" || mode === "full") ? "full" : "wires";
             if (!canvasScheduled) {
@@ -164,22 +185,22 @@
     //    Live simulation attrs (LED lit, readings, relay coil...) never invalidate geometry; they are
     //    picked up per part by the live canvas patcher (simideRenderLiveCanvas).
     // ========================================================================
-    const SIMIDE_LIVE_ATTR_KEYS = new Set([
+    export const SIMIDE_LIVE_ATTR_KEYS = new Set([
       "value", "values", "lit", "pwmBrightness", "angle", "active", "running", "busActive", "hasSignal",
       "pressed", "coilEnergized", "regOk", "temperature", "humidity", "red", "green", "blue", "activeColor",
       "raw24", "liveText", "liveLine1", "liveLine2", "liveLine3", "liveLine4", "litBars", "lastKey", "lastCode",
       "keyActive", "echoUs", "distanceCm", "distance", "waterLevelCm"
     ]);
-    const SIMIDE_GEOMETRY_SKIP_TOP_KEYS = new Set(["parts", "connections", "layouts", "layouts_file", "active_layout_id", "node_manifest", "author", "editor", "version"]);
-    const simideObjTokenMap = new WeakMap();
-    let simideObjTokenSeq = 0;
-    function simideObjToken(obj) {
+    export const SIMIDE_GEOMETRY_SKIP_TOP_KEYS = new Set(["parts", "connections", "layouts", "layouts_file", "active_layout_id", "node_manifest", "author", "editor", "version"]);
+    export const simideObjTokenMap = new WeakMap();
+    export let simideObjTokenSeq = 0;
+    export function simideObjToken(obj) {
       if (!obj || (typeof obj !== "object" && typeof obj !== "function")) return "-";
       let t = simideObjTokenMap.get(obj);
       if (!t) { t = "o" + (++simideObjTokenSeq); simideObjTokenMap.set(obj, t); }
       return t;
     }
-    function simideGeometryPartView(p) {
+    export function simideGeometryPartView(p) {
       if (!p || typeof p !== "object") return p;
       const out = {};
       for (const k in p) {
@@ -196,8 +217,8 @@
     }
     // One synchronous render pass may ask for the same key twice (structure check + router);
     // simideRenderLiveCanvas sets this memo for the duration of the pass only.
-    let simideGeomKeyMemo = null;
-    function simideSchematicGeometryKey(schem) {
+    export let simideGeomKeyMemo = null;
+    export function simideSchematicGeometryKey(schem) {
       if (!schem || typeof schem !== "object") return "";
       if (simideGeomKeyMemo && simideGeomKeyMemo.schem === schem) return simideGeomKeyMemo.key;
       try {
@@ -211,7 +232,7 @@
       }
     }
     window.simideSchematicGeometryKey = simideSchematicGeometryKey;
-    function simideWokwiSpecFingerprint() {
+    export function simideWokwiSpecFingerprint() {
       let s = "";
       const live = window._liveWokwiSpecCache;
       if (live) for (const k in live) { const v = live[k] || {}; s += k + ":" + v.w + "x" + v.h + ":" + (Array.isArray(v.pins) ? v.pins.length : 0) + ";"; }
@@ -220,7 +241,7 @@
       return s;
     }
     // Everything buildSchematicNetGraph reads (keep in sync when that function learns a new input).
-    function simideConnectivitySig(schem) {
+    export function simideConnectivitySig(schem) {
       if (!schem) return "";
       let s = "";
       const parts = schem.parts || [];
@@ -245,8 +266,8 @@
     window.simideConnectivitySig = simideConnectivitySig;
 
     // createDefaultSchematic() is pure per preset: build its conductor list once.
-    const simideDefaultPresetConnCache = new Map();
-    function simideDefaultPresetConnections(preset) {
+    export const simideDefaultPresetConnCache = new Map();
+    export function simideDefaultPresetConnections(preset) {
       const key = String(preset || "mega1");
       let conns = simideDefaultPresetConnCache.get(key);
       if (!conns) {
@@ -259,7 +280,7 @@
     // Coalesce a burst of calls (slider "input" events) into one call per animation frame.
     // The latest arguments win. flush() runs a pending call now, cancel() drops it.
     // A timeout fallback keeps it working while the tab is hidden (rAF paused).
-    function simideRafThrottle(fn) {
+    export function simideRafThrottle(fn) {
       let scheduled = false, lastArgs = null, lastThis = null;
       const run = () => {
         if (!scheduled) return;
@@ -285,11 +306,11 @@
     // Icon normaliser hand-off (SimIdeProIcons, src/06). The Model canvas and the Paper viewports
     // apply it themselves, only to markup that contains a colour emoji / brand text, and claim the
     // nodes they insert so the page-wide MutationObserver does not re-scan ~20k canvas nodes per render.
-    function simideClaimRenderedNodes(nodes) {
+    export function simideClaimRenderedNodes(nodes) {
       const pi = window.SimIdeProIcons;
       if (pi && typeof pi.claim === "function") pi.claim(nodes);
     }
-    function simideApplyProIconsIfNeeded(rootEl, markup) {
+    export function simideApplyProIconsIfNeeded(rootEl, markup) {
       const pi = window.SimIdeProIcons;
       if (!rootEl || !pi || typeof pi.run !== "function" || typeof pi.needsFix !== "function") return false;
       if (!pi.needsFix(markup)) return false;
@@ -298,12 +319,12 @@
     }
     window.simideApplyProIconsIfNeeded = simideApplyProIconsIfNeeded;
     window.simideClaimRenderedNodes = simideClaimRenderedNodes;
-    const simideWireLayerState = new WeakMap();
+    export const simideWireLayerState = new WeakMap();
 
     // ========================================================================
     // 4. HELPER TOAST, CLIPBOARD & SERIAL LOG (Sandbox-safe)
     // ========================================================================
-    function showToast(msg, type = "info") {
+    export function showToast(msg, type = "info") {
       const area = document.getElementById("toastArea");
       if (!area) return;
       const el = document.createElement("div");
@@ -322,17 +343,17 @@
       }, 3200);
     }
 
-    function copyTextSafe(text, label) {
+    export function copyTextSafe(text, label) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          showToast(`[OK] Copied ${label} to clipboard`, "success");
+          window.showToast(`[OK] Copied ${label} to clipboard`, "success");
         }).catch(() => fallbackCopy(text, label));
       } else {
         fallbackCopy(text, label);
       }
     }
 
-    function fallbackCopy(text, label) {
+    export function fallbackCopy(text, label) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
@@ -341,14 +362,14 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(`[OK] Copied ${label} to clipboard`, "success");
+        window.showToast(`[OK] Copied ${label} to clipboard`, "success");
       } catch (e) {
-        showToast(`Failed to copy ${label}`, "error");
+        window.showToast(`Failed to copy ${label}`, "error");
       }
       ta.remove();
     }
 
-    function appendSerialLog(tag, text, color = "text-slate-300") {
+    export function appendSerialLog(tag, text, color = "text-slate-300") {
       const box = document.getElementById("serialMonitorOutput");
       if (!box) return;
       const now = new Date();
@@ -369,8 +390,8 @@
     // Cached per input identity (ERC mode, preset, root part ids, baseline / firmware objects): the
     // simulation tick asks for this list hundreds of times. Callers treat the result as read-only
     // (they JSON-clone before inserting a conductor), exactly like the dynamic-mode array before.
-    let simideExpectedConnCache = null;
-    function simideExpectedConnectionsKey() {
+    export let simideExpectedConnCache = null;
+    export function simideExpectedConnectionsKey() {
       const mode = simState.ercMode || "hybrid";
       const preset = simState.activePreset === "mega2" ? "mega2" : "mega1";
       const rootSchem = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
@@ -387,7 +408,7 @@
       return mode + "|" + preset + "|" + idsKey + "|" + simideObjToken(base) + ":" + simideObjToken(base && base.connections) + ":" +
         ((base && Array.isArray(base.connections)) ? base.connections.length : -1) + "|" + simideObjToken(dyn) + ":" + (Array.isArray(dyn) ? dyn.length : -1) + "|" + fwKey;
     }
-    function getExpectedConnectionsForPreset() {
+    export function getExpectedConnectionsForPreset() {
       const key = simideExpectedConnectionsKey();
       if (simideExpectedConnCache && simideExpectedConnCache.key === key) return simideExpectedConnCache.list;
       const list = simideComputeExpectedConnectionsForPreset();
@@ -396,7 +417,7 @@
       return list;
     }
 
-    function simideComputeExpectedConnectionsForPreset() {
+    export function simideComputeExpectedConnectionsForPreset() {
       const mode = simState.ercMode || "hybrid";
       const defaultConns = simideDefaultPresetConnections(simState.activePreset === "mega2" ? "mega2" : "mega1");
       const rootSchem = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : currentSchematic;
@@ -487,8 +508,8 @@
     // Supports multi-drop daisy chains (e.g. mcu1:GND -> us1:GND -> us2:GND) and shared board rails (GND, 5V, 3.3V)
     // The graph is immutable once built, so it is cached per schematic object and reused while
     // simideConnectivitySig(schem) is unchanged (what-if graphs with an override cut state are never cached).
-    const simideNetGraphCache = new WeakMap();
-    function buildSchematicNetGraph(schemObj = null, overrideWireIdx = -1, overrideCutState = null) {
+    export const simideNetGraphCache = new WeakMap();
+    export function buildSchematicNetGraph(schemObj = null, overrideWireIdx = -1, overrideCutState = null) {
       const rootSchem = schemObj || getRootMainSchematic() || currentSchematic;
       if (typeof overrideCutState === "boolean" || !rootSchem || typeof rootSchem !== "object") {
         return simideBuildSchematicNetGraphUncached(rootSchem, overrideWireIdx, overrideCutState);
@@ -503,13 +524,13 @@
 
     // Design topology (exports, design Check run rules): every conductor counts, opened ("cut") conductors
     // included, and switch / pushbutton / relay contacts are left open whatever their live state.
-    function simideBuildDesignNetGraph(schemObj = null) {
+    export function simideBuildDesignNetGraph(schemObj = null) {
       const rootSchem = schemObj || getRootMainSchematic() || currentSchematic;
       return simideBuildSchematicNetGraphUncached(rootSchem, -1, null, { designTopology: true });
     }
     window.simideBuildDesignNetGraph = simideBuildDesignNetGraph;
 
-    function simideBuildSchematicNetGraphUncached(rootSchem, overrideWireIdx = -1, overrideCutState = null, graphOpts = null) {
+    export function simideBuildSchematicNetGraphUncached(rootSchem, overrideWireIdx = -1, overrideCutState = null, graphOpts = null) {
       const designTopology = !!(graphOpts && graphOpts.designTopology);
       // Device ids that only exist as aliases of another device on this page (legacy names kept by old
       // conductors), e.g. relay_failover:* on the unified 8-channel relay module.
@@ -676,12 +697,12 @@
       };
     }
 
-    function isPinPairConnected(pinA, pinB) {
+    export function isPinPairConnected(pinA, pinB) {
       const graph = buildSchematicNetGraph();
       return graph.isConnected(pinA, pinB);
     }
 
-    function getDynamicWireImpactForConnection(conn, wireIdx, schemObj) {
+    export function getDynamicWireImpactForConnection(conn, wireIdx, schemObj) {
       if (!conn) return "Electrical netlist connection between component terminals in diagram.json.";
       const metaObj = conn[4] || {};
       const explicitRole = metaObj.role || "";
@@ -785,7 +806,7 @@
     }
     window.getDynamicWireImpactForConnection = getDynamicWireImpactForConnection;
 
-    function isRoleConnected(role) {
+    export function isRoleConnected(role) {
       const rootSchem = getRootMainSchematic();
       const conns = rootSchem?.connections || [];
       const hasUnified8Ch = (rootSchem?.parts || []).some(p => p.id === "relay_pumps" && p.attrs && p.attrs.unified8Ch === "1") && !(rootSchem?.parts || []).some(p => p.id === "relay_failover");
@@ -876,8 +897,8 @@
     // 6. INTERACTIVE WOKWI SCHEMATIC RENDERER (PARTS + PINS + ORTHOGONAL WIRES)
     // ========================================================================
     // Virtual Canvas Margin Offset so users can scroll freely to the LEFT and ABOVE (0,0) objects!
-    const CANVAS_PAD_X = 10000;
-    const CANVAS_PAD_Y = 7500;
+    export const CANVAS_PAD_X = 10000;
+    export const CANVAS_PAD_Y = 7500;
 
     if (!simState.pinPlacementMode || simState.pinPlacementMode === "authored") {
       try {
@@ -888,19 +909,19 @@
       }
     }
 
-    function isActualPartPinMode() {
+    export function isActualPartPinMode() {
       return (simState.pinPlacementMode || "actual") !== "bbox";
     }
     window.isActualPartPinMode = isActualPartPinMode;
 
-    function isMcuBoardPart(part) {
+    export function isMcuBoardPart(part) {
       if (!part) return false;
       const t = String(part.type || "").toLowerCase();
       return part.id === "mcu1" || part.id === "esp_bridge" || t.includes("arduino") || t.includes("esp32") || t.includes("pico") || t.includes("nucleo") || t.includes("stm32") || t.includes("attiny");
     }
     window.isMcuBoardPart = isMcuBoardPart;
 
-    function getPinPadInset(part, pin) {
+    export function getPinPadInset(part, pin) {
       if (!isActualPartPinMode()) return 0;
       if (part && part.type === "simide-relay-module" && part.id !== "relay_failover") {
         if (pin && pin.side === "top") return 26;
@@ -910,7 +931,7 @@
     }
     window.getPinPadInset = getPinPadInset;
 
-    function getConnModeWaypoints(conn, forceMode = null) {
+    export function getConnModeWaypoints(conn, forceMode = null) {
       if (!conn) return [];
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem) {
@@ -920,7 +941,7 @@
     }
     window.getConnModeWaypoints = getConnModeWaypoints;
 
-    function hasConnModeCustomRoute(conn, forceMode = null) {
+    export function hasConnModeCustomRoute(conn, forceMode = null) {
       if (!conn || !conn[4]) return false;
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem) {
@@ -930,7 +951,7 @@
     }
     window.hasConnModeCustomRoute = hasConnModeCustomRoute;
 
-    function setConnModeWaypoints(conn, pts, isCustom = null, forceMode = null) {
+    export function setConnModeWaypoints(conn, pts, isCustom = null, forceMode = null) {
       if (!conn) return;
       conn[4] = conn[4] || {};
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
@@ -950,7 +971,7 @@
     }
     window.setConnModeWaypoints = setConnModeWaypoints;
 
-    function getPinCoordinates(part, pinName) {
+    export function getPinCoordinates(part, pinName) {
       const eff = getEffectivePartLayout(part);
       const pins = eff.pins || [];
       let p = pins.find(x => x.name === pinName);
@@ -1003,7 +1024,7 @@
     //   4. (IEC-SA1, IEC 81346-1) a device inside a sub-assembly is identified relative to the sub-assembly
     //      product, so its tag is prefixed with the parent's tag: -Q1 inside -K1 -> "-K1-Q1". Tags that start
     //      with "=" (function) or "+" (location) are absolute and never prefixed. `local` keeps the short tag.
-    function getIecDesignatorForPart(part, page = null) {
+    export function getIecDesignatorForPart(part, page = null) {
       const pg = (page && Array.isArray(page.parts)) ? page : simideFindPageOfPart(part);
       const d = simideLocalDesignatorForPart(part, pg);
       const parentCode = simideSubAssemblyParentTag(pg);
@@ -1014,7 +1035,7 @@
       } else if (parentCode) d.parentCode = parentCode;
       return d;
     }
-    function simideLocalDesignatorForPart(part, pg) {
+    export function simideLocalDesignatorForPart(part, pg) {
       const auto = simideAutoDesignatorForPart(part);
       const manual = simideNormalizeDeviceTag(part && part.attrs && part.attrs.deviceTag);
       if (manual) return Object.assign({}, auto, { code: manual, manual: true });
@@ -1026,7 +1047,7 @@
       return auto.unnumbered ? Object.assign({}, auto, { code: auto.code.replace(/\d+$/, "") + "?" }) : Object.assign({}, auto);
     }
     // Parent part of a sub-assembly page (null for the main page / unknown pages).
-    function simideSubAssemblyParentOfPage(pg) {
+    export function simideSubAssemblyParentOfPage(pg) {
       if (!pg || !Array.isArray(pg.parts)) return null;
       let root = null;
       try { root = (typeof getRootMainSchematic === "function") ? getRootMainSchematic() : null; } catch (e) { root = null; }
@@ -1041,7 +1062,7 @@
       } catch (e) { /* not loaded */ }
       return null;
     }
-    function simideSubAssemblyParentTag(pg) {
+    export function simideSubAssemblyParentTag(pg) {
       const info = simideSubAssemblyParentOfPage(pg);
       if (!info) return "";
       const d = simideLocalDesignatorForPart(info.parent, info.root);
@@ -1051,7 +1072,7 @@
     window.simideFindPageOfPart = simideFindPageOfPart;
     // IEC-SA3 (IEC 61082-1 cross-reference): "→ /N" on a parent symbol (first page of its sub-assembly) and
     // "↑ -K1 /M" on an interface terminal strip inside a sub-assembly (page of the parent symbol). "" otherwise.
-    function simideSubAssemblyXrefText(part) {
+    export function simideSubAssemblyXrefText(part) {
       if (!part) return "";
       const pageNo = (schem, pageId, localNum) => (typeof window.simideDisplayPageNumber === "function") ? window.simideDisplayPageNumber(schem, pageId, localNum) : localNum;
       try {
@@ -1072,7 +1093,7 @@
     window.simideSubAssemblyXrefText = simideSubAssemblyXrefText;
 
     // "k5" -> "-k5", "=A1+B2-K3" kept, unsafe characters removed, "" when empty.
-    function simideNormalizeDeviceTag(raw) {
+    export function simideNormalizeDeviceTag(raw) {
       if (raw === null || raw === undefined) return "";
       const t = String(raw).trim().replace(/[^A-Za-z0-9_.+=-]/g, "").slice(0, 24);
       if (!t || /^[-=+]+$/.test(t)) return "";
@@ -1080,7 +1101,7 @@
     }
 
     // IEC 81346-2 letter code by part type for devices without a dedicated mapping.
-    function simideIecLetterForType(type) {
+    export function simideIecLetterForType(type) {
       const t = String(type || "").toLowerCase();
       if (/resistor|potentiometer|rheostat/.test(t)) return "R";
       if (/capacitor/.test(t)) return "C";
@@ -1099,7 +1120,7 @@
     }
 
     // Pages that can hold a part: the shown page, the root page and every sub-assembly page.
-    function simideDeviceTagPages() {
+    export function simideDeviceTagPages() {
       const pages = [];
       const add = s => { if (s && Array.isArray(s.parts) && pages.indexOf(s) === -1) pages.push(s); };
       try { if (typeof currentSchematic !== "undefined") add(currentSchematic); } catch (e) { /* not loaded */ }
@@ -1109,7 +1130,7 @@
       ((root && root.parts) || []).forEach(p => { if (p) { add(p.sub_schematic); add(p.failover_sub_schematic); } });
       return pages;
     }
-    function simideFindPageOfPart(part) {
+    export function simideFindPageOfPart(part) {
       if (!part) return null;
       const pages = simideDeviceTagPages();
       for (const pg of pages) if (pg.parts.indexOf(part) !== -1) return pg;
@@ -1120,7 +1141,7 @@
     }
 
     // partId -> device tag for one page (pure; cached per parts array + content signature).
-    function simideComputeDeviceTagMap(parts) {
+    export function simideComputeDeviceTagMap(parts) {
       const list = (parts || []).filter(p => p && p.id !== undefined && p.id !== null && p.id !== "");
       const out = new Map();
       const taken = new Set();
@@ -1155,8 +1176,8 @@
       });
       return out;
     }
-    const simideDeviceTagCache = new WeakMap();
-    function simideDeviceTagMap(page) {
+    export const simideDeviceTagCache = new WeakMap();
+    export function simideDeviceTagMap(page) {
       const parts = (page && Array.isArray(page.parts)) ? page.parts : [];
       let sig = "";
       for (let i = 0; i < parts.length; i++) {
@@ -1178,7 +1199,7 @@
     //  - the letter code must be the IEC 81346-2 class of the device type (a relay stays -K, a terminal -X ...);
     //  - the tag ends in <letters><number>; "=" (function) / "+" (location) aspects may precede it.
     // Returns { ok, tag } or { ok:false, reason: "iec-format" | "iec-letter", expected }.
-    function simideEnforceIecDeviceTag(part, raw, page) {
+    export function simideEnforceIecDeviceTag(part, raw, page) {
       let tag = simideNormalizeDeviceTag(raw);
       if (!tag) return { ok: true, tag: "" };
       const parentCode = simideSubAssemblyParentTag(page && Array.isArray(page.parts) ? page : simideFindPageOfPart(part));
@@ -1197,7 +1218,7 @@
     }
     window.simideEnforceIecDeviceTag = simideEnforceIecDeviceTag;
 
-    function simideSetPartDeviceTag(partOrId, raw, opts = {}) {
+    export function simideSetPartDeviceTag(partOrId, raw, opts = {}) {
       const shown = (typeof currentSchematic !== "undefined") ? currentSchematic : null;
       const page = (opts.page && Array.isArray(opts.page.parts)) ? opts.page : shown;
       if (!page || !Array.isArray(page.parts)) return { ok: false, reason: "no-page" };
@@ -1225,7 +1246,7 @@
 
     // IEC-SA5: chosen by part TYPE / attributes only (never by sample-project ids). The numbers below are
     // preferred numbers; simideComputeDeviceTagMap renumbers any clash on the page.
-    function simideAutoDesignatorForPart(part) {
+    export function simideAutoDesignatorForPart(part) {
       if (!part) return { code: "-U?", family: "MODULE", std: "IEC 60617", title: "Component" };
       const pid = String(part.id || "");
       const t = String(part.type || "").toLowerCase();
@@ -1307,3 +1328,10 @@
     window.simideSetPartDeviceTag = simideSetPartDeviceTag;
     window.simideIecLetterForType = simideIecLetterForType;
     window.getIecDesignatorForPart = getIecDesignatorForPart;
+
+export function simideSet__simideObjTokenSeq(v) {
+  return (simideObjTokenSeq = v);
+}
+export function simideSet__simideGeomKeyMemo(v) {
+  return (simideGeomKeyMemo = v);
+}

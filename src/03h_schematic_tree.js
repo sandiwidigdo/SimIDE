@@ -1,3 +1,5 @@
+import "./03g_schematic_pages_eplan.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 // SimIDE Studio v3.0 — Module 03h: Schematic Tree (project > group > node > page / sub-assembly)
 // ---------------------------------------------------------------------------------------------
 // Purpose: one tree for the whole project in the Project > Schematic panel. It is a VIEW over data that already
@@ -30,7 +32,7 @@
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
       const tree = () => simState.projectTree || { nodes: [] };
       const nodesOf = () => (Array.isArray(tree().nodes) ? tree().nodes : []);
       const activeId = () => tree().active_node_id;

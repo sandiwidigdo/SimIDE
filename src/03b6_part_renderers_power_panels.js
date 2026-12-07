@@ -1,3 +1,8 @@
+import "./03b5_part_renderers_boards_io.js";
+import { simState } from "./02_boards_and_subassembly_presets.js";
+import { isRoleConnected, simideH, simideJsArg } from "./03_canvas_svg_and_wiring.js";
+import { getUnrotatedPartDimensions, renderDcCoolingFanPureSvg, renderLm2596BuckPureSvg, renderLogicLevelShifterPureSvg, renderLr7843MosfetPureSvg, renderTtlToRs485PureSvg, renderWokwiElementScaled } from "./03b_canvas_part_renderers.js";
+import { renderOfflineRelayKs2eSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 // SimIDE Studio v3.0 — Module 03b6: part renderers: power, interface modules, actuators, operator / MCC panels
 // Part renderer table (P144 MOD-5): each entry was one `if (...) { ... }` branch of buildPartVisualInner; the branch body is
 // unchanged. Entries run in `order` (the original branch order); a render that returns undefined falls through like before.

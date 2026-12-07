@@ -1,7 +1,19 @@
+import "./03b_canvas_part_renderers.js";
+import { currentSchematic, getSubAssemblyMetaForPart, simState } from "./02_boards_and_subassembly_presets.js";
+import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { getIecDesignatorForPart, getPinPadInset, isActualPartPinMode, isRoleConnected, simideH, simideJsArg } from "./03_canvas_svg_and_wiring.js";
+import { WOKWI_ELEMENT_NATURAL_SIZES, getUnrotatedPartDimensions, renderWokwiElementScaled, resolveWokwiElementTag, sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
+Object.assign(window, { renderAuthenticArduinoMega2560Svg, renderOfflineBoardSvg, renderOfflinePushbuttonSvg, renderOfflineLedSvg, renderOfflineBuzzerSvg, renderOfflineResistorSvg, renderOfflineRelayKs2eSvg, renderOfflineSlideSwitchSvg, renderOfflineGenericCatalogPartInner, simideMeasureSvgFragment, simideIecPinDisplayName, simideSymbolTextScale, renderIecSchematicSymbolSvg });
+Object.defineProperties(window, {
+  SIMIDE_OFFLINE_COLORS: { configurable: true, get: () => SIMIDE_OFFLINE_COLORS, set: (v) => simideWindowValue("SIMIDE_OFFLINE_COLORS", v) },
+  offlineColor: { configurable: true, get: () => offlineColor, set: (v) => simideWindowValue("offlineColor", v) },
+  offlineSvgOpen: { configurable: true, get: () => offlineSvgOpen, set: (v) => simideWindowValue("offlineSvgOpen", v) },
+  simideSvgBBoxCache: { configurable: true, get: () => simideSvgBBoxCache, set: (v) => simideWindowValue("simideSvgBBoxCache", v) },
+});
 // SimIDE Studio v3.0 — Module 03b2: offline board SVGs (Mega 2560, catalog parts), SVG measuring, IEC 60617 symbol renderer
 // Split from src/03b without code changes (P142, MOD-3); loaded right after src/03b, same global scope.
 
-    function renderAuthenticArduinoMega2560Svg(w0 = 392.6, h0 = 201.6, pwrLed = "#80ff80", lLed = "#ff8080", txRxLed = "#facc15") {
+    export function renderAuthenticArduinoMega2560Svg(w0 = 392.6, h0 = 201.6, pwrLed = "#80ff80", lLed = "#ff8080", txRxLed = "#facc15") {
       // Single Source of Truth (SSOT): derive every socket hole directly from WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"]
       const canonicalPins = (typeof window !== "undefined" && window.WOKWI_NATIVE_PIN_INFO && window.WOKWI_NATIVE_PIN_INFO["wokwi-arduino-mega"]) || [];
       const topSubMap = { "1": "TX-", "0": "RX-", "14": "TX3", "15": "RX3", "16": "TX2", "17": "RX2", "18": "TX1", "19": "RX1", "20": "SDA", "21": "SCL" };
@@ -179,7 +191,7 @@
     }
     window.renderAuthenticArduinoMega2560Svg = renderAuthenticArduinoMega2560Svg;
 
-    function renderOfflineBoardSvg(boardType, activeNode, part) {
+    export function renderOfflineBoardSvg(boardType, activeNode, part) {
       const dims = part ? getUnrotatedPartDimensions(part) : { w: 456, h: 226 };
       const isDirect = isActualPartPinMode();
       const padPx = isDirect ? 0 : 20;
@@ -209,11 +221,11 @@
     // Natural sizes = WOKWI_DIRECT_NATURAL_SIZES and every lead ends exactly on its WOKWI_NATIVE_PIN_INFO pin, so wires
     // keep landing on the pins. Before these existed the pushbutton / LED / buzzer / resistor rendered nothing in the
     // Wiring view (only their pins), and the relay module card had an empty relay.
-    const SIMIDE_OFFLINE_COLORS = { green: "#22c55e", red: "#ef4444", yellow: "#eab308", blue: "#3b82f6", white: "#f1f5f9", orange: "#f97316", black: "#1f2937", purple: "#a855f7" };
-    const offlineColor = (c, d) => SIMIDE_OFFLINE_COLORS[String(c || "").toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? String(c) : d);
-    const offlineSvgOpen = (w, h, extra) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:${w}px;height:${h}px;display:block;overflow:visible;" class="select-none pointer-events-none" data-simide-offline="${extra || ""}">`;
+    export const SIMIDE_OFFLINE_COLORS = { green: "#22c55e", red: "#ef4444", yellow: "#eab308", blue: "#3b82f6", white: "#f1f5f9", orange: "#f97316", black: "#1f2937", purple: "#a855f7" };
+    export const offlineColor = (c, d) => SIMIDE_OFFLINE_COLORS[String(c || "").toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? String(c) : d);
+    export const offlineSvgOpen = (w, h, extra) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:${w}px;height:${h}px;display:block;overflow:visible;" class="select-none pointer-events-none" data-simide-offline="${extra || ""}">`;
     // wokwi-pushbutton 68 x 46: pins 1.l (2,13) 2.l (2,33) 1.r (66,13) 2.r (66,33)
-    function renderOfflinePushbuttonSvg(color, pressed, small) {
+    export function renderOfflinePushbuttonSvg(color, pressed, small) {
       const cap = offlineColor(color, "#22c55e");
       if (small) {
         return `${offlineSvgOpen(34, 34, "pushbutton-6mm")}
@@ -231,7 +243,7 @@
       </svg>`;
     }
     // wokwi-led 38 x 50: pins C (13,48) A (23,48)
-    function renderOfflineLedSvg(color, lit) {
+    export function renderOfflineLedSvg(color, lit) {
       const c = offlineColor(color, "#22c55e");
       return `${offlineSvgOpen(38, 50, "led")}
         ${lit ? `<circle cx="18" cy="16" r="17" fill="${c}" opacity="0.28"/>` : ""}
@@ -243,7 +255,7 @@
       </svg>`;
     }
     // wokwi-buzzer 68 x 88: pins 1 (29,85) 2 (39,85)
-    function renderOfflineBuzzerSvg(on) {
+    export function renderOfflineBuzzerSvg(on) {
       return `${offlineSvgOpen(68, 88, "buzzer")}
         <g stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round"><line x1="29" y1="62" x2="29" y2="85"/><line x1="39" y1="62" x2="39" y2="85"/></g>
         <circle cx="34" cy="34" r="29" fill="#111827" stroke="#374151" stroke-width="1.2"/>
@@ -254,7 +266,7 @@
       </svg>`;
     }
     // wokwi-resistor 60 x 20: pins 1 (2,10) 2 (58,10); colour bands from the value (e.g. 220, 4.7k, 10K)
-    function renderOfflineResistorSvg(value) {
+    export function renderOfflineResistorSvg(value) {
       const BAND = ["#000000", "#8b4513", "#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#9ca3af", "#f8fafc"];
       let ohms = String(value == null ? "220" : value).trim().toLowerCase().replace(/ω|ohm/g, "");
       let mult = 1;
@@ -272,7 +284,7 @@
       </svg>`;
     }
     // wokwi-ks2e-m-dc5 78 x 40: pins on top (y 4) and bottom (y 36) at x 6, 25, 44, 63
-    function renderOfflineRelayKs2eSvg() {
+    export function renderOfflineRelayKs2eSvg() {
       const xs = [6, 25, 44, 63];
       return `${offlineSvgOpen(78, 40, "ks2e")}
         <g stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round">${xs.map(x => `<line x1="${x}" y1="2" x2="${x}" y2="8"/><line x1="${x}" y1="32" x2="${x}" y2="38"/>`).join("")}</g>
@@ -283,7 +295,7 @@
     }
     window.simideOfflineWokwiSvgs = { pushbutton: renderOfflinePushbuttonSvg, led: renderOfflineLedSvg, buzzer: renderOfflineBuzzerSvg, resistor: renderOfflineResistorSvg, ks2e: renderOfflineRelayKs2eSvg };
 
-    function renderOfflineSlideSwitchSvg(isOn) {
+    export function renderOfflineSlideSwitchSvg(isOn) {
       const actX = isOn ? 23.6 : 14.6;
       return `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43.8 34.0" width="43.8" height="34.0" style="width:43.8px;height:34.0px;display:block;flex-shrink:0;overflow:visible;" class="select-none pointer-events-none" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
@@ -304,7 +316,7 @@
       `;
     }
 
-    function renderOfflineGenericCatalogPartInner(part) {
+    export function renderOfflineGenericCatalogPartInner(part) {
       const t = String(part.type || "");
       if (t === "part-sub-assembly") {
         const meta = getSubAssemblyMetaForPart(part) || { filename: `sub_${part.id}.json`, shortTitle: part.id };
@@ -422,8 +434,8 @@
 
 
     // Bounding box of an SVG fragment in its own units (hidden off-screen SVG, cached by markup). null without a DOM.
-    const simideSvgBBoxCache = new Map();
-    function simideMeasureSvgFragment(markup) {
+    export const simideSvgBBoxCache = new Map();
+    export function simideMeasureSvgFragment(markup) {
       if (typeof document === "undefined" || !document.body || !markup) return null;
       if (simideSvgBBoxCache.has(markup)) return simideSvgBBoxCache.get(markup);
       let host = document.getElementById("simideSvgMeasureHost");
@@ -445,7 +457,7 @@
 
     // IEC-SA4: IEC 60947-4-1 / 60445 terminal designations shown on IEC symbols ("14_NO" -> "14", "21_NC" -> "21").
     // Stored pin names are unchanged so existing conductors keep their end points.
-    function simideIecPinDisplayName(name) {
+    export function simideIecPinDisplayName(name) {
       const n = String(name === undefined || name === null ? "" : name);
       const m = n.match(/^(\d{2})_(NO|NC)$/i);
       return m ? m[1] : n;
@@ -454,7 +466,7 @@
 
     // Annotative text scale of the shown page (Request 38: texts grow by the frame scale after drawing). The symbol
     // header lays out the device tag, the family text and the page reference with it so they never overlap (P68).
-    function simideSymbolTextScale() {
+    export function simideSymbolTextScale() {
       try {
         if (typeof window.simidePageFrameOf !== "function" || simState.canvasSpaceMode === "paper") return 1;
         const s = currentSchematic; // the page shown (root or an open sub-assembly, P56) — same as canvasTextScale
@@ -464,7 +476,7 @@
     }
     window.simideSymbolTextScale = simideSymbolTextScale;
 
-    function renderIecSchematicSymbolSvg(part, activeNode, maxTank, plotStyleOverride = null) {
+    export function renderIecSchematicSymbolSvg(part, activeNode, maxTank, plotStyleOverride = null) {
       activeNode = activeNode || {}; // Help / previews / PDF have no live node state (Request 49)
       const isMega2 = (simState.activePreset === "mega2");
       const eff = getEffectivePartLayout(part);

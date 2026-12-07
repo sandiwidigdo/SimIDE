@@ -1,3 +1,8 @@
+import "./03b3_part_visual_builder.js";
+import { isInternalSubRoleConnected, simState } from "./02_boards_and_subassembly_presets.js";
+import { isActualPartPinMode, isRoleConnected, simideH } from "./03_canvas_svg_and_wiring.js";
+import { ESP32_C3_SUPERMINI_PURE_SVG, getUnrotatedPartDimensions, renderOfflineAjSr04mSvg, renderOfflineUltrasonicSvg, renderWokwiElementScaled } from "./03b_canvas_part_renderers.js";
+import { renderOfflineBoardSvg, renderOfflineBuzzerSvg, renderOfflineLedSvg, renderOfflinePushbuttonSvg, renderOfflineResistorSvg, renderOfflineSlideSwitchSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 // SimIDE Studio v3.0 — Module 03b5: part renderers: MCU boards, sensors, inputs, display, outputs, passives
 // Part renderer table (P144 MOD-5): each entry was one `if (...) { ... }` branch of buildPartVisualInner; the branch body is
 // unchanged. Entries run in `order` (the original branch order); a render that returns undefined falls through like before.

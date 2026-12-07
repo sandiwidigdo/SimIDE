@@ -1,3 +1,10 @@
+import "./02c_wokwi_pin_catalog_and_layout.js";
+import { currentSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { DEFAULT_EPLAN_SCHEM_COORDS, WOKWI_DIRECT_NATURAL_SIZES, WOKWI_NATIVE_PIN_INFO, buildFullMcuPins, getBoardProportionalSpec, getWokwiDirectEffectiveLayout, isWokwiDirectPart, resolveCanonicalPinForPart } from "./02c_wokwi_pin_catalog_and_layout.js";
+Object.assign(window, { ensureSchematicPagesInitialized, getSchematicPages, getActiveSchemPageId, getActiveSchemPageObj, getPartSchemPageId, getSchemPageObjById, getSchemPageNumber, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, setActiveSchemPageId, createNewSchematicPage, movePartToSchematicPage, renameSchematicPage, isWiringDerivedSchematicPart, getWiringDerivedPartsOnPage, canDeleteSchematicPage, deleteSchematicPage, simideCeilToSymbolGrid, resolveSchematicModePartOverlaps, ensureSchematicModePositionsInitialized, getIecSchematicEffectiveLayout, getEffectivePartLayout });
+Object.defineProperties(window, {
+  PART_CATALOG_SPECS: { configurable: true, get: () => PART_CATALOG_SPECS, set: (v) => simideWindowValue("PART_CATALOG_SPECS", v) },
+});
 // SimIDE Studio — Module 02d: multi-page schematic engine, schematic-mode layout, PART_CATALOG_SPECS.
 // P140 MOD-2: split out of src/02 without changes; loads right after src/02 (classic script, shared global scope).
     // ========================================================================
@@ -5,7 +12,7 @@
     // Allows dividing a complex schematic into multiple pages in Schematic Mode
     // while keeping 100% of components & netlists synchronized with Wiring View!
     // ========================================================================
-    function ensureSchematicPagesInitialized(schemObj = null) {
+    export function ensureSchematicPagesInitialized(schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || typeof schem !== "object") return [];
       if (!Array.isArray(schem.schemPages) || schem.schemPages.length === 0) {
@@ -53,12 +60,12 @@
     }
     window.ensureSchematicPagesInitialized = ensureSchematicPagesInitialized;
 
-    function getSchematicPages(schemObj = null) {
+    export function getSchematicPages(schemObj = null) {
       return ensureSchematicPagesInitialized(schemObj || currentSchematic);
     }
     window.getSchematicPages = getSchematicPages;
 
-    function getActiveSchemPageId(schemObj = null) {
+    export function getActiveSchemPageId(schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       if (!pages.length) return "page_1";
@@ -66,7 +73,7 @@
     }
     window.getActiveSchemPageId = getActiveSchemPageId;
 
-    function getActiveSchemPageObj(schemObj = null) {
+    export function getActiveSchemPageObj(schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       const actId = getActiveSchemPageId(schem);
@@ -74,7 +81,7 @@
     }
     window.getActiveSchemPageObj = getActiveSchemPageObj;
 
-    function getPartSchemPageId(part, schemObj = null) {
+    export function getPartSchemPageId(part, schemObj = null) {
       if (!part) return "page_1";
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
@@ -84,20 +91,20 @@
     }
     window.getPartSchemPageId = getPartSchemPageId;
 
-    function getSchemPageObjById(pageId, schemObj = null) {
+    export function getSchemPageObjById(pageId, schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       return pages.find(pg => pg.id === pageId) || pages[0] || { id: "page_1", num: 1, title: "Page 1 — Main Circuit" };
     }
     window.getSchemPageObjById = getSchemPageObjById;
 
-    function getSchemPageNumber(pageId, schemObj = null) {
+    export function getSchemPageNumber(pageId, schemObj = null) {
       const pg = getSchemPageObjById(pageId, schemObj);
       return pg ? (pg.num || 1) : 1;
     }
     window.getSchemPageNumber = getSchemPageNumber;
 
-    function getVisiblePartsForSchematicMode(schemObj = null, forceMode = null, forcePageId = null) {
+    export function getVisiblePartsForSchematicMode(schemObj = null, forceMode = null, forcePageId = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return [];
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
@@ -108,7 +115,7 @@
     }
     window.getVisiblePartsForSchematicMode = getVisiblePartsForSchematicMode;
 
-    function isConnectionCrossPageInSchematic(conn, schemObj = null) {
+    export function isConnectionCrossPageInSchematic(conn, schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!conn || !schem || !Array.isArray(schem.parts)) return false;
       const [fromRef, toRef] = conn;
@@ -121,7 +128,7 @@
     }
     window.isConnectionCrossPageInSchematic = isConnectionCrossPageInSchematic;
 
-    function setActiveSchemPageId(pageId, schemObj = null, switchModeToSchem = true) {
+    export function setActiveSchemPageId(pageId, schemObj = null, switchModeToSchem = true) {
       const schem = schemObj || currentSchematic;
       if (!schem) return "page_1";
       const pages = ensureSchematicPagesInitialized(schem);
@@ -149,7 +156,7 @@
       return setActiveSchemPageId(pageId, currentSchematic, true);
     };
 
-    function createNewSchematicPage(customTitle = "", schemObj = null) {
+    export function createNewSchematicPage(customTitle = "", schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       const nextNum = pages.length + 1;
@@ -172,7 +179,7 @@
     }
     window.createNewSchematicPage = createNewSchematicPage;
 
-    function movePartToSchematicPage(partId, targetPageId, newPageTitle = "", options = {}) {
+    export function movePartToSchematicPage(partId, targetPageId, newPageTitle = "", options = {}) {
       const schem = options.schematic || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return null;
       const part = schem.parts.find(p => p.id === partId);
@@ -237,7 +244,7 @@
     }
     window.movePartToSchematicPage = movePartToSchematicPage;
 
-    function renameSchematicPage(pageId, newTitle, schemObj = null) {
+    export function renameSchematicPage(pageId, newTitle, schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       const pg = pages.find(x => x.id === pageId);
@@ -254,7 +261,7 @@
     }
     window.renameSchematicPage = renameSchematicPage;
 
-    function isWiringDerivedSchematicPart(part) {
+    export function isWiringDerivedSchematicPart(part) {
       if (!part || typeof part !== "object") return false;
       if (part.nonWiring === true || part.schematicOnly === true) return false;
       if (part.attrs && (part.attrs.nonWiring === "1" || part.attrs.nonWiring === true || part.attrs.schematicOnly === "1" || part.attrs.schematicOnly === true)) return false;
@@ -264,7 +271,7 @@
     }
     window.isWiringDerivedSchematicPart = isWiringDerivedSchematicPart;
 
-    function getWiringDerivedPartsOnPage(pageId, schemObj = null) {
+    export function getWiringDerivedPartsOnPage(pageId, schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return [];
       ensureSchematicPagesInitialized(schem);
@@ -272,7 +279,7 @@
     }
     window.getWiringDerivedPartsOnPage = getWiringDerivedPartsOnPage;
 
-    function canDeleteSchematicPage(pageId, schemObj = null) {
+    export function canDeleteSchematicPage(pageId, schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       if (pages.length <= 1) {
@@ -300,7 +307,7 @@
     }
     window.canDeleteSchematicPage = canDeleteSchematicPage;
 
-    function deleteSchematicPage(pageId, schemObj = null) {
+    export function deleteSchematicPage(pageId, schemObj = null) {
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
       const check = canDeleteSchematicPage(pageId, schem);
@@ -341,11 +348,11 @@
     window.deleteSchematicPage = deleteSchematicPage;
 
     // Request 52: symbols move in whole 4 mm grid steps (IEC 61082 / EPLAN) so connection points stay on the grid
-    function simideCeilToSymbolGrid(v) {
+    export function simideCeilToSymbolGrid(v) {
       const g = (window.SIMIDE_IEC_SYMBOL && window.SIMIDE_IEC_SYMBOL.grid) || 32;
       return Math.ceil(Math.round(v) / g) * g;
     }
-    function resolveSchematicModePartOverlaps(schemObj = null, minGapX = 96, minGapY = 84) {
+    export function resolveSchematicModePartOverlaps(schemObj = null, minGapX = 96, minGapY = 84) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return;
       ensureSchematicPagesInitialized(schem);
@@ -397,7 +404,7 @@
     }
     window.resolveSchematicModePartOverlaps = resolveSchematicModePartOverlaps;
 
-    function ensureSchematicModePositionsInitialized(schemObj = null) {
+    export function ensureSchematicModePositionsInitialized(schemObj = null) {
       const schem = schemObj || currentSchematic;
       if (!schem || !Array.isArray(schem.parts)) return;
       schem.parts.forEach((p, idx) => {
@@ -438,7 +445,7 @@
     // the CAPITAL height (~0.72 of the font em), so em = h / 0.72: 2.5 mm -> 28 units, 3.5 mm -> 39, 1.8 mm minimum -> 20.
     window.SIMIDE_IEC_SYMBOL = Object.freeze({ grid: 32, lead: 16, header: 56, charW: 16.8, centerGap: 160, minBodyW: 224, centerMinW: 160, centerMinH: 96,
       textPin: 28, textTag: 39, textName: 28, textMin: 20, capRatio: 0.72 }); // 4 mm grid · 2 mm lead · h 2.5 / 3.5 mm · floor 1.8 mm
-    function getIecSchematicEffectiveLayout(part) {
+    export function getIecSchematicEffectiveLayout(part) {
       if (!part) return null;
       const pid = String(part.id || "");
       const t = String(part.type || "").toLowerCase();
@@ -706,7 +713,7 @@
     }
     window.getIecSchematicEffectiveLayout = getIecSchematicEffectiveLayout;
 
-    function getEffectivePartLayout(part) {
+    export function getEffectivePartLayout(part) {
       if (!part) return { w: 185, h: 105, pins: [] };
       // 0. In Synchronized IEC 60617 / EPLAN Schematic Symbol Mode, use standard schematic boundary pins!
       if (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode()) {
@@ -836,7 +843,7 @@
     }
     window.getEffectivePartLayout = getEffectivePartLayout;
 
-    const PART_CATALOG_SPECS = {
+    export const PART_CATALOG_SPECS = {
       "part-industrial-contactor": {
         label: "3-Phase AC Contactor + Aux NO/NC",
         w: 245, h: 155,

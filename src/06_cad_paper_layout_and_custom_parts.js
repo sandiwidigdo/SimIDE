@@ -1,3 +1,12 @@
+import "./05c_server_workspace_dashboard.js";
+import { WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSubAssemblySchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
+import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { PART_CATALOG_SPECS, getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, copyTextSafe, getPinCoordinates } from "./03_canvas_svg_and_wiring.js";
+import { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi } from "./03b_canvas_part_renderers.js";
+import { buildSvgPathFromPolylineWithJumpBridges, computeOrthogonalWirePath, getArrangeConfig } from "./03c_canvas_wire_router.js";
+import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+import { pushTelemetryToLocalDashboard, renderClusterCards, serializeCleanSchematicObject, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic } from "./04_json_sync_and_firmware_sim.js";
 // SimIDE Studio v3.0 — Module 06: AutoCAD Paper Space Layout, PDF Plotter, Pinch-Zoom & EPLAN Custom Parts
     window.addEventListener("DOMContentLoaded", () => {
       // ======================================================================
@@ -283,7 +292,7 @@
       window.switchCanvasSpaceMode = function(mode = "model", layoutId = null) {
         // Paper Layout was replaced by pages = sheets (Request 35): paper space can no longer be entered.
         if (mode === "paper") {
-          showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
+          window.showToast("Paper Layout was replaced by pages: every page is a sheet. Add Wiring to a page with + Viewport.", "info");
           mode = "model";
         }
         ensureCadLayoutsInitialized();
@@ -340,7 +349,7 @@
           if (btnSideModel) btnSideModel.className = "px-2.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[11px] transition cursor-pointer shadow";
           if (btnSidePaper) btnSidePaper.className = "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-[11px] transition cursor-pointer";
 
-          renderSchematicCanvas();
+          window.renderSchematicCanvas();
           renderBottomFloatingLayoutTabs();
         }
         window.toggleBottomLayoutBarCollapse(simState.bottomLayoutBarOpen !== false);
@@ -1087,7 +1096,7 @@
         };
         layouts.push(newLayout);
         window.selectCadLayout(newId);
-        showToast(`➕ Created new layout '${name}'`, "success");
+        window.showToast(`➕ Created new layout '${name}'`, "success");
         return newLayout;
       };
 
@@ -1099,7 +1108,7 @@
         copy.name = `${cur.name} (Copy)`;
         simState.projectTree.layouts.push(copy);
         window.selectCadLayout(copy.id);
-        showToast(`📑 Duplicated layout '${copy.name}'`, "success");
+        window.showToast(`📑 Duplicated layout '${copy.name}'`, "success");
       };
 
       window.renameCadLayout = function(layoutId) {
@@ -1110,7 +1119,7 @@
         lay.name = nextName.trim();
         lay.drawingTitle = nextName.trim().toUpperCase();
         window.renderActiveCadLayout();
-        showToast(`✏️ Renamed layout to '${lay.name}'`, "info");
+        window.showToast(`✏️ Renamed layout to '${lay.name}'`, "info");
       };
 
       window.deleteCadLayout = function(layoutId) {
@@ -1122,7 +1131,7 @@
           simState.projectTree.layouts = [getDefaultCadLayouts()[0]];
           simState.projectTree.active_layout_id = simState.projectTree.layouts[0].id;
           window.renderActiveCadLayout();
-          showToast("🔄 Reset last remaining layout to default Layout 1", "info");
+          window.showToast("🔄 Reset last remaining layout to default Layout 1", "info");
           return;
         }
         simState.projectTree.layouts = layouts.filter(l => l.id !== layoutId);
@@ -1130,7 +1139,7 @@
           simState.projectTree.active_layout_id = simState.projectTree.layouts[0].id;
         }
         window.renderActiveCadLayout();
-        showToast(`🗑️ Deleted layout '${target.name}'`, "warn");
+        window.showToast(`🗑️ Deleted layout '${target.name}'`, "warn");
       };
 
       // ======================================================================
@@ -1170,7 +1179,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`💾 Saved & downloaded ${node.layouts_file} (${payloadObj.layouts.length} layouts) for '${node.name}'`, "success");
+        window.showToast(`💾 Saved & downloaded ${node.layouts_file} (${payloadObj.layouts.length} layouts) for '${node.name}'`, "success");
       };
 
       window.buildNodeMasterBundleObject = function(nodeId = null) {
@@ -1253,7 +1262,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`💾 Downloaded Master Node Bundle '${filename}' (Includes .ino, diagram.json, ${bundle.manifest.sub_assembly_files.length} sub-assemblies & ${bundle.files.layouts.length} CAD layouts)`, "success");
+        window.showToast(`💾 Downloaded Master Node Bundle '${filename}' (Includes .ino, diagram.json, ${bundle.manifest.sub_assembly_files.length} sub-assemblies & ${bundle.files.layouts.length} CAD layouts)`, "success");
       };
 
       window.applyNodeMasterBundleObjectToNode = function(targetNodeId, parsedObj, sourceFilename = "node_project.simide.json") {
@@ -1306,7 +1315,7 @@
 
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          showToast(`📦 Loaded Master Node '${node.name}' from '${sourceFilename}' (.ino + diagram.json + ${Object.keys(node.sub_files_content || {}).length} sub-assemblies + ${(node.layouts || []).length} layouts)!`, "success");
+          window.showToast(`📦 Loaded Master Node '${node.name}' from '${sourceFilename}' (.ino + diagram.json + ${Object.keys(node.sub_files_content || {}).length} sub-assemblies + ${(node.layouts || []).length} layouts)!`, "success");
           return;
         }
 
@@ -1326,7 +1335,7 @@
           node.diagram_content = JSON.stringify(parsedObj, null, 2);
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          showToast(`📂 Loaded Node Schematic '${sourceFilename}' (${parsedObj.parts.length} parts, ${Object.keys(node.sub_files_content).length} sub-assemblies, ${(node.layouts || []).length} layouts)!`, "success");
+          window.showToast(`📂 Loaded Node Schematic '${sourceFilename}' (${parsedObj.parts.length} parts, ${Object.keys(node.sub_files_content).length} sub-assemblies, ${(node.layouts || []).length} layouts)!`, "success");
           return;
         }
 
@@ -1337,7 +1346,7 @@
           node.layouts_file = sourceFilename;
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          showToast(`📐 Loaded ${node.layouts.length} CAD Layouts from '${sourceFilename}'!`, "success");
+          window.showToast(`📐 Loaded ${node.layouts.length} CAD Layouts from '${sourceFilename}'!`, "success");
         }
       };
 
@@ -1358,7 +1367,7 @@
             const parsed = JSON.parse(txt);
             window.applyNodeMasterBundleObjectToNode(pendingBundleNodeId, parsed, f.name);
           } catch (err) {
-            showToast(`❌ Could not parse JSON file '${f.name}': ${err.message}`, "error");
+            window.showToast(`❌ Could not parse JSON file '${f.name}': ${err.message}`, "error");
           }
         });
       }
@@ -1467,7 +1476,7 @@
 
           saveTreeToLocalStorage();
           loadNodeIntoWorkspace(node.id, true);
-          showToast(`📁 Auto-loaded ${loadedCount} files from folder into node '${node.name}'!`, "success");
+          window.showToast(`📁 Auto-loaded ${loadedCount} files from folder into node '${node.name}'!`, "success");
         });
       }
 
@@ -1498,7 +1507,7 @@
         lay.viewports.push(newVp);
         simState.selectedViewportId = newVp.id;
         window.renderActiveCadLayout();
-        showToast(`➕ Added new Viewport (VP-${lay.viewports.length}) capturing '${chosenSource}'`, "success");
+        window.showToast(`➕ Added new Viewport (VP-${lay.viewports.length}) capturing '${chosenSource}'`, "success");
         return newVp;
       };
 
@@ -1508,7 +1517,7 @@
         if (!vp) return;
         if (pageId) vp.pageId = String(pageId); else delete vp.pageId;
         window.renderActiveCadLayout();
-        showToast(pageId ? `📐 Viewport locked to page ${pageId}` : "📐 Viewport follows the active page", "info");
+        window.showToast(pageId ? `📐 Viewport locked to page ${pageId}` : "📐 Viewport follows the active page", "info");
       };
 
       window.handleViewportSourceChange = function(vpId, newSourceKey) {
@@ -1518,7 +1527,7 @@
         vp.sourceKey = newSourceKey;
         window.renderActiveCadLayout();
         const resolved = resolveSchematicBySourceKey(newSourceKey);
-        showToast(`📐 Viewport now capturing entire canvas: ${resolved?.shortLabel || newSourceKey}`, "info");
+        window.showToast(`📐 Viewport now capturing entire canvas: ${resolved?.shortLabel || newSourceKey}`, "info");
       };
 
       window.deleteLayoutViewport = function(vpId) {
@@ -1527,7 +1536,7 @@
         lay.viewports = (lay.viewports || []).filter(v => v.id !== vpId);
         if (simState.selectedViewportId === vpId) simState.selectedViewportId = null;
         window.renderActiveCadLayout();
-        showToast("🗑️ Removed viewport from layout sheet", "info");
+        window.showToast("🗑️ Removed viewport from layout sheet", "info");
       };
 
       window.selectCadViewport = function(vpId) {
@@ -1591,7 +1600,7 @@
             }
           ];
           window.renderActiveCadLayout();
-          showToast("🔲 Applied Single Full-Sheet Viewport layout", "success");
+          window.showToast("🔲 Applied Single Full-Sheet Viewport layout", "success");
           return;
         }
 
@@ -1621,7 +1630,7 @@
           };
         });
         window.renderActiveCadLayout();
-        showToast(`⊞ Arranged ${lay.viewports.length} Viewports (Main Schematic + All Sub-Assemblies) on sheet!`, "success");
+        window.showToast(`⊞ Arranged ${lay.viewports.length} Viewports (Main Schematic + All Sub-Assemblies) on sheet!`, "success");
       };
 
       window.toggleLayoutTitleBlock = function(show) {
@@ -1670,7 +1679,7 @@
 
       window.fitAllViewportsInActiveLayout = function() {
         window.renderActiveCadLayout();
-        showToast("🎯 All viewports fitted to capture 100% of their schematic canvases!", "success");
+        window.showToast("🎯 All viewports fitted to capture 100% of their schematic canvases!", "success");
       };
 
       // Interactive Drag & Resize for CAD Viewports + Paper Desk Panning & Cursor-Centered Pinch-In/Out Zoom!
@@ -1817,7 +1826,7 @@
         if (simState.canvasSpaceMode !== "paper") window.switchCanvasSpaceMode("paper");
         window.fitLayoutPaperToScreen(true);
         window.renderActiveCadLayout();
-        showToast(`📐 Paper size set to ${PAPER_SIZES_SPECS[lay.paperSize]?.name || lay.paperSize}`, "info");
+        window.showToast(`📐 Paper size set to ${PAPER_SIZES_SPECS[lay.paperSize]?.name || lay.paperSize}`, "info");
       });
 
       document.getElementById("layoutOrientationSelect")?.addEventListener("change", (e) => {
@@ -1827,7 +1836,7 @@
         if (simState.canvasSpaceMode !== "paper") window.switchCanvasSpaceMode("paper");
         window.fitLayoutPaperToScreen(true);
         window.renderActiveCadLayout();
-        showToast(`🔄 Paper orientation set to ${lay.orientation.toUpperCase()}`, "info");
+        window.showToast(`🔄 Paper orientation set to ${lay.orientation.toUpperCase()}`, "info");
       });
 
       document.getElementById("layoutPlotStyleSelect")?.addEventListener("change", (e) => {
@@ -2977,7 +2986,7 @@
           if (resp.ok) {
             const j = await resp.json();
             if (j && j.status === "cancelled") {
-              showToast("Vector PDF save cancelled.", "info");
+              window.showToast("Vector PDF save cancelled.", "info");
               return null;
             }
             if (j && j.status === "success") {
@@ -3004,7 +3013,7 @@
               savedViaBridge = true;
             } catch (err) {
               if (err && err.name === "AbortError") {
-                showToast("Vector PDF save cancelled.", "info");
+                window.showToast("Vector PDF save cancelled.", "info");
                 return null;
               }
             }
@@ -3032,10 +3041,10 @@
           savedFolder: savedViaBridge ? savedRelFolder : "~/Downloads/"
         };
         if (savedViaBridge) {
-          appendSerialLog("PDF_PLOT", `Saved 100% Vector PDF '${savedFilename}' to ${savedRelFolder}`, "text-emerald-300");
-          showToast(`Saved Vector PDF '${savedFilename}' → ${savedRelFolder}`, "success");
+          window.appendSerialLog("PDF_PLOT", `Saved 100% Vector PDF '${savedFilename}' to ${savedRelFolder}`, "text-emerald-300");
+          window.showToast(`Saved Vector PDF '${savedFilename}' → ${savedRelFolder}`, "success");
         } else {
-          showToast(`Converted & downloaded Vector PDF '${savedFilename}'`, "success");
+          window.showToast(`Converted & downloaded Vector PDF '${savedFilename}'`, "success");
         }
         return simState.lastExportedPdfMeta;
       }
@@ -3103,7 +3112,7 @@
       window.simideExportPagePdf = async function(pageIds, options = {}) {
         const ids = (pageIds == null || pageIds === "all") ? [] : [].concat(pageIds);
         const out = window.simidePlotPageSheets(ids, options);
-        if (!out.length) { showToast("No schematic pages to plot.", "warning"); return null; }
+        if (!out.length) { window.showToast("No schematic pages to plot.", "warning"); return null; }
         const bytes = window.simidePdfAssemble(out, { outline: true });
         if (options.save === false) return { bytes, pages: out.length, titles: out.map(p => p.title) };
         const node = window.simideTitleBlockNodeName(getRootMainSchematic()) || "node";
@@ -3138,7 +3147,7 @@
             `<div style="position:relative;overflow:hidden;width:${dim.w}px;height:${dim.h}px;transform:scale(${cssScale.toFixed(5)});transform-origin:0 0;background:#ffffff">` +
             `<div style="position:absolute;left:${m}px;top:${m}px;width:${dim.w - 2 * m}px;height:${dim.h - 2 * m}px">${html}</div></div></section>` };
         }));
-        if (!built.length) { showToast("No schematic pages to print.", "warning"); return null; }
+        if (!built.length) { window.showToast("No schematic pages to print.", "warning"); return null; }
         const box = document.createElement("div");
         box.id = "simidePrintSheets";
         box.innerHTML = built.map(b => b.html).join("");
@@ -3181,11 +3190,11 @@
               x: 8, y: 8, w: dim.w - 48, h: dim.h - 48, scaleMode: "fit", customScale: 1.0, showHeader: true, showGrid: false }]
           };
         });
-        if (!made) { showToast("No schematic page to place on a layout.", "warning"); return null; }
+        if (!made) { window.showToast("No schematic page to place on a layout.", "warning"); return null; }
         simState.projectTree.layouts.push(made);
         window.selectCadLayout(made.id);
         if (simState.canvasSpaceMode !== "paper" && typeof window.switchCanvasSpaceMode === "function") window.switchCanvasSpaceMode("paper");
-        showToast(`Layout '${made.name}' created from the page`, "success");
+        window.showToast(`Layout '${made.name}' created from the page`, "success");
         return made;
       };
 
@@ -3213,10 +3222,10 @@
       window.simideExportAllPagesPdf = async function(options = {}) {
         if (options.via !== "layout") return window.simideExportPagePdf("all", options);
         const lay = getActiveCadLayout();
-        if (!lay) { showToast("No Paper Layout to plot with — create one in the Layout tab first.", "warning"); return null; }
+        if (!lay) { window.showToast("No Paper Layout to plot with — create one in the Layout tab first.", "warning"); return null; }
         const out = window.simidePlotActiveNodePages(lay, { via: "layout" });
         if (typeof window.renderActiveCadLayout === "function" && simState.canvasSpaceMode === "paper") window.renderActiveCadLayout();
-        if (!out.length) { showToast("No schematic pages to plot.", "warning"); return null; }
+        if (!out.length) { window.showToast("No schematic pages to plot.", "warning"); return null; }
         const bytes = window.simidePdfAssemble(out, { outline: true });
         if (options.save === false) return { bytes, pages: out.length, titles: out.map(p => p.title) };
         const cleanName = lay.name.replace(/[^a-zA-Z0-9_\-]/g, "_");
@@ -3289,7 +3298,7 @@
       function applyHistorySnapshot(fromStack, toStack, rec, verbLabel) {
         const snap = fromStack[fromStack.length - 1];
         if (!snap || snap.ctx !== rec.ctxId) {
-          showToast(`ℹ️ ${verbLabel} refused: the snapshot belongs to another page (${snap ? snap.ctx : "none"})`, "warn");
+          window.showToast(`ℹ️ ${verbLabel} refused: the snapshot belongs to another page (${snap ? snap.ctx : "none"})`, "warn");
           return false;
         }
         fromStack.pop();
@@ -3304,7 +3313,7 @@
         syncDiagramJsonTextFromSchematic();
         evaluateCircuitVerification();
         if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged(verbLabel.toLowerCase(), { sync: true });
-        else renderSchematicCanvas();
+        else window.renderSchematicCanvas();
         const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
         if (actNode && typeof window.saveAllNodeJsonFiles === "function") window.saveAllNodeJsonFiles(actNode.id, false);
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
@@ -3372,22 +3381,22 @@
       window.undoSchematicAction = function() {
         const rec = getHistoryStacks();
         if (rec.undo.length === 0) {
-          showToast("ℹ️ Nothing to undo on this page", "info");
+          window.showToast("ℹ️ Nothing to undo on this page", "info");
           return;
         }
         const label = rec.undo[rec.undo.length - 1].label;
-        if (applyHistorySnapshot(rec.undo, rec.redo, rec, "Undo")) showToast(`↩️ Undo applied: ${label}`, "info");
+        if (applyHistorySnapshot(rec.undo, rec.redo, rec, "Undo")) window.showToast(`↩️ Undo applied: ${label}`, "info");
         updateUndoRedoMenuState();
       };
 
       window.redoSchematicAction = function() {
         const rec = getHistoryStacks();
         if (rec.redo.length === 0) {
-          showToast("ℹ️ Nothing to redo on this page", "info");
+          window.showToast("ℹ️ Nothing to redo on this page", "info");
           return;
         }
         const label = rec.redo[rec.redo.length - 1].label;
-        if (applyHistorySnapshot(rec.redo, rec.undo, rec, "Redo")) showToast(`↪️ Redo applied: ${label}`, "info");
+        if (applyHistorySnapshot(rec.redo, rec.undo, rec, "Redo")) window.showToast(`↪️ Redo applied: ${label}`, "info");
         updateUndoRedoMenuState();
       };
 
@@ -3440,7 +3449,7 @@
 
       window.fitSchematicToViewport = function() {
         window.centerViewportOnSchematic(true);
-        showToast(`🔲 Fit to viewport (${Math.round(simState.zoom * 100)}%)`, "info");
+        window.showToast(`🔲 Fit to viewport (${Math.round(simState.zoom * 100)}%)`, "info");
       };
 
       // Make #componentPopover and #wirePopover freely draggable anywhere inside #canvasStageCard!
@@ -3524,7 +3533,7 @@
         simState.gridVisible = !simState.gridVisible;
         vp.classList.toggle("canvas-grid", simState.gridVisible);
         if (plane) plane.classList.toggle("canvas-grid", simState.gridVisible);
-        showToast(simState.gridVisible ? "▦ Schematic Grid: ON" : "▢ Schematic Grid: OFF", "info");
+        window.showToast(simState.gridVisible ? "▦ Schematic Grid: ON" : "▢ Schematic Grid: OFF", "info");
       };
 
       window.addComponentByTypeToCanvas = function(type) {
@@ -3571,11 +3580,11 @@
         });
         ensureSubAssembliesInitializedOnSchematic( getRootMainSchematic(), simState.activePreset === "mega2" ? "mega2" : "mega1" );
         syncDiagramJsonTextFromSchematic();
-        renderSchematicCanvas();
+        window.renderSchematicCanvas();
         evaluateCircuitVerification();
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         document.getElementById("floatingAddPartMenu")?.classList.add("hidden");
-        showToast(`➕ Placed ${cleanLabel} on schematic`, "success");
+        window.showToast(`➕ Placed ${cleanLabel} on schematic`, "success");
       };
 
       // ======================================================================
@@ -3918,7 +3927,7 @@
         if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
         const macro = (simState.customPartLibrary || []).find(m => m.macro_id === macroId);
         if (!macro) {
-          showToast(`Custom Part '${macroId}' not found in library`, "warn");
+          window.showToast(`Custom Part '${macroId}' not found in library`, "warn");
           return null;
         }
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(`Place Custom Part ${macro.shortName || macro.name}`);
@@ -3967,11 +3976,11 @@
         currentSchematic.parts.push(newPart);
         simState.selectedPartId = newPart.id;
         syncDiagramJsonTextFromSchematic();
-        renderSchematicCanvas();
+        window.renderSchematicCanvas();
         evaluateCircuitVerification();
         if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
         document.getElementById("floatingAddPartMenu")?.classList.add("hidden");
-        showToast(`⭐ Placed Custom Part '${newPart.label}' (Independent copy ready to customize!)`, "success");
+        window.showToast(`⭐ Placed Custom Part '${newPart.label}' (Independent copy ready to customize!)`, "success");
         return newPart;
       };
 
@@ -3980,7 +3989,7 @@
         if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
         const part = (currentSchematic.parts || []).find(p => p.id === partId);
         if (!part) {
-          showToast("Select a component on the canvas first", "warn");
+          window.showToast("Select a component on the canvas first", "warn");
           return null;
         }
         const defaultName = customTitleOverride || part.label || part.id;
@@ -4023,7 +4032,7 @@
         simState.customPartLibrary.unshift(newMacro);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        showToast(`⭐ Saved '${newMacro.name}' to Custom Part Library!`, "success");
+        window.showToast(`⭐ Saved '${newMacro.name}' to Custom Part Library!`, "success");
         return newMacro;
       };
 
@@ -4127,7 +4136,7 @@
         simState.customPartLibrary.unshift(newMacro);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        showToast(`⭐ Saved entire sheet as Custom Part '${newMacro.name}' (${clonedSheet.parts.length} parts, ${clonedSheet.connections.length} nets)!`, "success");
+        window.showToast(`⭐ Saved entire sheet as Custom Part '${newMacro.name}' (${clonedSheet.parts.length} parts, ${clonedSheet.connections.length} nets)!`, "success");
         return newMacro;
       };
 
@@ -4138,7 +4147,7 @@
         simState.customPartLibrary = simState.customPartLibrary.filter(m => m.macro_id !== macroId);
         persistCustomPartsLibrary();
         renderSearchablePartLists(document.getElementById("drawPartSearchInput")?.value || "", "both");
-        showToast(`🗑️ Removed '${target.name}' from Custom Part Library`, "info");
+        window.showToast(`🗑️ Removed '${target.name}' from Custom Part Library`, "info");
       };
 
       window.downloadCustomPartsLibraryJson = function() {
@@ -4160,7 +4169,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`💾 Downloaded custom_parts_library.json (${simState.customPartLibrary.length} Custom Parts & Macros)`, "success");
+        window.showToast(`💾 Downloaded custom_parts_library.json (${simState.customPartLibrary.length} Custom Parts & Macros)`, "success");
       };
 
       window.triggerImportCustomPartsLibrary = function() {
@@ -4177,7 +4186,7 @@
           const parsed = JSON.parse(await f.text());
           const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.macros) ? parsed.macros : (parsed?.macro_id ? [parsed] : []));
           if (arr.length === 0) {
-            showToast("❌ Invalid Custom Part Library JSON file", "error");
+            window.showToast("❌ Invalid Custom Part Library JSON file", "error");
             return;
           }
           if (!Array.isArray(simState.customPartLibrary)) initCustomPartsLibrary();
@@ -4191,9 +4200,9 @@
           });
           persistCustomPartsLibrary();
           renderSearchablePartLists("", "both");
-          showToast(`📂 Imported ${added} Custom Part Macro(s) from '${f.name}'!`, "success");
+          window.showToast(`📂 Imported ${added} Custom Part Macro(s) from '${f.name}'!`, "success");
         } catch (err) {
-          showToast(`❌ Failed to parse '${f.name}': ${err.message}`, "error");
+          window.showToast(`❌ Failed to parse '${f.name}': ${err.message}`, "error");
         }
       });
 
@@ -4208,7 +4217,7 @@
                 lbl.textContent = `🟢 Desktop Native Disk Sync: ${res.folder_path}`;
                 lbl.className = "text-[9px] text-emerald-300 font-bold truncate";
               }
-              showToast(`🟢 Mounted native disk folder: ${res.folder_path}`, "success");
+              window.showToast(`🟢 Mounted native disk folder: ${res.folder_path}`, "success");
             }
             return;
           } catch (e) {}
@@ -4230,14 +4239,14 @@
               await window.writeTextToMountedFolder(`projects/${actBundle.folder}/diagram.json`, JSON.stringify(actBundle.files.diagram, null, 2));
               await window.writeTextToMountedFolder(`projects/${actBundle.folder}/layouts.json`, JSON.stringify({ version: 1, layouts: actBundle.files.layouts }, null, 2));
             }
-            showToast(`🟢 Direct Disk Sync active on folder '${dirHandle.name}/'! All saves now write directly to disk.`, "success");
+            window.showToast(`🟢 Direct Disk Sync active on folder '${dirHandle.name}/'! All saves now write directly to disk.`, "success");
           } catch (err) {
             if (err.name !== "AbortError") {
-              showToast(`ℹ️ Could not mount folder: ${err.message}`, "warn");
+              window.showToast(`ℹ️ Could not mount folder: ${err.message}`, "warn");
             }
           }
         } else {
-          showToast("ℹ️ Direct Folder Mount requires Chromium (Chrome/Edge) or running simide_desktop.py (PyWebView).", "info");
+          window.showToast("ℹ️ Direct Folder Mount requires Chromium (Chrome/Edge) or running simide_desktop.py (PyWebView).", "info");
         }
       };
 
@@ -4524,7 +4533,7 @@
           window.handleSidebarTabClick("verify", false);
           const badgeTxt = document.getElementById("ercSummaryBadge")?.textContent || "";
           const hasFault = badgeTxt.includes("FAULT") || badgeTxt.includes("ERROR");
-          showToast(!hasFault ? `✅ ERC PASSED: ${badgeTxt}` : `⚠️ ERC ALERT: ${badgeTxt}`, !hasFault ? "success" : "warn");
+          window.showToast(!hasFault ? `✅ ERC PASSED: ${badgeTxt}` : `⚠️ ERC ALERT: ${badgeTxt}`, !hasFault ? "success" : "warn");
         } else if (action === "undo") {
           window.undoSchematicAction();
         } else if (action === "redo") {
@@ -4543,12 +4552,12 @@
             localStorage.setItem("simide_reverse_scroll", simState.reverseScrollDirection ? "1" : "0");
           } catch (e) {}
           updateUndoRedoMenuState();
-          showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
+          window.showToast(simState.reverseScrollDirection ? "🔄 Reverse Scroll Direction: ON" : "🔄 Reverse Scroll Direction: OFF (Standard)", "info");
         } else if (action === "toggle_connection_highlight") {
           const nextState = (typeof window.simideIsConnectionHighlightEnabled === "function") ? !window.simideIsConnectionHighlightEnabled() : false;
           if (typeof window.simideSetConnectionHighlightEnabled === "function") window.simideSetConnectionHighlightEnabled(nextState);
           updateUndoRedoMenuState();
-          showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
+          window.showToast(nextState ? "🔗 Connection Highlight: ON (related devices and connections highlighted on selection)" : "🔗 Connection Highlight: OFF", "info");
         } else if (action === "fit") {
           window.fitSchematicToViewport();
         } else if (action === "zoom_in") {
@@ -4569,7 +4578,7 @@
           } catch (e) {}
           updateUndoRedoMenuState();
           window.simideNotifySchematicChanged("pin-mode", { canvas: "full", sync: true });
-          showToast(
+          window.showToast(
             simState.pinPlacementMode === "actual"
               ? "📌 Pin Mode: Actual Part (Wokwi direct, no bounding box)"
               : "▢ Pin Mode: Bounding Box (ECAD frame with symmetric 4-side margin)",
@@ -4669,7 +4678,7 @@
           simState.selectedPartIds = [];
           simState.selectedWireIdx = null;
           if (simState.canvasSelectMode && typeof window.simideToggleCanvasSelectMode === "function") window.simideToggleCanvasSelectMode(false); // P108: Esc = back to pan mode
-          renderSchematicCanvas();
+          window.renderSchematicCanvas();
           return;
         }
 
@@ -4817,22 +4826,22 @@
         document.getElementById("bridgeModal").classList.add("hidden");
         document.getElementById("bridgeModal").classList.remove("flex");
         pushTelemetryToLocalDashboard();
-        showToast("Saved HIL Bridge URL configuration", "success");
+        window.showToast("Saved HIL Bridge URL configuration", "success");
       });
       document.getElementById("btnTestBridgeConn").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
-        showToast(simState.bridgeConnected ? "✅ Connected to simide_bridge.py!" : "ℹ️ Running in Browser Mode (Run start_simide.bat/command for HIL bridge mode)", "info");
+        window.showToast(simState.bridgeConnected ? "✅ Connected to simide_bridge.py!" : "ℹ️ Running in Browser Mode (Run start_simide.bat/command for HIL bridge mode)", "info");
       });
       document.getElementById("btnPushDashboardNow").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
         const m1 = simState.mega1;
-        appendSerialLog("HTTP_POST", `POST /api/data -> {"node_id":"${m1.node_id}","location":"${m1.location}","gl":${m1.gl},"override_state":"${m1.override_state}"}`, "text-cyan-300");
-        showToast("📤 Transmitted JSON telemetry payload for all nodes to /api/data", "success");
+        window.appendSerialLog("HTTP_POST", `POST /api/data -> {"node_id":"${m1.node_id}","location":"${m1.location}","gl":${m1.gl},"override_state":"${m1.override_state}"}`, "text-cyan-300");
+        window.showToast("📤 Transmitted JSON telemetry payload for all nodes to /api/data", "success");
       });
       document.getElementById("btnAllNodesOnline").addEventListener("click", async () => {
         await pushTelemetryToLocalDashboard();
         renderClusterCards();
-        showToast("✅ Synchronized all 7 nodes to SCADA Dashboard", "success");
+        window.showToast("✅ Synchronized all 7 nodes to SCADA Dashboard", "success");
       });
 
       // Main 1-second simulation loop
@@ -4849,7 +4858,7 @@
         if (simState.uptimeSec % 5 === 0) {
           const n = simState.activePreset === "mega2" ? simState.mega2 : simState.mega1;
           if (n.uart_connected) {
-            appendSerialLog("UART_TX", JSON.stringify({
+            window.appendSerialLog("UART_TX", JSON.stringify({
               node_id: n.node_id,
               location: n.location,
               gl: n.gl,
@@ -4860,7 +4869,7 @@
               error_messages: n.error_messages
             }), "text-slate-400");
           } else {
-            appendSerialLog("UART_ERR", "⚠️ UART TX2/RX2 link (Pins 16/17) open-circuit! ESP32 is not receiving JSON frames from Mega.", "text-rose-400");
+            window.appendSerialLog("UART_ERR", "⚠️ UART TX2/RX2 link (Pins 16/17) open-circuit! ESP32 is not receiving JSON frames from Mega.", "text-rose-400");
           }
         }
 
@@ -5072,9 +5081,9 @@
       }
 
       syncDiagramJsonTextFromSchematic();
-      renderSchematicCanvas();
+      window.renderSchematicCanvas();
       if (typeof window.centerViewportOnSchematic === "function") {
         window.centerViewportOnSchematic(false);
       }
-      showToast("🔄 Rotated entire schematic layout 90° clockwise", "info");
+      window.showToast("🔄 Rotated entire schematic layout 90° clockwise", "info");
     };

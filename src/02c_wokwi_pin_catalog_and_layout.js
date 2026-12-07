@@ -1,3 +1,14 @@
+import "./02_boards_and_subassembly_presets.js";
+import { simState } from "./02_boards_and_subassembly_presets.js";
+Object.assign(window, { _inferWokwiPinSide, _rotateSideStep, getDirectWokwiTagForPart, probeLiveWokwiElementSpec, resolveWokwiPinFromPinInfo, resolveCanonicalPinForPart, isWokwiDirectPart, getWokwiDirectEffectiveLayout, getBoardProportionalSpec, buildFullMcuPins, getPartModeLeft, getPartModeTop, setPartModeCoords });
+Object.defineProperties(window, {
+  WOKWI_DIRECT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_DIRECT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_DIRECT_NATURAL_SIZES", v) },
+  WOKWI_NATIVE_PIN_INFO: { configurable: true, get: () => WOKWI_NATIVE_PIN_INFO, set: (v) => simideWindowValue("WOKWI_NATIVE_PIN_INFO", v) },
+  WOKWI_PIN_NAME_ALIASES: { configurable: true, get: () => WOKWI_PIN_NAME_ALIASES, set: (v) => simideWindowValue("WOKWI_PIN_NAME_ALIASES", v) },
+  _liveWokwiSpecCache: { configurable: true, get: () => _liveWokwiSpecCache, set: (v) => simideWindowValue("_liveWokwiSpecCache", v) },
+  UNIVERSAL_PIN_FALLBACK_ALIASES: { configurable: true, get: () => UNIVERSAL_PIN_FALLBACK_ALIASES, set: (v) => simideWindowValue("UNIVERSAL_PIN_FALLBACK_ALIASES", v) },
+  DEFAULT_EPLAN_SCHEM_COORDS: { configurable: true, get: () => DEFAULT_EPLAN_SCHEM_COORDS, set: (v) => simideWindowValue("DEFAULT_EPLAN_SCHEM_COORDS", v) },
+});
 // SimIDE Studio — Module 02c: Wokwi natural sizes, native pin info, pin aliases, board/part layout helpers.
 // P140 MOD-2: split out of src/02 without changes; loads right after src/02 (classic script, shared global scope).
     // ========================================================================
@@ -16,7 +27,7 @@
     // Reference: https://github.com/davidmonterocrespo24/velxio (CLAUDE.md 6a)
     //            https://github.com/wokwi/wokwi-elements
     // ========================================================================
-    const WOKWI_DIRECT_NATURAL_SIZES = {
+    export const WOKWI_DIRECT_NATURAL_SIZES = {
       "wokwi-arduino-mega":            { w: 392.6, h: 201.6 },
       "simide-lm2596-buck":          { w: 210.0, h: 102.0 },
       "simide-lr7843-mosfet":        { w: 220.0, h: 112.0 },
@@ -80,7 +91,7 @@
     window.WOKWI_DIRECT_NATURAL_SIZES = WOKWI_DIRECT_NATURAL_SIZES;
 
     // Exact 1:1 native `element.pinInfo` coordinates from @wokwi/elements + ESP32-C3 SuperMini
-    const WOKWI_NATIVE_PIN_INFO = {
+    export const WOKWI_NATIVE_PIN_INFO = {
       "wokwi-arduino-mega": [
         { name: "SCL",   x: 84.5,  y: 9.5, side: "top", desc: "I2C SCL (Pin 21)" },
         { name: "SDA",   x: 94.1,  y: 9.5, side: "top", desc: "I2C SDA (Pin 20)" },
@@ -737,7 +748,7 @@
     };
     window.WOKWI_NATIVE_PIN_INFO = WOKWI_NATIVE_PIN_INFO;
 
-    const WOKWI_PIN_NAME_ALIASES = {
+    export const WOKWI_PIN_NAME_ALIASES = {
       "simide-aj-sr04m": {
         "5V": "VCC", "V+": "VCC",
         "RX": "TRIG", "TRIG1": "TRIG", "TRIG2": "TRIG",
@@ -950,10 +961,10 @@
     };
     window.WOKWI_PIN_NAME_ALIASES = WOKWI_PIN_NAME_ALIASES;
 
-    const _liveWokwiSpecCache = {};
+    export const _liveWokwiSpecCache = {};
     window._liveWokwiSpecCache = _liveWokwiSpecCache;
 
-    function _inferWokwiPinSide(px, py, w, h) {
+    export function _inferWokwiPinSide(px, py, w, h) {
       const dTop = py;
       const dBot = Math.max(0, h - py);
       const dLeft = px;
@@ -965,7 +976,7 @@
       return "right";
     }
 
-    function _rotateSideStep(side, rot) {
+    export function _rotateSideStep(side, rot) {
       const order = ["top", "right", "bottom", "left"];
       const idx = order.indexOf(side || "top");
       if (idx === -1) return side || "top";
@@ -973,7 +984,7 @@
       return order[(idx + steps) % 4];
     }
 
-    function getDirectWokwiTagForPart(part) {
+    export function getDirectWokwiTagForPart(part) {
       if (!part) return null;
       const pid = String(part.id || "");
       const t = String(part.type || "").toLowerCase();
@@ -1029,7 +1040,7 @@
     }
     window.getDirectWokwiTagForPart = getDirectWokwiTagForPart;
 
-    function probeLiveWokwiElementSpec(wokwiTag) {
+    export function probeLiveWokwiElementSpec(wokwiTag) {
       if (!wokwiTag) return null;
       const fallbackSz = WOKWI_DIRECT_NATURAL_SIZES[wokwiTag] || { w: 120, h: 90 };
       // SSOT Guard: Always prioritize canonical local WOKWI_NATIVE_PIN_INFO over any external/CDN customElement pinInfo
@@ -1063,7 +1074,7 @@
     }
     window.probeLiveWokwiElementSpec = probeLiveWokwiElementSpec;
 
-    function resolveWokwiPinFromPinInfo(partOrTag, pinName, pinsList) {
+    export function resolveWokwiPinFromPinInfo(partOrTag, pinName, pinsList) {
       const tag = typeof partOrTag === "string" ? partOrTag : getDirectWokwiTagForPart(partOrTag);
       const spec = tag ? probeLiveWokwiElementSpec(tag) : null;
       const list = pinsList || (spec ? spec.pins : []);
@@ -1095,7 +1106,7 @@
     }
     window.resolveWokwiPinFromPinInfo = resolveWokwiPinFromPinInfo;
 
-    const UNIVERSAL_PIN_FALLBACK_ALIASES = {
+    export const UNIVERSAL_PIN_FALLBACK_ALIASES = {
       "RX4":    ["4", "D4", "GPIO4", "RX", "RXD"],
       "TX3":    ["3", "D3", "GPIO3", "TX", "TXD"],
       "IO4":    ["4", "RX4"],
@@ -1113,7 +1124,7 @@
       "OUT":    ["2", "1.r", "2.r", "B", "SIG", "DO", "DOUT"]
     };
 
-    function resolveCanonicalPinForPart(part, rawPinName, pinsList) {
+    export function resolveCanonicalPinForPart(part, rawPinName, pinsList) {
       const list = Array.isArray(pinsList) ? pinsList : (part && Array.isArray(part.pins) ? part.pins : []);
       if (!list.length || !rawPinName) return null;
       const raw = String(rawPinName).trim();
@@ -1133,7 +1144,7 @@
     }
     window.resolveCanonicalPinForPart = resolveCanonicalPinForPart;
 
-    function isWokwiDirectPart(part) {
+    export function isWokwiDirectPart(part) {
       if (typeof window.isActualPartPinMode === "function" && !window.isActualPartPinMode()) {
         return false;
       }
@@ -1145,7 +1156,7 @@
     }
     window.isWokwiDirectPart = isWokwiDirectPart;
 
-    function getWokwiDirectEffectiveLayout(part) {
+    export function getWokwiDirectEffectiveLayout(part) {
       const tag = getDirectWokwiTagForPart(part);
       const spec = probeLiveWokwiElementSpec(tag);
       if (!spec) return null;
@@ -1214,7 +1225,7 @@
     }
     window.getWokwiDirectEffectiveLayout = getWokwiDirectEffectiveLayout;
 
-    function getBoardProportionalSpec(boardType) {
+    export function getBoardProportionalSpec(boardType) {
       const t = String(boardType || "").toLowerCase();
       if (t.includes("mega")) return { w: 456, h: 226 };
       if (t.includes("arduino-uno") || t.includes("nucleo-c031") || t.includes("leonardo")) return { w: 306, h: 226 };
@@ -1230,7 +1241,7 @@
     }
     window.getBoardProportionalSpec = getBoardProportionalSpec;
 
-    function buildFullMcuPins(boardType, w, h) {
+    export function buildFullMcuPins(boardType, w, h) {
       const pins = [];
       const t = String(boardType || "").toLowerCase();
       if (t.includes("mega")) {
@@ -1287,7 +1298,7 @@
     // stubs on symbol boundary) & part positions (schemLeft/schemTop) from
     // Physical Wiring Mode!
     // ========================================================================
-    function getPartModeLeft(part, forceMode = null) {
+    export function getPartModeLeft(part, forceMode = null) {
       if (!part) return 0;
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem && Number.isFinite(Number(part.schemLeft))) {
@@ -1297,7 +1308,7 @@
     }
     window.getPartModeLeft = getPartModeLeft;
 
-    function getPartModeTop(part, forceMode = null) {
+    export function getPartModeTop(part, forceMode = null) {
       if (!part) return 0;
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem && Number.isFinite(Number(part.schemTop))) {
@@ -1307,7 +1318,7 @@
     }
     window.getPartModeTop = getPartModeTop;
 
-    function setPartModeCoords(part, leftVal, topVal, forceMode = null) {
+    export function setPartModeCoords(part, leftVal, topVal, forceMode = null) {
       if (!part) return;
       const isSchem = forceMode ? (forceMode === "schematic") : (typeof window.isSchematicSymbolMode === "function" && window.isSchematicSymbolMode());
       if (isSchem) {
@@ -1323,7 +1334,7 @@
     }
     window.setPartModeCoords = setPartModeCoords;
 
-    const DEFAULT_EPLAN_SCHEM_COORDS = {
+    export const DEFAULT_EPLAN_SCHEM_COORDS = {
       "pwr_adapter":    { left: 30,   top: 24  },
       "buck_5v":        { left: 450,  top: 24  },
       "tb_pwr_dist":    { left: 880,  top: 24  },

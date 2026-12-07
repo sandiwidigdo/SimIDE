@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`). Done: inventory, M0 esbuild 0.28.2 pinned. Next: M1 codemod, after the user picks the cutover scope.
+- **P174 FND-A2 esbuild migration — IN PROGRESS** (branch `migrate/esbuild`, plan `docs/ESBUILD_MIGRATION.md`; cutover only after M1+M2+M3, user decision). Done: M0 esbuild pinned; M1 codemod `tools/refactor/to_esm_all.js` applied (35 files → ES modules, `src/main.js`, esbuild IIFE in the bundle, QA suite tag `defer`): **all runtime suites PASS**. Open in M1: 12 static gates still read the old `<script>` list / `?v=` (S1.4, S1.5, S2.19, S2.22, S5.4, S5.5, S5.19, S5.22, S5.23, S5.25, S5.29) and 5 tests_js that cut function text out of src files (now contains `export`).
 
 ## Drive sync PENDING
 

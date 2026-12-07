@@ -16,6 +16,9 @@ Branch: `migrate/esbuild`. `main` keeps the old build until the single cutover.
 | `window.X = …` / `window.X` reads | 713 / 3 672 | the main coupling; converted to imports in M2 |
 | `window.X` defined in several files | 7 | resolve one owner each |
 
+## Decision (P174)
+The user: cutover to `main` only after **M1 + M2 + M3** are all done (not after M1+M3). The branch lives until then; rebase on `main` regularly.
+
 ## Milestones
 - **M0** esbuild 0.28.2 pinned in `tools/devtools` (lock covers macOS arm64/x64, Windows x64, Linux). ✅ P174
 - **M1** codemod `tools/refactor/to_esm_all.js` (scope-analysis driven, reproducible, no hand edits): every file → ES module

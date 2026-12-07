@@ -1,3 +1,7 @@
+import "./03i_title_block_editor.js";
+import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
+import { getEffectivePartLayout } from "./02d_schematic_pages_and_part_specs.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y } from "./03_canvas_svg_and_wiring.js";
 // SimIDE Studio v3.0 — Module 03j: Pages as sheets, viewports, named views, diagram migration (Request 35, Paket A)
 // ---------------------------------------------------------------------------------------------
 // Purpose: a schematic PAGE is the sheet (EPLAN): it has its own paper size (project default + per-page override),
@@ -35,7 +39,7 @@
       if (typeof window === "undefined" || typeof document === "undefined") return;
       const H = v => (typeof window.simideEscapeHtml === "function" ? window.simideEscapeHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const A = v => (typeof window.simideEscapeAttr === "function" ? window.simideEscapeAttr(v) : H(v));
-      const toast = (m, t) => { if (typeof showToast === "function") showToast(m, t || "info"); };
+      const toast = (m, t) => { if (typeof window.showToast === "function") window.showToast(m, t || "info"); };
       // Request 56: the page being shown — the root schematic, or an open sub-assembly (its own pages are treated exactly
       // like the other pages: frame, Paper look, page background, viewports, fit).
       const rootSchem = () => {

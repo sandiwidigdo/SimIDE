@@ -408,7 +408,7 @@ class BridgeSecurityTests(unittest.TestCase):
         self.assertNotIn("/qa/simide_runtime_suites.js", html)
         s, _h, b = request("GET", "/?simide_qa=1", token=False)
         html = b.decode("utf-8", "replace")
-        qa_tag = '<script src="/qa/simide_runtime_suites.js"></script>'
+        qa_tag = '<script defer src="/qa/simide_runtime_suites.js"></script>'
         self.assertIn(qa_tag, html)
         if "</body>" in html.lower():
             self.assertLess(html.index(qa_tag), html.lower().rindex("</body>"))

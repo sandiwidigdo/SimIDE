@@ -1,3 +1,26 @@
+import "./03k_iec_annotations.js";
+import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, createDefaultSchematic, currentSchematic, ensureSubAssembliesInitializedOnSchematic, getRootMainSchematic, getSubAssemblyMetaForPart, isInternalSubRoleConnected, isPartSubAssembly, simState } from "./02_boards_and_subassembly_presets.js";
+import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
+import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, buildSchematicNetGraph, copyTextSafe, isRoleConnected } from "./03_canvas_svg_and_wiring.js";
+import { resolveWokwiElementTag, sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
+import { renderOfflineBoardSvg } from "./03b2_board_svgs_and_iec_symbols.js";
+import { getArrangeConfig } from "./03c_canvas_wire_router.js";
+import { dragContext } from "./03d_canvas_component_popovers.js";
+import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
+Object.assign(window, { simideSerializeConnMeta, serializeCleanSchematicObject, refreshJsonSheetSelectDropdown, syncDiagramJsonTextFromSchematic, simidePostDiagramSaveNow, applyDiagramJsonStringToSchematic, ledcSignalForChannel, rmtSignalForChannel, signalNameFromId, checkPartPowerContinuity, findConnectedMcuPinsForPart, evaluateCanvasHardwarePeripherals, stepFirmwareSimulation, simideOledMcuPartId, simideOledPinStateText, drawGenericOledPages, drawOledScreen, initBoardsDropdown, renderWokwiBoardElement, renderMega2LampBanks, updateHardwareUI, simideSetUiText, simideSetUiShown, syncFirmwareDrivenStatusPanel, isNodeTargetOnlineInTree, renderClusterCards, updateCodeAndConfigEditors, updateDashLinkUi, pushTelemetryToLocalDashboard, executeSerialCommand, syncFaultCheckboxes });
+Object.defineProperties(window, {
+  simideDiagramSaveChains: { configurable: true, get: () => simideDiagramSaveChains, set: (v) => simideWindowValue("simideDiagramSaveChains", v) },
+  pendingCreateSubNodeId: { configurable: true, get: () => pendingCreateSubNodeId, set: (v) => { pendingCreateSubNodeId = v; } },
+  ESP32_SIGNAL_IDS: { configurable: true, get: () => ESP32_SIGNAL_IDS, set: (v) => simideWindowValue("ESP32_SIGNAL_IDS", v) },
+  SimIdeSignalRouter: { configurable: true, get: () => SimIdeSignalRouter, set: (v) => simideWindowValue("SimIdeSignalRouter", v) },
+  SimIdePinManager: { configurable: true, get: () => SimIdePinManager, set: (v) => simideWindowValue("SimIdePinManager", v) },
+  PartSimulationRegistry: { configurable: true, get: () => PartSimulationRegistry, set: (v) => simideWindowValue("PartSimulationRegistry", v) },
+  simideTorenSwitchMirror: { configurable: true, get: () => simideTorenSwitchMirror, set: (v) => simideWindowValue("simideTorenSwitchMirror", v) },
+  FW_EDITOR_IDS: { configurable: true, get: () => FW_EDITOR_IDS, set: (v) => simideWindowValue("FW_EDITOR_IDS", v) },
+  SIMIDE_SERIAL_COMMANDS: { configurable: true, get: () => SIMIDE_SERIAL_COMMANDS, set: (v) => simideWindowValue("SIMIDE_SERIAL_COMMANDS", v) },
+});
 // SimIDE Studio v3.0 — Module 04: 2-Way JSON Sync, Firmware Simulator, OLED & HIL Telemetry
     // ========================================================================
     // 8B. FIRMWARE PIN-USAGE EXTRACTOR, BOARD PIN CATALOGUE & FIRMWARE CHECK RUN
@@ -279,7 +302,7 @@
     // ========================================================================
     // Conductor meta written to diagram.json. Request 53: manual routes (custom route + waypoints per view), the
     // route lock and the schematic display mode are kept — before, every manual route was lost on reload.
-    function simideSerializeConnMeta(m) {
+    export function simideSerializeConnMeta(m) {
       const meta = m || {};
       const out = { id: meta.id, label: meta.label, role: meta.role, cut: !!meta.cut };
       if (meta.schemDisplay) out.schemDisplay = meta.schemDisplay;
@@ -295,7 +318,7 @@
     window.simideSerializeConnMeta = simideSerializeConnMeta;
 
     /** @param {SimideSchematic} schem @param {boolean} [includeEmbeddedSub] @returns {SimideSchematic} */
-    function serializeCleanSchematicObject(schem, includeEmbeddedSub = true) {
+    export function serializeCleanSchematicObject(schem, includeEmbeddedSub = true) {
       if (!schem) return { version: 1, editor: "simide", parts: [], connections: [] };
       const out = {
         version: 1,
@@ -602,18 +625,18 @@
         const parentPart = (rootSchem.parts || []).find(p => p.id === simState.activeSubAssemblyId);
         if (parentPart) {
           window.applyPinListToParentSubAssemblyPart(parentPart, pinNames);
-          showToast(`Synced ${pinNames.length} terminal pins on '${tbPart.id}' ⇄ Parent '${parentPart.label || parentPart.id}' on Main Schematic!`, "success");
+          window.showToast(`Synced ${pinNames.length} terminal pins on '${tbPart.id}' ⇄ Parent '${parentPart.label || parentPart.id}' on Main Schematic!`, "success");
         }
       } else {
-        showToast(`[OK] Updated ${pinNames.length} terminal pins on '${tbPart.label || tbPart.id}' (All connected wires preserved)`, "success");
+        window.showToast(`[OK] Updated ${pinNames.length} terminal pins on '${tbPart.label || tbPart.id}' (All connected wires preserved)`, "success");
       }
       syncDiagramJsonTextFromSchematic();
-      renderSchematicCanvas();
+      window.renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
     };
 
-    function refreshJsonSheetSelectDropdown() {
+    export function refreshJsonSheetSelectDropdown() {
       const sel = document.getElementById("jsonSheetSelect");
       if (!sel) return;
       const rootSchem = getRootMainSchematic();
@@ -633,7 +656,7 @@
       }
     }
 
-    function syncDiagramJsonTextFromSchematic() {
+    export function syncDiagramJsonTextFromSchematic() {
       const rootSchem = getRootMainSchematic();
       ensureSubAssembliesInitializedOnSchematic(rootSchem, simState.activePreset === "mega2" ? "mega2" : "mega1");
 
@@ -719,7 +742,7 @@
       if (resolvedTarget && resolvedTarget !== "main") {
         const subPart = (rootSchem.parts || []).find(p => p.id === resolvedTarget);
         if (!subPart) {
-          showToast(`Sub-Assembly '${resolvedTarget}' not found`, "error");
+          window.showToast(`Sub-Assembly '${resolvedTarget}' not found`, "error");
           return;
         }
         const meta = getSubAssemblyMetaForPart(subPart);
@@ -763,13 +786,13 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`Save Saved & downloaded ${filename}`, "success");
+      window.showToast(`Save Saved & downloaded ${filename}`, "success");
     };
 
     // POST one diagram save with base_rev; resolves { status: ok|conflict|suspicious|newer_schema|invalid|offline }.
     // FND-3 (R22.5): saves of one node run one after another. Two saves in flight at once (auto-save after an
     // undo + a manual save) both sent the same base_rev, so the second one was refused as a false conflict.
-    const simideDiagramSaveChains = {};
+    export const simideDiagramSaveChains = {};
     window.simidePostDiagramSave = function(targetNode, rootSchem, mainJsonStr, force) {
       const key = String(targetNode && targetNode.id);
       const prev = simideDiagramSaveChains[key] || Promise.resolve();
@@ -777,7 +800,7 @@
       simideDiagramSaveChains[key] = run;
       return run;
     };
-    async function simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force) {
+    export async function simidePostDiagramSaveNow(targetNode, rootSchem, mainJsonStr, force) {
       // base_rev lives in simState.diagramRevs (not in the schematic: undo snapshots would roll it back)
       simState.diagramRevs = simState.diagramRevs || {};
       let baseRev = simState.diagramRevs[targetNode.id];
@@ -845,13 +868,13 @@
         if (!b) return;
         const act = b.getAttribute("data-sp");
         div.remove();
-        if (act === "force") { const r = await window.simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, true); if (r.status === "ok") showToast(`Saved '${targetNode.name}' (rev ${r.rev}).`, "success"); }
+        if (act === "force") { const r = await window.simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, true); if (r.status === "ok") window.showToast(`Saved '${targetNode.name}' (rev ${r.rev}).`, "success"); }
         else if (act === "copy") {
           const rel = `projects/${targetNode.folder || targetNode.name}/diagram.conflict-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
           try {
             const r = await fetch(`${simState.bridgeUrl}/sim/save_disk_file`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rel_path: rel, content: mainJsonStr }) });
-            showToast(r.ok ? `Your version was saved as ${rel}. diagram.json was not changed.` : "Could not save the copy.", r.ok ? "success" : "error");
-          } catch (err) { showToast("Bridge not reachable.", "error"); }
+            window.showToast(r.ok ? `Your version was saved as ${rel}. diagram.json was not changed.` : "Could not save the copy.", r.ok ? "success" : "error");
+          } catch (err) { window.showToast("Bridge not reachable.", "error"); }
         } else if (act === "reload") {
           try {
             const r = await fetch(`${simState.bridgeUrl}/sim/tree/state`);
@@ -859,8 +882,8 @@
             const fresh = (tree.nodes || []).find(n => n.id === targetNode.id);
             if (fresh) { targetNode.diagram_content = fresh.diagram_content; targetNode.sub_files_content = fresh.sub_files_content || targetNode.sub_files_content; }
             window.loadNodeIntoWorkspace(targetNode.id, false);
-            showToast(`Reloaded '${targetNode.name}' from disk.`, "info");
-          } catch (err) { showToast("Bridge not reachable.", "error"); }
+            window.showToast(`Reloaded '${targetNode.name}' from disk.`, "info");
+          } catch (err) { window.showToast("Bridge not reachable.", "error"); }
         }
       });
       return div;
@@ -897,7 +920,7 @@
       // Safe persistence (Request 35, A1): base_rev = rev this canvas was loaded with; the bridge answers 409 when the
       // file changed meanwhile (other tab / machine / Drive sync), when parts would drop by half, or for a newer schema.
       if (simState.readOnlyNodes && simState.readOnlyNodes[targetNode.id]) {
-        showToast(`'${targetNode.name}' is open read-only (saved by a newer SimIDE). Nothing was written.`, "warning");
+        window.showToast(`'${targetNode.name}' is open read-only (saved by a newer SimIDE). Nothing was written.`, "warning");
         return { status: "read_only" };
       }
       const saveResult = await window.simidePostDiagramSave(targetNode, rootSchem, mainJsonStr, false);
@@ -908,11 +931,11 @@
       }
       const childNames = Object.keys(targetNode.sub_files_content);
       if (!silent) {
-        showToast(`Save Saved ${targetNode.diagram_file} + ${childNames.length} child Sub-Assembly JSON file(s) (${childNames.join(", ")}) for node '${targetNode.name}'!`, "success");
+        window.showToast(`Save Saved ${targetNode.diagram_file} + ${childNames.length} child Sub-Assembly JSON file(s) (${childNames.join(", ")}) for node '${targetNode.name}'!`, "success");
       }
     };
 
-    let pendingCreateSubNodeId = null;
+    export let pendingCreateSubNodeId = null;
 
     window.openCreateSubAssemblyModal = function(nodeId = null) {
       pendingCreateSubNodeId = nodeId || simState.projectTree?.active_node_id || "node_mega1";
@@ -1011,7 +1034,7 @@
       rootSchem.parts.push(newSubPart);
       window.closeCreateSubAssemblyModal();
       syncDiagramJsonTextFromSchematic();
-      renderSchematicCanvas();
+      window.renderSchematicCanvas();
       evaluateCircuitVerification();
       if (typeof renderProjectTreeSidebar === "function") renderProjectTreeSidebar();
 
@@ -1024,16 +1047,16 @@
       if (openNow) {
         window.openSubAssemblyView(baseId);
       }
-      showToast(`Created Sub-Assembly '${rawTitle}' (${filename}) with ${pinNames.length} synced harness terminals!`, "success");
+      window.showToast(`Created Sub-Assembly '${rawTitle}' (${filename}) with ${pinNames.length} synced harness terminals!`, "success");
       return newSubPart;
     };
 
-    function applyDiagramJsonStringToSchematic(rawJson) {
+    export function applyDiagramJsonStringToSchematic(rawJson) {
       try {
         let parsed = JSON.parse(rawJson);
         if (parsed && typeof window.simideMigrateDiagram === "function" && Array.isArray(parsed.parts)) parsed = window.simideMigrateDiagram(parsed).diagram;
         if (!parsed || !Array.isArray(parsed.parts) || !Array.isArray(parsed.connections)) {
-          showToast("Invalid diagram.json: must contain 'parts' and 'connections' arrays", "error");
+          window.showToast("Invalid diagram.json: must contain 'parts' and 'connections' arrays", "error");
           return;
         }
         if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Apply diagram.json");
@@ -1127,12 +1150,12 @@
         });
 
         syncDiagramJsonTextFromSchematic();
-        renderSchematicCanvas();
+        window.renderSchematicCanvas();
         evaluateCircuitVerification();
         stepFirmwareSimulation(0.2);
-        showToast("[OK] Applied diagram.json to Schematic Canvas & verified netlist!", "success");
+        window.showToast("[OK] Applied diagram.json to Schematic Canvas & verified netlist!", "success");
       } catch (err) {
-        showToast(`[ERR] Failed to parse diagram.json: ${err.message}`, "error");
+        window.showToast(`[ERR] Failed to parse diagram.json: ${err.message}`, "error");
       }
     }
 
@@ -1612,7 +1635,7 @@
     // 10A. ESP32 GPIO MATRIX (`SignalRouter`), UNIFIED `PinManager` FACADE,
     //      AND MODULAR `PartSimulationRegistry` (HYBRID BINARY + .INO PARSER)
     // ========================================================================
-    const ESP32_SIGNAL_IDS = Object.freeze({
+    export const ESP32_SIGNAL_IDS = Object.freeze({
       SIG_UART0_RXD: 14,
       SIG_UART0_TXD: 14,
       SIG_UART1_RXD: 17,
@@ -1650,19 +1673,19 @@
     });
     window.ESP32_SIGNAL_IDS = ESP32_SIGNAL_IDS;
 
-    function ledcSignalForChannel(channel) {
+    export function ledcSignalForChannel(channel) {
       const ch = Math.max(0, Math.min(15, parseInt(channel, 10) || 0));
       return ch < 8 ? (72 + ch) : (80 + (ch - 8));
     }
     window.ledcSignalForChannel = ledcSignalForChannel;
 
-    function rmtSignalForChannel(channel) {
+    export function rmtSignalForChannel(channel) {
       const ch = Math.max(0, Math.min(3, parseInt(channel, 10) || 0));
       return 88 + ch;
     }
     window.rmtSignalForChannel = rmtSignalForChannel;
 
-    function signalNameFromId(sigId) {
+    export function signalNameFromId(sigId) {
       const id = Number(sigId);
       if (id >= 72 && id <= 79) return `LEDC_HS_CH${id - 72} (${id})`;
       if (id >= 80 && id <= 87) return `LEDC_LS_CH${id - 80} (${id})`;
@@ -1674,7 +1697,7 @@
     }
     window.signalNameFromId = signalNameFromId;
 
-    class SimIdeSignalRouter {
+    export class SimIdeSignalRouter {
       constructor(boardId = "esp_bridge", gpioCount = 40) {
         this.boardId = boardId;
         this.gpioCount = gpioCount;
@@ -1877,7 +1900,7 @@
     };
     window.esp32SignalRouter = window.signalRouterMap.esp_bridge;
 
-    class SimIdePinManager {
+    export class SimIdePinManager {
       constructor() {
         this.pins = new Map();
         this.digitalListeners = new Map();
@@ -2134,7 +2157,7 @@
     //        `evaluateCanvasHardwarePeripherals` dispatches solely through
     //        `PartSimulationRegistry` with zero component if/else chains!
     // ========================================================================
-    const PartSimulationRegistry = {
+    export const PartSimulationRegistry = {
       handlers: new Map(),
 
       register(partTagOrTypes, handlerObj) {
@@ -2351,7 +2374,7 @@
     });
 
     // 9. Slide Switch & Tilt Switch
-    const simideTorenSwitchMirror = { last: undefined };
+    export const simideTorenSwitchMirror = { last: undefined };
     PartSimulationRegistry.register(["wokwi-slide-switch", "wokwi-tilt-switch", "simide-slide-switch", "simide-tilt-switch"], {
       type: "input",
       evaluateInput(part, ctx) {
@@ -2920,7 +2943,7 @@
     // 10B. UNIVERSAL HARDWARE-IN-THE-LOOP (HIL) DISPATCHER
     //      Dispatches Pass 1 (Inputs) & Pass 2 (Outputs) via PartSimulationRegistry
     // ------------------------------------------------------------------------
-    function checkPartPowerContinuity(part, netGraph, allConns) {
+    export function checkPartPowerContinuity(part, netGraph, allConns) {
       if (!part) return { powered: false, vccOk: false, gndOk: false, cutFault: false, mode: "NONE" };
       const pid = part.id;
       const pins = Array.isArray(part.pins) ? part.pins : [];
@@ -2994,7 +3017,7 @@
     }
     window.checkPartPowerContinuity = checkPartPowerContinuity;
 
-    function findConnectedMcuPinsForPart(part, netGraph) {
+    export function findConnectedMcuPinsForPart(part, netGraph) {
       const result = {};
       if (!part || !netGraph || typeof netGraph.getConnectedPeers !== "function") return result;
       const pins = Array.isArray(part.pins) ? part.pins : [];
@@ -3010,7 +3033,7 @@
     }
     window.findConnectedMcuPinsForPart = findConnectedMcuPinsForPart;
 
-    function evaluateCanvasHardwarePeripherals(dt, m1, m2, isMega2) {
+    export function evaluateCanvasHardwarePeripherals(dt, m1, m2, isMega2) {
       const activeNode = isMega2 ? m2 : m1;
       const fwTarget = isMega2 ? "mega2" : "mega1";
       const maxTank = window.simideModelParams(fwTarget).tankHeightCm;
@@ -3235,7 +3258,7 @@
     }
     window.evaluateCanvasHardwarePeripherals = evaluateCanvasHardwarePeripherals;
 
-    function stepFirmwareSimulation(dtSec) {
+    export function stepFirmwareSimulation(dtSec) {
       if (simState.firmwareCompileError) {
         if (simState.running) {
           simState.running = false;
@@ -3267,7 +3290,7 @@
           m1.us1_fail_streak = Math.min(10, (m1.us1_fail_streak || 0) + 1);
           if (m1.us1_fail_streak >= 3 && !m1.error_sensor1) {
             m1.error_sensor1 = 1;
-            appendSerialLog("MEGA_1", "[SENSOR] US1 failed 3 consecutive reads (TRIG/ECHO/PWR open) -> SENSOR1 ERR, automatic failover to US2!", "text-rose-400");
+            window.appendSerialLog("MEGA_1", "[SENSOR] US1 failed 3 consecutive reads (TRIG/ECHO/PWR open) -> SENSOR1 ERR, automatic failover to US2!", "text-rose-400");
           }
         } else if (!m1.manual_fault_us1) {
           m1.error_sensor1 = 0;
@@ -3280,7 +3303,7 @@
           m1.us2_fail_streak = Math.min(10, (m1.us2_fail_streak || 0) + 1);
           if (m1.us2_fail_streak >= 3 && !m1.error_sensor2) {
             m1.error_sensor2 = 1;
-            appendSerialLog("MEGA_1", "[SENSOR] US2 failed 3 consecutive reads (TRIG/ECHO/PWR open) -> SENSOR2 ERR!", "text-rose-400");
+            window.appendSerialLog("MEGA_1", "[SENSOR] US2 failed 3 consecutive reads (TRIG/ECHO/PWR open) -> SENSOR2 ERR!", "text-rose-400");
           }
         } else if (!m1.manual_fault_us2) {
           m1.error_sensor2 = 0;
@@ -3539,7 +3562,7 @@
             m1[coolK] = 0;
             m1[stK] = "COOL";
             if (!m1[retryK]) m1[retryK] = 1;
-            appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: no flow for ${fwP1.noFlowTimeoutS}s -> FLOW_${label} ERR, pump OFF, state COOL (retry ${m1[retryK]}/${m1.retry_max})`, "text-amber-300");
+            window.appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: no flow for ${fwP1.noFlowTimeoutS}s -> FLOW_${label} ERR, pump OFF, state COOL (retry ${m1[retryK]}/${m1.retry_max})`, "text-amber-300");
           }
         } else if (m1[flowKey] && !m1[errK]) {
           m1[noFlowK] = 0;
@@ -3552,7 +3575,7 @@
             m1[stK] = "TEST";
             m1[testK] = 0;
             m1[pumpKey] = 1;
-            appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: cooldown ${fwP1.flowCooldownS}s done -> TEST (pump ON for ${fwP1.pumpTestS}s)`, "text-amber-300");
+            window.appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: cooldown ${fwP1.flowCooldownS}s done -> TEST (pump ON for ${fwP1.pumpTestS}s)`, "text-amber-300");
           }
         } else if (m1[stK] === "TEST") {
           m1[testK] = (m1[testK] || 0) + dt;
@@ -3560,7 +3583,7 @@
             m1[pumpKey] = 0;
             if (m1[flowKey]) {
               m1[errK] = 0; m1[stK] = "NORM"; m1[retryK] = 0; m1[permK] = 0;
-              appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: flow confirmed in TEST -> NORM`, "text-emerald-300");
+              window.appendSerialLog("MEGA_1", `[FLOW] Pump ${label}: flow confirmed in TEST -> NORM`, "text-emerald-300");
             } else {
               m1[retryK] = (m1[retryK] || 0) + 1;
               m1[coolK] = 0;
@@ -3568,9 +3591,9 @@
               if (m1[retryK] >= m1.retry_max) {
                 m1[permK] = 1;
                 m1[stK] = "NORM";
-                appendSerialLog("MEGA_1", `[FAULT] Pump ${label}: no flow after ${m1[retryK]} tests -> TRANSFER_${label} PERMANENT FAIL (state NORM, perm)`, "text-rose-400");
+                window.appendSerialLog("MEGA_1", `[FAULT] Pump ${label}: no flow after ${m1[retryK]} tests -> TRANSFER_${label} PERMANENT FAIL (state NORM, perm)`, "text-rose-400");
               } else {
-                appendSerialLog("MEGA_1", `[RETRY] Pump ${label}: still no flow -> retry ${m1[retryK]}/${m1.retry_max}, state COOL`, "text-amber-300");
+                window.appendSerialLog("MEGA_1", `[RETRY] Pump ${label}: still no flow -> retry ${m1[retryK]}/${m1.retry_max}, state COOL`, "text-amber-300");
               }
             }
           }
@@ -3590,7 +3613,7 @@
           m1.error_flow_c = 1;
           m1.pump_sub = 0;
           m1.no_flow_timer_c_s = 0;
-          appendSerialLog("MEGA_1", `[FAULT] Submersible Flow C not detected for ${fwP1.noFlowTimeoutS}s -> FLOW_C ERR (Submersible Pump tripped)!`, "text-rose-400");
+          window.appendSerialLog("MEGA_1", `[FAULT] Submersible Flow C not detected for ${fwP1.noFlowTimeoutS}s -> FLOW_C ERR (Submersible Pump tripped)!`, "text-rose-400");
         }
       } else if (m1.flow_c) {
         m1.no_flow_timer_c_s = 0;
@@ -3617,7 +3640,7 @@
         const ov = m1.override_state || "NORMAL";
         const enter = (next, reason, cls) => {
           if (m1.override_state === next) return;
-          appendSerialLog("MEGA_1", `[STATE] ${m1.override_state} -> ${next} | ${reason}`, cls || "text-amber-300");
+          window.appendSerialLog("MEGA_1", `[STATE] ${m1.override_state} -> ${next} | ${reason}`, cls || "text-amber-300");
           m1.override_state = next;
           m1.override_reason = reason;
           m1.override_timer_s = 0;
@@ -3637,7 +3660,7 @@
         const lt5 = Number(m1.toren_lt5_level);
         if (m1.flow_a && m1.flow_b) {
           if (ov !== "EMERGENCY") {
-            appendSerialLog("MEGA_1", "[EMERGENCY] Simultaneous Flow A & B detected (Pump Collision) -> Emergency Stop!", "text-rose-400");
+            window.appendSerialLog("MEGA_1", "[EMERGENCY] Simultaneous Flow A & B detected (Pump Collision) -> Emergency Stop!", "text-rose-400");
             enter("EMERGENCY", "Flow A & B aktif bareng", "text-rose-400");
           }
           m1.relay_seri_open = 0;
@@ -3715,7 +3738,7 @@
                 onExhausted();
               } else {
                 m1.fo_cooldown_s = 0;
-                appendSerialLog("MEGA_1", `[STATE] ${m1.override_state}: pump ${which} no flow after ${fwP1.verifyFlowDelayS}s -> retry ${m1[rk]}/${m1.retry_max} after ${fwP1.retryCooldownS}s cooldown`, "text-amber-300");
+                window.appendSerialLog("MEGA_1", `[STATE] ${m1.override_state}: pump ${which} no flow after ${fwP1.verifyFlowDelayS}s -> retry ${m1[rk]}/${m1.retry_max} after ${fwP1.retryCooldownS}s cooldown`, "text-amber-300");
               }
             }
           };
@@ -3870,7 +3893,7 @@
         // Revision-based: structural render only when the schematic structure changed, otherwise
         // only parts whose live markup changed are patched in place (src/03 simideRenderLiveCanvas).
         if (typeof window.simideRenderLiveCanvas === "function") window.simideRenderLiveCanvas("tick");
-        else renderSchematicCanvas();
+        else window.renderSchematicCanvas();
       }
     }
 
@@ -3880,7 +3903,7 @@
     // OLED pages are firmware-driven (see window.simideFirmwareDisplayProfile): a row is drawn only when the
     // loaded firmware declares / uses the symbol behind it. Firmware without the sample-model symbols (or no
     // firmware at all) gets the universal view: declared outputs / inputs of the MCU and their live states.
-    function simideOledMcuPartId(view) {
+    export function simideOledMcuPartId(view) {
       const root = (typeof getRootMainSchematic === "function") ? (getRootMainSchematic() || currentSchematic) : currentSchematic;
       const parts = (root && Array.isArray(root.parts)) ? root.parts : [];
       const node = (simState.projectTree?.nodes || []).find(n => n && (n.target_key === view.targetKey || n.id === simState.projectTree?.active_node_id));
@@ -3888,7 +3911,7 @@
       const hit = (node && parts.find(p => p && p.type === node.board_id)) || parts.find(p => p && isMcu(p) && !/esp32/i.test(String(p.type))) || parts.find(isMcu);
       return hit ? hit.id : "mcu1";
     }
-    function simideOledPinStateText(mcuId, io) {
+    export function simideOledPinStateText(mcuId, io) {
       const pm = window.pinManager;
       const keys = [`${mcuId}:${io.label}`, `${mcuId}:${io.pin}`, `${mcuId}:D${io.pin}`, `${mcuId}:GPIO${io.pin}`];
       let st = null;
@@ -3900,7 +3923,7 @@
       if (io.pwm && duty !== null && duty > 0 && duty < 1) return `${Math.round(duty * 100)}%`;
       return st.digital ? "HI" : "LO";
     }
-    function drawGenericOledPages(ctx, view, node, hb, setBadge) {
+    export function drawGenericOledPages(ctx, view, node, hb, setBadge) {
       ctx.font = "8px monospace";
       if (!view.firmwareKnown) {
         setBadge(0, 1);
@@ -3934,7 +3957,7 @@
       });
     }
 
-    function drawOledScreen() {
+    export function drawOledScreen() {
       const canvas = document.getElementById("oledCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -4091,7 +4114,7 @@
     // ========================================================================
     // 12. SINKRONISASI ELEMEN UI, DROPDOWN & WOKWI WEB COMPONENTS
     // ========================================================================
-    function initBoardsDropdown() {
+    export function initBoardsDropdown() {
       const sel = document.getElementById("boardSelect");
       const fwBoardSel = document.getElementById("fwTargetBoardSelect");
       const fqbnMap = window.BOARD_FQBN_MAP || {
@@ -4185,7 +4208,7 @@
       }
       window.syncFwTargetBoardUi(det, false);
       if (showToastMsg) {
-        showToast(`🔍 Auto-Detected Board: ${det.board_name} (${det.fqbn}) via [${(det.reasons || []).join(", ")}]`, "success");
+        window.showToast(`🔍 Auto-Detected Board: ${det.board_name} (${det.fqbn}) via [${(det.reasons || []).join(", ")}]`, "success");
       }
       return det;
     };
@@ -4206,10 +4229,10 @@
         fqbn,
         reasons: ["Manual selection"]
       }, true);
-      showToast(`Target Board for ${fwEntry ? fwEntry.filename : fileKey} set to ${boardObj.name} [${fqbn}]`, "info");
+      window.showToast(`Target Board for ${fwEntry ? fwEntry.filename : fileKey} set to ${boardObj.name} [${fqbn}]`, "info");
     };
 
-    function renderWokwiBoardElement(boardId) {
+    export function renderWokwiBoardElement(boardId) {
       const b = WOKWI_BOARDS.find(x => x.id === boardId) || WOKWI_BOARDS[0];
       const stage = document.getElementById("wokwiBoardStage");
       if (stage) {
@@ -4223,10 +4246,10 @@
         mcuPart.label = b.name;
       }
       syncDiagramJsonTextFromSchematic();
-      renderSchematicCanvas();
+      window.renderSchematicCanvas();
     }
 
-    function renderMega2LampBanks() {
+    export function renderMega2LampBanks() {
       const gndThresholds = [50, 70, 90, 110, 130, 150, 170, 180];
       const torenThresholds = [60, 70, 80, 90, 100, 110, 120];
       const gndRow = document.getElementById("lampsGroundRow");
@@ -4254,7 +4277,7 @@
       }).join("");
     }
 
-    function updateHardwareUI() {
+    export function updateHardwareUI() {
       const isMega2 = (simState.activePreset === "mega2");
       const m1 = simState.mega1;
       const m2 = simState.mega2;
@@ -4317,17 +4340,17 @@
     // Status panel rows follow the loaded firmware (window.simideFirmwareDisplayProfile): rows whose symbols
     // the firmware does not declare are hidden; v23.0 shows the Roof Tank L5 level path instead of the
     // float switch / parallel relays. DOM is written only when a value changes (tick budget < 16 ms).
-    function simideSetUiText(el, text, cls) {
+    export function simideSetUiText(el, text, cls) {
       if (!el) return;
       if (el.textContent !== text) el.textContent = text;
       if (cls !== undefined && el.className !== cls) el.className = cls;
     }
-    function simideSetUiShown(el, shown) {
+    export function simideSetUiShown(el, shown) {
       if (!el) return;
       const d = shown ? "" : "none";
       if (el.style.display !== d) el.style.display = d;
     }
-    function syncFirmwareDrivenStatusPanel(m1, isMega2) {
+    export function syncFirmwareDrivenStatusPanel(m1, isMega2) {
       const v1 = window.simideFirmwareDisplayProfile("mega1");
       const vAct = isMega2 ? window.simideFirmwareDisplayProfile("mega2") : v1;
       const v2 = window.simideFirmwareDisplayProfile("mega2");
@@ -4410,12 +4433,12 @@
     // ========================================================================
     // 13. RENDER CLUSTER 7-NODE TAB & CODE EDITORS
     // ========================================================================
-    function isNodeTargetOnlineInTree(targetKey) {
+    export function isNodeTargetOnlineInTree(targetKey) {
       const nodes = simState.projectTree?.nodes || [];
       return nodes.some(n => n.target_key === targetKey && ((n.ino_file || "").trim() !== "" || (n.diagram_file || "").trim() !== ""));
     }
 
-    function renderClusterCards() {
+    export function renderClusterCards() {
       window.renderClusterCards = renderClusterCards;
       const grid = document.getElementById("clusterCardsGrid");
       if (!grid) return;
@@ -4486,7 +4509,7 @@
       `}).join("");
     }
 
-    function updateCodeAndConfigEditors() {
+    export function updateCodeAndConfigEditors() {
       const fileKey = document.getElementById("codeFileSelect")?.value || "";
       const fwEntry = simState.firmwareFiles[fileKey];
       const effBoardId = (fwEntry && fwEntry.board_id) ? fwEntry.board_id : simState.activeBoardId;
@@ -4585,7 +4608,7 @@ monitor_speed = 115200`;
     // ========================================================================
     // 13B. LINE NUMBERS GUTTER, ERROR LINE HIGHLIGHT & FLOATING MAXIMIZE ENGINE
     // ========================================================================
-    const FW_EDITOR_IDS = [
+    export const FW_EDITOR_IDS = [
       "codeEditorArea",
       "diagramJsonArea",
       "wokwiTomlArea",
@@ -4695,7 +4718,7 @@ monitor_speed = 115200`;
         const parsed = JSON.parse(ta.value);
         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.macros) ? parsed.macros : (parsed?.macro_id ? [parsed] : null));
         if (!arr) {
-          showToast("[ERR] Invalid Part Library JSON: must contain a 'macros' array or part macro object", "error");
+          window.showToast("[ERR] Invalid Part Library JSON: must contain a 'macros' array or part macro object", "error");
           return;
         }
         simState.customPartLibrary = arr;
@@ -4712,9 +4735,9 @@ monitor_speed = 115200`;
           window.renderSearchablePartLists("", "both");
         }
         window.syncCodeEditorGutter("partLibraryJsonArea");
-        showToast(`[OK] Applied ${arr.length} Custom Part Macro(s) from Part Library JSON editor!`, "success");
+        window.showToast(`[OK] Applied ${arr.length} Custom Part Macro(s) from Part Library JSON editor!`, "success");
       } catch (err) {
-        showToast(`[ERR] JSON Syntax Error in Part Library: ${err.message}`, "error");
+        window.showToast(`[ERR] JSON Syntax Error in Part Library: ${err.message}`, "error");
       }
     };
 
@@ -4829,7 +4852,7 @@ monitor_speed = 115200`;
     // ========================================================================
     // 14. KOMUNIKASI KE DASHBOARD_V13_36.PY & LOCAL_WOKWI_BRIDGE.PY
     // ========================================================================
-    function updateDashLinkUi(urlStr) {
+    export function updateDashLinkUi(urlStr) {
       if (!urlStr) return;
       const clean = urlStr.replace(/\/$/, "");
       const linkEl = document.getElementById("linkOpenSimDashboard");
@@ -4839,7 +4862,7 @@ monitor_speed = 115200`;
       if (portLbl) portLbl.textContent = m ? `Port ${m[1]}` : clean;
     }
 
-    async function pushTelemetryToLocalDashboard() {
+    export async function pushTelemetryToLocalDashboard() {
       const m1 = Object.assign({}, simState.mega1, { _from_wokwi_sim: true });
       const m2 = Object.assign({}, simState.mega2, { _from_wokwi_sim: true });
       updateDashLinkUi(simState.dashboardUrl);
@@ -4906,16 +4929,16 @@ monitor_speed = 115200`;
     // ========================================================================
     // One table drives both HELP and dispatch. `targets` limits a command to the console of the listed
     // presets; `arg` describes the numeric argument and its allowed range (bounds may depend on state).
-    const SIMIDE_SERIAL_COMMANDS = [
+    export const SIMIDE_SERIAL_COMMANDS = [
       {
         name: "SHOW", usage: "SHOW", desc: "status summary", match: up => up === "SHOW",
         run(c) {
           if (!c.isMega2) {
             const m1 = c.m1;
-            appendSerialLog("MEGA_1", `GL=${m1.gl}cm (US1=${m1.us1_level_cm}cm, US2=${m1.us2_level_cm}cm, Active=US${m1.sensor_active}) | TorenLt5=${m1.toren_lt5_level}cm | Override=${m1.override_state} | Relay Seri=${m1.relay_seri_open ? "OPEN" : "CLOSED"}`, "text-emerald-300");
+            window.appendSerialLog("MEGA_1", `GL=${m1.gl}cm (US1=${m1.us1_level_cm}cm, US2=${m1.us2_level_cm}cm, Active=US${m1.sensor_active}) | TorenLt5=${m1.toren_lt5_level}cm | Override=${m1.override_state} | Relay Seri=${m1.relay_seri_open ? "OPEN" : "CLOSED"}`, "text-emerald-300");
           } else {
             const m2 = c.m2;
-            appendSerialLog("MEGA_2", `LVL TorenLt5=${m2.gl}cm (US1=${m2.us1_level_cm}cm, US2=${m2.us2_level_cm}cm) | GroundTank=${m2.ground_level}cm | LabA=${m2.pump_tr_lab_a} LabB=${m2.pump_tr_lab_b}`, "text-emerald-300");
+            window.appendSerialLog("MEGA_2", `LVL TorenLt5=${m2.gl}cm (US1=${m2.us1_level_cm}cm, US2=${m2.us2_level_cm}cm) | GroundTank=${m2.ground_level}cm | LabA=${m2.pump_tr_lab_a} LabB=${m2.pump_tr_lab_b}`, "text-emerald-300");
           }
         }
       },
@@ -4923,7 +4946,7 @@ monitor_speed = 115200`;
         name: "HELP", usage: "HELP", desc: "list commands", match: up => up === "HELP",
         run(c) {
           const list = SIMIDE_SERIAL_COMMANDS.filter(e => !e.targets || e.targets.includes(c.target)).map(e => e.usage);
-          appendSerialLog("HELP", "Commands: " + list.join(" | "), "text-cyan-300");
+          window.appendSerialLog("HELP", "Commands: " + list.join(" | "), "text-cyan-300");
         }
       },
       {
@@ -4941,7 +4964,7 @@ monitor_speed = 115200`;
           m2.manual_fault_us1 = false; m2.manual_fault_us2 = false;
           m2.error_sensor1 = 0; m2.error_sensor2 = 0; m2.perm_tr_lab_a = 0; m2.perm_tr_lab_b = 0;
           syncFaultCheckboxes();
-          appendSerialLog("RESET", "All fault latches and failover state machines reset to NORMAL.", "text-emerald-300");
+          window.appendSerialLog("RESET", "All fault latches and failover state machines reset to NORMAL.", "text-emerald-300");
         }
       },
       {
@@ -4950,7 +4973,7 @@ monitor_speed = 115200`;
         run(c, v) {
           c.node.low_level = v;
           if (!c.isMega2) { const el = document.getElementById("lblM1Low"); if (el) el.textContent = v; }
-          appendSerialLog("EEPROM", `OK LOW setpoint updated & stored: ${v} cm`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK LOW setpoint updated & stored: ${v} cm`, "text-emerald-300");
         }
       },
       {
@@ -4959,7 +4982,7 @@ monitor_speed = 115200`;
         run(c, v) {
           c.node.high_level = v;
           const el = document.getElementById(c.isMega2 ? "lblM2High" : "lblM1High"); if (el) el.textContent = v;
-          appendSerialLog("EEPROM", `OK HIGH setpoint updated & stored: ${v} cm`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK HIGH setpoint updated & stored: ${v} cm`, "text-emerald-300");
         }
       },
       {
@@ -4968,7 +4991,7 @@ monitor_speed = 115200`;
         run(c, v) {
           c.node.safe_level = v;
           if (c.isMega2) { const el = document.getElementById("lblM2Safe"); if (el) el.textContent = v; }
-          appendSerialLog("EEPROM", `OK SAFE setpoint updated & stored: ${v} cm`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK SAFE setpoint updated & stored: ${v} cm`, "text-emerald-300");
         }
       },
       {
@@ -4977,7 +5000,7 @@ monitor_speed = 115200`;
         arg: { unit: "°C", min: () => 0, max: () => 100 },
         run(c, v) {
           c.node.fan_threshold = v;
-          appendSerialLog("EEPROM", `OK FAN threshold updated & stored: ${v} °C`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK FAN threshold updated & stored: ${v} °C`, "text-emerald-300");
         }
       },
       {
@@ -4985,7 +5008,7 @@ monitor_speed = 115200`;
         arg: { unit: "cm", min: () => 0, minExclusive: true, max: c => c.m1.toren_lt5_high, maxExclusive: true },
         run(c, v) {
           c.m1.toren_lt5_low = v;
-          appendSerialLog("EEPROM", `OK Roof Tank L5 LOW threshold updated & stored: ${v} cm`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK Roof Tank L5 LOW threshold updated & stored: ${v} cm`, "text-emerald-300");
         }
       },
       {
@@ -4994,7 +5017,7 @@ monitor_speed = 115200`;
         arg: { unit: "cm", min: c => c.m1.toren_lt5_low, minExclusive: true, max: () => 500, maxExclusive: true },
         run(c, v) {
           c.m1.toren_lt5_high = v;
-          appendSerialLog("EEPROM", `OK Roof Tank L5 HIGH threshold updated & stored: ${v} cm`, "text-emerald-300");
+          window.appendSerialLog("EEPROM", `OK Roof Tank L5 HIGH threshold updated & stored: ${v} cm`, "text-emerald-300");
         }
       },
       {
@@ -5005,21 +5028,21 @@ monitor_speed = 115200`;
           m2.gl = v; m2.us1_level_cm = v; m2.us2_level_cm = v;
           m1.toren_lt5_level = v; m1.toren_lt5_valid = 1;
           const sl = document.getElementById("sliderMega2Gl"); if (sl) sl.value = v;
-          appendSerialLog("BRIDGE", `Roof Tank L5 telemetry received by Mega 1: ${v} cm`, "text-cyan-300");
+          window.appendSerialLog("BRIDGE", `Roof Tank L5 telemetry received by Mega 1: ${v} cm`, "text-cyan-300");
         }
       },
       {
         name: "MODE_AUTO", usage: "MODE_AUTO", match: up => up === "MODE_AUTO",
-        run(c) { c.m1.mode = "AUTO"; c.m2.mode = "AUTO"; appendSerialLog("MODE", "Control mode switched to AUTO", "text-emerald-300"); }
+        run(c) { c.m1.mode = "AUTO"; c.m2.mode = "AUTO"; window.appendSerialLog("MODE", "Control mode switched to AUTO", "text-emerald-300"); }
       },
       {
         name: "MODE_MAN", usage: "MODE_MAN", match: up => up === "MODE_MAN",
-        run(c) { c.m1.mode = "MANUAL"; c.m2.mode = "MANUAL"; appendSerialLog("MODE", "Control mode switched to MANUAL", "text-amber-300"); }
+        run(c) { c.m1.mode = "MANUAL"; c.m2.mode = "MANUAL"; window.appendSerialLog("MODE", "Control mode switched to MANUAL", "text-amber-300"); }
       }
     ];
     window.SIMIDE_SERIAL_COMMANDS = SIMIDE_SERIAL_COMMANDS;
 
-    function executeSerialCommand(rawCmd) {
+    export function executeSerialCommand(rawCmd) {
       const cmd = String(rawCmd == null ? "" : rawCmd).trim();
       if (!cmd) return;
       const up = cmd.toUpperCase();
@@ -5032,11 +5055,11 @@ monitor_speed = 115200`;
         tankHeightCm: (typeof window.simideModelParams === "function") ? window.simideModelParams(target).tankHeightCm : (isMega2 ? 200 : 260)
       };
 
-      appendSerialLog("USER_TX", cmd, "text-amber-300");
+      window.appendSerialLog("USER_TX", cmd, "text-amber-300");
 
       const entry = SIMIDE_SERIAL_COMMANDS.find(e => (e.match ? e.match(up) : (e.prefix && (up.startsWith(e.prefix) || up === e.prefix.trim()))));
       if (!entry || (entry.targets && !entry.targets.includes(target))) {
-        appendSerialLog("UART", `Command not supported by the simulator: ${cmd}`, "text-rose-300");
+        window.appendSerialLog("UART", `Command not supported by the simulator: ${cmd}`, "text-rose-300");
         return;
       }
       if (!entry.arg) {
@@ -5046,7 +5069,7 @@ monitor_speed = 115200`;
       const rawArg = cmd.length > entry.prefix.length ? cmd.substring(entry.prefix.length).trim() : "";
       const v = /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(rawArg) ? parseFloat(rawArg) : NaN;
       if (!Number.isFinite(v)) {
-        appendSerialLog("UART", `Message: ${entry.name} expects a number (${entry.usage}).`, "text-rose-300");
+        window.appendSerialLog("UART", `Message: ${entry.name} expects a number (${entry.usage}).`, "text-rose-300");
         return;
       }
       const lo = entry.arg.min ? Number(entry.arg.min(ctx)) : -Infinity;
@@ -5056,13 +5079,13 @@ monitor_speed = 115200`;
       if (tooLow || tooHigh) {
         const loTxt = `${entry.arg.minExclusive ? ">" : ">="} ${lo}`;
         const hiTxt = `${entry.arg.maxExclusive ? "<" : "<="} ${hi}`;
-        appendSerialLog("UART", `Message: ${entry.name} ${v} rejected, value must be ${loTxt} and ${hiTxt} ${entry.arg.unit || ""}.`.replace(/\s+\.$/, "."), "text-rose-300");
+        window.appendSerialLog("UART", `Message: ${entry.name} ${v} rejected, value must be ${loTxt} and ${hiTxt} ${entry.arg.unit || ""}.`.replace(/\s+\.$/, "."), "text-rose-300");
         return;
       }
       entry.run(ctx, v);
     }
 
-    function syncFaultCheckboxes() {
+    export function syncFaultCheckboxes() {
       const m1 = simState.mega1;
       const c1 = document.getElementById("chkErrUs1"); if (c1) c1.checked = !!m1.manual_fault_us1;
       const c2 = document.getElementById("chkErrUs2"); if (c2) c2.checked = !!m1.manual_fault_us2;
