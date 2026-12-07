@@ -64,6 +64,7 @@ function charCounts(fns, length) {
   return counts;
 }
 function collectJs() {
+  require("../tests_js/esm_core_script.js").esmCoreFile(); // generate GEN first: a fresh checkout has none yet
   const src = fs.readFileSync(path.join(ROOT, GEN), "utf8");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "simide-v8cov-"));
   const tests = fs
