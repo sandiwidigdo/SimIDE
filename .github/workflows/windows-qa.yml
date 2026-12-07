@@ -3,6 +3,8 @@
 name: Windows QA
 on:
   workflow_dispatch:
+  push:
+    branches: ["claude/fnd-13-windows-p179"] # TEMPORARY verification, removed in the next commit
 permissions:
   contents: read
 jobs:
