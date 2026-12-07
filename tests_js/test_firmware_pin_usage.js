@@ -46,7 +46,7 @@ function loadDesignatorSource() {
 }
 
 function makeSandbox(extra) {
-  const sb = Object.assign({ console }, extra || {});
+  const sb = Object.assign({ console, SIMIDE_ERC_RULES: [] }, extra || {}); // FND-A2 M2: rule registry is imported (bare) now
   sb.window = sb;
   sb.globalThis = sb;
   vm.createContext(sb);

@@ -6,6 +6,8 @@ import { openComponentPopover } from "./03d_canvas_component_popovers.js";
 import { evaluateCircuitVerification, toggleWireCutState } from "./03e_canvas_erc_crossprobe.js";
 import { applyPinListToParentSubAssemblyPart, buildPreservedTerminalPinList, checkPartPowerContinuity, esp32SignalRouter, evaluateCanvasHardwarePeripherals, findConnectedMcuPinsForPart, pinManager, simideFirmwareDisplayProfile, stepFirmwareSimulation, syncDiagramJsonTextFromSchematic, syncTerminalBlockPinsToParentSubAssembly, updateHardwareUI } from "./04_json_sync_and_firmware_sim.js";
 import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js";
+import { triggerCanvasPanelButton } from "./05_project_tree_and_node_bundle.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_POPOVER_SECTIONS;
 function simideBind__(name, value) {
@@ -239,7 +241,7 @@ function simideBind__(name, value) {
           </div>
         `;
         document.getElementById("popBtnNextOledPage")?.addEventListener("click", () => {
-          window.triggerCanvasPanelButton("oled");
+          triggerCanvasPanelButton("oled");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnToggleOledSda")?.addEventListener("click", () => {
@@ -392,7 +394,7 @@ function simideBind__(name, value) {
         const pushBuckHistoryOnce = (label) => {
           if (!buckHistoryArmed) return;
           buckHistoryArmed = false;
-          if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory(label);
+          if (typeof pushSchematicHistory === "function") pushSchematicHistory(label);
         };
         const rearmBuckHistory = () => { buckHistoryArmed = true; };
         // diagram.json sync + structural canvas/Paper render + simulation step: once per animation frame
@@ -709,17 +711,17 @@ function simideBind__(name, value) {
         });
         document.getElementById("popBtnRelPumpA")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL"; simState.mega2.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_a");
+          triggerCanvasPanelButton("pump_a");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnRelPumpB")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL"; simState.mega2.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_b");
+          triggerCanvasPanelButton("pump_b");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnRelPumpSub")?.addEventListener("click", () => {
           simState.mega1.mode = "MANUAL";
-          window.triggerCanvasPanelButton("pump_sub");
+          triggerCanvasPanelButton("pump_sub");
           openComponentPopover(partId, null, true);
         });
         document.getElementById("popBtnToggleGenericRelay")?.addEventListener("click", () => {
@@ -774,7 +776,7 @@ function simideBind__(name, value) {
         });
         bodyEl.querySelectorAll("[data-op-btn]").forEach(b => {
           b.addEventListener("click", () => {
-            window.triggerCanvasPanelButton(b.getAttribute("data-op-btn"));
+            triggerCanvasPanelButton(b.getAttribute("data-op-btn"));
             openComponentPopover(partId, null, true);
           });
         });

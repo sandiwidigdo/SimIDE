@@ -9,6 +9,7 @@ import { renderSchematicCanvas } from "./03b4_part_render_api_and_live_canvas.js
 import { SIMIDE_REPORT_PAGE_ORDER } from "./03k_iec_annotations.js";
 import { renderProjectSchematicSubTab, renderProjectTreeSidebar } from "./05b_project_tree_sidebar.js";
 import { isSchematicPartLocked } from "./03c_canvas_wire_router.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_IEC_SYMBOL;
 function simideBind__(name, value) {
@@ -19,7 +20,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { ensureSchematicPagesInitialized, getSchematicPages, getActiveSchemPageId, getActiveSchemPageObj, getPartSchemPageId, getSchemPageObjById, getSchemPageNumber, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, setActiveSchemPageId, createNewSchematicPage, movePartToSchematicPage, renameSchematicPage, isWiringDerivedSchematicPart, getWiringDerivedPartsOnPage, canDeleteSchematicPage, deleteSchematicPage, simideCeilToSymbolGrid, resolveSchematicModePartOverlaps, ensureSchematicModePositionsInitialized, getIecSchematicEffectiveLayout, getEffectivePartLayout });
+Object.assign(window, { ensureSchematicPagesInitialized, getSchematicPages, getActiveSchemPageId, getActiveSchemPageObj, getPartSchemPageId, getSchemPageObjById, getSchemPageNumber, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, setActiveSchemPageId, createNewSchematicPage, movePartToSchematicPage, renameSchematicPage, isWiringDerivedSchematicPart, getWiringDerivedPartsOnPage, canDeleteSchematicPage, deleteSchematicPage, resolveSchematicModePartOverlaps, ensureSchematicModePositionsInitialized, getIecSchematicEffectiveLayout, getEffectivePartLayout });
 Object.defineProperties(window, {
   PART_CATALOG_SPECS: { configurable: true, get: () => PART_CATALOG_SPECS, set: (v) => simideWindowValue("PART_CATALOG_SPECS", v) },
 });
@@ -203,8 +204,8 @@ Object.defineProperties(window, {
       const part = schem.parts.find(p => p.id === partId);
       if (!part) return null;
       const pages = ensureSchematicPagesInitialized(schem);
-      if (typeof window.pushSchematicHistory === "function" && !options.skipHistory) {
-        window.pushSchematicHistory(`Move ${part.id} to Schematic Page`);
+      if (typeof pushSchematicHistory === "function" && !options.skipHistory) {
+        pushSchematicHistory(`Move ${part.id} to Schematic Page`);
       }
       let targetPage = null;
       if (targetPageId === "__new__" || (!pages.some(pg => pg.id === targetPageId) && newPageTitle)) {
@@ -337,8 +338,8 @@ Object.defineProperties(window, {
       }
       const idx = pages.findIndex(x => x.id === pageId);
       if (idx === -1) return false;
-      if (typeof window.pushSchematicHistory === "function") {
-        window.pushSchematicHistory("Delete Schematic Page");
+      if (typeof pushSchematicHistory === "function") {
+        pushSchematicHistory("Delete Schematic Page");
       }
       const removed = pages.splice(idx, 1)[0];
       const vpCount = Array.isArray(removed.viewports) ? removed.viewports.length : 0;

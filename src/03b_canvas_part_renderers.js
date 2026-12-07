@@ -15,7 +15,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { sanitizeSimIdeType, sanitizeTreeDataRemovingWokwi, renderOfflineUltrasonicSvg, renderAjSr04mPureSvg, renderOfflineAjSr04mSvg, renderLm2596BuckPureSvg, renderLr7843MosfetPureSvg, renderDcCoolingFanPureSvg, renderLogicLevelShifterPureSvg, renderTtlToRs485PureSvg, resolveWokwiElementTag, getUnrotatedPartDimensions, renderWokwiElementScaled, renderWokwiElementPure1To1, syncLiveWokwiElementScales, encodeSevenSegValues, syncLiveWokwiElementProps, buildWokwiDirectInteractiveVisual });
+Object.assign(window, { renderAjSr04mPureSvg, renderOfflineAjSr04mSvg, renderLm2596BuckPureSvg, renderLr7843MosfetPureSvg, renderDcCoolingFanPureSvg, renderLogicLevelShifterPureSvg, renderTtlToRs485PureSvg, resolveWokwiElementTag, getUnrotatedPartDimensions, renderWokwiElementScaled, renderWokwiElementPure1To1, syncLiveWokwiElementScales, encodeSevenSegValues, syncLiveWokwiElementProps, buildWokwiDirectInteractiveVisual });
 Object.defineProperties(window, {
   WOKWI_ELEMENT_NATURAL_SIZES: { configurable: true, get: () => WOKWI_ELEMENT_NATURAL_SIZES, set: (v) => simideWindowValue("WOKWI_ELEMENT_NATURAL_SIZES", v) },
   ESP32_C3_SUPERMINI_PURE_SVG: { configurable: true, get: () => ESP32_C3_SUPERMINI_PURE_SVG, set: (v) => simideWindowValue("ESP32_C3_SUPERMINI_PURE_SVG", v) },

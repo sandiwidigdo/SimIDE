@@ -3,7 +3,7 @@ import { OLED_ERROR_REF, WOKWI_BOARDS, buildCustomSubAssemblySchematic, closeSub
 import { buildFullMcuPins } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS } from "./02d_schematic_pages_and_part_specs.js";
 import { parseAndCompileInoInBrowser } from "./02e_ino_parser_and_wire_roles.js";
-import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, buildSchematicNetGraph, copyTextSafe, getIecDesignatorForPart, isMcuBoardPart, isRoleConnected, showToast } from "./03_canvas_svg_and_wiring.js";
+import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_ERC_RULES, appendSerialLog, buildSchematicNetGraph, copyTextSafe, getIecDesignatorForPart, isMcuBoardPart, isRoleConnected, showToast } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag, sanitizeSimIdeType, syncLiveWokwiElementProps } from "./03b_canvas_part_renderers.js";
 import { renderOfflineBoardSvg } from "./03b2_board_svgs_and_iec_symbols.js";
 import { computeAllArrangedWirePolylines, getArrangeConfig } from "./03c_canvas_wire_router.js";
@@ -16,6 +16,7 @@ import { simideEscapeHtml } from "./00_simide_core_utils.js";
 import { simideTwin, simideTwinApplyPartAttrs } from "./04e_live_circuit_fx.js";
 import { syncPlayPauseButtonUi } from "./05_project_tree_and_node_bundle.js";
 import { simideAfterSimStep } from "./04b_signal_trace_and_bus_timing.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SimIdeAvr8Engine, applyPinListToParentSubAssemblyPart, buildPreservedTerminalPinList, closeCreateSubAssemblyModal, createNewCustomSubAssembly, downloadSchematicJsonFile, esp32SignalRouter, jumpToCodeEditorLine, openCreateSubAssemblyModal, pinManager, saveAllNodeJsonFiles, signalRouterMap, simideApplyModelFirmwareDefaults, simideFirmwareDisplayProfile, simideModelFirmware, simideModelParams, simideModelPinActive, simideModelSignalPin, simidePostDiagramSave, simideShowSaveProblem, syncAllFirmwareGutters, syncCodeEditorGutter, syncCodeErrorOverlayScroll, syncFwTargetBoardUi, syncPartLibraryJsonEditor, syncTerminalBlockPinsToParentSubAssembly, toggleFirmwareWindowMaximize;
 function simideBind__(name, value) {
@@ -104,10 +105,9 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { simideSerializeConnMeta, serializeCleanSchematicObject, refreshJsonSheetSelectDropdown, syncDiagramJsonTextFromSchematic, simidePostDiagramSaveNow, applyDiagramJsonStringToSchematic, ledcSignalForChannel, rmtSignalForChannel, signalNameFromId, checkPartPowerContinuity, findConnectedMcuPinsForPart, evaluateCanvasHardwarePeripherals, stepFirmwareSimulation, simideOledMcuPartId, simideOledPinStateText, drawGenericOledPages, drawOledScreen, initBoardsDropdown, renderWokwiBoardElement, renderMega2LampBanks, updateHardwareUI, simideSetUiText, simideSetUiShown, syncFirmwareDrivenStatusPanel, isNodeTargetOnlineInTree, renderClusterCards, updateCodeAndConfigEditors, updateDashLinkUi, pushTelemetryToLocalDashboard, executeSerialCommand, syncFaultCheckboxes });
+Object.assign(window, { simideSerializeConnMeta, serializeCleanSchematicObject, syncDiagramJsonTextFromSchematic, ledcSignalForChannel, rmtSignalForChannel, signalNameFromId, checkPartPowerContinuity, findConnectedMcuPinsForPart, evaluateCanvasHardwarePeripherals, stepFirmwareSimulation, drawOledScreen, syncFirmwareDrivenStatusPanel, renderClusterCards, executeSerialCommand, syncFaultCheckboxes });
 Object.defineProperties(window, {
   simideDiagramSaveChains: { configurable: true, get: () => simideDiagramSaveChains, set: (v) => simideWindowValue("simideDiagramSaveChains", v) },
-  pendingCreateSubNodeId: { configurable: true, get: () => pendingCreateSubNodeId, set: (v) => { pendingCreateSubNodeId = v; } },
   ESP32_SIGNAL_IDS: { configurable: true, get: () => ESP32_SIGNAL_IDS, set: (v) => simideWindowValue("ESP32_SIGNAL_IDS", v) },
   SimIdeSignalRouter: { configurable: true, get: () => SimIdeSignalRouter, set: (v) => simideWindowValue("SimIdeSignalRouter", v) },
   SimIdePinManager: { configurable: true, get: () => SimIdePinManager, set: (v) => simideWindowValue("SimIdePinManager", v) },
@@ -386,9 +386,8 @@ Object.defineProperties(window, {
         }
       }
       simideFirmwarePinErcRule.ruleId = "simide-firmware-pin-usage";
-      window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-      if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideFirmwarePinErcRule.ruleId)) {
-        window.SIMIDE_ERC_RULES.push(simideFirmwarePinErcRule);
+      if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideFirmwarePinErcRule.ruleId)) {
+        SIMIDE_ERC_RULES.push(simideFirmwarePinErcRule);
       }
     })();
 
@@ -609,7 +608,7 @@ Object.defineProperties(window, {
     window.syncTerminalBlockPinsToParentSubAssembly = simideBind__("syncTerminalBlockPinsToParentSubAssembly", function(tbPartId, pinNames, newStripName = null) {
       const tbPart = (currentSchematic.parts || []).find(p => p.id === tbPartId);
       if (!tbPart) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Sync Terminal Pins");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Sync Terminal Pins");
       const oldPinNames = (tbPart.pins || []).map(p => p.name);
       tbPart.attrs = tbPart.attrs || {};
       if (newStripName) tbPart.attrs.strip = newStripName;
@@ -1076,7 +1075,7 @@ Object.defineProperties(window, {
       if (simState.activeSubAssemblyId) {
         closeSubAssemblyView();
       }
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Create New Sub-Assembly");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Create New Sub-Assembly");
 
       const rootSchem = getRootMainSchematic();
       const rawTitle = (opts.title || document.getElementById("inputNewSubTitle")?.value || "Custom Sub-Assembly Panel").trim();
@@ -1154,7 +1153,7 @@ Object.defineProperties(window, {
           showToast("Invalid diagram.json: must contain 'parts' and 'connections' arrays", "error");
           return;
         }
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Apply diagram.json");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Apply diagram.json");
 
         rawJson = String(rawJson || "").replace(/"wokwi-([a-z0-9-]+)"/gi, '"simide-$1"');
         const existingPartsMap = {};

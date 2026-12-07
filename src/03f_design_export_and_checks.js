@@ -1,9 +1,10 @@
 import "./03e_canvas_erc_crossprobe.js";
 import { currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
-import { getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideNotifySchematicChanged, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
+import { SIMIDE_ERC_RULES, getIecDesignatorForPart, isMcuBoardPart, showToast, simideBuildDesignNetGraph, simideEnforceIecDeviceTag, simideNotifySchematicChanged, simideSchematicGeometryKey, simideSubAssemblyParentOfPage } from "./03_canvas_svg_and_wiring.js";
 import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
+import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let simideCollectDesign, simideDesignCheckRule, simideExportDesign, simideRenumberDuplicateDeviceTags, simideSaveTextExport;
 function simideBind__(name, value) {
@@ -31,7 +32,7 @@ function simideBind__(name, value) {
 // Purpose: build a design netlist from the schematic page (static design topology: opened conductors and
 //   switch / relay states are ignored), export it as a BOM (CSV), a KiCad netlist (.net, S-expression
 //   version "E") or a structural SPICE netlist (.cir, pin-only subcircuit stubs), and register the design
-//   Check run rules (ERC-CON / ERC-PWR / ERC-DRC / ERC-TAG) in window.SIMIDE_ERC_RULES.
+//   Check run rules (ERC-CON / ERC-PWR / ERC-DRC / ERC-TAG) in SIMIDE_ERC_RULES.
 // Layout: the block between @@SIMIDE_DESIGN_EXPORT_BEGIN / _END is pure (no DOM, no globals except the
 //   optional board pin catalogue from src/04) and is loaded by tests_js/test_design_export.js in Node.
 //   The browser glue after it wires the block to the live schematic, the bridge and the Verify tab.
@@ -190,7 +191,7 @@ function simideBind__(name, value) {
           if (typeof showToast === "function") showToast("No duplicate device tags on this page.", "info");
           return plan;
         }
-        if (s === currentSchematic && typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Renumber device tags");
+        if (s === currentSchematic && typeof pushSchematicHistory === "function") pushSchematicHistory("Renumber device tags");
         plan.forEach(step => {
           const p = s.parts.find(x => x && x.id === step.partId);
           if (!p) return;
@@ -218,8 +219,7 @@ function simideBind__(name, value) {
       }
       simideDesignCheckRule.ruleId = "simide-design-checks";
       window.simideDesignCheckRule = simideBind__("simideDesignCheckRule", simideDesignCheckRule);
-      window.SIMIDE_ERC_RULES = window.SIMIDE_ERC_RULES || [];
-      if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideDesignCheckRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideDesignCheckRule);
+      if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideDesignCheckRule.ruleId)) SIMIDE_ERC_RULES.push(simideDesignCheckRule);
 
       // IEC sub-assembly rule (IEC-SA1/SA2): enforced IEC 81346 tags + parent <-> sub-assembly interface.
       //  ERC-TAG-002 (warning): a manual Device tag whose letter code is not the IEC 81346-2 class of the device.
@@ -260,7 +260,7 @@ function simideBind__(name, value) {
       }
       simideSubAssemblyIecRule.ruleId = "simide-subassembly-iec";
       window.simideSubAssemblyIecRule = simideSubAssemblyIecRule;
-      if (!window.SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideSubAssemblyIecRule.ruleId)) window.SIMIDE_ERC_RULES.push(simideSubAssemblyIecRule);
+      if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideSubAssemblyIecRule.ruleId)) SIMIDE_ERC_RULES.push(simideSubAssemblyIecRule);
 
       // Verify tab buttons (delegated, no inline handlers)
       document.addEventListener("click", ev => {

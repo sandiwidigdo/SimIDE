@@ -85,3 +85,14 @@ Do it with a reproducible codemod driven by scope analysis (espree + eslint-scop
 7. Tools that listed `<script src>` tags (lint, typecheck, code index, QA gates) read the order from the import chain instead;
    Node tests that `vm`-evaluate source slices strip `import` lines and the `export` keyword first.
 
+### After the conversion: removing `window.X` coupling (proven, SimIDE FND-A2 M2)
+- Ratchet first: count reads of project names through `window.X` per file; the count may only fall (QA gate).
+- Reads of exported names → imports (skip reads at load time in a module that loads before the owner: TDZ).
+- Names published by `window.X = …` inside IIFEs → `export let X` + a per-module `bind(name, value)` helper used as
+  `window.X = bind("X", value)` (works even when an IIFE local shadows X). Exclude names written outside the module graph
+  (server-injected inline scripts, test harnesses) — their module binding would never update.
+- Functions wrapped or silenced through `window.X` → hoisted exported dispatcher + `swap(fn)` / `current()`; callable before
+  the owner module runs.
+- Finish with an explicit, tested allow-list of the window API (test seams, injected values, state flags) and shrink any
+  blanket window exposure to names reachable from inline handlers, generated markup, tests and the host app.
+

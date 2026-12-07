@@ -13,8 +13,9 @@ import { simideFillConductorDataForm, simideSetPartAbbreviation, simideSetPartFu
 import { simideEscapeHtml } from "./00_simide_core_utils.js";
 import { simideOpenHardwarePartDoc } from "./05_project_tree_and_node_bundle.js";
 import { SIMIDE_POPOVER_SECTIONS } from "./03d2_component_popover_sections.js";
-import { centerViewportOnSchematic, saveComponentToCustomPartLibrary } from "./06_cad_paper_layout_and_custom_parts.js";
+import { centerViewportOnSchematic, pushSchematicHistory, saveComponentToCustomPartLibrary } from "./06_cad_paper_layout_and_custom_parts.js";
 import { classifyInoRoleAndBoard, loadNodeIntoWorkspace, renderProjectTreeSidebar, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
+import { simideSwap__pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let cancelActiveWireRouting, deleteSchematicPartById, duplicateSchematicPartById, generateSchematicFromActiveIno, generateSchematicFromNodeIno, getInoAutoGenConfig, rotateSchematicPartById, saveInoAutoGenConfig, setSelectedWireColor, simideClearSelection, simideIsPartSelected, simidePartClick, simideRenderShortcutSettings, simideSaveShortcuts, simideSelectInRect, simideSelectedPartIds, simideSetSelection, simideShortcutMod, simideShortcuts, simideToggleCanvasSelectMode, syncInoAutoGenPopoverUi, toggleInoAutoGenPopover, toggleSchematicPartLock, updateComponentPopoverLockBtnUI, updateInoAutoGenConfig;
 function simideBind__(name, value) {
@@ -97,13 +98,11 @@ function simideBind__(name, value) {
   }
   return value;
 }
-Object.assign(window, { attachSchematicPartEvents, handlePinTerminalClick, positionPopoverWithoutCoveringRect, simideDeviceTagHint, simideSyncPopoverAbbr, simideSyncPopoverFuncLink, simideSyncPopoverDeviceTag, simideCommitPopoverDeviceTag, simideWireDeviceTagField, openComponentPopover, openWirePopover, ensureInoAutoGenPopoverDom });
+Object.assign(window, { simideCommitPopoverDeviceTag, openComponentPopover, openWirePopover });
 Object.defineProperties(window, {
   dragContext: { configurable: true, get: () => dragContext, set: (v) => { dragContext = v; } },
-  simideDeviceTagFieldWired: { configurable: true, get: () => simideDeviceTagFieldWired, set: (v) => { simideDeviceTagFieldWired = v; } },
   WOKWI_WIRE_COLOR_PALETTE: { configurable: true, get: () => WOKWI_WIRE_COLOR_PALETTE, set: (v) => simideWindowValue("WOKWI_WIRE_COLOR_PALETTE", v) },
   INO_AUTOGEN_CONFIG_STORAGE_KEY: { configurable: true, get: () => INO_AUTOGEN_CONFIG_STORAGE_KEY, set: (v) => simideWindowValue("INO_AUTOGEN_CONFIG_STORAGE_KEY", v) },
-  _inoAutoGenDragState: { configurable: true, get: () => _inoAutoGenDragState, set: (v) => { _inoAutoGenDragState = v; } },
 });
 // SimIDE Studio v3.0 — Module 03d: canvas interaction, component / wire popovers, .ino auto-generate
 // --------------------------------------------------------------------------------------------------
@@ -205,8 +204,8 @@ Object.defineProperties(window, {
           return;
         }
         if (!dState.historyPushed) {
-          if (typeof window.pushSchematicHistory === "function") {
-            window.pushSchematicHistory("Drag Wire Segment");
+          if (typeof pushSchematicHistory === "function") {
+            pushSchematicHistory("Drag Wire Segment");
           }
           dState.historyPushed = true;
         }
@@ -256,7 +255,7 @@ Object.defineProperties(window, {
       const dy = (e.clientY - dragContext.startY) / simState.zoom;
       if (!dragContext.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
         // Capture Undo snapshot BEFORE mutating part.left / part.top!
-        if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Move Part");
+        if (typeof pushSchematicHistory === "function") pushSchematicHistory("Move Part");
         dragContext.moved = true;
         // P107: dragging a member of a multi-selection moves the whole selection (one undo step)
         const ids = simideSelectedPartIds();
@@ -360,7 +359,7 @@ Object.defineProperties(window, {
         return;
       }
 
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Route Wire");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Route Wire");
 
       // Check if connection already exists
       const existingIdx = currentSchematic.connections.findIndex(
@@ -494,7 +493,7 @@ Object.defineProperties(window, {
     window.toggleSchematicPartLock = simideBind__("toggleSchematicPartLock", function(partId) {
       const part = (currentSchematic?.parts || []).find(p => p.id === partId);
       if (!part) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Toggle Component Lock");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Toggle Component Lock");
       const isSchem = (typeof isSchematicSymbolMode === "function" && isSchematicSymbolMode());
       const nextLocked = !isSchematicPartLocked(part);
       if (!part.attrs || typeof part.attrs !== "object") part.attrs = {};
@@ -525,7 +524,7 @@ Object.defineProperties(window, {
     window.rotateSchematicPartById = simideBind__("rotateSchematicPartById", function(partId) {
       const part = currentSchematic.parts.find(p => p.id === partId);
       if (!part) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Rotate Component");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Rotate Component");
       const oldW = part.w || 200;
       const oldH = part.h || 120;
       const cx = (part.left || 0) + oldW / 2;
@@ -570,7 +569,7 @@ Object.defineProperties(window, {
     window.duplicateSchematicPartById = simideBind__("duplicateSchematicPartById", function(partId) {
       const part = currentSchematic.parts.find(p => p.id === partId);
       if (!part) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Duplicate Component");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Duplicate Component");
       const clone = JSON.parse(JSON.stringify(part));
       // A copy never inherits a manual Device tag: it gets the next free automatic tag of the page.
       if (clone.attrs && clone.attrs.deviceTag !== undefined) delete clone.attrs.deviceTag;
@@ -600,7 +599,7 @@ Object.defineProperties(window, {
     window.deleteSchematicPartById = simideBind__("deleteSchematicPartById", function(partId) {
       const part = currentSchematic.parts.find(p => p.id === partId);
       if (!part) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Delete Component");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Delete Component");
       const beforeConns = currentSchematic.connections.length;
       currentSchematic.parts = currentSchematic.parts.filter(p => p.id !== partId);
       currentSchematic.connections = currentSchematic.connections.filter(
@@ -1005,7 +1004,7 @@ Object.defineProperties(window, {
       if (simState.selectedWireIdx === null || simState.selectedWireIdx === undefined) return;
       const conn = currentSchematic.connections[simState.selectedWireIdx];
       if (!conn) return;
-      if (typeof window.pushSchematicHistory === "function") window.pushSchematicHistory("Change Wire Color");
+      if (typeof pushSchematicHistory === "function") pushSchematicHistory("Change Wire Color");
       conn[2] = hexColor;
       syncDiagramJsonTextFromSchematic();
       const actNode = (simState.projectTree?.nodes || []).find(n => n.id === simState.projectTree?.active_node_id);
@@ -1410,8 +1409,8 @@ Object.defineProperties(window, {
         return null;
       }
 
-      if (typeof window.pushSchematicHistory === "function") {
-        window.pushSchematicHistory("Auto-Generate Schematic from .ino");
+      if (typeof pushSchematicHistory === "function") {
+        pushSchematicHistory("Auto-Generate Schematic from .ino");
       }
 
       const genCfg = Object.assign({}, getInoAutoGenConfig(), options.config || {});
@@ -2160,13 +2159,12 @@ Object.defineProperties(window, {
   });
   // run a single-device action on every selected device, as one undo step and one message
   function groupRun(label, ids, each) {
-    const hist = window.pushSchematicHistory;
-    if (typeof hist === "function") hist(label);
-    window.pushSchematicHistory = function () {};
+    pushSchematicHistory(label);
+    const hist = simideSwap__pushSchematicHistory(function () {});
     const toastFn = simideSwap__showToast(function () {});
     const out = [];
     try { ids.forEach((id, i) => out.push(each(id, i))); }
-    finally { window.pushSchematicHistory = hist; simideSwap__showToast(toastFn); }
+    finally { simideSwap__pushSchematicHistory(hist); simideSwap__showToast(toastFn); }
     return out;
   }
   const isGroup = id => { const ids = simideSelectedPartIds(); return ids.length > 1 && ids.indexOf(String(id)) >= 0 ? ids : null; };

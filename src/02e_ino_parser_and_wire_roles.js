@@ -1,12 +1,11 @@
 import "./02d_schematic_pages_and_part_specs.js";
 import { simState } from "./02_boards_and_subassembly_presets.js";
 import { simideSafeRelPath } from "./00_simide_core_utils.js";
-Object.assign(window, { parseAndCompileInoInBrowser, _fastHashStr, extractLiveInoAndDashboardMeta, formatInoAndPyErrorBlock, buildRoleDynamicImpact, analyzeUniversalInoAndPyForWire });
+Object.assign(window, { extractLiveInoAndDashboardMeta, buildRoleDynamicImpact, analyzeUniversalInoAndPyForWire });
 Object.defineProperties(window, {
   BROWSER_MACRO_TO_ROLE: { configurable: true, get: () => BROWSER_MACRO_TO_ROLE, set: (v) => simideWindowValue("BROWSER_MACRO_TO_ROLE", v) },
   PIN_MACRO_TO_ROLE: { configurable: true, get: () => PIN_MACRO_TO_ROLE, set: (v) => simideWindowValue("PIN_MACRO_TO_ROLE", v) },
   STATIC_WIRE_ROLE_IMPACT_FALLBACK: { configurable: true, get: () => STATIC_WIRE_ROLE_IMPACT_FALLBACK, set: (v) => simideWindowValue("STATIC_WIRE_ROLE_IMPACT_FALLBACK", v) },
-  _liveInoPyMetaCache: { configurable: true, get: () => _liveInoPyMetaCache, set: (v) => { _liveInoPyMetaCache = v; } },
   WIRE_ROLE_IMPACT: { configurable: true, get: () => WIRE_ROLE_IMPACT, set: (v) => simideWindowValue("WIRE_ROLE_IMPACT", v) },
 });
 // SimIDE Studio — Module 02e: browser .ino parser/compiler, live firmware meta, wire role impact.
