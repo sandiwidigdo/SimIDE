@@ -130,5 +130,146 @@ test("schema v2 -> v3: nets becomes a clean list; v3 files stay as they are", ()
   assert.strictEqual(W.simideMigrateDiagram(m.diagram).changed, false);
 });
 
+// ------------------------------------------------------------------ B2 / B4 (P181)
+test("ERC-NET-001 conflict, ERC-NET-002 orphan, ERC-NET-003 duplicate wire number and net name", () => {
+  const s = schem();
+  s.nets = [
+    { id: "net_1", anchor: "h1:C", name: "0V" },
+    { id: "net_2", anchor: "x1:1", wireNo: "9" },
+    { id: "net_3", anchor: "gone:1", name: "Lost" },
+    { id: "net_4", anchor: "k1:IN1", wireNo: "7", name: "SIG" },
+    { id: "net_5", anchor: "h1:A", wireNo: "7", name: "SIG" },
+  ];
+  const msgs = plain(W.simideNetMessages(s));
+  assert.deepStrictEqual(
+    msgs.map((m) => [m.code, m.severity, m.partId, m.pin]),
+    [
+      ["ERC-NET-001", "error", "h1", "C"],
+      ["ERC-NET-002", "warning", "gone", "1"],
+      ["ERC-NET-003", "error", "k1", "IN1"],
+      ["ERC-NET-003", "error", "k1", "IN1"],
+    ],
+  );
+  assert.match(msgs[0].text, /net_1, net_2 .*only net_1 is used/);
+  assert.match(msgs[2].text, /^Wire number 7 is used by 2 nets/);
+  assert.match(msgs[3].text, /^Net name SIG is used by 2 nets/);
+  assert.deepStrictEqual(plain(W.simideNetMessages(schem())), [], "auto names never count as duplicates");
+  assert.deepStrictEqual(plain(W.simideNetMessages(null)), []);
+});
+
+test("renumberWires numbers every net in order, keeps PE nets and avoids their numbers", () => {
+  const s = schem();
+  s.nets = [{ id: "net_1", anchor: "h1:C", class: "pe", wireNo: "2" }];
+  const ch = plain(W.simideRenumberWires(s, { order: ["k1:IN1"] }));
+  assert.deepStrictEqual(ch, [
+    { key: "k1:IN1", from: "", to: "1" },
+    { key: "h1:A", from: "", to: "3" },
+  ]);
+  const nets = plain(W.simideResolveNets(s).nets).map((n) => [n.key, n.wireNo]);
+  assert.deepStrictEqual(nets, [
+    ["h1:A", "3"],
+    ["h1:C", "2"],
+    ["k1:IN1", "1"],
+  ]);
+  assert.deepStrictEqual(plain(W.simideRenumberWires(s, { order: ["k1:IN1"] })), [], "a second run changes nothing");
+});
+
+test("renumberWires: prefix, start, mode missing, skip none, bad start", () => {
+  const s = schem();
+  W.simideSetNetData(s, "h1:A", { wireNo: "W10" });
+  const ch = plain(W.simideRenumberWires(s, { prefix: "W", start: 10, mode: "missing", skip: [] }));
+  assert.deepStrictEqual(ch, [
+    { key: "h1:C", from: "", to: "W11" },
+    { key: "k1:IN1", from: "", to: "W12" },
+  ]);
+  const all = plain(W.simideRenumberWires(s, { start: "", skip: [] }));
+  assert.deepStrictEqual(
+    all.map((c) => c.to),
+    ["1", "2", "3"],
+    "empty start = 1",
+  );
+  assert.deepStrictEqual(plain(W.simideRenumberWires(s, { start: -4, skip: [] })), [], "negative start = 1, same numbers");
+  assert.deepStrictEqual(plain(W.simideRenumberWires({}, {})), []);
+});
+
+test("conductorWireNumbers maps every conductor of a numbered net", () => {
+  const s = schem();
+  W.simideSetNetData(s, "x1:1", { wireNo: "5" });
+  assert.deepStrictEqual(plain([...W.simideConductorWireNumbers(s)]), [
+    [2, "5"],
+    [3, "5"],
+  ]);
+});
+
+test("deleteNet removes one stored record", () => {
+  const s = schem();
+  s.nets = [
+    { id: "net_1", anchor: "gone:1", name: "Lost" },
+    { id: "net_2", anchor: "h1:A", name: "A" },
+  ];
+  assert.strictEqual(W.simideDeleteNet(s, "net_1"), true);
+  assert.deepStrictEqual(plain(s.nets.map((n) => n.id)), ["net_2"]);
+  assert.strictEqual(W.simideDeleteNet(s, "net_9"), false);
+  assert.strictEqual(W.simideDeleteNet(null, "net_2"), false);
+});
+
+test("potentialGroups: named potentials first in name order, then nets without one", () => {
+  const s = schem();
+  W.simideSetNetData(s, "h1:C", { potential: "0V" });
+  W.simideSetNetData(s, "h1:A", { potential: "+24V" });
+  const g = plain(W.simidePotentialGroups(s)).map((x) => [x.potential, x.nets.map((n) => n.key)]);
+  assert.deepStrictEqual(g, [
+    ["+24V", ["h1:A"]],
+    ["0V", ["h1:C"]],
+    ["", ["k1:IN1"]],
+  ]);
+});
+
+test("wire list rows and CSV (UTF-8 BOM, CRLF, formula guard)", () => {
+  const s = schem();
+  s.connections[0][4] = { xsec: "0,75 mm²", ctype: "H05V-K", ccode: "BU" };
+  W.simideSetNetData(s, "k1:IN1", { wireNo: "1", name: "=CMD", potential: "+24V", class: "control" });
+  const rows = plain(W.simideWireListRows(s, { tagOf: (ep) => ep.toUpperCase(), pageOf: (i) => "/" + (i + 1) }));
+  assert.strictEqual(rows.length, 4);
+  assert.deepStrictEqual(
+    rows.find((r) => r.conductor === 0),
+    {
+      wireNo: "1",
+      net: "=CMD",
+      potential: "+24V",
+      class: "control",
+      from: "MEGA:26",
+      to: "K1:IN1",
+      xsec: "0,75 mm²",
+      ctype: "H05V-K",
+      ccode: "BU",
+      page: "/1",
+      conductor: 0,
+    },
+  );
+  const csv = W.simideWireListCsv(rows);
+  const lines = csv.split("\r\n");
+  assert.strictEqual(lines[0], "﻿Wire no.,Net,Potential,Class,From,To,Cross-section,Type,Colour,Page");
+  assert.ok(lines.includes("1,'=CMD,'+24V,control,MEGA:26,K1:IN1,\"0,75 mm²\",H05V-K,BU,/1"), csv);
+  assert.strictEqual(plain(W.simideWireListRows(null)).length, 0);
+  assert.strictEqual(W.simideWireListCsv(null), "﻿Wire no.,Net,Potential,Class,From,To,Cross-section,Type,Colour,Page\r\n");
+});
+
+test("defaults: orphan labels fall back to wire number / id, renumber and wire list without options", () => {
+  const s = schem();
+  s.nets = [
+    { id: "net_8", anchor: "gone:2", wireNo: "88" },
+    { id: "net_9", anchor: "gone:3", potential: "N" },
+  ];
+  const texts = plain(W.simideNetMessages(s)).map((m) => m.text.split(" is bound")[0]);
+  assert.deepStrictEqual(texts, ["Net 88", "Net net_9"]);
+  assert.deepStrictEqual(
+    plain(W.simideRenumberWires(s)).map((c) => c.to),
+    ["1", "2", "3"],
+  );
+  const rows = plain(W.simideWireListRows(s));
+  assert.deepStrictEqual([rows[0].from, rows[0].to, rows[0].page], ["k1:COM1", "h1:A", ""]);
+});
+
 console.log(failed ? `\n${failed} test(s) failed` : "\nall net tests passed");
 process.exit(failed ? 1 : 0);

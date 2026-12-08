@@ -10,7 +10,7 @@
  },
  "js:src/modules/nets.mjs": {
   "lines": 100,
-  "branches": 95.6
+  "branches": 97.4
  },
  "js:src/modules/scenario_runner.mjs": {
   "lines": 99.7,

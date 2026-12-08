@@ -163,7 +163,10 @@ Object.defineProperties(window, {
       const shape = (o && (o.ipShape === "arrow" || o.ipShape === "text")) ? o.ipShape : "flag";
       const lead = Math.max(0, Math.min(8, Math.round(Number(o && o.ipLead) || 0)));
       const note = String((o && o.defaultNote) || "").replace(/[<>"'`]/g, "").trim().slice(0, 48); // P68: project default conductor note
-      return note ? { ipShape: shape, ipLead: lead, defaultNote: note } : { ipShape: shape, ipLead: lead };
+      const out = { ipShape: shape, ipLead: lead };
+      if (note) out.defaultNote = note;
+      if (o && o.wireNumbers === false) out.wireNumbers = false; // P181 B2: wire number labels hidden (default: shown)
+      return out;
     });
     window.simideNormalizeConductorStyle = simideBind__("simideNormalizeConductorStyle", function (o) {
       const ip = simideNormalizeInterruptionStyle(o);
@@ -251,6 +254,7 @@ Object.defineProperties(window, {
           </div>
           <div style="border-top:1px solid #1e293b;padding-top:6px"><span style="color:#e2e8f0">Default conductor note</span> <span style="color:#64748b">(printed above the title block, e.g. "0,75 mm² H05V-K BU"; conductors without own data use it)</span>
             <input data-cs="default-note" type="text" maxlength="48" placeholder="e.g. 0,75 mm² H05V-K BU" style="margin-top:3px;width:100%;box-sizing:border-box;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:3px;padding:2px 4px"></div>
+          <label style="display:flex;gap:6px;align-items:center;border-top:1px solid #1e293b;padding-top:6px"><input data-cs="wire-numbers" type="checkbox"> <span style="color:#e2e8f0">Show wire numbers on conductors</span> <span style="color:#64748b">(set in Reports › Nets &amp; wire numbers)</span></label>
           <div style="color:#64748b">Applies to the canvas, the PDF and print of this project (saved in diagram.json).</div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:6px;padding:8px 10px;border-top:1px solid #1e293b">
@@ -266,11 +270,12 @@ Object.defineProperties(window, {
         q("ip-flag").checked = ip.ipShape === "flag"; q("ip-arrow").checked = ip.ipShape === "arrow"; q("ip-text").checked = ip.ipShape === "text";
         q("ip-lead").value = String(ip.ipLead);
         q("default-note").value = ip.defaultNote || "";
+        /** @type {HTMLInputElement} */ (q("wire-numbers")).checked = ip.wireNumbers !== false;
         div.querySelectorAll('[data-cs-custom] input').forEach(i => { i.disabled = st.preset === "iec"; });
         div.querySelector("[data-cs-custom]").style.opacity = st.preset === "iec" ? "0.55" : "1";
       };
       const read = () => ({ preset: q("preset-custom").checked ? "custom" : "iec", hops: q("hops").checked, fourWay: q("fourWay").checked, dots: q("dots").checked, color: q("color-user").checked ? "user" : "iec",
-        ipShape: q("ip-arrow").checked ? "arrow" : (q("ip-text").checked ? "text" : "flag"), ipLead: Number(q("ip-lead").value) || 0, defaultNote: q("default-note").value });
+        ipShape: q("ip-arrow").checked ? "arrow" : (q("ip-text").checked ? "text" : "flag"), ipLead: Number(q("ip-lead").value) || 0, defaultNote: q("default-note").value, wireNumbers: /** @type {HTMLInputElement} */ (q("wire-numbers")).checked });
       fill(cur);
       div.addEventListener("change", e => {
         if (e.target && e.target.name === "csPreset") { const ip = simideNormalizeInterruptionStyle(read()); fill(e.target.value === "iec" ? Object.assign({}, SIMIDE_CONDUCTOR_STYLE_IEC, ip) : Object.assign({}, read(), { preset: "custom" })); }

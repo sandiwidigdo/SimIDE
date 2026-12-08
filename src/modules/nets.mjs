@@ -7,6 +7,8 @@
 // when conductors are added or removed elsewhere. Two stored nets on one component = conflict; a stored net whose
 // anchor is on no conductor = orphan (both kept, reported by the Check run in B2).
 
+import { csvCell } from "./design_export.mjs";
+
 export const NET_CLASSES = Object.freeze(["", "power", "control", "signal", "bus", "pe"]);
 const LIMITS = { id: 40, anchor: 120, name: 80, wireNo: 24, potential: 24 };
 
@@ -151,6 +153,126 @@ export function migrateNetsToV3(d) {
   return d;
 }
 
+// ------------------------------------------------------------------ B2: Check run, wire numbers (P181)
+const deviceOf = (ep) => String(ep).slice(0, String(ep).lastIndexOf(":"));
+const pinOf = (ep) => String(ep).slice(String(ep).lastIndexOf(":") + 1);
+const focusOn = (ep) => ({ partId: deviceOf(ep), pin: pinOf(ep) });
+const groupBy = (list, keyOf) => {
+  const by = new Map();
+  list.forEach((x) => {
+    const k = keyOf(x);
+    if (k !== null) (by.get(k) || by.set(k, []).get(k)).push(x);
+  });
+  return by;
+};
+
+// Check run messages of the nets (rule "simide-nets"):
+//   ERC-NET-001 (error)   two net definitions on one conductor network — only the first is used;
+//   ERC-NET-002 (warning) a net definition whose anchor point is on no conductor — its data is not shown;
+//   ERC-NET-003 (error)   one wire number or user net name on two nets that are not connected.
+export function netMessages(schem) {
+  const r = resolveNets(schem);
+  const out = [];
+  r.conflicts.forEach((c) =>
+    out.push(Object.assign({ severity: "error", code: "ERC-NET-001",
+      text: `Net definitions ${c.ids.join(", ")} sit on one conductor network (${c.key}); only ${c.ids[0]} is used. Delete the others in Nets & wire numbers.` }, focusOn(c.key))));
+  r.orphans.forEach((n) =>
+    out.push(Object.assign({ severity: "warning", code: "ERC-NET-002",
+      text: `Net ${n.name || n.wireNo || n.id} is bound to ${n.anchor}, which is on no conductor, so its data is not shown. Reconnect the point or delete the net in Nets & wire numbers.` }, focusOn(n.anchor))));
+  [["wireNo", "Wire number"], ["name", "Net name"]].forEach(([field, label]) => {
+    const by = groupBy(r.nets, (n) => (n[field] && (field !== "name" || n.nameSource === "user") ? n[field] : null));
+    by.forEach((nets, value) => {
+      if (nets.length < 2) return;
+      out.push(Object.assign({ severity: "error", code: "ERC-NET-003",
+        text: `${label} ${value} is used by ${nets.length} nets that are not connected (${nets.map((n) => n.key).join(", ")}). Each net needs its own identifier.` }, focusOn(nets[1].key)));
+    });
+  });
+  return out;
+}
+
+// Renumber wires (EPLAN "Number connections"): each net gets prefix + counter, in the given order.
+// opts: start (1), prefix (""), mode "all" | "missing" (keep existing numbers, fill only the empty ones),
+//   order: [net key] (nets not listed follow in key order), skip: classes left as they are (default ["pe"]).
+// Mutates schem.nets; returns the changes [{ key, from, to }] (the caller records one undo step first).
+export function renumberWires(schem, opts) {
+  const o = opts || {};
+  const start = Number.isFinite(Number(o.start)) && Number(o.start) >= 0 && String(o.start).trim() !== "" ? Math.floor(Number(o.start)) : 1;
+  const prefix = text(o.prefix, 12);
+  const skip = new Set(Array.isArray(o.skip) ? o.skip : ["pe"]);
+  const missingOnly = o.mode === "missing";
+  const r = resolveNets(schem);
+  const rank = new Map((Array.isArray(o.order) ? o.order : []).map((k, i) => [k, i]));
+  const rankOf = (n) => (rank.has(n.key) ? rank.get(n.key) : rank.size);
+  const todo = r.nets.filter((n) => !skip.has(n.class)).sort((a, b) => rankOf(a) - rankOf(b) || byText(a.key, b.key));
+  const kept = r.nets.filter((n) => skip.has(n.class) || (missingOnly && n.wireNo));
+  const used = new Set(kept.map((n) => n.wireNo).filter(Boolean));
+  let k = start;
+  const next = () => {
+    while (used.has(prefix + k)) k++;
+    used.add(prefix + k);
+    return prefix + k++;
+  };
+  const changes = [];
+  todo.forEach((n) => {
+    if (missingOnly && n.wireNo) return;
+    const to = next();
+    if (to !== n.wireNo) changes.push({ key: n.key, from: n.wireNo, to });
+  });
+  changes.forEach((c) => setNetData(schem, c.key, { wireNo: c.to }));
+  return changes;
+}
+
+// Wire number of each conductor: Map(conductor index -> wire number), only conductors of numbered nets.
+export function conductorWireNumbers(schem) {
+  const out = new Map();
+  resolveNets(schem).nets.forEach((n) => n.wireNo && n.conductors.forEach((i) => out.set(i, n.wireNo)));
+  return out;
+}
+
+// Delete a stored net record by id (orphans and ignored conflicting records). Returns true when one was removed.
+export function deleteNet(schem, id) {
+  if (!schem || typeof schem !== "object") return false;
+  const list = normalizeNets(schem.nets);
+  const keep = list.filter((n) => n.id !== id);
+  schem.nets = keep;
+  return keep.length !== list.length;
+}
+
+// ------------------------------------------------------------------ B4: potentials, wire list (P181)
+// Potential navigator: nets grouped by their potential, named potentials first (name order), then "" (none).
+export function potentialGroups(schem) {
+  const by = groupBy(resolveNets(schem).nets, (n) => n.potential);
+  return [...by]
+    .map(([potential, nets]) => ({ potential, nets }))
+    .sort((a, b) => Number(a.potential === "") - Number(b.potential === "") || byText(a.potential, b.potential));
+}
+
+// Wire list (EPLAN "Connection list"): one row per conductor, nets in key order.
+// opts.tagOf(endpoint) -> display text of a connection point; opts.pageOf(conductor index) -> page text.
+export function wireListRows(schem, opts) {
+  const o = opts || {};
+  const tagOf = typeof o.tagOf === "function" ? o.tagOf : (ep) => ep;
+  const pageOf = typeof o.pageOf === "function" ? o.pageOf : () => "";
+  const conns = schem && Array.isArray(schem.connections) ? schem.connections : [];
+  const rows = [];
+  resolveNets(schem).nets.forEach((n) =>
+    n.conductors.forEach((i) => {
+      const c = conns[i];
+      const m = (c && c[4]) || {};
+      rows.push({ wireNo: n.wireNo, net: n.name, potential: n.potential, class: n.class, from: tagOf(String(c[0])), to: tagOf(String(c[1])),
+        xsec: m.xsec || "", ctype: m.ctype || "", ccode: m.ccode || "", page: pageOf(i), conductor: i });
+    }),
+  );
+  return rows;
+}
+const WIRE_LIST_COLUMNS = [["wireNo", "Wire no."], ["net", "Net"], ["potential", "Potential"], ["class", "Class"], ["from", "From"], ["to", "To"],
+  ["xsec", "Cross-section"], ["ctype", "Type"], ["ccode", "Colour"], ["page", "Page"]];
+export function wireListCsv(rows) {
+  const lines = [WIRE_LIST_COLUMNS.map(([, h]) => csvCell(h)).join(",")];
+  (rows || []).forEach((r) => lines.push(WIRE_LIST_COLUMNS.map(([k]) => csvCell(r[k])).join(",")));
+  return "\ufeff" + lines.join("\r\n") + "\r\n"; // BOM: spreadsheets read UTF-8 (mm², names)
+}
+
 export const SIMIDE_GLOBALS = Object.freeze({
   SIMIDE_NET_CLASSES: NET_CLASSES,
   simideNormalizeNets: normalizeNets,
@@ -158,4 +280,11 @@ export const SIMIDE_GLOBALS = Object.freeze({
   simideNetOf: netOf,
   simideSetNetData: setNetData,
   simideAutoNetName: autoNetName,
+  simideNetMessages: netMessages,
+  simideRenumberWires: renumberWires,
+  simideConductorWireNumbers: conductorWireNumbers,
+  simideDeleteNet: deleteNet,
+  simidePotentialGroups: potentialGroups,
+  simideWireListRows: wireListRows,
+  simideWireListCsv: wireListCsv,
 });

@@ -2,7 +2,7 @@ import "./03j_sheets_and_viewports.js";
 import { closeSubAssemblyView, currentSchematic, getRootMainSchematic, simState } from "./02_boards_and_subassembly_presets.js";
 import { SIMIDE_IEC_SYMBOL, createNewSchematicPage, ensureSchematicPagesInitialized, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchematicPages, getVisiblePartsForSchematicMode, setActiveSchemPageId } from "./02d_schematic_pages_and_part_specs.js";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, SIMIDE_ERC_RULES, getIecDesignatorForPart, isMcuBoardPart, showToast, simideNotifySchematicChanged } from "./03_canvas_svg_and_wiring.js";
-import { computeAllArrangedWirePolylines, getArrangeConfig, simideConductorStyle } from "./03c_canvas_wire_router.js";
+import { computeAllArrangedWirePolylines, getArrangeConfig, renderSchematicWires, simideConductorStyle } from "./03c_canvas_wire_router.js";
 import { evaluateCircuitVerification, getConnSchemDisplayMode, isSchematicSymbolMode, simideUpdateErcMenuButton } from "./03e_canvas_erc_crossprobe.js";
 import { simideIecPinDisplayName } from "./03b2_board_svgs_and_iec_symbols.js";
 import { getPartModeLeft, getPartModeTop } from "./02c_wokwi_pin_catalog_and_layout.js";
@@ -13,6 +13,9 @@ import { simideDisplayPageNumber, simideGetTreeModel, simideSchematicIndex, simi
 import { loadNodeIntoWorkspace, saveTreeToLocalStorage } from "./05b_project_tree_sidebar.js";
 import { simideSaveNow } from "./03j_sheets_and_viewports.js";
 import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+import { simideSaveTextExport } from "./03f_design_export_and_checks.js";
+import { pageFrameOf } from "./modules/schematic_pages.mjs";
+import { NET_CLASSES, conductorWireNumbers, deleteNet, netMessages, netOf, potentialGroups, renumberWires, resolveNets, setNetData, wireListCsv, wireListRows } from "./modules/nets.mjs";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_COMMON_ABBREVIATIONS, SIMIDE_IEC_COLOUR_CODES, SIMIDE_REPORT_PAGE_ORDER, simideAbbreviationRows, simideAddReportPage, simideAddTocPage, simideApplyTocMode, simideCableAnnotSvg, simideCableListRows, simideCableUsage, simideCablesOf, simideCloseCoverProperties, simideConductorAnnotRects, simideConductorDataText, simideContactMirrorRects, simideContactMirrorRows, simideCoverColourRows, simideCoverData, simideCoverPageSvg, simideCoverPropertiesOk, simideDeleteCable, simideDeviceAnnotSvg, simideFillConductorCableForm, simideFillConductorDataForm, simideFirmwareDeviceProposals, simideIoListRows, simideIsReportPage, simideIsTocPage, simideMcuPinIo, simideMechLinks, simideNextCableTag, simideNormalizeTerminalRef, simideOpenCablesDialog, simideOpenCoverProperties, simideOpenFirmwareGenerator, simideOrderReportPages, simidePartsListRows, simideProjectAbbreviations, simideRefreshAbbrCheck, simideRenderAbbrSettings, simideRenderCoverSettings, simideRenderIecAnnotationsSvg, simideReportDocType, simideReportKindOf, simideReportPageSvg, simideSaveCoverData, simideSaveProjectAbbreviations, simideSetCable, simideSetConductorCable, simideSetConductorData, simideSetPartAbbreviation, simideSetPartFunctionAndLink, simideSyncReportPages, simideTerminalRows, simideTocMode, simideTocPageSvg, simideTocPdfPages, simideTocRows, simideTocRowsOfShownSystem, simideTocScopeOf;
 function simideBind__(name, value) {
@@ -200,6 +203,7 @@ function simideBind__(name, value) {
   }
   return value;
 }
+let openNetsDialog = () => null; // set by the "Nets & wire numbers" section (P181 B2/B4), opened from the Reports menu
 // SimIDE — src/03k_iec_annotations.js (Request 68, benchmark EPLAN / ELCAD, items BENCH-2/4/5/7)
 // IEC 61082-1 schematic annotations drawn on schematic pages (canvas = Paper = PDF, one renderer):
 //   BENCH-5  conductor data on a conductor: cross-section / type / IEC 60757 colour code (conn[4].xsec / ctype / ccode),
@@ -266,19 +270,73 @@ function simideBind__(name, value) {
     return best;
   }
 
+  // P181 B2: wire numbers of the conductors (Map index -> number), empty when hidden in Conductor style.
+  function shownWireNumbers(s) {
+    let on = true;
+    try { on = simideConductorStyle().wireNumbers !== false; } catch (e) { on = true; }
+    return on ? conductorWireNumbers(s) : new Map();
+  }
+  const hasCdata = m => !!(m.xsec || m.ctype || m.ccode || m.terminal);
+  // Wire number places (one helper for the renderer and Auto-Arrange): on the longest segment, the other side of the
+  // conductor data, clear of the terminal; greedy along the segment until the label clears the labels already placed
+  // (parallel bus conductors sit a few units apart). -> Map(idx -> { p: [x, y], vertical, rect })
+  const WIRE_NO_TRIES = [0.5, 0.3, 0.7, 0.15, 0.85, 0.4, 0.6, 0.22, 0.78];
+  const boxesOverlap = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+  // Text of the page is drawn larger on a scaled page frame (annotative text, src/03j): place with the shown size.
+  function pageTextScale(s) {
+    try {
+      const root = (typeof getRootMainSchematic === "function" && getRootMainSchematic()) || s;
+      const f = pageFrameOf(root, typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(root) : undefined);
+      return Math.max(1, Number(f && f.scale) || 1);
+    } catch (e) { return 1; }
+  }
+  // one place: point on the conductor, text anchor and the label box (fs = shown text size)
+  function wireNoPlace(p, vertical, wn, fs) {
+    const w = wn.length * fs * 0.62;
+    return vertical
+      ? { p, vertical, at: [p[0] + 4 + fs * 0.75, p[1]], rect: { x1: p[0] + 3, x2: p[0] + 5 + fs, y1: p[1] - w / 2, y2: p[1] + w / 2 } }
+      : { p, vertical, at: [p[0], p[1] + 6 + fs * 0.8], rect: { x1: p[0] - w / 2, x2: p[0] + w / 2, y1: p[1] + 4, y2: p[1] + 6 + fs } };
+  }
+  function wireNoOptions(m, seg, wn, fs) {
+    const termAt = m.terminal ? ([m.xsec, m.ctype, m.ccode].some(Boolean) ? 0.3 : 0.5) : -1;
+    return WIRE_NO_TRIES.filter(f => Math.abs(f - termAt) > 0.12)
+      .map(f => wireNoPlace([seg.a[0] + (seg.b[0] - seg.a[0]) * f, seg.a[1] + (seg.b[1] - seg.a[1]) * f], seg.vertical, wn, fs));
+  }
+  // longest segment of a conductor drawn as a line (not as interruption points), long enough for a label
+  function labelSegment(c, poly) {
+    if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return null;
+    const seg = longestSeg(poly);
+    return seg && seg.len >= 24 ? seg : null;
+  }
+  function placeWireNumbers(s, polys, wireNos, fs0) {
+    const placed = new Map(), taken = [], fs = fs0 * pageTextScale(s);
+    ((s && s.connections) || []).forEach((c, idx) => {
+      const wn = wireNos.get(idx);
+      const seg = wn ? labelSegment(c, (polys || [])[idx]) : null;
+      if (!seg) return;
+      const options = wireNoOptions((c && c[4]) || {}, seg, wn, fs);
+      const pick = options.find(o => !taken.some(r => boxesOverlap(r, o.rect))) || options[0];
+      taken.push(pick.rect);
+      placed.set(idx, pick);
+    });
+    return placed;
+  }
+
   // Rectangles of the conductor annotations (same geometry as the renderer below) for Auto-Arrange (Request 69):
   // [{ x1, y1, x2, y2, connIdx, partId, kind: "cdata" | "terminal", flag: true }]. polylines = router result.
   window.simideConductorAnnotRects = simideBind__("simideConductorAnnotRects", function (schem, polylines) {
     const s = schem || currentSchematic;
     const K = IEC(), fs = K.textMin || 14.4, fsT = K.textPin || 20, lh = fs * 1.15, cw = 0.62;
     const out = [];
+    const wireNoPlaces = s ? placeWireNumbers(s, polylines, shownWireNumbers(s), fs) : new Map();
     ((s && s.connections) || []).forEach((c, idx) => {
       const m = (c && c[4]) || {};
-      if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
+      const own = String((c && c[0]) || "").slice(0, String((c && c[0]) || "").lastIndexOf(":"));
+      if (wireNoPlaces.has(idx)) out.push(Object.assign({}, wireNoPlaces.get(idx).rect, { connIdx: idx, partId: own, kind: "wireno", flag: true, id: `wireno:${idx}` }));
+      if (!hasCdata(m)) return;
       if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
       const seg = longestSeg((polylines || [])[idx]);
       if (!seg || seg.len < 24) return;
-      const own = String(c[0] || "").slice(0, String(c[0] || "").lastIndexOf(":"));
       const lines = [clean(m.xsec, 16), clean(m.ctype, 24), clean(m.ccode, 6)].filter(Boolean);
       const at = f => [seg.a[0] + (seg.b[0] - seg.a[0]) * f, seg.a[1] + (seg.b[1] - seg.a[1]) * f];
       if (lines.length) {
@@ -397,14 +455,17 @@ function simideBind__(name, value) {
 
     // conductor data + inline terminals
     const conns = s.connections || [];
-    const want = conns.some(c => c && c[4] && (c[4].xsec || c[4].ctype || c[4].ccode || c[4].terminal));
+    const wireNos = shownWireNumbers(s);
+    const want = wireNos.size > 0 || conns.some(c => c && c[4] && hasCdata(c[4]));
     if (want && typeof computeAllArrangedWirePolylines === "function") {
       let res = null;
       try { res = computeAllArrangedWirePolylines(s, typeof getArrangeConfig === "function" ? getArrangeConfig() : {}); } catch (e) { res = null; }
       const polys = (res && res.polylines) || [];
+      const wireNoPlaces = placeWireNumbers(s, polys, wireNos, fs);
       conns.forEach((c, idx) => {
         const m = (c && c[4]) || {};
-        if (!(m.xsec || m.ctype || m.ccode || m.terminal)) return;
+        const wn = wireNoPlaces.has(idx) ? wireNos.get(idx) : "";
+        if (!hasCdata(m) && !wn) return;
         if (typeof getConnSchemDisplayMode === "function" && getConnSchemDisplayMode(c) === "ports") return;
         const seg = longestSeg(polys[idx]);
         if (!seg || seg.len < 24) return;
@@ -437,6 +498,12 @@ function simideBind__(name, value) {
             svg += `<text x="${tp[0].toFixed(1)}" y="${(tp[1] - 6).toFixed(1)}" text-anchor="middle" fill="${accent}" font-family="monospace" font-weight="bold" font-size="${fsT}">${H(strip)}</text>`;
             svg += `<text x="${tp[0].toFixed(1)}" y="${(tp[1] + 6 + fs * 0.8).toFixed(1)}" text-anchor="middle" fill="${ink}" font-family="monospace" font-size="${fs}">${H(num)}</text>`;
           }
+        }
+        if (wn) {
+          // P181 B2: wire number (EPLAN connection designation) on the other side of the conductor data
+          // vertical conductor: text rotated to read from the right (IEC 61082-1), so parallel conductors keep it apart
+          const at = wireNoPlaces.get(idx).at, ax = at[0].toFixed(1), ay = at[1].toFixed(1);
+          svg += `<text data-iec-wireno="1" x="${ax}" y="${ay}"${seg.vertical ? ` transform="rotate(-90 ${ax} ${ay})"` : ""} text-anchor="middle" fill="${ink}" font-family="monospace" font-size="${fs}">${H(wn)}</text>`;
         }
         svg += `</g>`;
         void mx; void my;
@@ -900,8 +967,9 @@ function simideBind__(name, value) {
     m.classList.add("simide-pop");
     const has = k => ((currentSchematic.schemPages || []).some(p => p && p.kind === k));
     m.innerHTML = Object.keys(KINDS).map(k => `<button type="button" data-report-kind="${k}" style="display:flex;justify-content:space-between;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'"><span>${H(KINDS[k].title)}</span><span style="color:#94a3b8">${has(k) ? "open" : "+ add"}</span></button>`).join("");
-    m.innerHTML += `<div style="border-top:1px solid #475569;margin:3px 0"></div><button type="button" data-open-cables="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">Cables (-W)…</button><button type="button" data-open-fwgen="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">⚙ Generate from firmware…</button>`;
+    m.innerHTML += `<div style="border-top:1px solid #475569;margin:3px 0"></div><button type="button" data-open-nets="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">Nets &amp; wire numbers…</button><button type="button" data-open-cables="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">Cables (-W)…</button><button type="button" data-open-fwgen="1" style="display:block;width:100%;padding:5px 8px;background:transparent;border:0;color:inherit;cursor:pointer;text-align:left" onmouseover="this.style.background='#273041'" onmouseout="this.style.background='transparent'">⚙ Generate from firmware…</button>`;
     m.addEventListener("click", e => {
+      if (/** @type {HTMLElement} */ (e.target).closest("[data-open-nets]")) { m.remove(); openNetsDialog(); return; }
       if (e.target.closest && e.target.closest("[data-open-cables]")) { m.remove(); simideOpenCablesDialog && simideOpenCablesDialog(); return; }
       if (e.target.closest && e.target.closest("[data-open-fwgen]")) { m.remove(); simideOpenFirmwareGenerator && simideOpenFirmwareGenerator(); return; }
       const b = e.target.closest && e.target.closest("[data-report-kind]"); if (b) { m.remove(); simideAddReportPage(b.getAttribute("data-report-kind")); } });
@@ -1255,6 +1323,270 @@ function simideBind__(name, value) {
     window.simideFillConductorDataForm = simideBind__("simideFillConductorDataForm", function (idx) { prev(idx); try { simideFillConductorCableForm(idx); } catch (e) { /* form not open */ } });
     simideFillConductorDataForm.__cable = true;
   }
+})();
+
+// P181 B2/B4 (Package B): nets & wire numbers — conductor popover fields (Net / Wire no. / Potential), the
+// "Nets & wire numbers" dialog (net list + by-potential navigator with cross-probe, Renumber wires, Wire list CSV) and
+// the Check run rule ERC-NET-001..003. The model is pure: src/modules/nets.mjs.
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  const H = v => (typeof simideEscapeHtml === "function" ? simideEscapeHtml(v) : String(v == null ? "" : v));
+  const toast = (t, k) => { if (typeof showToast === "function") showToast(t, k); };
+  const notify = () => { if (typeof simideNotifySchematicChanged === "function") simideNotifySchematicChanged("net-data", { canvas: "full", sync: true }); };
+  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  // Edit the net of a conductor index or a connection point ("device:pin"): one undo step. -> stored id | "" | null
+  function simideEditNet(ref, patch) {
+    const s = currentSchematic;
+    if (!s || !netOf(s, ref)) return null;
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Net data");
+    const id = setNetData(s, ref, patch);
+    notify();
+    return id;
+  }
+
+  // ---- where a net is: device page, page text, renumber rank (page, then left to right, then top to bottom)
+  const deviceIdOf = ep => String(ep).slice(0, String(ep).lastIndexOf(":"));
+  const partOf = (s, ep) => (s.parts || []).find(p => p && String(p.id) === deviceIdOf(ep));
+  const pagesOf = s => (typeof getSchematicPages === "function" ? getSchematicPages(s) : s.schemPages || []);
+  const pageIdOfEndpoint = (s, ep) => { const p = partOf(s, ep); return p && typeof getPartSchemPageId === "function" ? getPartSchemPageId(p, s) : ""; };
+  function pageTextOf(s, pageId) {
+    const pg = pagesOf(s).find(x => x && x.id === pageId);
+    if (!pg) return "";
+    const n = typeof simideDisplayPageNumber === "function" ? simideDisplayPageNumber(s, pg.id, pg.num) : pg.num;
+    return n ? "/" + n : "";
+  }
+  const cmpRank = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  function rankOfNet(s, net, pageIdx) {
+    let best = null;
+    net.endpoints.forEach(ep => {
+      const p = partOf(s, ep);
+      if (!p) return;
+      const pi = pageIdx.has(pageIdOfEndpoint(s, ep)) ? pageIdx.get(pageIdOfEndpoint(s, ep)) : 1e9;
+      const r = [pi, getPartModeLeft(p, "schematic"), getPartModeTop(p, "schematic")];
+      if (!best || cmpRank(r, best) < 0) best = r;
+    });
+    return best || [1e9, 0, 0];
+  }
+  function renumberOrder(s) {
+    const pageIdx = new Map(pagesOf(s).map((pg, i) => [pg && pg.id, i]));
+    return resolveNets(s).nets.map(n => ({ key: n.key, r: rankOfNet(s, n, pageIdx) }))
+      .sort((a, b) => cmpRank(a.r, b.r) || byText(a.key, b.key)).map(x => x.key);
+  }
+
+  // Renumber wires, one undo step (none when nothing changes). opts { start, prefix, mode: "all" | "missing" }
+  function simideRenumberProjectWires(opts) {
+    const s = currentSchematic;
+    if (!s) return [];
+    const o = Object.assign({}, opts || {}, { order: renumberOrder(s) });
+    const dry = JSON.parse(JSON.stringify({ nets: s.nets || [], connections: s.connections || [] }));
+    if (!renumberWires(dry, o).length) return [];
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Renumber wires");
+    const changes = renumberWires(s, o);
+    notify();
+    return changes;
+  }
+
+  // Cross-probe: show the net on the canvas (its conductor on the active page, else go to the page of its first one).
+  function simideProbeNet(key) {
+    const s = currentSchematic;
+    const net = s && netOf(s, String(key));
+    if (!net) return false;
+    const active = typeof getActiveSchemPageId === "function" ? getActiveSchemPageId(s) : "";
+    const pageOfConductor = i => pageIdOfEndpoint(s, s.connections[i][0]);
+    let idx = net.conductors.find(i => pageOfConductor(i) === active);
+    if (idx === undefined) {
+      idx = net.conductors[0];
+      const pid = pageOfConductor(idx);
+      if (pid && pid !== active && typeof setActiveSchemPageId === "function") setActiveSchemPageId(pid, s, true);
+    }
+    simState.ercHighlight = null;
+    simState.selectedPartId = null;
+    simState.selectedPartIds = [];
+    simState.selectedWireIdx = idx;
+    if (typeof renderSchematicWires === "function") renderSchematicWires();
+    return true;
+  }
+
+  // Wire list (CSV): one row per conductor; device tags without the leading "-" (as the BOM, spreadsheet-safe).
+  function endpointTag(s, ep) {
+    const cut = String(ep).lastIndexOf(":"), p = partOf(s, ep);
+    const code = p && typeof getIecDesignatorForPart === "function" ? (getIecDesignatorForPart(p, s) || {}).code : "";
+    const pin = String(ep).slice(cut + 1);
+    return `${String(code || deviceIdOf(ep)).replace(/^-/, "")}:${typeof simideIecPinDisplayName === "function" ? simideIecPinDisplayName(pin) : pin}`;
+  }
+  async function simideExportWireList(opts) {
+    const s = currentSchematic;
+    const rows = s ? wireListRows(s, { tagOf: ep => endpointTag(s, ep), pageOf: i => pageTextOf(s, pageIdOfEndpoint(s, s.connections[i][0])) }) : [];
+    if (!rows.length) { toast("No conductors in this system.", "warning"); return null; }
+    const text = wireListCsv(rows);
+    const sys = (typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(s)) || "system";
+    const filename = `SimIDE_${sys}_WireList_${new Date().toISOString().slice(0, 10)}.csv`.replace(/[^A-Za-z0-9_.-]/g, "_");
+    const result = { filename, text, rows: rows.length };
+    if (opts && opts.save === false) return result;
+    const where = await simideSaveTextExport(filename, text, "text/csv;charset=utf-8");
+    result.saved = where.saved;
+    result.path = where.rel;
+    toast(where.saved ? `Wire list saved to ${where.rel} (${rows.length} conductors)` : `Wire list downloaded: ${filename}`, "success");
+    return result;
+  }
+
+  // ---- conductor popover: Net / Wire no. / Potential of the selected conductor
+  let curIdx = null;
+  function fillNetFields(idx) {
+    curIdx = idx;
+    const net = currentSchematic && netOf(currentSchematic, idx);
+    const set = (id, v, ph) => {
+      const el = /** @type {HTMLInputElement|null} */ (document.getElementById(id));
+      if (!el) return;
+      if (document.activeElement !== el) el.value = v || "";
+      if (ph) el.placeholder = ph;
+    };
+    set("popWireNetName", net && net.nameSource === "user" ? net.name : "", net && net.nameSource === "auto" ? net.name : "Net name");
+    set("popWireNetNo", net && net.wireNo);
+    set("popWireNetPotential", net && net.potential);
+  }
+  if (typeof simideFillConductorDataForm === "function" && !simideFillConductorDataForm.__net) {
+    const prev = simideFillConductorDataForm;
+    window.simideFillConductorDataForm = simideBind__("simideFillConductorDataForm", function (idx) { prev(idx); try { fillNetFields(idx); } catch (e) { /* form not open */ } });
+    simideFillConductorDataForm.__cable = prev.__cable;
+    simideFillConductorDataForm.__net = true;
+  }
+  const POPOVER_FIELDS = { popWireNetName: "name", popWireNetNo: "wireNo", popWireNetPotential: "potential" };
+  document.addEventListener("change", e => {
+    const t = /** @type {HTMLInputElement|null} */ (e.target);
+    const field = t && POPOVER_FIELDS[t.id];
+    if (!field || curIdx == null) return;
+    simideEditNet(curIdx, { [field]: t.value });
+    fillNetFields(curIdx);
+  }, true);
+
+  // ---- Check run: ERC-NET-001 (two definitions on one net), -002 (definition on no conductor), -003 (duplicate id)
+  function simideNetRule(ctx) { return netMessages(ctx && ctx.schematic); }
+  simideNetRule.ruleId = "simide-nets";
+  if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideNetRule.ruleId)) SIMIDE_ERC_RULES.push(simideNetRule);
+
+  // ---- "Nets & wire numbers" dialog (Reports menu)
+  const CLASS_LABEL = { "": "—", power: "Power", control: "Control", signal: "Signal", bus: "Bus", pe: "PE" };
+  const INP = "padding:2px 5px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px";
+  const BTN = "padding:4px 12px;background:#334155;border:1px solid #64748b;color:#f1f5f9;cursor:pointer";
+  const counts = (nets, k) => nets.reduce((m, n) => (n[k] ? m.set(n[k], (m.get(n[k]) || 0) + 1) : m), new Map());
+  function netRowHtml(s, n, dupNo) {
+    const pts = n.endpoints.slice(0, 3).join("  ") + (n.endpoints.length > 3 ? `  +${n.endpoints.length - 3}` : "");
+    const pages = [...new Set(n.endpoints.map(ep => pageTextOf(s, pageIdOfEndpoint(s, ep))).filter(Boolean))].join(" ");
+    const bad = dupNo.get(n.wireNo) > 1 ? ";border-color:#f43f5e" : "";
+    return `<tr data-net-key="${H(n.key)}" style="cursor:pointer" title="Click: show this net on the canvas">
+      <td><input data-nf="name" value="${H(n.nameSource === "user" ? n.name : "")}" placeholder="${H(n.nameSource === "auto" ? n.name : "")}" style="${INP};width:170px"></td>
+      <td><input data-nf="wireNo" value="${H(n.wireNo)}" style="${INP};width:70px${bad}"></td>
+      <td><input data-nf="potential" list="simidePotentialList" value="${H(n.potential)}" style="${INP};width:70px"></td>
+      <td><select data-nf="class" style="${INP}">${NET_CLASSES.map(c => `<option value="${c}"${c === n.class ? " selected" : ""}>${CLASS_LABEL[c]}</option>`).join("")}</select></td>
+      <td style="color:#cbd5e1;font-family:monospace;padding:0 6px;white-space:nowrap">${H(pts)}</td>
+      <td style="color:#94a3b8;padding:0 6px;text-align:right">${n.conductors.length}</td>
+      <td style="color:#94a3b8;padding:0 6px">${H(pages)}</td></tr>`;
+  }
+  function unboundHtml(s, r) {
+    const rec = id => (Array.isArray(s.nets) ? s.nets : []).find(x => x && x.id === id) || { id };
+    const list = r.orphans.map(n => ({ n, why: `point ${n.anchor} is on no conductor (ERC-NET-002)` }))
+      .concat(...r.conflicts.map(c => c.ids.slice(1).map(id => ({ n: rec(id), why: `second definition on net ${c.key}, ignored (ERC-NET-001)` }))));
+    if (!list.length) return "";
+    return `<div style="margin-top:10px;font-size:12px;color:#fca5a5">Unbound net definitions</div><table style="border-collapse:collapse;font-size:12px">${list.map(u => `<tr data-unbound-net="${H(u.n.id)}"><td style="font-family:monospace;padding:2px 6px">${H(u.n.id)}</td><td style="padding:2px 6px">${H(u.n.name || u.n.wireNo || "")}</td><td style="color:#94a3b8;padding:2px 6px">${H(u.why)}</td><td><button type="button" data-net-del="${H(u.n.id)}" style="${BTN};padding:2px 8px;color:#fca5a5">Delete</button></td></tr>`).join("")}</table>`;
+  }
+  // table of the nets (all, or grouped by potential = Potential navigator), filtered by text
+  function netsBodyHtml(s, filter, byPotential) {
+    const r = resolveNets(s);
+    const f = filter.trim().toLowerCase();
+    const match = n => !f || [n.name, n.wireNo, n.potential, n.class].concat(n.endpoints).some(v => String(v).toLowerCase().includes(f));
+    const dupNo = counts(r.nets, "wireNo");
+    const rowsOf = nets => nets.map(n => netRowHtml(s, n, dupNo)).join("");
+    const groupHtml = g => {
+      const nets = g.nets.filter(match);
+      const title = `${g.potential ? H(g.potential) : "No potential"} <span style="color:#94a3b8;font-weight:400">(${nets.length} net${nets.length === 1 ? "" : "s"})</span>`;
+      return nets.length ? `<tr data-potential-group="${H(g.potential)}"><td colspan="7" style="padding:8px 0 2px;color:#fbbf24;font-weight:600">${title}</td></tr>${rowsOf(nets)}` : "";
+    };
+    const rows = byPotential ? potentialGroups(s).map(groupHtml).join("") : rowsOf(r.nets.filter(match));
+    const empty = `<tr><td colspan="7" style="padding:10px;color:#94a3b8">${r.nets.length ? "No net matches the filter." : "No conductors yet. Every group of connected conductors is one net."}</td></tr>`;
+    return `<table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr style="text-align:left;color:#cbd5e1"><th>Net</th><th>Wire no.</th><th>Potential</th><th>Class</th><th>Connection points</th><th>Cond.</th><th>Page</th></tr></thead><tbody>${rows || empty}</tbody></table>` + unboundHtml(s, r);
+  }
+  const NETS_DIALOG_HTML = sys => `<div style="width:min(960px,96vw);max-height:88vh;display:flex;flex-direction:column">
+      <div>Nets &amp; wire numbers — system ${H(sys)}</div>
+      <div style="display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #475569;font-size:12px;color:#cbd5e1">
+        <input data-nets-filter placeholder="Filter: name, wire no., potential, device:pin" style="${INP};flex:1">
+        <label>View <select data-nets-view style="${INP}"><option value="nets">All nets</option><option value="potentials">By potential</option></select></label></div>
+      <div data-nets-body style="padding:6px 12px;overflow:auto;flex:1"></div>
+      <div data-nets-renumber style="display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 12px;border-top:1px solid #475569;font-size:12px;color:#cbd5e1">
+        Start <input data-nr="start" type="number" min="0" value="1" style="${INP};width:64px">
+        Prefix <input data-nr="prefix" maxlength="12" style="${INP};width:64px">
+        <label><input type="radio" name="simideNrMode" value="all" checked> All nets</label>
+        <label><input type="radio" name="simideNrMode" value="missing"> Only nets without a number</label>
+        <span style="color:#94a3b8">Order: page, then left to right, top to bottom; PE nets keep theirs.</span>
+        <button type="button" data-ncmd="renumber-apply" style="${BTN}">Apply</button></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:#2b3442;border-top:1px solid #475569">
+        <div style="display:flex;gap:8px"><button type="button" data-ncmd="renumber" style="${BTN}">Renumber wires…</button><button type="button" data-ncmd="csv" style="${BTN}">Export wire list (CSV)</button></div>
+        <button type="button" data-ncmd="close" style="padding:4px 22px;background:#0284c7;border:1px solid #38bdf8;color:#fff;font-weight:600;cursor:pointer">Close</button></div></div>`;
+  // the field that has the focus inside the table: [net key, field] (kept across redraws)
+  function focusedField(body) {
+    const a = /** @type {HTMLElement|null} */ (document.activeElement);
+    const tr = a && body.contains(a) ? a.closest("[data-net-key]") : null;
+    return tr ? [tr.getAttribute("data-net-key"), a.getAttribute("data-nf")] : null;
+  }
+  function applyRenumber(ui) {
+    const picked = /** @type {HTMLInputElement|null} */ (ui.div.querySelector('input[name="simideNrMode"]:checked'));
+    const changes = simideRenumberProjectWires({ start: ui.q('[data-nr="start"]').value, prefix: ui.q('[data-nr="prefix"]').value, mode: picked ? picked.value : "all" });
+    toast(changes.length ? `${changes.length} wire number(s) changed (Undo restores them)` : "Wire numbers are already in this order.", changes.length ? "success" : "info");
+    ui.draw();
+  }
+  const NETS_COMMANDS = {
+    close: ui => ui.div.remove(),
+    renumber: ui => { const p = ui.q("[data-nets-renumber]"); p.style.display = p.style.display === "none" ? "flex" : "none"; },
+    csv: () => { simideExportWireList(); },
+    "renumber-apply": applyRenumber,
+  };
+  function deleteDefinition(id) {
+    if (typeof pushSchematicHistory === "function") pushSchematicHistory("Delete net definition");
+    deleteNet(currentSchematic, id);
+    notify();
+  }
+  function onNetsClick(ui, e) {
+    const t = /** @type {HTMLElement} */ (e.target);
+    if (t === ui.div) return ui.div.remove();
+    const cmd = t.closest("[data-ncmd]"), del = t.closest("[data-net-del]"), tr = t.closest("[data-net-key]");
+    if (cmd) return NETS_COMMANDS[cmd.getAttribute("data-ncmd")](ui);
+    if (del) { deleteDefinition(del.getAttribute("data-net-del")); return ui.draw(); }
+    if (!tr || /^(INPUT|SELECT|OPTION)$/.test(t.tagName)) return undefined;
+    simideProbeNet(tr.getAttribute("data-net-key"));
+    /** @type {NodeListOf<HTMLElement>} */ (ui.body.querySelectorAll("[data-net-key]")).forEach(x => { x.style.background = x === tr ? "#273041" : ""; });
+    return undefined;
+  }
+  function onNetsChange(ui, e) {
+    const t = /** @type {HTMLInputElement} */ (e.target);
+    const tr = t.closest("[data-net-key]"), field = t.getAttribute("data-nf");
+    if (!tr || !field) return;
+    simideEditNet(tr.getAttribute("data-net-key"), { [field]: t.value });
+    ui.draw();
+  }
+  function simideOpenNetsDialog() {
+    document.getElementById("simideNetsDialog")?.remove();
+    const div = document.createElement("div");
+    div.id = "simideNetsDialog";
+    div.setAttribute("style", "position:fixed;inset:0;z-index:99970;display:flex;align-items:center;justify-content:center");
+    div.innerHTML = NETS_DIALOG_HTML((typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(currentSchematic)) || "");
+    const q = sel => /** @type {HTMLInputElement} */ (div.querySelector(sel));
+    const body = q("[data-nets-body]");
+    const ui = { div, body, q, draw: () => {
+      const keep = focusedField(body);
+      body.innerHTML = netsBodyHtml(currentSchematic, q("[data-nets-filter]").value, q("[data-nets-view]").value === "potentials");
+      if (keep) /** @type {HTMLElement|null} */ (body.querySelector(`[data-net-key="${CSS.escape(keep[0])}"] [data-nf="${keep[1]}"]`))?.focus();
+    } };
+    document.body.appendChild(div);
+    ui.draw();
+    q("[data-nets-filter]").addEventListener("input", ui.draw);
+    q("[data-nets-view]").addEventListener("change", ui.draw);
+    body.addEventListener("change", e => onNetsChange(ui, e));
+    div.addEventListener("click", e => onNetsClick(ui, e));
+    return div;
+  }
+  openNetsDialog = simideOpenNetsDialog;
 })();
 
 // Request 98: abbreviations (IEC 61082-1 practice: abbreviations that are not generally known are explained in the

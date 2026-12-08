@@ -245,7 +245,7 @@ export function buildDesignNetlist(schem, opts) {
 // ------------------------------------------------------------------ BOM (CSV)
 // Device tags are written without the IEC 81346 "-" prefix ("U1 U2") so spreadsheets never read
 // them as formulas; any other cell starting with = + - @ gets a leading apostrophe (CSV injection).
-function csvCell(v) {
+export function csvCell(v) {
   let s = String(v === null || v === undefined ? "" : v);
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

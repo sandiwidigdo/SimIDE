@@ -87,6 +87,7 @@ IEC 60757 (colour code). Benchmark: EPLAN (Bühler SYRUS 1100) and ELCAD (Satisl
 | 6.5 | Inline terminal `-X10:47` = terminal circle + tag + number; duplicate numbers → ERC-TRM-001. | P68 |
 | 6.7 | **-W cable** (IEC 81346-2 class W, EPLAN style): cable definition (tag, type, core count, shield, length) filled in by the user; a straight dashed definition line perpendicular to and crossing all the cable's conductors on that page, a dot at each crossing, cores beside the conductors, tag + type (+ "SH") at the line end, shield = dashed outline. More cores than the cable has / duplicate cores / undefined cable → ERC-CBL-001/002/003. | P97, R31.5 |
 | 6.6 | Auto-Arrange makes room for conductor annotations (⋮ option "Reserve space for conductor annotations"). | P69 |
+| 6.8 | **Wire numbers** (EPLAN connection designation): one number per net, shown on every conductor of the net, on the other side of the conductor data, rotated on vertical conductors (read from the right); placed clear of neighbouring wire numbers. *Renumber wires* = page → left to right → top to bottom; PE nets keep theirs. One number / net name on two unconnected nets → ERC-NET-003. | P181, R31.19 |
 
 ## 7. Interruption Point Labels (IEC 61082-1)
 
@@ -110,7 +111,7 @@ IEC 60757 (colour code). Benchmark: EPLAN (Bühler SYRUS 1100) and ELCAD (Satisl
 
 ## 9. IEC-Related Check Runs
 
-`ERC-PAGE-001` device on a report page (devices only on circuit pages; the page fallback and "Move to…" skip report pages) · `ERC-COL-001` GNYE only for PE and a coded PE conductor must be GNYE (IEC 60445, error) · `ERC-COL-002` BU used for a non-neutral conductor when a neutral exists (info) · `ERC-TAG-001` duplicate tag · `ERC-TAG-002` wrong letter code · `ERC-SUB-001` sub-assembly interface · `ERC-TRM-001` duplicate inline terminal · `ERC-CBL-001/002/003` -W cable (missing cores / duplicate core / undefined cable) · `ERC-ABR-001` abbreviation not yet explained.
+`ERC-PAGE-001` device on a report page (devices only on circuit pages; the page fallback and "Move to…" skip report pages) · `ERC-COL-001` GNYE only for PE and a coded PE conductor must be GNYE (IEC 60445, error) · `ERC-COL-002` BU used for a non-neutral conductor when a neutral exists (info) · `ERC-TAG-001` duplicate tag · `ERC-TAG-002` wrong letter code · `ERC-SUB-001` sub-assembly interface · `ERC-TRM-001` duplicate inline terminal · `ERC-NET-001/002/003` net definitions (two on one net / on no conductor / duplicate wire number or name) · `ERC-CBL-001/002/003` -W cable (missing cores / duplicate core / undefined cable) · `ERC-ABR-001` abbreviation not yet explained.
 
 ## 10. User Project Tidying Procedure (mandatory)
 
