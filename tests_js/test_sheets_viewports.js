@@ -204,7 +204,13 @@ test("migration v1 -> v2: every Paper Layout becomes a page (size, title, viewpo
   const m = W.simideMigrateDiagram(V1);
   assert.strictEqual(JSON.stringify(V1), before, "input untouched");
   const d = m.diagram;
-  assert.deepStrictEqual(plain([m.changed, m.readOnly, m.from, d.schema_version, m.notes.length]), [true, false, 1, 2, 3]);
+  assert.deepStrictEqual(plain([m.changed, m.readOnly, m.from, d.schema_version, m.notes.length]), [
+    true,
+    false,
+    1,
+    W.SIMIDE_DIAGRAM_SCHEMA,
+    3,
+  ]);
   assert.deepStrictEqual(
     plain(d.schemPages.map((p) => [p.id, p.title, p.sheet && p.sheet.size, p.sheet && p.sheet.orientation, (p.viewports || []).length])),
     [
@@ -247,7 +253,7 @@ test("migration is idempotent, keeps v2 files as they are, and a newer schema is
   const bare = W.simideMigrateDiagram({ parts: [], connections: [] }).diagram;
   assert.deepStrictEqual(
     plain([bare.schema_version, bare.schemPages.map((p) => p.id), "legacy_layouts" in bare]),
-    [2, ["page_1"], false],
+    [W.SIMIDE_DIAGRAM_SCHEMA, ["page_1"], false],
     "no layouts: only the page_1 default and v2",
   );
   const clash = W.simideMigrateDiagram({

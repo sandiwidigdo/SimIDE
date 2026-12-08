@@ -8,6 +8,10 @@
   "lines": 91.9,
   "branches": 66.7
  },
+ "js:src/modules/nets.mjs": {
+  "lines": 100,
+  "branches": 95.6
+ },
  "js:src/modules/scenario_runner.mjs": {
   "lines": 99.7,
   "branches": 65.3
@@ -21,8 +25,8 @@
   "branches": 77.8
  },
  "js:src/modules/sheets_viewports.mjs": {
-  "lines": 95.8,
-  "branches": 82.2
+  "lines": 95.9,
+  "branches": 82.5
  },
  "js:src/modules/title_block_template.mjs": {
   "lines": 100,
@@ -37,8 +41,8 @@
   "branches": 100
  },
  "py:bridge_parts/b05_project_files.py": {
-  "lines": 51.5,
-  "branches": 39.1
+  "lines": 52.4,
+  "branches": 40.4
  },
  "py:bridge_parts/b10_offline_server_state_qa.py": {
   "lines": 54.2,

@@ -19,3 +19,12 @@ For binary-level accuracy (AVR), **avr8js (MIT)** is the best fit to vendor; ESP
 Follow-up proposals are recorded in `SIMIDE_ROADMAP_RESUME.md` (TWIN-ALL, EMU-AVR8JS) — PENDING APPROVAL.
 
 **Update 2 Dec 2026 (P136):** avr8js 0.21.1 is used (offline vendor `assets/vendor/avr8js/`, MIT license checked from the official npm package, tarball sha1 matches the registry). The ATmega2560 configuration (vectors, USART1–3, data space +0x100) was written by SimIDE itself because the package only ships the ATmega328P table.
+
+## Goal: persistent nets, net names, wire numbers (Package B, P181) — survey 9 Dec 2026
+
+| Project / tool | How nets get identity and names | Relevance for SimIDE |
+|---|---|---|
+| [KiCad](https://www.kicad.org/) (GPL-3.0, design reference only) | Nets are recomputed from connectivity on every change; a name comes from a label or power symbol attached to the net, otherwise an automatic name like `Net-(R1-Pad1)`; two different labels on one net = a warning; net classes carry rules | Same split as B1: derived nets + names bound to one attached point (`anchor`), auto name from the first connection point, conflicts reported instead of silently merged |
+| EPLAN Electric P8 (commercial, documented behaviour) | Potentials defined at "potential definition points"; connection (wire) numbers placed per connection or per potential by a numbering scheme; "renumber" is an explicit command | B2 (wire numbers, explicit renumber with undo) and B4 (potential attribute + navigator) follow this |
+
+**Decision (P181):** store only nets that carry user data, each bound to one connection point; derive everything else. Keeps `diagram.json` small and stable when conductors change, and makes merge/split conflicts visible (Check run in B2) instead of guessing.

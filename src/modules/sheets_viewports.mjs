@@ -1,8 +1,9 @@
 // SimIDE ES module (P148 CLEAN-4b): sheet formats, frames, viewports, named views, migration (pure)
 // Pure core moved verbatim from src/03j_sheets_and_viewports.js (block @@SIMIDE_SHEETS_BEGIN/_END). Bundled by esbuild through src/00b_esm_core.js (FND-A2); src/03j_sheets_and_viewports.js publishes SIMIDE_GLOBALS on window at its old load position via simideEsmPublish.
 
+import { migrateNetsToV3 } from "./nets.mjs";
 
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 export const SIZES = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
 // Old Paper Layout sheets: pixels per paper (landscape) -> used to convert viewport positions to mm.
 const LEGACY_PX = { A4: [1122, 794], A3: [1400, 990], A2: [1680, 1188], A1: [1960, 1386], LETTER: [1100, 850], TABLOID: [1450, 936] };
@@ -175,6 +176,13 @@ function convertLegacyLayouts(d, notes) {
   if (d.node_manifest && typeof d.node_manifest === "object") delete d.node_manifest.layouts_file;
 }
 
+// v1 -> v2: pages become sheets; Paper Layouts become pages with viewports (mutates d).
+function migrateV1toV2(d, notes) {
+  if (!Array.isArray(d.schemPages) || !d.schemPages.length) d.schemPages = [{ id: "page_1", title: "Page 1 — Main Circuit" }];
+  convertLegacyLayouts(d, notes);
+  if (!Array.isArray(d.namedViews)) d.namedViews = [];
+}
+
 // Pure migration, chained and idempotent. Never removes unknown data. Returns
 // { diagram, changed, readOnly, from, notes }. A newer schema than SCHEMA is returned unchanged and read-only.
 export function migrateDiagram(obj) {
@@ -184,11 +192,9 @@ export function migrateDiagram(obj) {
   if (from >= SCHEMA) return { diagram: obj, changed: false, readOnly: false, from, notes: [] };
   const d = clone(obj);
   const notes = [];
-  // v1 -> v2: pages become sheets; Paper Layouts become pages with viewports
-  if (!Array.isArray(d.schemPages) || !d.schemPages.length) d.schemPages = [{ id: "page_1", title: "Page 1 — Main Circuit" }];
-  convertLegacyLayouts(d, notes);
-  if (!Array.isArray(d.namedViews)) d.namedViews = [];
-  d.schema_version = 2;
+  if (from < 2) migrateV1toV2(d, notes);
+  if (from < 3) migrateNetsToV3(d); // v2 -> v3 (P181, Package B1): first-class nets, `nets` is always a clean list
+  d.schema_version = SCHEMA;
   return { diagram: d, changed: true, readOnly: false, from, notes };
 }
 

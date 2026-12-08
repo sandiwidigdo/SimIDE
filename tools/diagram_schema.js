@@ -9,7 +9,8 @@
 //     (bridge_parts/b05_project_files.py SIMIDE_DIAGRAM_SCHEMA) disagree;
 //   * a schema version 1..SCHEMA has no fixture tests_js/fixtures/diagram_schema/v<N>_*.json, or a fixture's
 //     schema_version does not match its file name (tests_js/test_diagram_schema.js migrates every fixture);
-//   * the root keys the app knows (KNOWN_ROOT in src/05b) changed while SCHEMA stayed the same — a data shape change
+//   * the root keys the app knows (KNOWN_ROOT in src/05b + every `out.<key> =` of serializeCleanSchematicObject in src/04)
+//     changed while SCHEMA stayed the same — a data shape change
 //     needs a schema bump + migration + old-version fixture in the same change;
 //   * SCHEMA changed but the lock was not updated (run --update once the migration and fixture exist).
 "use strict";
@@ -25,14 +26,21 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 function grab(rel, re, what) {
   const m = read(rel).match(re);
   if (!m) throw new Error(`${what} not found in ${rel}`);
-  return m[1];
+  return m[1] === undefined ? m[0] : m[1];
 }
 
 function currentShape() {
   const schema = Number(grab("src/modules/sheets_viewports.mjs", /export const SCHEMA = (\d+);/, "SCHEMA"));
   const bridge = Number(grab("bridge_parts/b05_project_files.py", /^SIMIDE_DIAGRAM_SCHEMA = (\d+)/m, "SIMIDE_DIAGRAM_SCHEMA"));
   const list = grab("src/05b_project_tree_sidebar.js", /const KNOWN_ROOT = \[([^\]]*)\]/, "KNOWN_ROOT");
-  const rootKeys = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
+  // the writer (serializeCleanSchematicObject, src/04) is the other half of the shape: every `out.<key> =` it sets
+  const writer = grab(
+    "src/04_json_sync_and_firmware_sim.js",
+    /function serializeCleanSchematicObject\([\s\S]*?\n {4}\}\n/,
+    "serializeCleanSchematicObject",
+  );
+  const written = [...writer.matchAll(/\bout\.(\w+)\s*=/g)].map((m) => m[1]);
+  const rootKeys = [...new Set([...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]).concat(written))].sort();
   return { schema, bridge, rootKeys };
 }
 

@@ -432,6 +432,7 @@ Object.defineProperties(window, {
       if (schem.pageFrame && typeof schem.pageFrame === "object") out.pageFrame = JSON.parse(JSON.stringify(schem.pageFrame));
       if (Array.isArray(schem.namedViews)) out.namedViews = JSON.parse(JSON.stringify(schem.namedViews));
       if (Array.isArray(schem.cables) && schem.cables.length) out.cables = JSON.parse(JSON.stringify(schem.cables)); // BENCH-6 (P97)
+      if (Array.isArray(schem.nets) && schem.nets.length) out.nets = JSON.parse(JSON.stringify(schem.nets)); // Package B1 (P181, schema v3)
       if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle)); // Request 52
       if (schem.legacy_layouts && typeof schem.legacy_layouts === "object") out.legacy_layouts = JSON.parse(JSON.stringify(schem.legacy_layouts));
       if (Number.isFinite(Number(schem.rev)) && schem.rev !== undefined) out.rev = Number(schem.rev);

@@ -133,7 +133,7 @@ src/00_simide_core_utils.js:230                  window  window.simideDecorateDi
 src/00_simide_core_utils.js:231                  fn      start
 ```
 
-### `src/00b_esm_core.js` — 31 lines
+### `src/00b_esm_core.js` — 33 lines
 
 > SimIDE — pure core entry (FND-A2 M3, ADR-0002): the ES modules in src/modules/*.mjs (MIT, docs/LICENSING.md) are bundled
 > by esbuild like every other module. A legacy file publishes one module's SIMIDE_GLOBALS on window at its old load
@@ -517,31 +517,31 @@ src/03e_canvas_erc_crossprobe.js:1593            window  window.simideClearErcHi
 src/03e_canvas_erc_crossprobe.js:1735            window  window.simideFocusErcMessage
 ```
 
-### `src/03f_design_export_and_checks.js` — 290 lines
+### `src/03f_design_export_and_checks.js` — 291 lines
 
 ```text
 src/03f_design_export_and_checks.js:12           fn      simideBind__
 src/03f_design_export_and_checks.js:50           marker  @@SIMIDE_DESIGN_EXPORT_BEGIN
 src/03f_design_export_and_checks.js:52           marker  @@SIMIDE_DESIGN_EXPORT_END
-src/03f_design_export_and_checks.js:60           fn·     rootSchematic
-src/03f_design_export_and_checks.js:63           fn·     designatorOf
-src/03f_design_export_and_checks.js:67           fn·     pinsOf
-src/03f_design_export_and_checks.js:79           fn·     isMcu
-src/03f_design_export_and_checks.js:83           fn·     baseOpts
-src/03f_design_export_and_checks.js:92           fn·     activeNode
-src/03f_design_export_and_checks.js:96           fn·     designTitle
-src/03f_design_export_and_checks.js:102          window  window.simideCollectDesign
-src/03f_design_export_and_checks.js:120          fn·     stamp
-src/03f_design_export_and_checks.js:125          fn·     safeName
-src/03f_design_export_and_checks.js:128          fn·     saveExport
-src/03f_design_export_and_checks.js:154          window  window.simideSaveTextExport
-src/03f_design_export_and_checks.js:156          window  window.simideExportDesign
-src/03f_design_export_and_checks.js:188          window  window.simideRenumberDuplicateDeviceTags
-src/03f_design_export_and_checks.js:211          fn·     simideDesignCheckRule
-src/03f_design_export_and_checks.js:223          window  window.simideDesignCheckRule
-src/03f_design_export_and_checks.js:230          fn·     simideSubAssemblyIecRule
-src/03f_design_export_and_checks.js:264          window  window.simideSubAssemblyIecRule
-src/03f_design_export_and_checks.js:268          fn·     simideIecPageColourRule
+src/03f_design_export_and_checks.js:61           fn·     rootSchematic
+src/03f_design_export_and_checks.js:64           fn·     designatorOf
+src/03f_design_export_and_checks.js:68           fn·     pinsOf
+src/03f_design_export_and_checks.js:80           fn·     isMcu
+src/03f_design_export_and_checks.js:84           fn·     baseOpts
+src/03f_design_export_and_checks.js:93           fn·     activeNode
+src/03f_design_export_and_checks.js:97           fn·     designTitle
+src/03f_design_export_and_checks.js:103          window  window.simideCollectDesign
+src/03f_design_export_and_checks.js:121          fn·     stamp
+src/03f_design_export_and_checks.js:126          fn·     safeName
+src/03f_design_export_and_checks.js:129          fn·     saveExport
+src/03f_design_export_and_checks.js:155          window  window.simideSaveTextExport
+src/03f_design_export_and_checks.js:157          window  window.simideExportDesign
+src/03f_design_export_and_checks.js:189          window  window.simideRenumberDuplicateDeviceTags
+src/03f_design_export_and_checks.js:212          fn·     simideDesignCheckRule
+src/03f_design_export_and_checks.js:224          window  window.simideDesignCheckRule
+src/03f_design_export_and_checks.js:231          fn·     simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:265          window  window.simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:269          fn·     simideIecPageColourRule
 ```
 
 ### `src/03g_schematic_pages_eplan.js` — 459 lines
@@ -815,7 +815,7 @@ src/03k_iec_annotations.js:1796                  window  window.simideOpenCoverP
 src/03k_iec_annotations.js:1828                  window  window.simideRenderCoverSettings
 ```
 
-### `src/04_json_sync_and_firmware_sim.js` — 5,193 lines
+### `src/04_json_sync_and_firmware_sim.js` — 5,194 lines
 
 ```text
 src/04_json_sync_and_firmware_sim.js:23          fn      simideBind__
@@ -848,77 +848,77 @@ src/04_json_sync_and_firmware_sim.js:362         window  window.simideApplyModel
 src/04_json_sync_and_firmware_sim.js:366         fn·     simideFirmwarePinErcRule
 src/04_json_sync_and_firmware_sim.js:396         section 9. 2-WAY DIAGRAM.JSON SYNC
 src/04_json_sync_and_firmware_sim.js:413         window  window.simideSerializeConnMeta
-src/04_json_sync_and_firmware_sim.js:504         window  window.applyPinListToParentSubAssemblyPart
-src/04_json_sync_and_firmware_sim.js:535         window  window.buildPreservedTerminalPinList
-src/04_json_sync_and_firmware_sim.js:609         window  window.syncTerminalBlockPinsToParentSubAssembly
-src/04_json_sync_and_firmware_sim.js:807         window  window.downloadSchematicJsonFile
-src/04_json_sync_and_firmware_sim.js:891         window  window.simidePostDiagramSave
-src/04_json_sync_and_firmware_sim.js:934         window  window.simideShowSaveProblem
-src/04_json_sync_and_firmware_sim.js:987         window  window.saveAllNodeJsonFiles
-src/04_json_sync_and_firmware_sim.js:1035        window  window.openCreateSubAssemblyModal
-src/04_json_sync_and_firmware_sim.js:1062        window  window.closeCreateSubAssemblyModal
-src/04_json_sync_and_firmware_sim.js:1070        window  window.createNewCustomSubAssembly
-src/04_json_sync_and_firmware_sim.js:1258        section 10. EMULASI LOGIKA FIRMWARE (.INO) DENGAN EFEK REAL-TIME CABUT KABEL
-src/04_json_sync_and_firmware_sim.js:1261        section 9B. OFFLINE AVR8JS EMULATOR CORE (ATmega2560 / ATmega328P .hex Executor)
-src/04_json_sync_and_firmware_sim.js:1263        window  window.SimIdeAvr8Engine
-src/04_json_sync_and_firmware_sim.js:1264        const   FLASH_WORDS
-src/04_json_sync_and_firmware_sim.js:1265        const   DATA_BYTES
-src/04_json_sync_and_firmware_sim.js:1274        const   REG_SPL
-src/04_json_sync_and_firmware_sim.js:1278        const   AVR_MEGA_PIN_PORTS
-src/04_json_sync_and_firmware_sim.js:1279        const   AVR_PORT_BASE
-src/04_json_sync_and_firmware_sim.js:1280        fn·     avrPinRef
-src/04_json_sync_and_firmware_sim.js:1289        const   AVR_INPUT_SIGNALS
-src/04_json_sync_and_firmware_sim.js:1295        const   AVR_RELAY_SIGNALS
-src/04_json_sync_and_firmware_sim.js:1303        fn·     avrSignalPin
-src/04_json_sync_and_firmware_sim.js:1308        const   SRAM_GL_CM
-src/04_json_sync_and_firmware_sim.js:1309        const   SRAM_LOW_TH
-src/04_json_sync_and_firmware_sim.js:1310        const   SRAM_SAFE_TH
-src/04_json_sync_and_firmware_sim.js:1311        const   SRAM_HIGH_TH
-src/04_json_sync_and_firmware_sim.js:1312        const   SRAM_LT5_CM
-src/04_json_sync_and_firmware_sim.js:1313        const   SRAM_LT5_LOW_TH
-src/04_json_sync_and_firmware_sim.js:1314        const   SRAM_LT5_HIGH_TH
-src/04_json_sync_and_firmware_sim.js:1315        const   SRAM_FLAGS_IN
-src/04_json_sync_and_firmware_sim.js:1333        fn·     resetCpu
-src/04_json_sync_and_firmware_sim.js:1348        fn·     formatIntelHexRecord
-src/04_json_sync_and_firmware_sim.js:1365        fn·     buildSynthesizedAvr8Program
-src/04_json_sync_and_firmware_sim.js:1426        fn·     loadHexFirmware
-src/04_json_sync_and_firmware_sim.js:1475        fn·     avrInstruction
-src/04_json_sync_and_firmware_sim.js:1621        fn·     stepAvr8CycleBatch
-src/04_json_sync_and_firmware_sim.js:1679        fn·     setEsp32QemuImageInfo
-src/04_json_sync_and_firmware_sim.js:1691        fn·     updateAvr8TelemetryUi
-src/04_json_sync_and_firmware_sim.js:1730        section 10A. ESP32 GPIO MATRIX (`SignalRouter`), UNIFIED `PinManager` FACADE,
-src/04_json_sync_and_firmware_sim.js:1769        window  window.ESP32_SIGNAL_IDS
-src/04_json_sync_and_firmware_sim.js:1775        window  window.ledcSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1781        window  window.rmtSignalForChannel
-src/04_json_sync_and_firmware_sim.js:1793        window  window.signalNameFromId
-src/04_json_sync_and_firmware_sim.js:1991        window  window.SimIdeSignalRouter
-src/04_json_sync_and_firmware_sim.js:1992        window  window.signalRouterMap
-src/04_json_sync_and_firmware_sim.js:1996        window  window.esp32SignalRouter
-src/04_json_sync_and_firmware_sim.js:2246        window  window.SimIdePinManager
-src/04_json_sync_and_firmware_sim.js:2247        window  window.pinManager
-src/04_json_sync_and_firmware_sim.js:2293        window  window.PartSimulationRegistry
-src/04_json_sync_and_firmware_sim.js:3113        window  window.checkPartPowerContinuity
-src/04_json_sync_and_firmware_sim.js:3129        window  window.findConnectedMcuPinsForPart
-src/04_json_sync_and_firmware_sim.js:3354        window  window.evaluateCanvasHardwarePeripherals
-src/04_json_sync_and_firmware_sim.js:3996        section 11. RENDER PIXEL-ACCURATE SH1106 128x64 OLED CANVAS
-src/04_json_sync_and_firmware_sim.js:4210        section 12. SINKRONISASI ELEMEN UI, DROPDOWN & WOKWI WEB COMPONENTS
-src/04_json_sync_and_firmware_sim.js:4265        window  window.syncFwTargetBoardUi
-src/04_json_sync_and_firmware_sim.js:4291        window  window.autoDetectAndApplyInoBoard
-src/04_json_sync_and_firmware_sim.js:4311        window  window.handleManualFwBoardSelect
-src/04_json_sync_and_firmware_sim.js:4529        section 13. RENDER CLUSTER 7-NODE TAB & CODE EDITORS
-src/04_json_sync_and_firmware_sim.js:4537        window  window.renderClusterCards
-src/04_json_sync_and_firmware_sim.js:4704        section 13B. LINE NUMBERS GUTTER, ERROR LINE HIGHLIGHT & FLOATING MAXIMIZE ENGINE
-src/04_json_sync_and_firmware_sim.js:4715        window  window.syncCodeEditorGutter
-src/04_json_sync_and_firmware_sim.js:4748        window  window.syncCodeErrorOverlayScroll
-src/04_json_sync_and_firmware_sim.js:4771        window  window.syncAllFirmwareGutters
-src/04_json_sync_and_firmware_sim.js:4775        window  window.jumpToCodeEditorLine
-src/04_json_sync_and_firmware_sim.js:4795        window  window.syncPartLibraryJsonEditor
-src/04_json_sync_and_firmware_sim.js:4809        window  window.applyPartLibraryJsonFromEditor
-src/04_json_sync_and_firmware_sim.js:4839        window  window.copyPartLibraryJsonFromEditor
-src/04_json_sync_and_firmware_sim.js:4844        window  window.toggleFirmwareWindowMaximize
-src/04_json_sync_and_firmware_sim.js:4948        section 14. KOMUNIKASI KE DASHBOARD_V13_36.PY & LOCAL_WOKWI_BRIDGE.PY
-src/04_json_sync_and_firmware_sim.js:5023        section 15. SERIAL COMMAND PARSER
-src/04_json_sync_and_firmware_sim.js:5138        window  window.SIMIDE_SERIAL_COMMANDS
+src/04_json_sync_and_firmware_sim.js:505         window  window.applyPinListToParentSubAssemblyPart
+src/04_json_sync_and_firmware_sim.js:536         window  window.buildPreservedTerminalPinList
+src/04_json_sync_and_firmware_sim.js:610         window  window.syncTerminalBlockPinsToParentSubAssembly
+src/04_json_sync_and_firmware_sim.js:808         window  window.downloadSchematicJsonFile
+src/04_json_sync_and_firmware_sim.js:892         window  window.simidePostDiagramSave
+src/04_json_sync_and_firmware_sim.js:935         window  window.simideShowSaveProblem
+src/04_json_sync_and_firmware_sim.js:988         window  window.saveAllNodeJsonFiles
+src/04_json_sync_and_firmware_sim.js:1036        window  window.openCreateSubAssemblyModal
+src/04_json_sync_and_firmware_sim.js:1063        window  window.closeCreateSubAssemblyModal
+src/04_json_sync_and_firmware_sim.js:1071        window  window.createNewCustomSubAssembly
+src/04_json_sync_and_firmware_sim.js:1259        section 10. EMULASI LOGIKA FIRMWARE (.INO) DENGAN EFEK REAL-TIME CABUT KABEL
+src/04_json_sync_and_firmware_sim.js:1262        section 9B. OFFLINE AVR8JS EMULATOR CORE (ATmega2560 / ATmega328P .hex Executor)
+src/04_json_sync_and_firmware_sim.js:1264        window  window.SimIdeAvr8Engine
+src/04_json_sync_and_firmware_sim.js:1265        const   FLASH_WORDS
+src/04_json_sync_and_firmware_sim.js:1266        const   DATA_BYTES
+src/04_json_sync_and_firmware_sim.js:1275        const   REG_SPL
+src/04_json_sync_and_firmware_sim.js:1279        const   AVR_MEGA_PIN_PORTS
+src/04_json_sync_and_firmware_sim.js:1280        const   AVR_PORT_BASE
+src/04_json_sync_and_firmware_sim.js:1281        fn·     avrPinRef
+src/04_json_sync_and_firmware_sim.js:1290        const   AVR_INPUT_SIGNALS
+src/04_json_sync_and_firmware_sim.js:1296        const   AVR_RELAY_SIGNALS
+src/04_json_sync_and_firmware_sim.js:1304        fn·     avrSignalPin
+src/04_json_sync_and_firmware_sim.js:1309        const   SRAM_GL_CM
+src/04_json_sync_and_firmware_sim.js:1310        const   SRAM_LOW_TH
+src/04_json_sync_and_firmware_sim.js:1311        const   SRAM_SAFE_TH
+src/04_json_sync_and_firmware_sim.js:1312        const   SRAM_HIGH_TH
+src/04_json_sync_and_firmware_sim.js:1313        const   SRAM_LT5_CM
+src/04_json_sync_and_firmware_sim.js:1314        const   SRAM_LT5_LOW_TH
+src/04_json_sync_and_firmware_sim.js:1315        const   SRAM_LT5_HIGH_TH
+src/04_json_sync_and_firmware_sim.js:1316        const   SRAM_FLAGS_IN
+src/04_json_sync_and_firmware_sim.js:1334        fn·     resetCpu
+src/04_json_sync_and_firmware_sim.js:1349        fn·     formatIntelHexRecord
+src/04_json_sync_and_firmware_sim.js:1366        fn·     buildSynthesizedAvr8Program
+src/04_json_sync_and_firmware_sim.js:1427        fn·     loadHexFirmware
+src/04_json_sync_and_firmware_sim.js:1476        fn·     avrInstruction
+src/04_json_sync_and_firmware_sim.js:1622        fn·     stepAvr8CycleBatch
+src/04_json_sync_and_firmware_sim.js:1680        fn·     setEsp32QemuImageInfo
+src/04_json_sync_and_firmware_sim.js:1692        fn·     updateAvr8TelemetryUi
+src/04_json_sync_and_firmware_sim.js:1731        section 10A. ESP32 GPIO MATRIX (`SignalRouter`), UNIFIED `PinManager` FACADE,
+src/04_json_sync_and_firmware_sim.js:1770        window  window.ESP32_SIGNAL_IDS
+src/04_json_sync_and_firmware_sim.js:1776        window  window.ledcSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1782        window  window.rmtSignalForChannel
+src/04_json_sync_and_firmware_sim.js:1794        window  window.signalNameFromId
+src/04_json_sync_and_firmware_sim.js:1992        window  window.SimIdeSignalRouter
+src/04_json_sync_and_firmware_sim.js:1993        window  window.signalRouterMap
+src/04_json_sync_and_firmware_sim.js:1997        window  window.esp32SignalRouter
+src/04_json_sync_and_firmware_sim.js:2247        window  window.SimIdePinManager
+src/04_json_sync_and_firmware_sim.js:2248        window  window.pinManager
+src/04_json_sync_and_firmware_sim.js:2294        window  window.PartSimulationRegistry
+src/04_json_sync_and_firmware_sim.js:3114        window  window.checkPartPowerContinuity
+src/04_json_sync_and_firmware_sim.js:3130        window  window.findConnectedMcuPinsForPart
+src/04_json_sync_and_firmware_sim.js:3355        window  window.evaluateCanvasHardwarePeripherals
+src/04_json_sync_and_firmware_sim.js:3997        section 11. RENDER PIXEL-ACCURATE SH1106 128x64 OLED CANVAS
+src/04_json_sync_and_firmware_sim.js:4211        section 12. SINKRONISASI ELEMEN UI, DROPDOWN & WOKWI WEB COMPONENTS
+src/04_json_sync_and_firmware_sim.js:4266        window  window.syncFwTargetBoardUi
+src/04_json_sync_and_firmware_sim.js:4292        window  window.autoDetectAndApplyInoBoard
+src/04_json_sync_and_firmware_sim.js:4312        window  window.handleManualFwBoardSelect
+src/04_json_sync_and_firmware_sim.js:4530        section 13. RENDER CLUSTER 7-NODE TAB & CODE EDITORS
+src/04_json_sync_and_firmware_sim.js:4538        window  window.renderClusterCards
+src/04_json_sync_and_firmware_sim.js:4705        section 13B. LINE NUMBERS GUTTER, ERROR LINE HIGHLIGHT & FLOATING MAXIMIZE ENGINE
+src/04_json_sync_and_firmware_sim.js:4716        window  window.syncCodeEditorGutter
+src/04_json_sync_and_firmware_sim.js:4749        window  window.syncCodeErrorOverlayScroll
+src/04_json_sync_and_firmware_sim.js:4772        window  window.syncAllFirmwareGutters
+src/04_json_sync_and_firmware_sim.js:4776        window  window.jumpToCodeEditorLine
+src/04_json_sync_and_firmware_sim.js:4796        window  window.syncPartLibraryJsonEditor
+src/04_json_sync_and_firmware_sim.js:4810        window  window.applyPartLibraryJsonFromEditor
+src/04_json_sync_and_firmware_sim.js:4840        window  window.copyPartLibraryJsonFromEditor
+src/04_json_sync_and_firmware_sim.js:4845        window  window.toggleFirmwareWindowMaximize
+src/04_json_sync_and_firmware_sim.js:4949        section 14. KOMUNIKASI KE DASHBOARD_V13_36.PY & LOCAL_WOKWI_BRIDGE.PY
+src/04_json_sync_and_firmware_sim.js:5024        section 15. SERIAL COMMAND PARSER
+src/04_json_sync_and_firmware_sim.js:5139        window  window.SIMIDE_SERIAL_COMMANDS
 ```
 
 ### `src/04b_signal_trace_and_bus_timing.js` — 400 lines
@@ -1541,7 +1541,7 @@ bridge_parts/b00_core.py:5                       const   SIMIDE_BASE_DIR
 bridge_parts/b00_core.py:6                       const   SIMIDE_BRIDGE_FILE
 ```
 
-### `bridge_parts/b05_project_files.py` — 1,280 lines
+### `bridge_parts/b05_project_files.py` — 1,313 lines
 
 > The SimIDE install folder is never a project: it stands for the default project folder.
 
@@ -1620,16 +1620,17 @@ bridge_parts/b05_project_files.py:1038           def·    __init__
 bridge_parts/b05_project_files.py:1044           def     _rotate_backups
 bridge_parts/b05_project_files.py:1061           def     _write_text_safely
 bridge_parts/b05_project_files.py:1068           def     _diagram_rev_on_disk
-bridge_parts/b05_project_files.py:1088           def     _prepare_diagram_save
-bridge_parts/b05_project_files.py:1126           def     _keep_pre_upgrade_copy
-bridge_parts/b05_project_files.py:1145           def     _cleanup_stale_temp_files
-bridge_parts/b05_project_files.py:1171           def     _load_json_with_bak
-bridge_parts/b05_project_files.py:1182           def     _preserve_corrupt_file
-bridge_parts/b05_project_files.py:1198           def     validate_dashboard_url
-bridge_parts/b05_project_files.py:1210           def     validate_loopback_browser_url
-bridge_parts/b05_project_files.py:1227           def     _as_int
-bridge_parts/b05_project_files.py:1261           def     _guess_mime
-bridge_parts/b05_project_files.py:1269           def     _vendor_file_for
+bridge_parts/b05_project_files.py:1094           def     _sanitize_nets
+bridge_parts/b05_project_files.py:1116           def     _prepare_diagram_save
+bridge_parts/b05_project_files.py:1159           def     _keep_pre_upgrade_copy
+bridge_parts/b05_project_files.py:1178           def     _cleanup_stale_temp_files
+bridge_parts/b05_project_files.py:1204           def     _load_json_with_bak
+bridge_parts/b05_project_files.py:1215           def     _preserve_corrupt_file
+bridge_parts/b05_project_files.py:1231           def     validate_dashboard_url
+bridge_parts/b05_project_files.py:1243           def     validate_loopback_browser_url
+bridge_parts/b05_project_files.py:1260           def     _as_int
+bridge_parts/b05_project_files.py:1294           def     _guess_mime
+bridge_parts/b05_project_files.py:1302           def     _vendor_file_for
 ```
 
 ### `bridge_parts/b10_offline_server_state_qa.py` — 473 lines
@@ -2060,7 +2061,7 @@ run_full_simide_qa.js:1770                       fn      perfCheck
 run_full_simide_qa.js:1812                       fn      runtimeSuites
 ```
 
-### `qa/simide_runtime_suites.js` — 3,491 lines
+### `qa/simide_runtime_suites.js` — 3,510 lines
 
 ```text
 qa/simide_runtime_suites.js:16                   const   ONLY
@@ -2085,10 +2086,10 @@ qa/simide_runtime_suites.js:349                  fn      badPage
 qa/simide_runtime_suites.js:792                  window  window.prompt
 qa/simide_runtime_suites.js:1204                 window  window.confirm
 qa/simide_runtime_suites.js:2820                 fn·     drag
-qa/simide_runtime_suites.js:3068                 window  window.fetch
-qa/simide_runtime_suites.js:3078                 window  window.verifyActiveInoCode
-qa/simide_runtime_suites.js:3471                 fn      finish
-qa/simide_runtime_suites.js:3479                 fn      main
+qa/simide_runtime_suites.js:3087                 window  window.fetch
+qa/simide_runtime_suites.js:3097                 window  window.verifyActiveInoCode
+qa/simide_runtime_suites.js:3490                 fn      finish
+qa/simide_runtime_suites.js:3498                 fn      main
 ```
 
 ### `tools/build_code_index.js` — 250 lines
@@ -2210,6 +2211,8 @@ tests_js/test_firmware_pin_usage.js:609          fn      makeUiSandbox
 tests_js/test_iec_page_colour.js:30              const   PAGES
 ```
 
+### `tests_js/test_nets.js` — 135 lines
+
 ### `tests_js/test_part_renderer_keys.js` — 68 lines
 
 ```text
@@ -2235,7 +2238,7 @@ tests_js/test_schematic_tree.js:118              const   SCHEM_A
 tests_js/test_schematic_tree.js:178              fn      sampleIndex
 ```
 
-### `tests_js/test_sheets_viewports.js` — 315 lines
+### `tests_js/test_sheets_viewports.js` — 321 lines
 
 ```text
 tests_js/test_sheets_viewports.js:12             const   ROOT
@@ -2282,7 +2285,7 @@ tests/test_avr_hex.py:15                         def·    test_non_avr_board_is_
 tests/test_avr_hex.py:21                         def·    test_mega_hex_is_built_and_cached
 ```
 
-### `tests/test_bridge.py` — 1,325 lines
+### `tests/test_bridge.py` — 1,376 lines
 
 > SimIDE bridge security & Server-tab contract tests (stdlib unittest only, pytest-compatible).
 > Run from the project root:
@@ -2306,83 +2309,85 @@ tests/test_bridge.py:186                         def     raw_http
 tests/test_bridge.py:204                         class   SafeJoinUnitTests
 tests/test_bridge.py:206                         def·    setUpClass
 tests/test_bridge.py:213                         def·    tearDownClass
-tests/test_bridge.py:216                         def·    test_pre_upgrade_copy_only_when_the_schema_rises
-tests/test_bridge.py:233                         def·    test_accepts_relative_paths
-tests/test_bridge.py:240                         def·    test_rejects_unsafe_paths
-tests/test_bridge.py:264                         def·    test_rejects_symlink_escape
-tests/test_bridge.py:272                         def·    test_offline_rewriter_unit
-tests/test_bridge.py:296                         def·    test_validators
-tests/test_bridge.py:324                         class   BridgeSecurityTests
-tests/test_bridge.py:325                         def·    test_health_without_token
-tests/test_bridge.py:331                         def·    test_status_and_ping_without_token
-tests/test_bridge.py:335                         def·    test_missing_or_wrong_token_401
-tests/test_bridge.py:342                         def·    test_wrong_host_403
-tests/test_bridge.py:350                         def·    test_no_cors_headers
-tests/test_bridge.py:368                         def·    test_text_plain_post_415
-tests/test_bridge.py:377                         def·    test_body_limits
-tests/test_bridge.py:389                         def·    test_invalid_json_400
-tests/test_bridge.py:393                         def·    test_unknown_routes_404
-tests/test_bridge.py:398                         def·    test_static_serving_and_traversal
-tests/test_bridge.py:419                         def·    test_studio_token_and_qa_injection
-tests/test_bridge.py:433                         def·    test_qa_report_roundtrip
-tests/test_bridge.py:441                         def·    test_open_browser_rejects_non_loopback
-tests/test_bridge.py:454                         def·    test_set_dashboard_url_validation
-tests/test_bridge.py:460                         def·    test_save_disk_file_containment
-tests/test_bridge.py:470                         class   SchematicTreeStateTests
-tests/test_bridge.py:471                         def·    test_schematic_tree_roundtrip_and_sanitising
-tests/test_bridge.py:503                         def·    test_schematic_tree_limits_and_type_check
-tests/test_bridge.py:519                         class   TitleBlockStateTests
-tests/test_bridge.py:520                         def·    test_title_block_roundtrip_and_sanitising
-tests/test_bridge.py:536                         def·    test_title_block_type_check_and_token
-tests/test_bridge.py:543                         class   TitleBlockTemplateTests
-tests/test_bridge.py:544                         def·    test_template_roundtrip_and_sanitising
-tests/test_bridge.py:608                         def·    test_template_type_check
-tests/test_bridge.py:615                         class   TitleBlockLibraryTests
-tests/test_bridge.py:626                         def·    test_save_list_get_overwrite_delete
-tests/test_bridge.py:649                         def·    test_rejects_bad_names_paths_templates_and_tokens
-tests/test_bridge.py:666                         class   SafeDiagramPersistenceTests
-tests/test_bridge.py:670                         def·    _node
-tests/test_bridge.py:679                         def·    _diag
-tests/test_bridge.py:684                         def·    _save
-tests/test_bridge.py:689                         def·    _path
-tests/test_bridge.py:694                         def·    test_rev_conflict_force_and_backups
-tests/test_bridge.py:715                         def·    test_suspicious_drop_invalid_and_untouched_file
-tests/test_bridge.py:730                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
-tests/test_bridge.py:744                         def·    test_schema_upgrade_keeps_pre_migration_copy
-tests/test_bridge.py:762                         def·    test_failed_write_keeps_original
-tests/test_bridge.py:784                         def·    test_stale_temp_cleanup
-tests/test_bridge.py:798                         class   SheetFormatTests
-tests/test_bridge.py:799                         def·    test_cover_sanitised_and_returned
-tests/test_bridge.py:814                         def·    test_abbreviations_sanitised_and_returned
-tests/test_bridge.py:835                         def·    test_sheet_format_sanitised_and_returned
-tests/test_bridge.py:848                         class   ProjectScenarioTests
-tests/test_bridge.py:849                         def·    test_scenarios_list_and_containment
-tests/test_bridge.py:869                         class   ServerTabContractTests
-tests/test_bridge.py:870                         def·    ws
-tests/test_bridge.py:873                         def·    test_a_traversal_rejected_on_set_main_py
-tests/test_bridge.py:881                         def·    test_b_set_main_py_missing_file_404
-tests/test_bridge.py:887                         def·    test_c_workspace_sync_traversal_and_hidden
-tests/test_bridge.py:909                         def·    test_d_main_py_persistence_roundtrip
-tests/test_bridge.py:959                         def·    test_e_delete_file_traversal
-tests/test_bridge.py:966                         def·    test_f_delete_folder
-tests/test_bridge.py:983                         def·    test_g_template_never_overwritten
-tests/test_bridge.py:1033                        def·    test_h_offline_rewrite_endpoint
-tests/test_bridge.py:1048                        def·    test_i_dashboard_lifecycle_offline_and_loopback
-tests/test_bridge.py:1093                        def     _listening_on_non_loopback
-tests/test_bridge.py:1109                        class   TestClusterProfileUniversalA5
-tests/test_bridge.py:1112                        def·    test_neutral_profile_when_absent
-tests/test_bridge.py:1121                        def·    test_explicit_none_profile_is_neutral
-tests/test_bridge.py:1127                        def·    test_groundtank_profile_loads_all_nodes_and_macros
-tests/test_bridge.py:1141                        class   TestExternalProjectFolderAProj
-tests/test_bridge.py:1144                        def·    test_workspace_endpoint_and_external_create_open_switch
-tests/test_bridge.py:1199                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
-tests/test_bridge.py:1233                        def·    test_project_folder_holds_user_files_only
-tests/test_bridge.py:1290                        class   TestServerBacklog
-tests/test_bridge.py:1291                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
-tests/test_bridge.py:1306                        class   TitleBlockStripTest
-tests/test_bridge.py:1307                        def·    test_fit_width_kept
-tests/test_bridge.py:1316                        class   TocModeTest
-tests/test_bridge.py:1317                        def·    test_save_state_toc_mode_source
+tests/test_bridge.py:216                         def·    test_sanitize_nets_like_the_js_model
+tests/test_bridge.py:237                         def·    test_pre_upgrade_copy_only_when_the_schema_rises
+tests/test_bridge.py:254                         def·    test_accepts_relative_paths
+tests/test_bridge.py:261                         def·    test_rejects_unsafe_paths
+tests/test_bridge.py:285                         def·    test_rejects_symlink_escape
+tests/test_bridge.py:293                         def·    test_offline_rewriter_unit
+tests/test_bridge.py:317                         def·    test_validators
+tests/test_bridge.py:345                         class   BridgeSecurityTests
+tests/test_bridge.py:346                         def·    test_health_without_token
+tests/test_bridge.py:352                         def·    test_status_and_ping_without_token
+tests/test_bridge.py:356                         def·    test_missing_or_wrong_token_401
+tests/test_bridge.py:363                         def·    test_wrong_host_403
+tests/test_bridge.py:371                         def·    test_no_cors_headers
+tests/test_bridge.py:389                         def·    test_text_plain_post_415
+tests/test_bridge.py:398                         def·    test_body_limits
+tests/test_bridge.py:410                         def·    test_invalid_json_400
+tests/test_bridge.py:414                         def·    test_unknown_routes_404
+tests/test_bridge.py:419                         def·    test_static_serving_and_traversal
+tests/test_bridge.py:440                         def·    test_studio_token_and_qa_injection
+tests/test_bridge.py:454                         def·    test_qa_report_roundtrip
+tests/test_bridge.py:462                         def·    test_open_browser_rejects_non_loopback
+tests/test_bridge.py:475                         def·    test_set_dashboard_url_validation
+tests/test_bridge.py:481                         def·    test_save_disk_file_containment
+tests/test_bridge.py:491                         class   SchematicTreeStateTests
+tests/test_bridge.py:492                         def·    test_schematic_tree_roundtrip_and_sanitising
+tests/test_bridge.py:524                         def·    test_schematic_tree_limits_and_type_check
+tests/test_bridge.py:540                         class   TitleBlockStateTests
+tests/test_bridge.py:541                         def·    test_title_block_roundtrip_and_sanitising
+tests/test_bridge.py:557                         def·    test_title_block_type_check_and_token
+tests/test_bridge.py:564                         class   TitleBlockTemplateTests
+tests/test_bridge.py:565                         def·    test_template_roundtrip_and_sanitising
+tests/test_bridge.py:629                         def·    test_template_type_check
+tests/test_bridge.py:636                         class   TitleBlockLibraryTests
+tests/test_bridge.py:647                         def·    test_save_list_get_overwrite_delete
+tests/test_bridge.py:670                         def·    test_rejects_bad_names_paths_templates_and_tokens
+tests/test_bridge.py:687                         class   SafeDiagramPersistenceTests
+tests/test_bridge.py:691                         def·    _node
+tests/test_bridge.py:700                         def·    _diag
+tests/test_bridge.py:705                         def·    _save
+tests/test_bridge.py:710                         def·    _path
+tests/test_bridge.py:715                         def·    test_rev_conflict_force_and_backups
+tests/test_bridge.py:736                         def·    test_suspicious_drop_invalid_and_untouched_file
+tests/test_bridge.py:751                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
+tests/test_bridge.py:765                         def·    test_schema_upgrade_keeps_pre_migration_copy
+tests/test_bridge.py:783                         def·    test_nets_are_sanitized_on_save
+tests/test_bridge.py:813                         def·    test_failed_write_keeps_original
+tests/test_bridge.py:835                         def·    test_stale_temp_cleanup
+tests/test_bridge.py:849                         class   SheetFormatTests
+tests/test_bridge.py:850                         def·    test_cover_sanitised_and_returned
+tests/test_bridge.py:865                         def·    test_abbreviations_sanitised_and_returned
+tests/test_bridge.py:886                         def·    test_sheet_format_sanitised_and_returned
+tests/test_bridge.py:899                         class   ProjectScenarioTests
+tests/test_bridge.py:900                         def·    test_scenarios_list_and_containment
+tests/test_bridge.py:920                         class   ServerTabContractTests
+tests/test_bridge.py:921                         def·    ws
+tests/test_bridge.py:924                         def·    test_a_traversal_rejected_on_set_main_py
+tests/test_bridge.py:932                         def·    test_b_set_main_py_missing_file_404
+tests/test_bridge.py:938                         def·    test_c_workspace_sync_traversal_and_hidden
+tests/test_bridge.py:960                         def·    test_d_main_py_persistence_roundtrip
+tests/test_bridge.py:1010                        def·    test_e_delete_file_traversal
+tests/test_bridge.py:1017                        def·    test_f_delete_folder
+tests/test_bridge.py:1034                        def·    test_g_template_never_overwritten
+tests/test_bridge.py:1084                        def·    test_h_offline_rewrite_endpoint
+tests/test_bridge.py:1099                        def·    test_i_dashboard_lifecycle_offline_and_loopback
+tests/test_bridge.py:1144                        def     _listening_on_non_loopback
+tests/test_bridge.py:1160                        class   TestClusterProfileUniversalA5
+tests/test_bridge.py:1163                        def·    test_neutral_profile_when_absent
+tests/test_bridge.py:1172                        def·    test_explicit_none_profile_is_neutral
+tests/test_bridge.py:1178                        def·    test_groundtank_profile_loads_all_nodes_and_macros
+tests/test_bridge.py:1192                        class   TestExternalProjectFolderAProj
+tests/test_bridge.py:1195                        def·    test_workspace_endpoint_and_external_create_open_switch
+tests/test_bridge.py:1250                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
+tests/test_bridge.py:1284                        def·    test_project_folder_holds_user_files_only
+tests/test_bridge.py:1341                        class   TestServerBacklog
+tests/test_bridge.py:1342                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
+tests/test_bridge.py:1357                        class   TitleBlockStripTest
+tests/test_bridge.py:1358                        def·    test_fit_width_kept
+tests/test_bridge.py:1367                        class   TocModeTest
+tests/test_bridge.py:1368                        def·    test_save_state_toc_mode_source
 ```
 
 ### `tests/test_bridge_undefined_names.py` — 20 lines

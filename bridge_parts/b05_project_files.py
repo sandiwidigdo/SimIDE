@@ -533,7 +533,7 @@ def init_external_project(parent_dir: str, folder_name: str, project_name: str =
         os.makedirs(starter_dir, exist_ok=True)
         starter_diag = {
             "version": 1,
-            "schema_version": 2,
+            "schema_version": SIMIDE_DIAGRAM_SCHEMA,
             "editor": "simide",
             "author": pname,
             "rev": 1,
@@ -1027,7 +1027,7 @@ def _atomic_write_json(path: str, obj, keep_bak: bool = True):
 
 
 # ---- Safe persistence of project data (Request 35, Paket A1) --------------------------------------------
-SIMIDE_DIAGRAM_SCHEMA = 2            # newest diagram.json schema this bridge understands (v2 = pages as sheets)
+SIMIDE_DIAGRAM_SCHEMA = 3            # newest diagram.json schema this bridge understands (v2 = pages as sheets, v3 = nets)
 DIAGRAM_MAX_BYTES = 32 * 1024 * 1024
 _BAK_KEEP = 3                         # <file>.bak, .bak2, .bak3
 
@@ -1085,6 +1085,34 @@ def _diagram_rev_on_disk(path: str):
     return rev, len(parts), schema
 
 
+_NET_CLASSES = ("", "power", "control", "signal", "bus", "pe")
+_NET_LIMITS = {"id": 40, "anchor": 120, "name": 80, "wireNo": 24, "potential": 24}
+_NET_BAD_CHARS = re.compile(r"[<>\"'`\x00-\x1f]")
+_NET_ENDPOINT = re.compile(r"^[^:\s]+:\S+$")
+
+
+def _sanitize_nets(raw):
+    """Package B1 (schema v3): the stored `nets` list, cleaned like src/modules/nets.mjs normalizeNets (guard only,
+    no migration). None when `nets` is not a list; invalid / duplicate / empty records are dropped."""
+    if not isinstance(raw, list):
+        return None
+    out, seen = [], set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        rec = {k: _NET_BAD_CHARS.sub("", str(item.get(k) or "")).strip()[:n] for k, n in _NET_LIMITS.items()}
+        cls = _NET_BAD_CHARS.sub("", str(item.get("class") or "")).strip().lower()[:12]
+        rec["class"] = cls if cls in _NET_CLASSES else ""
+        if not rec["id"] or not _NET_ENDPOINT.match(rec["anchor"]) or rec["id"] in seen:
+            continue
+        if not (rec["name"] or rec["wireNo"] or rec["class"] or rec["potential"]):
+            continue
+        seen.add(rec["id"])
+        rec["nameSource"] = "user"
+        out.append(rec)
+    return out
+
+
 def _prepare_diagram_save(path: str, raw, base_rev=None, force=False):
     """
     Validate a diagram.json save and return (text_to_write, new_rev). Raises DiagramSaveRejected (file untouched):
@@ -1103,6 +1131,11 @@ def _prepare_diagram_save(path: str, raw, base_rev=None, force=False):
         raise DiagramSaveRejected(400, {"status": "invalid", "message": "diagram is not valid JSON"})
     if not isinstance(obj, dict) or not isinstance(obj.get("parts"), list) or not isinstance(obj.get("connections"), list):
         raise DiagramSaveRejected(400, {"status": "invalid", "message": "diagram must be an object with parts and connections lists"})
+    if "nets" in obj:
+        nets = _sanitize_nets(obj["nets"])
+        if nets is None:
+            raise DiagramSaveRejected(400, {"status": "invalid", "message": "nets must be a list"})
+        obj["nets"] = nets
     cur_rev, cur_parts, cur_schema = _diagram_rev_on_disk(path)
     if cur_schema > SIMIDE_DIAGRAM_SCHEMA:
         raise DiagramSaveRejected(409, {"status": "newer_schema", "schema_version": cur_schema, "known": SIMIDE_DIAGRAM_SCHEMA,

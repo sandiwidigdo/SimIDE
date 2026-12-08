@@ -1115,7 +1115,7 @@ function simideBind__(name, value) {
                 }
               }
               const KNOWN_ROOT = ["version", "author", "editor", "sub_id", "sub_file", "schemPages", "activeSchemPageId", "layouts", "active_layout_id",
-                "layouts_file", "node_manifest", "sub_assemblies", "parts", "connections", "schema_version", "rev", "pageFrame", "namedViews", "legacy_layouts"];
+                "layouts_file", "node_manifest", "sub_assemblies", "parts", "connections", "schema_version", "rev", "pageFrame", "namedViews", "legacy_layouts", "nets"];
               const extraRoot = {};
               Object.keys(parsed).forEach(k => { if (KNOWN_ROOT.indexOf(k) === -1 && k.indexOf("__") !== 0) extraRoot[k] = parsed[k]; });
               // rev of the file on disk, kept OUTSIDE the schematic so undo / redo snapshots can never roll it back

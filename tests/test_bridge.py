@@ -213,6 +213,27 @@ class SafeJoinUnitTests(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    def test_sanitize_nets_like_the_js_model(self):
+        """Package B1: guard-only cleaning of the stored nets list (same rules as src/modules/nets.mjs)."""
+        clean = self.mod._sanitize_nets
+        self.assertIsNone(clean({"a": 1}))
+        self.assertIsNone(clean("x"))
+        self.assertEqual(clean([]), [])
+        out = clean(
+            [
+                {"id": "net_1", "anchor": "k1:13", "name": "<A>`", "class": "PE", "potential": "L1"},
+                {"id": "net_1", "anchor": "k1:14", "name": "dup"},
+                {"id": "net_2", "anchor": "nopin", "name": "x"},
+                {"id": "", "anchor": "a:1", "name": "x"},
+                {"id": "net_3", "anchor": "a:1", "class": "weird"},
+                7,
+                None,
+            ]
+        )
+        self.assertEqual(
+            out, [{"id": "net_1", "anchor": "k1:13", "name": "A", "wireNo": "", "potential": "L1", "class": "pe", "nameSource": "user"}]
+        )
+
     def test_pre_upgrade_copy_only_when_the_schema_rises(self):
         """FND-A4: no file, bad JSON, same or lower schema -> nothing kept; a rise keeps the old file once."""
         keep_copy = self.mod._keep_pre_upgrade_copy
@@ -738,7 +759,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         status, _h, data = self._save(node, self._diag(6), force=True)
         self.assertEqual((status, data["status"]), (409, "newer_schema"))
         self.assertEqual(json.load(open(path))["schema_version"], 99, "newer file untouched even with force")
-        stored["schema_version"] = 2
+        stored["schema_version"] = 3
         open(path, "w").write(json.dumps(stored))
 
     def test_schema_upgrade_keeps_pre_migration_copy(self):
@@ -758,6 +779,36 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         status, _h, data = self._save(node, self._diag(6, {"schema_version": 2}), force=True)
         self.assertEqual(json.load(open(keep))["legacy_marker"], "v1", "same-schema saves never touch it")
         os.remove(keep)
+
+    def test_nets_are_sanitized_on_save(self):
+        """Package B1: `nets` must be a list; records are cleaned like nets.mjs normalizeNets."""
+        node = self._node()
+        nets = [
+            {"id": "net_1", "anchor": "k1:13", "name": "<PUMP>", "class": "Control", "wireNo": "101"},
+            {"id": "net_1", "anchor": "k1:14", "name": "dup"},
+            {"id": "net_2", "anchor": "nopin", "name": "x"},
+            {"id": "net_3", "anchor": "a:1"},
+            "junk",
+        ]
+        status, _h, data = self._save(node, self._diag(6, {"schema_version": 3, "nets": nets}), force=True)
+        self.assertEqual(status, 200)
+        stored = json.load(open(self._path(node)))["nets"]
+        self.assertEqual(
+            stored,
+            [
+                {
+                    "id": "net_1",
+                    "anchor": "k1:13",
+                    "name": "PUMP",
+                    "wireNo": "101",
+                    "potential": "",
+                    "class": "control",
+                    "nameSource": "user",
+                }
+            ],
+        )
+        status, _h, data = self._save(node, self._diag(6, {"nets": {"a": 1}}), force=True)
+        self.assertEqual((status, data["status"]), (400, "invalid"))
 
     def test_failed_write_keeps_original(self):
         node = self._node()

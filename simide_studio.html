@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-4e893998;sha256=1676dee320d761311466adee484a8a4c4f8df6db6375d6a63a9baf689e2bba06;built=2026-12-08T19:10:34Z">
+  <meta name="simide-bundle" content="v=0.1.0-b7d69428;sha256=15b3f8e3d3aec440e78244493274ee45306b72ff64707c5aac02c2b82aa48ee7;built=2026-12-08T19:27:20Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -6603,7 +6603,7 @@ diagram = "diagram.json"</pre>
     return t;
   }
   function spiceNodeNames(nets) {
-    const netOf = /* @__PURE__ */ new Map();
+    const netOf2 = /* @__PURE__ */ new Map();
     const usedNames = /* @__PURE__ */ new Set(["0"]);
     nets.forEach((n) => {
       let id = n.name === "GND" ? "0" : spiceId(n.name);
@@ -6613,9 +6613,9 @@ diagram = "diagram.json"</pre>
         id = k;
         usedNames.add(id.toUpperCase());
       }
-      n.nodes.forEach((nd) => netOf.set(`${nd.ref}\0${nd.pin}`, id));
+      n.nodes.forEach((nd) => netOf2.set(`${nd.ref}\0${nd.pin}`, id));
     });
-    return netOf;
+    return netOf2;
   }
   function spiceWrap(head, tokens, tail) {
     const out = [];
@@ -6661,7 +6661,7 @@ diagram = "diagram.json"</pre>
     L.push(`* ${nl.title} — structural netlist exported by SimIDE Studio${o.date ? " on " + o.date : ""}`);
     L.push(`* Every device is a PIN-ONLY subcircuit stub (no electrical model): replace the stubs with vendor`);
     L.push(`* models before running an analysis. Net 0 = GND. Unconnected pins use NC_<ref>_<pin>.`);
-    const netOf = spiceNodeNames(nl.nets);
+    const netOf2 = spiceNodeNames(nl.nets);
     const subckts = spiceSubckts(nl.components);
     L.push("");
     L.push("* ---- device stubs (pin order = connection points)");
@@ -6674,7 +6674,7 @@ diagram = "diagram.json"</pre>
     L.push("* ---- instances");
     nl.components.forEach((c) => {
       const s = subckts.get(subcktSignature(c));
-      const nodes = c.pins.map((p) => netOf.get(`${c.ref}\0${p}`) || `NC_${spiceId(c.ref)}_${spiceId(p)}`);
+      const nodes = c.pins.map((p) => netOf2.get(`${c.ref}\0${p}`) || `NC_${spiceId(c.ref)}_${spiceId(p)}`);
       L.push(`* ${c.tag} ${c.title}`);
       spiceWrap(`X${spiceId(c.ref)}`, nodes, s.name).forEach((l) => L.push(l));
     });
@@ -7839,9 +7839,9 @@ diagram = "diagram.json"</pre>
     };
   }
   var FN_HEADER_RE = /([A-Za-z_][\w:~]*)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override\s*)?$/;
-  function paramNames(text) {
-    if (text.trim() === "" || text.trim() === "void") return [];
-    return splitTopLevel(text, ",").map((pp) => {
+  function paramNames(text2) {
+    if (text2.trim() === "" || text2.trim() === "void") return [];
+    return splitTopLevel(text2, ",").map((pp) => {
       const cleaned = pp.replace(/=[\s\S]*$/, "").replace(/\[[^\]]*\]/g, "").trim();
       const nm = cleaned.match(/([A-Za-z_]\w*)\s*$/);
       return nm ? nm[1] : "";
@@ -7901,16 +7901,16 @@ diagram = "diagram.json"</pre>
   var LOCAL_CONST_RE = new RegExp("\\b(?:static\\s+)?(?:const|constexpr)\\s+(?:static\\s+)?(?:unsigned\\s+|signed\\s+)?(?:" + SCALAR_TYPES + ")\\s+(?:const\\s+)?([A-Za-z_]\\w*)\\s*=\\s*([^;,{}]+?)\\s*[;,]", "g");
   var LOCAL_ARRAY_RE = /\b(?:(?:static|const|constexpr)\s+)*(?:unsigned\s+)?(?:int|uint8_t|uint16_t|byte|short|gpio_num_t|pin_size_t)\s+([A-Za-z_]\w*)\s*\[[^\]]*\]\s*=\s*\{([^{}]*)\}/g;
   var OBJECT_DECL_RE = new RegExp("\\b(" + OBJECT_TYPES.join("|") + ")\\s+(?:\\*\\s*)?([A-Za-z_]\\w*)\\s*(\\(([^;]*)\\))?\\s*;", "g");
-  var listItems = (text) => splitTopLevel(text, ",").map((x) => x.trim()).filter(Boolean);
-  function addTopDeclaration(sym, text) {
-    let m = text.match(ARRAY_DECL_RE);
+  var listItems = (text2) => splitTopLevel(text2, ",").map((x) => x.trim()).filter(Boolean);
+  function addTopDeclaration(sym, text2) {
+    let m = text2.match(ARRAY_DECL_RE);
     if (m) {
       sym.arrays[m[1]] = listItems(m[2]);
       sym.declared.add(m[1]);
       return;
     }
-    m = text.match(SCALAR_DECL_RE);
-    if (!m || /\{/.test(text)) return;
+    m = text2.match(SCALAR_DECL_RE);
+    if (!m || /\{/.test(text2)) return;
     const isConst = /\b(?:const|constexpr)\b/.test(m[1] + " " + m[3].slice(0, 6));
     splitTopLevel(m[3].replace(/^\s*const\s+/, ""), ",").forEach((decl) => {
       const dm = decl.match(/^\s*[*&]*\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:=\s*([\s\S]+))?$/);
@@ -7998,12 +7998,12 @@ diagram = "diagram.json"</pre>
     }
     return defs;
   }
-  function parseElement(members, text) {
+  function parseElement(members, text2) {
     const out = /* @__PURE__ */ Object.create(null);
     members.forEach((mm) => {
       if (mm.def !== null && mm.def !== void 0) out[mm.name] = mm.def;
     });
-    let inner = String(text || "").trim();
+    let inner = String(text2 || "").trim();
     if (inner[0] === "{" && matchClose(inner, 0) === inner.length - 1) inner = inner.slice(1, -1);
     let pos = 0;
     listItems(inner).forEach((item) => {
@@ -8759,10 +8759,150 @@ diagram = "diagram.json"</pre>
     SIMIDE_BOARD_PIN_FAMILIES: BOARD_PIN_FAMILIES
   });
 
+  // src/modules/nets.mjs
+  var nets_exports = {};
+  __export(nets_exports, {
+    NET_CLASSES: () => NET_CLASSES,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS3,
+    autoNetName: () => autoNetName,
+    migrateNetsToV3: () => migrateNetsToV3,
+    netOf: () => netOf,
+    normalizeNets: () => normalizeNets,
+    resolveNets: () => resolveNets,
+    sanitizeNet: () => sanitizeNet,
+    setNetData: () => setNetData
+  });
+  var NET_CLASSES = Object.freeze(["", "power", "control", "signal", "bus", "pe"]);
+  var LIMITS = { id: 40, anchor: 120, name: 80, wireNo: 24, potential: 24 };
+  var text = (v, n) => String(v === null || v === void 0 ? "" : v).replace(/[<>"'`\u0000-\u001f]/g, "").trim().slice(0, n);
+  var isEndpoint = (s) => /^[^:\s]+:[^\s]+$/.test(s);
+  function sanitizeNet(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const id = text(raw.id, LIMITS.id);
+    const anchor = text(raw.anchor, LIMITS.anchor);
+    if (!id || !isEndpoint(anchor)) return null;
+    const cls = text(raw.class, 12).toLowerCase();
+    return {
+      id,
+      anchor,
+      name: text(raw.name, LIMITS.name),
+      nameSource: "user",
+      wireNo: text(raw.wireNo, LIMITS.wireNo),
+      class: NET_CLASSES.includes(cls) ? cls : "",
+      potential: text(raw.potential, LIMITS.potential)
+    };
+  }
+  var hasUserData = (n) => !!(n.name || n.wireNo || n.class || n.potential);
+  function normalizeNets(list) {
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((raw) => {
+      const n = sanitizeNet(raw);
+      if (!n || seen.has(n.id) || !hasUserData(n)) return;
+      seen.add(n.id);
+      out.push(n);
+    });
+    return out;
+  }
+  function unionFind() {
+    const parent2 = /* @__PURE__ */ new Map();
+    const find = (a) => {
+      if (!parent2.has(a)) parent2.set(a, a);
+      while (parent2.get(a) !== a) {
+        parent2.set(a, parent2.get(parent2.get(a)));
+        a = parent2.get(a);
+      }
+      return a;
+    };
+    return { find, union: (a, b) => parent2.set(find(b), find(a)), has: (a) => parent2.has(a) };
+  }
+  var byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  var autoNetName = (endpoints) => endpoints.length ? `Net-(${endpoints[0]})` : "Net-()";
+  function conductorComponents(conns) {
+    const uf = unionFind();
+    conns.forEach((c) => c && c[0] && c[1] && uf.union(String(c[0]), String(c[1])));
+    const map = /* @__PURE__ */ new Map();
+    conns.forEach((c, i) => {
+      if (!(c && c[0] && c[1])) return;
+      const key = uf.find(String(c[0]));
+      const comp = map.get(key) || map.set(key, { endpoints: /* @__PURE__ */ new Set(), conductors: [] }).get(key);
+      comp.endpoints.add(String(c[0]));
+      comp.endpoints.add(String(c[1]));
+      comp.conductors.push(i);
+    });
+    const comps = [...map.values()].map((c) => {
+      const endpoints = [...c.endpoints].sort(byText);
+      return { key: endpoints[0], endpoints, conductors: c.conductors };
+    });
+    comps.sort((a, b) => byText(a.key, b.key));
+    const keyOf = /* @__PURE__ */ new Map();
+    comps.forEach((c) => c.endpoints.forEach((ep) => keyOf.set(ep, c.key)));
+    return { comps, keyOf };
+  }
+  function resolveNets(schem) {
+    const conns = schem && Array.isArray(schem.connections) ? schem.connections : [];
+    const stored = normalizeNets(schem && schem.nets);
+    const { comps, keyOf } = conductorComponents(conns);
+    const boundTo = /* @__PURE__ */ new Map();
+    const orphans = [];
+    const conflicts = /* @__PURE__ */ new Map();
+    stored.forEach((n) => {
+      const key = keyOf.get(n.anchor);
+      if (!key) return orphans.push(n);
+      if (!boundTo.has(key)) return boundTo.set(key, n);
+      (conflicts.get(key) || conflicts.set(key, [boundTo.get(key).id]).get(key)).push(n.id);
+    });
+    const nets = comps.map((c) => {
+      const n = boundTo.get(c.key);
+      const base = { key: c.key, endpoints: c.endpoints, conductors: c.conductors, stored: !!n };
+      if (!n) return Object.assign(base, { id: "", name: autoNetName(c.endpoints), nameSource: "auto", wireNo: "", class: "", potential: "", anchor: "" });
+      return Object.assign(base, n, { name: n.name || autoNetName(c.endpoints), nameSource: n.name ? "user" : "auto" });
+    });
+    return { nets, orphans, conflicts: [...conflicts].map(([key, ids]) => ({ key, ids })) };
+  }
+  function netOf(schem, ref) {
+    const r = resolveNets(schem);
+    const hit = typeof ref === "number" ? (n) => n.conductors.includes(ref) : (n) => n.endpoints.includes(String(ref));
+    return r.nets.find(hit) || null;
+  }
+  var nextNetId = (list) => "net_" + (list.reduce((m, n) => Math.max(m, Number((String(n.id).match(/^net_(\d+)$/) || [])[1]) || 0), 0) + 1);
+  function setNetData(schem, ref, patch) {
+    if (!schem || typeof schem !== "object") return null;
+    const net = netOf(schem, ref);
+    if (!net) return null;
+    const list = normalizeNets(schem.nets);
+    let rec = net.stored ? list.find((n) => n.id === net.id) : null;
+    if (!rec) {
+      rec = { id: nextNetId(list), anchor: net.endpoints[0], name: "", nameSource: "user", wireNo: "", class: "", potential: "" };
+      list.push(rec);
+    }
+    ["name", "wireNo", "class", "potential"].forEach((k) => {
+      if (patch && Object.prototype.hasOwnProperty.call(patch, k)) rec[k] = patch[k];
+    });
+    const clean4 = sanitizeNet(rec);
+    const idx = list.indexOf(rec);
+    if (clean4 && hasUserData(clean4)) list[idx] = clean4;
+    else list.splice(idx, 1);
+    schem.nets = list;
+    return clean4 && hasUserData(clean4) ? clean4.id : "";
+  }
+  function migrateNetsToV3(d) {
+    d.nets = normalizeNets(d.nets);
+    return d;
+  }
+  var SIMIDE_GLOBALS3 = Object.freeze({
+    SIMIDE_NET_CLASSES: NET_CLASSES,
+    simideNormalizeNets: normalizeNets,
+    simideResolveNets: resolveNets,
+    simideNetOf: netOf,
+    simideSetNetData: setNetData,
+    simideAutoNetName: autoNetName
+  });
+
   // src/modules/scenario_runner.mjs
   var scenario_runner_exports = {};
   __export(scenario_runner_exports, {
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS3,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS4,
     compareGolden: () => compareGolden,
     compareTransitions: () => compareTransitions,
     draftScenarios: () => draftScenarios,
@@ -8775,8 +8915,8 @@ diagram = "diagram.json"</pre>
   function stripComments(code) {
     return String(code || "").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/[^\n]*/g, (m) => " ".repeat(m.length));
   }
-  function lineAt(text, idx) {
-    return text.slice(0, idx).split("\n").length;
+  function lineAt(text2, idx) {
+    return text2.slice(0, idx).split("\n").length;
   }
   function skipQuoted(src, i) {
     const q = src[i];
@@ -9269,7 +9409,7 @@ diagram = "diagram.json"</pre>
     });
     return drafts;
   }
-  var SIMIDE_GLOBALS3 = Object.freeze({
+  var SIMIDE_GLOBALS4 = Object.freeze({
     simideExtractStateMachines: extractStateMachines,
     simideCompareTransitions: compareTransitions,
     simideValidateScenario: validateScenario,
@@ -9284,7 +9424,7 @@ diagram = "diagram.json"</pre>
   var schematic_pages_exports = {};
   __export(schematic_pages_exports, {
     DEFAULT_PAGE_FRAME: () => DEFAULT_PAGE_FRAME,
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS4,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS5,
     formatXref: () => formatXref,
     isInsideFrame: () => isInsideFrame,
     normalizeFrameAdjust: () => normalizeFrameAdjust,
@@ -9714,7 +9854,7 @@ ${xref}
     });
     return out;
   }
-  var SIMIDE_GLOBALS4 = Object.freeze({
+  var SIMIDE_GLOBALS5 = Object.freeze({
     SIMIDE_DEFAULT_PAGE_FRAME: DEFAULT_PAGE_FRAME,
     simidePageFrameOf: pageFrameOf,
     simidePageFrameRect: pageFrameRect,
@@ -9737,7 +9877,7 @@ ${xref}
   // src/modules/schematic_tree.mjs
   var schematic_tree_exports = {};
   __export(schematic_tree_exports, {
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS5,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS6,
     addGroup: () => addGroup,
     buildModel: () => buildModel,
     deleteGroup: () => deleteGroup,
@@ -10136,7 +10276,7 @@ ${xref}
     }
     return [];
   }
-  var SIMIDE_GLOBALS5 = Object.freeze({
+  var SIMIDE_GLOBALS6 = Object.freeze({
     simideNormalizeTreeConfig: normalizeConfig,
     simideTreeAddGroup: addGroup,
     simideTreeRenameGroup: renameGroup,
@@ -10157,7 +10297,7 @@ ${xref}
   __export(sheets_viewports_exports, {
     PAGE_BG_PRESETS: () => PAGE_BG_PRESETS,
     SCHEMA: () => SCHEMA,
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS6,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS7,
     SIZES: () => SIZES,
     frameForSheet: () => frameForSheet,
     hexToRgb01: () => hexToRgb01,
@@ -10173,7 +10313,7 @@ ${xref}
     viewportContentRect: () => viewportContentRect,
     viewportPlaneRect: () => viewportPlaneRect
   });
-  var SCHEMA = 2;
+  var SCHEMA = 3;
   var SIZES = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
   var LEGACY_PX = { A4: [1122, 794], A3: [1400, 990], A2: [1680, 1188], A1: [1960, 1386], LETTER: [1100, 850], TABLOID: [1450, 936] };
   var LEGACY_MM = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], LETTER: [279, 216], TABLOID: [432, 279] };
@@ -10372,6 +10512,11 @@ ${xref}
     delete d.layouts_file;
     if (d.node_manifest && typeof d.node_manifest === "object") delete d.node_manifest.layouts_file;
   }
+  function migrateV1toV2(d, notes) {
+    if (!Array.isArray(d.schemPages) || !d.schemPages.length) d.schemPages = [{ id: "page_1", title: "Page 1 — Main Circuit" }];
+    convertLegacyLayouts(d, notes);
+    if (!Array.isArray(d.namedViews)) d.namedViews = [];
+  }
   function migrateDiagram(obj) {
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { diagram: obj, changed: false, readOnly: false, from: 0, notes: [] };
     const from = Math.max(1, Math.round(Number(obj.schema_version) || 1));
@@ -10379,10 +10524,9 @@ ${xref}
     if (from >= SCHEMA) return { diagram: obj, changed: false, readOnly: false, from, notes: [] };
     const d = clone2(obj);
     const notes = [];
-    if (!Array.isArray(d.schemPages) || !d.schemPages.length) d.schemPages = [{ id: "page_1", title: "Page 1 — Main Circuit" }];
-    convertLegacyLayouts(d, notes);
-    if (!Array.isArray(d.namedViews)) d.namedViews = [];
-    d.schema_version = 2;
+    if (from < 2) migrateV1toV2(d, notes);
+    if (from < 3) migrateNetsToV3(d);
+    d.schema_version = SCHEMA;
     return { diagram: d, changed: true, readOnly: false, from, notes };
   }
   function scaleSvgText(str, k) {
@@ -10414,7 +10558,7 @@ ${xref}
     const c = hexToRgb01(hex);
     return !!c && 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 0.5;
   }
-  var SIMIDE_GLOBALS6 = Object.freeze({
+  var SIMIDE_GLOBALS7 = Object.freeze({
     simideNormalizePageBackground: normalizePageBackground,
     simidePageBackgroundRgb: hexToRgb01,
     simidePageBackgroundIsDark: isDarkBackground,
@@ -10437,7 +10581,7 @@ ${xref}
   var title_block_template_exports = {};
   __export(title_block_template_exports, {
     BUILTIN: () => BUILTIN,
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS7,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS8,
     defaultTemplate: () => defaultTemplate,
     hitTest: () => hitTest,
     hitTestAll: () => hitTestAll,
@@ -10662,7 +10806,7 @@ ${xref}
   function hitTest(tpl, x, y, only) {
     return hitTestAll(tpl, x, y, only)[0] || null;
   }
-  var SIMIDE_GLOBALS7 = Object.freeze({
+  var SIMIDE_GLOBALS8 = Object.freeze({
     SIMIDE_TB_BUILTIN_ATTRS: BUILTIN,
     simideDefaultTitleBlockTemplate: defaultTemplate,
     simideStripTitleBlockTemplate: stripTemplate,
@@ -10677,7 +10821,7 @@ ${xref}
   // src/modules/trace_bus.mjs
   var trace_bus_exports = {};
   __export(trace_bus_exports, {
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS8,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS9,
     busReport: () => busReport,
     busTimingMessages: () => busTimingMessages,
     createTrace: () => createTrace,
@@ -10710,8 +10854,8 @@ ${xref}
         promoteToAnalog(lane, value, meta);
         if (appendChange(lane.points, t, value, maxPoints) && t > trace.t) trace.t = t;
       },
-      recordSerial(t, tag, text) {
-        serial.push({ t, tag: String(tag || ""), text: String(text || "") });
+      recordSerial(t, tag, text2) {
+        serial.push({ t, tag: String(tag || ""), text: String(text2 || "") });
         if (serial.length > maxSerial) serial.splice(0, serial.length - maxSerial);
         if (t > trace.t) trace.t = t;
       },
@@ -10782,8 +10926,8 @@ ${xref}
     for (let i = 1; i < lane.points.length; i++) out.push({ t: lane.points[i][0], from: lane.points[i - 1][1], to: lane.points[i][1] });
     return out;
   }
-  function parsePlotLine(text) {
-    const s = String(text || "").trim();
+  function parsePlotLine(text2) {
+    const s = String(text2 || "").trim();
     if (!s || s.length > 400) return null;
     const out = {};
     if (/[:=]/.test(s)) {
@@ -10880,8 +11024,8 @@ ${xref}
   function stripComments2(code) {
     return String(code || "").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/[^\n]*/g, (m) => " ".repeat(m.length));
   }
-  function lineAt2(text, idx) {
-    return text.slice(0, idx).split("\n").length;
+  function lineAt2(text2, idx) {
+    return text2.slice(0, idx).split("\n").length;
   }
   function constantValue2(code, name) {
     const s = String(code || "");
@@ -11105,7 +11249,7 @@ ${xref}
       };
     });
   }
-  var SIMIDE_GLOBALS8 = Object.freeze({
+  var SIMIDE_GLOBALS9 = Object.freeze({
     simideCreateTrace: createTrace,
     simideTraceValueAt: traceValueAt,
     simideTraceTransitions: traceTransitions,
@@ -11126,6 +11270,7 @@ ${xref}
   var SIMIDE_ESM_MODULES = Object.freeze({
     design_export: design_export_exports,
     firmware_pin_usage: firmware_pin_usage_exports,
+    nets: nets_exports,
     scenario_runner: scenario_runner_exports,
     schematic_pages: schematic_pages_exports,
     schematic_tree: schematic_tree_exports,
@@ -18386,18 +18531,18 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       setTimeout(() => el.remove(), 300);
     }, 3200);
   }
-  function copyTextSafe(text, label) {
+  function copyTextSafe(text2, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
+      navigator.clipboard.writeText(text2).then(() => {
         showToast(`[OK] Copied ${label} to clipboard`, "success");
-      }).catch(() => fallbackCopy(text, label));
+      }).catch(() => fallbackCopy(text2, label));
     } else {
-      fallbackCopy(text, label);
+      fallbackCopy(text2, label);
     }
   }
-  function fallbackCopy(text, label) {
+  function fallbackCopy(text2, label) {
     const ta = document.createElement("textarea");
-    ta.value = text;
+    ta.value = text2;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
@@ -18410,14 +18555,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     ta.remove();
   }
-  function appendSerialLog__base(tag, text, color = "text-slate-300") {
+  function appendSerialLog__base(tag, text2, color = "text-slate-300") {
     const box = document.getElementById("serialMonitorOutput");
     if (!box) return;
     const now = /* @__PURE__ */ new Date();
     const ts = now.toTimeString().split(" ")[0] + "." + String(now.getMilliseconds()).padStart(3, "0");
     const line = document.createElement("div");
     line.className = `leading-relaxed ${color}`;
-    line.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="font-semibold text-cyan-400">[${tag}]</span> ${text.replace(/</g, "&lt;")}`;
+    line.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="font-semibold text-cyan-400">[${tag}]</span> ${text2.replace(/</g, "&lt;")}`;
     box.appendChild(line);
     while (box.children.length > 80) {
       box.removeChild(box.firstChild);
@@ -28172,11 +28317,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     showToast(`Del Deleted "${part.label || part.id}" (${removedWires} conductor(s) removed). Press Ctrl+Z to Undo.`, "warn");
   });
   var simideDeviceTagFieldWired = false;
-  function simideDeviceTagHint(text, tone) {
+  function simideDeviceTagHint(text2, tone) {
     const hint = document.getElementById("popDeviceTagHint");
     if (!hint) return;
-    hint.textContent = text || "";
-    hint.title = text || "";
+    hint.textContent = text2 || "";
+    hint.title = text2 || "";
     const toneCls = { ok: "text-emerald-300", warn: "text-amber-300", err: "text-rose-300" }[tone] || "text-slate-500";
     hint.className = "mono truncate min-w-0 flex-1 " + toneCls;
   }
@@ -33198,6 +33343,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     return value;
   }
   simideEsmPublish("design_export");
+  simideEsmPublish("nets");
   (function() {
     if (typeof window === "undefined" || typeof document === "undefined") return;
     function rootSchematic() {
@@ -33280,7 +33426,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     function safeName(s) {
       return String(s || "design").replace(/[^A-Za-z0-9_.-]+/g, "_").replace(/^_+|_+$/g, "") || "design";
     }
-    async function saveExport(filename, text, mime) {
+    async function saveExport(filename, text2, mime) {
       const node = activeNode();
       const folder = node ? node.folder || node.name : "";
       if (folder && simState && simState.bridgeUrl) {
@@ -33289,13 +33435,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           const resp = await fetch(`${simState.bridgeUrl}/sim/save_disk_file`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ rel_path: rel, content: text })
+            body: JSON.stringify({ rel_path: rel, content: text2 })
           });
           if (resp.ok) return { saved: true, rel };
         } catch (e) {
         }
       }
-      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      const blob = new Blob([text2], { type: mime || "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -33316,26 +33462,26 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
       const date = (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z");
       const base = safeName(design.title) + "_" + stamp();
-      let text = "", filename = "", mime = "text/plain;charset=utf-8", label = "";
+      let text2 = "", filename = "", mime = "text/plain;charset=utf-8", label = "";
       if (kind === "bom") {
-        text = window.simideDesignBomCsv(design.pages);
+        text2 = window.simideDesignBomCsv(design.pages);
         filename = `${base}_BOM.csv`;
         mime = "text/csv;charset=utf-8";
         label = "BOM (CSV)";
       } else if (kind === "kicad") {
-        text = window.simideDesignKicadNetlist(design.root, { date, source: design.title });
+        text2 = window.simideDesignKicadNetlist(design.root, { date, source: design.title });
         filename = `${base}.net`;
         label = "KiCad netlist";
       } else if (kind === "spice") {
-        text = window.simideDesignSpiceNetlist(design.root, { date });
+        text2 = window.simideDesignSpiceNetlist(design.root, { date });
         filename = `${base}.cir`;
         label = "SPICE netlist (structural)";
       } else {
         throw new Error(`Unknown export kind '${kind}'`);
       }
-      const result = { kind, filename, text, warnings: design.root.warnings.slice(), components: design.root.components.length, nets: design.root.nets.length };
+      const result = { kind, filename, text: text2, warnings: design.root.warnings.slice(), components: design.root.components.length, nets: design.root.nets.length };
       if (o.save === false) return result;
-      const where = await saveExport(filename, text, mime);
+      const where = await saveExport(filename, text2, mime);
       result.saved = where.saved;
       result.path = where.rel;
       if (typeof showToast === "function") {
@@ -33795,11 +33941,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       toast(`Page duplicated: ${plan.parts.length} devices, ${plan.connections.length} conductors (new devices get automatic device tags)`, "success");
       return { pageId: newId, parts: plan.parts.length, connections: plan.connections.length };
     });
-    window.simideEditPageDescription = simideBind__15("simideEditPageDescription", function(pageId, text) {
+    window.simideEditPageDescription = simideBind__15("simideEditPageDescription", function(pageId, text2) {
       const s = currentSchematic;
       const pg = pagesOf(s).find((p) => p.id === pageId);
       if (!pg) return false;
-      let v = text;
+      let v = text2;
       if (v === void 0 && typeof window.prompt === "function") v = window.prompt(`Page description P.${pg.num}:`, pg.desc || "");
       if (v === null || v === void 0) return false;
       history("Page description");
@@ -34346,12 +34492,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         toast("No devices in this selection.", "warning");
         return null;
       }
-      const text = window.simideDesignBomCsv(pages);
+      const text2 = window.simideDesignBomCsv(pages);
       const sc = scopeFrom(typeof scope === "string" ? scope : "project");
       const filename = `SimIDE_${sc.type === "project" ? "project" : sc.id}_BOM_${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv`.replace(/[^A-Za-z0-9_.\-]/g, "_");
-      const result = { filename, text, nodes: used.length, rows: window.simideDesignBomRows(pages).length };
+      const result = { filename, text: text2, nodes: used.length, rows: window.simideDesignBomRows(pages).length };
       if (o.save === false) return result;
-      const where = await simideSaveTextExport(filename, text, "text/csv;charset=utf-8");
+      const where = await simideSaveTextExport(filename, text2, "text/csv;charset=utf-8");
       result.saved = where.saved;
       result.path = where.rel;
       toast(where.saved ? `BOM saved to ${where.rel} (${used.length} node(s), ${result.rows} rows)` : `BOM downloaded: ${filename}`, "success");
@@ -38593,8 +38739,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const io = typeof simideMcuPinIo === "function" ? simideMcuPinIo(m, mine.split(":")[1]) : null;
         if (!io || !io.symbol || /^Serial|^Wire|^SPI/i.test(io.symbol)) return;
         if (func.some((f) => f.partId === dev.id)) return;
-        const text = commentOf(code, io.symbol) || human(io.symbol);
-        func.push({ partId: dev.id, pin, symbol: io.symbol, text, existing: dev.attrs && dev.attrs.funcText || "" });
+        const text2 = commentOf(code, io.symbol) || human(io.symbol);
+        func.push({ partId: dev.id, pin, symbol: io.symbol, text: text2, existing: dev.attrs && dev.attrs.funcText || "" });
         bySym[io.symbol.toUpperCase()] = dev.id;
       }));
       const links = [];
@@ -39359,6 +39505,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     if (schem.pageFrame && typeof schem.pageFrame === "object") out.pageFrame = JSON.parse(JSON.stringify(schem.pageFrame));
     if (Array.isArray(schem.namedViews)) out.namedViews = JSON.parse(JSON.stringify(schem.namedViews));
     if (Array.isArray(schem.cables) && schem.cables.length) out.cables = JSON.parse(JSON.stringify(schem.cables));
+    if (Array.isArray(schem.nets) && schem.nets.length) out.nets = JSON.parse(JSON.stringify(schem.nets));
     if (schem.conductorStyle && typeof schem.conductorStyle === "object") out.conductorStyle = JSON.parse(JSON.stringify(schem.conductorStyle));
     if (schem.legacy_layouts && typeof schem.legacy_layouts === "object") out.legacy_layouts = JSON.parse(JSON.stringify(schem.legacy_layouts));
     if (Number.isFinite(Number(schem.rev)) && schem.rev !== void 0) out.rev = Number(schem.rev);
@@ -43133,9 +43280,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     syncFirmwareDrivenStatusPanel(m1, isMega2);
   }
-  function simideSetUiText(el, text, cls) {
+  function simideSetUiText(el, text2, cls) {
     if (!el) return;
-    if (el.textContent !== text) el.textContent = text;
+    if (el.textContent !== text2) el.textContent = text2;
     if (cls !== void 0 && el.className !== cls) el.className = cls;
   }
   function simideSetUiShown(el, shown) {
@@ -43197,13 +43344,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         rowFor("lblRelayParB", "RELAY_PAR_B", "B");
       }
     }
-    const chkLabel = (id, view, key, text) => {
+    const chkLabel = (id, view, key, text2) => {
       const chk = document.getElementById(id);
       const lbl = chk ? chk.closest("label") : null;
       if (!lbl) return;
       const pin = view.pins[key];
       simideSetUiShown(lbl, !!pin);
-      if (pin) simideSetUiText(lbl.querySelector("span"), `${text} (P${pin})`);
+      if (pin) simideSetUiText(lbl.querySelector("span"), `${text2} (P${pin})`);
     };
     chkLabel("chkTorenKosong", v1, "TOREN_FLOAT", "Float");
     chkLabel("chkPressureSw", v2, "PRESSURE_SW", "Press");
@@ -44013,14 +44160,14 @@ monitor_speed = 115200`;
     });
     {
       let original = null;
-      const traced = function(tag, text, color) {
+      const traced = function(tag, text2, color) {
         const ctx = window.__simideScenarioContext;
         const tr = ctx && ctx.trace || simideTrace;
         const t = ctx && ctx.trace ? ctx.t : window.simideTraceClock;
         try {
           if (tr) {
-            tr.recordSerial(t, tag, text);
-            const plot = window.simideParsePlotLine(text);
+            tr.recordSerial(t, tag, text2);
+            const plot = window.simideParsePlotLine(text2);
             if (plot) Object.keys(plot).forEach((k) => tr.record(t, `plot:${k}`, plot[k], { group: "plot", kind: "analog", label: k }));
           }
         } catch (e) {
@@ -44278,8 +44425,8 @@ monitor_speed = 115200`;
     window.simideDownloadTrace = simideBind__21("simideDownloadTrace", function(format) {
       const tr = currentTrace();
       const keys = (simideAnalyzerState.renderedLanes || []).concat(simideAnalyzerState.renderedPlotLanes || []);
-      const text = format === "vcd" ? window.simideTraceToVcd(tr, keys, { date: (/* @__PURE__ */ new Date()).toISOString() }) : window.simideTraceToCsv(tr, keys);
-      const blob = new Blob([text], { type: format === "vcd" ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8" });
+      const text2 = format === "vcd" ? window.simideTraceToVcd(tr, keys, { date: (/* @__PURE__ */ new Date()).toISOString() }) : window.simideTraceToCsv(tr, keys);
+      const blob = new Blob([text2], { type: format === "vcd" ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -44288,7 +44435,7 @@ monitor_speed = 115200`;
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1e3);
-      return text.length;
+      return text2.length;
     });
   })();
 
@@ -45367,9 +45514,9 @@ monitor_speed = 115200`;
     const enc = new TextEncoder(), dec = new TextDecoder();
     let dev = null;
     window.simideBleDevice = simideBind__23("simideBleDevice", () => dev);
-    function log(dir, text) {
+    function log(dir, text2) {
       if (!dev) return;
-      dev.log.unshift({ t: (/* @__PURE__ */ new Date()).toLocaleTimeString(), dir, text });
+      dev.log.unshift({ t: (/* @__PURE__ */ new Date()).toLocaleTimeString(), dir, text: text2 });
       if (dev.log.length > 80) dev.log.pop();
       renderLog();
     }
@@ -45498,14 +45645,14 @@ monitor_speed = 115200`;
         return k.some((x) => /^(c|cmd|command)$/i.test(x)) && k.some((x) => /^(ok|res|result)$/i.test(x));
       });
     }
-    function handleWrite(text, uuid) {
-      log("↓", text);
+    function handleWrite(text2, uuid) {
+      log("↓", text2);
       if (twinRunning()) {
         dev.fw.writes = (dev.fw.writes || 0) + 1;
-        twinSend(["W " + String(uuid || dev.profile.commandUuid || "").toLowerCase() + " " + toHex(text)]);
+        twinSend(["W " + String(uuid || dev.profile.commandUuid || "").toLowerCase() + " " + toHex(text2)]);
         return;
       }
-      const head = String(text).split(/[:\s]/)[0];
+      const head = String(text2).split(/[:\s]/)[0];
       if (/^GET/i.test(head)) {
         const want = head.slice(3).toLowerCase();
         const i = dev.profile.formats.findIndex((f) => want && f.fn.toLowerCase().indexOf(want) >= 0 && f.fn.toLowerCase().indexOf("ack") < 0);
@@ -47017,10 +47164,10 @@ monitor_speed = 115200`;
       const lastLevel = {}, lastMode = {}, txBuf = ["", "", "", ""], rxQueue = [[], [], [], []], baudSent = {};
       let sensors = [], lastStat = 0, statCyc = 0;
       const driven = /* @__PURE__ */ new Set();
-      function parseHex(text, size) {
+      function parseHex(text2, size) {
         const bytes = new Uint8Array(size);
         let base = 0;
-        String(text || "").split(/\r?\n/).forEach((line) => {
+        String(text2 || "").split(/\r?\n/).forEach((line) => {
           if (line[0] !== ":") return;
           const n = parseInt(line.substr(1, 2), 16), addr = parseInt(line.substr(3, 4), 16), type = parseInt(line.substr(7, 2), 16);
           if (type === 0) for (let i = 0; i < n; i++) {
@@ -48278,13 +48425,13 @@ monitor_speed = 115200`;
       const activeNode = (simState.projectTree?.nodes || []).find((n) => n.id === simState.projectTree.active_node_id) || simState.projectTree?.nodes?.[0];
       let lastFwKey = null;
       for (const f of files) {
-        const text = await f.text();
+        const text2 = await f.text();
         if (activeNode && typeof addOrUpdateNodeInoFile === "function") {
-          lastFwKey = await addOrUpdateNodeInoFile(activeNode.id, f.name, text, true);
+          lastFwKey = await addOrUpdateNodeInoFile(activeNode.id, f.name, text2, true);
         } else {
           const key = `imported_${f.name.replace(/[^a-zA-Z0-9]/g, "_")}`;
           const bId = f.name.toLowerCase().includes("esp32") ? "board-esp32-c3-devkitm-1" : simState.activeBoardId;
-          simState.firmwareFiles[key] = { filename: f.name, board_id: bId, code: text };
+          simState.firmwareFiles[key] = { filename: f.name, board_id: bId, code: text2 };
           lastFwKey = key;
         }
       }
@@ -48792,9 +48939,9 @@ ${x.output || ""}`).join("\n\n") || "❌ Bridge not responding.";
     document.getElementById("inputImportDiagramTab").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const text = await f.text();
-      document.getElementById("diagramJsonArea").value = text;
-      applyDiagramJsonStringToSchematic(text);
+      const text2 = await f.text();
+      document.getElementById("diagramJsonArea").value = text2;
+      applyDiagramJsonStringToSchematic(text2);
       simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
       showToast(`📐 Imported schematic ${f.name} & saved as Baseline Snapshot!`, "success");
     });
@@ -50188,8 +50335,8 @@ void loop() {
       document.querySelectorAll(".help-nav-btn").forEach(function(b) {
         var sec = b.getAttribute("data-help-sec");
         var panel = document.querySelector('.help-doc-panel[data-help-panel="' + sec + '"]');
-        var text = ((b.textContent || "") + " " + (panel ? panel.textContent : "")).toLowerCase();
-        var match = !q || text.includes(q);
+        var text2 = ((b.textContent || "") + " " + (panel ? panel.textContent : "")).toLowerCase();
+        var match = !q || text2.includes(q);
         b.classList.toggle("hidden", !match);
         if (match && !firstMatch) firstMatch = sec;
       });
@@ -51544,7 +51691,8 @@ to = "target:80"`;
               "rev",
               "pageFrame",
               "namedViews",
-              "legacy_layouts"
+              "legacy_layouts",
+              "nets"
             ];
             const extraRoot = {};
             Object.keys(parsed).forEach((k) => {
@@ -56120,14 +56268,14 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         for (const f of fileList) {
           const fname = f.name;
           const low = fname.toLowerCase();
-          const text = await f.text();
+          const text2 = await f.text();
           if (low.endsWith(".ino")) {
             node.deleted_ino_files = (node.deleted_ino_files || []).filter((x) => x !== fname);
             node.ino_files = Array.isArray(node.ino_files) ? node.ino_files : [];
-            const meta = typeof classifyInoRoleAndBoard === "function" ? classifyInoRoleAndBoard(fname, text, node.board_id) : { role: low.includes("esp32") ? "bridge" : "mcu", board_id: low.includes("esp32") ? "board-esp32-c3-devkitm-1" : node.board_id || "simide-arduino-mega", chip_label: low.includes("esp32") ? "ESP32-C3" : "Mega 2560" };
+            const meta = typeof classifyInoRoleAndBoard === "function" ? classifyInoRoleAndBoard(fname, text2, node.board_id) : { role: low.includes("esp32") ? "bridge" : "mcu", board_id: low.includes("esp32") ? "board-esp32-c3-devkitm-1" : node.board_id || "simide-arduino-mega", chip_label: low.includes("esp32") ? "ESP32-C3" : "Mega 2560" };
             const ex = node.ino_files.find((x) => x && x.filename === fname);
             if (ex) {
-              ex.content = text;
+              ex.content = text2;
               ex.role = meta.role;
               ex.board_id = meta.board_id;
               ex.chip_label = meta.chip_label;
@@ -56137,27 +56285,27 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
                 role: meta.role,
                 board_id: meta.board_id,
                 chip_label: meta.chip_label,
-                content: text,
+                content: text2,
                 active: false
               });
             }
             if (meta.role === "bridge") {
               if (!masterFile || !node.companion_ino_file) {
                 node.companion_ino_file = fname;
-                node.companion_ino_content = text;
+                node.companion_ino_content = text2;
               }
             } else {
               if (!masterFile || !node.ino_file) {
                 node.ino_file = fname;
-                node.ino_content = text;
+                node.ino_content = text2;
               }
             }
             loadedCount++;
           } else if (low === "diagram.json") {
             node.diagram_file = fname;
-            node.diagram_content = text;
+            node.diagram_content = text2;
             try {
-              const dObj = JSON.parse(text);
+              const dObj = JSON.parse(text2);
               if (Array.isArray(dObj.layouts) && dObj.layouts.length > 0) {
                 node.layouts = dObj.layouts;
                 node.active_layout_id = dObj.active_layout_id || dObj.layouts[0].id;
@@ -56167,7 +56315,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
             loadedCount++;
           } else if (low === "layouts.json") {
             try {
-              const lObj = JSON.parse(text);
+              const lObj = JSON.parse(text2);
               const arr = Array.isArray(lObj) ? lObj : lObj.layouts;
               if (Array.isArray(arr) && arr.length > 0) {
                 node.layouts_file = fname;
@@ -56178,15 +56326,15 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
             } catch (e) {
             }
           } else if (low.startsWith("sub_") && low.endsWith(".json")) {
-            node.sub_files_content[fname] = text;
+            node.sub_files_content[fname] = text2;
             loadedCount++;
           } else if (low === "platformio.ini") {
             node.pio_file = fname;
-            node.pio_content = text;
+            node.pio_content = text2;
             loadedCount++;
           } else if (low.endsWith(".toml")) {
             node.toml_file = fname;
-            node.toml_content = text;
+            node.toml_content = text2;
             loadedCount++;
           }
         }

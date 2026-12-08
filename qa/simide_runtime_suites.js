@@ -1013,7 +1013,7 @@
       if (!r.legacy_layouts) return { status: "SKIP", details: "this project had no Paper Layouts" };
       var problems = [];
       if (r.layouts) problems.push("layouts still on the schematic");
-      if (r.schema_version !== 2) problems.push("schema_version " + r.schema_version);
+      if (r.schema_version !== window.SIMIDE_DIAGRAM_SCHEMA) problems.push("schema_version " + r.schema_version);
       var lays = r.legacy_layouts.layouts || [];
       if (lays.length && typeof window.simideMigrateDiagram === "function") {
         var mig = window.simideMigrateDiagram({ schema_version: 1, parts: [], connections: [], schemPages: [{ id: "page_1", title: "Page 1" }], layouts: JSON.parse(JSON.stringify(lays)) });
@@ -1025,7 +1025,7 @@
           if (!p.sheet || p.sheet.size !== String(lay.paperSize || "A3").toUpperCase()) problems.push(p.id + " sheet " + JSON.stringify(p.sheet));
           if ((p.viewports || []).length !== (lay.viewports || []).length) problems.push(p.id + " viewports " + (p.viewports || []).length);
         });
-        if (!d || d.layouts || !d.legacy_layouts || d.schema_version !== 2) problems.push("migration did not archive layouts into legacy_layouts / schema v2");
+        if (!d || d.layouts || !d.legacy_layouts || d.schema_version !== window.SIMIDE_DIAGRAM_SCHEMA) problems.push("migration did not archive layouts into legacy_layouts / current schema");
       }
       return problems.length ? problems.join("; ") : true;
     });
@@ -1294,9 +1294,9 @@
     var r22Snap = { pages: JSON.stringify(r22Root.schemPages || []), nv: JSON.stringify(r22Root.namedViews || null), frame: JSON.stringify(r22Root.pageFrame || null),
       active: window.getActiveSchemPageId(r22Root), fmt: JSON.stringify(simState.projectTree.sheet_format || null) };
     var r22Page = function () { var r = getRootMainSchematic(); return r.schemPages.find(function (p) { return p.id === window.getActiveSchemPageId(r); }); };
-    await suite("R22.1", "loaded diagram is schema v2 (pages = sheets) and keeps unknown root keys through a save", async function () {
+    await suite("R22.1", "loaded diagram is the current schema (v2+: pages = sheets) and keeps unknown root keys through a save", async function () {
       var r = getRootMainSchematic(), problems = [];
-      if (r.schema_version !== 2) problems.push("schema_version " + r.schema_version);
+      if (r.schema_version !== window.SIMIDE_DIAGRAM_SCHEMA) problems.push("schema_version " + r.schema_version);
       if (typeof window.simideMigrateDiagram !== "function") problems.push("migration missing");
       var node = simState.projectTree.nodes.find(function (n) { return n.id === simState.projectTree.active_node_id; });
       Object.defineProperty(r, "__extraRoot", { value: { qaFutureKey: { keep: 1 } }, enumerable: false, configurable: true, writable: true });
@@ -1306,7 +1306,7 @@
       var disk = JSON.parse(st.nodes.find(function (n) { return n.id === node.id; }).diagram_content);
       if (!disk.qaFutureKey || disk.qaFutureKey.keep !== 1) problems.push("unknown root key lost on save");
       if (!disk.pageFrame || disk.pageFrame.qaMark !== 7) problems.push("pageFrame not saved (Frame ON/OFF was lost on reload)");
-      if (disk.schema_version !== 2 || !(disk.rev >= 1)) problems.push("schema/rev on disk " + disk.schema_version + "/" + disk.rev);
+      if (disk.schema_version !== window.SIMIDE_DIAGRAM_SCHEMA || !(disk.rev >= 1)) problems.push("schema/rev on disk " + disk.schema_version + "/" + disk.rev);
       if ("layouts" in disk) problems.push("layouts written again");
       delete r.pageFrame.qaMark;
       r.__extraRoot = {};
@@ -2955,6 +2955,25 @@
       window.ensureSchematicPagesInitialized(S);
       if (prevPage) window.setActiveSchemPageId(prevPage, S, true);
       window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+      return problems.length ? problems.join("; ") : true;
+    });
+    await suite("R31.18", "Package B1: first-class nets — stored net data binds to the conductor component, survives the diagram.json writer, schema v3 (Request 181)", async function () {
+      if (typeof window.simideResolveNets !== "function" || typeof window.simideSetNetData !== "function") return "net model not published";
+      if (window.SIMIDE_DIAGRAM_SCHEMA !== 3) return "SIMIDE_DIAGRAM_SCHEMA " + window.SIMIDE_DIAGRAM_SCHEMA;
+      var S = currentSchematic, problems = [];
+      var conn = (S.connections || []).find(function (c) { return Array.isArray(c) && c[0] && c[1]; });
+      if (!conn) return { status: "SKIP", details: "no conductor in the QA project" };
+      var savedNets = JSON.stringify(S.nets || null);
+      var id = window.simideSetNetData(S, String(conn[1]), { name: "QA_NET", wireNo: "901", class: "control" });
+      if (!id) problems.push("setNetData returned no id");
+      var n = window.simideNetOf(S, String(conn[0]));
+      if (!n || n.name !== "QA_NET" || n.wireNo !== "901" || n.nameSource !== "user") problems.push("net of the other conductor end: " + JSON.stringify(n && [n.name, n.wireNo, n.nameSource]));
+      var out = window.serializeCleanSchematicObject(S, true);
+      if (out.schema_version !== window.SIMIDE_DIAGRAM_SCHEMA) problems.push("writer schema_version " + out.schema_version);
+      if (!Array.isArray(out.nets) || !out.nets.some(function (x) { return x.id === id && x.name === "QA_NET"; })) problems.push("writer dropped the stored net");
+      var back = window.simideMigrateDiagram(JSON.parse(JSON.stringify(out)));
+      if (back.changed || !back.diagram.nets.some(function (x) { return x.id === id; })) problems.push("v3 round trip changed the file");
+      if (savedNets === "null") delete S.nets; else S.nets = JSON.parse(savedNets);
       return problems.length ? problems.join("; ") : true;
     });
     await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Request 119/120)", async function () {

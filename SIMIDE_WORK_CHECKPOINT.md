@@ -6,7 +6,7 @@
 
 ## In progress
 
-- **P181 tier 1 (user order) — IN PROGRESS:** FND-A4 **DONE** (PR #24). IEC-G1 + IEC-G2 **DONE** (branch `feat/p181-iec-g1-g2`). Next: B1 → B2 → B4, then SEL-1 → SEL-2. One branch + PR per item, Drive sync after each merge.
+- **P181 tier 1 (user order) — IN PROGRESS:** FND-A4 **DONE** (PR #24). IEC-G1 + IEC-G2 **DONE** (PR #25). B1 **DONE** (branch `feat/p181-b1-nets`). Next: B2 → B2 → B4, then SEL-1 → SEL-2. One branch + PR per item, Drive sync after each merge.
 
 ## Drive sync PENDING
 

@@ -59,3 +59,15 @@ Build a deterministic electrical connectivity analyzer, extensible Electrical Ru
 - **Alphabetical designator sorting:** Never use plain `.sort()` on reference designators (`R10` will sort before `R2`); always use a numeric-aware `naturalCompare`.
 - **False voltage conflicts on unlabeled pins:** Only trigger voltage-domain errors when both rails have explicitly parsed voltage ratings; treat unknown/signal pins as neutral unless connected to conflicting power outputs.
 - **Stale netlist after undo/redo or page switch:** Trigger netlist and ERC recomputation via the central schematic-changed hook (debounced) so badges never display outdated pass counts.
+
+## Persistent net names without net ids on every conductor (verified 9 Dec 2026)
+- Recompute nets from conductors every time (union-find). Store only the nets that carry user data (name, wire number,
+  class, potential), each bound to ONE connection point of the net (`anchor`), like a net label. Derived nets get an
+  automatic name from their first connection point (`Net-(k1:IN1)`, KiCad style).
+- Benefits: the file does not change when unrelated conductors are edited; merging two named nets shows up as a
+  *conflict* (two stored records on one component — first wins, report the rest) and a deleted anchor as an *orphan*
+  (kept, reported) instead of silently losing or guessing data.
+- Editing API: `setNetData(schem, pointOrConductorIndex, patch)` creates the record on first data, updates it, and
+  removes it when all user fields are emptied — so "clear name" leaves no junk in the file.
+- Bump the file schema for the new root key (migration + old-version fixture + server-side sanitiser that only cleans,
+  never migrates).
