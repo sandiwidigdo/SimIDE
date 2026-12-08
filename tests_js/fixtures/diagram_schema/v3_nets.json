@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "schema_version": 3,
+  "parts": [
+    { "type": "wokwi-arduino-mega", "id": "mega", "top": 0, "left": 0, "attrs": {}, "schemPageId": "page_1" },
+    { "type": "simide-relay-module", "id": "k1", "top": 40, "left": 300, "attrs": {}, "schemPageId": "page_1" },
+    { "type": "wokwi-led", "id": "h1", "top": 40, "left": 500, "attrs": {}, "schemPageId": "page_1" }
+  ],
+  "connections": [
+    ["mega:26", "k1:IN1", "orange", [], { "ccode": "OG" }],
+    ["k1:COM1", "h1:A", "red", []],
+    ["h1:C", "mega:GND.1", "black", []]
+  ],
+  "schemPages": [{ "id": "page_1", "title": "Controller" }],
+  "activeSchemPageId": "page_1",
+  "namedViews": [],
+  "nets": [
+    { "id": "net_1", "anchor": "mega:26", "name": "PUMP_A_CMD", "nameSource": "user", "wireNo": "101", "class": "control", "potential": "" },
+    { "id": "net_2", "anchor": "mega:GND.1", "name": "0V", "nameSource": "user", "wireNo": "", "class": "power", "potential": "0V" }
+  ],
+  "futureKey": { "keep": true }
+}

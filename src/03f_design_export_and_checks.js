@@ -50,6 +50,7 @@ function simideBind__(name, value) {
     // @@SIMIDE_DESIGN_EXPORT_BEGIN
     simideEsmPublish("design_export"); // pure core: src/modules/design_export.mjs (P148 CLEAN-4b)
     // @@SIMIDE_DESIGN_EXPORT_END
+    simideEsmPublish("nets"); // Package B1 (P181): src/modules/nets.mjs — simideResolveNets, simideSetNetData
 
     // ========================================================================
     // Browser glue: live schematic -> design netlist, exports, Check run rule, Verify tab actions
