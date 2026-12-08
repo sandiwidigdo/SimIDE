@@ -7,6 +7,7 @@ import * as nets from "./modules/nets.mjs";
 import * as scenario_runner from "./modules/scenario_runner.mjs";
 import * as schematic_pages from "./modules/schematic_pages.mjs";
 import * as schematic_tree from "./modules/schematic_tree.mjs";
+import * as selection from "./modules/selection.mjs";
 import * as sheets_viewports from "./modules/sheets_viewports.mjs";
 import * as title_block_template from "./modules/title_block_template.mjs";
 import * as trace_bus from "./modules/trace_bus.mjs";
@@ -18,6 +19,7 @@ export const SIMIDE_ESM_MODULES = Object.freeze({
   scenario_runner,
   schematic_pages,
   schematic_tree,
+  selection,
   sheets_viewports,
   title_block_template,
   trace_bus,

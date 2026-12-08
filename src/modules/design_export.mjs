@@ -142,6 +142,11 @@ function componentPins(p, pinsOf, used) {
   return pins;
 }
 // src: { designator, pinsOf, page }
+// P181 SEL-1: manufacturer / order number of a device (popover fields; orderNumber = older projects)
+function orderData(p) {
+  const a = p.attrs || {};
+  return { manufacturer: String(a.manufacturer || ""), partNumber: String(a.partNumber || a.orderNumber || "") };
+}
 function buildComponents(parts, usedPins, src, warnings) {
   const refCount = Object.create(null);
   return parts.map(p => {
@@ -149,7 +154,7 @@ function buildComponents(parts, usedPins, src, warnings) {
     const tag = String(d.code || "-" + p.id);
     return {
       ref: uniqueRef(tag, p, refCount, warnings), tag, partId: String(p.id), type: String(p.type || ""), title: String(d.title || p.label || p.type || p.id),
-      family: String(d.family || ""), rating: ratingOf(p), page: src.page, pins: componentPins(p, src.pinsOf, usedPins.get(String(p.id))), part: p
+      family: String(d.family || ""), rating: ratingOf(p), ...orderData(p), page: src.page, pins: componentPins(p, src.pinsOf, usedPins.get(String(p.id))), part: p
     };
   });
 }
@@ -255,8 +260,8 @@ export function bomRows(pages) {
   const groups = new Map();
   (pages || []).forEach(pg => {
     (pg.netlist.components || []).forEach(c => {
-      const key = [c.type, c.title, c.rating, pg.assembly || ""].join("\u0000");
-      const g = groups.get(key) || groups.set(key, { qty: 0, tags: [], designation: c.title, family: c.family, type: c.type, rating: c.rating, assembly: pg.assembly || "" }).get(key);
+      const key = [c.type, c.title, c.rating, c.manufacturer, c.partNumber, pg.assembly || ""].join("\u0000");
+      const g = groups.get(key) || groups.set(key, { qty: 0, tags: [], designation: c.title, family: c.family, type: c.type, rating: c.rating, manufacturer: c.manufacturer || "", partNumber: c.partNumber || "", assembly: pg.assembly || "" }).get(key);
       g.qty++;
       g.tags.push(tagToRef(c.tag));
     });
@@ -271,10 +276,10 @@ function assemblyText(a) {
   return String(a || "").split(" / ").map(seg => (/^[-=+]/.test(seg) ? tagToRef(seg) : seg)).join(" / ");
 }
 export function bomCsv(pages) {
-  const header = ["Item", "Qty", "Device tags", "Designation", "Family", "Part type", "Rating", "Assembly"];
+  const header = ["Item", "Qty", "Device tags", "Designation", "Family", "Part type", "Rating", "Assembly", "Manufacturer", "Part no."];
   const lines = [header.map(csvCell).join(",")];
   bomRows(pages).forEach((r, i) => {
-    lines.push([i + 1, r.qty, r.tags.join(" "), r.designation, r.family, r.type, r.rating, assemblyText(r.assembly)].map(csvCell).join(","));
+    lines.push([i + 1, r.qty, r.tags.join(" "), r.designation, r.family, r.type, r.rating, assemblyText(r.assembly), r.manufacturer, r.partNumber].map(csvCell).join(","));
   });
   return "﻿" + lines.join("\r\n") + "\r\n";
 }

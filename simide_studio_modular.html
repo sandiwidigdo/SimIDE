@@ -1412,7 +1412,7 @@ html[data-theme="light"] .pin-label-badge {
 }
 
   </style>
-  <link rel="stylesheet" href="src/01_offline_tailwind.css?v=0.1.0-2b2b1a9e">
+  <link rel="stylesheet" href="src/01_offline_tailwind.css?v=0.1.0-8c77f4ec">
   <!-- 100% Local Offline Pure-SVG Component Engine (Zero CDN Dependencies) -->
   <script>
     (function() {
@@ -2926,6 +2926,26 @@ html[data-theme="light"] .pin-label-badge {
           <div id="popMechRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
             <label for="popMechLink" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Mech. link</label>
             <select id="popMechLink" class="min-w-0 flex-1 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="Mechanical linkage (dashed line, IEC 60617) to another device on this page"><option value="">—</option></select>
+          </div>
+          <!-- P181 SEL-1: location (+, IEC 81346) and order data; with a multi-selection these set every selected device (*VARIES* = values differ) -->
+          <div id="popLocRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <label for="popLocation" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Location</label>
+            <input id="popLocation" type="text" maxlength="24" spellcheck="false" autocomplete="off" class="mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-200 focus:outline-none focus:border-cyan-500" style="width:72px;user-select:text" title="Location aspect (+) per IEC 81346, e.g. +S1 for cabinet S1. Shown in front of the tag in the parts list.">
+            <input id="popManufacturer" type="text" maxlength="40" spellcheck="false" autocomplete="off" class="min-w-0 flex-1 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500" style="user-select:text" title="Manufacturer (parts list and BOM)">
+          </div>
+          <div id="popPartNoRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <label for="popPartNumber" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Part no.</label>
+            <input id="popPartNumber" type="text" maxlength="40" spellcheck="false" autocomplete="off" class="mono min-w-0 flex-1 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500" style="user-select:text" title="Order / part number (parts list and BOM)">
+          </div>
+          <!-- P181 SEL-2: Select similar (AutoCAD SELECTSIMILAR) — also a configurable key in Settings › Shortcuts -->
+          <div id="popSimilarRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <span class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap" title="Select similar (AutoCAD SELECTSIMILAR): add every device like this one on the canvas">Similar</span>
+            <div class="flex items-center gap-1 min-w-0 flex-1">
+              <button type="button" data-similar="type" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device of the same type on this canvas">Type</button>
+              <button type="button" data-similar="code" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device with the same IEC 81346 class letter (-K, -Q …)">Class letter</button>
+              <button type="button" data-similar="page" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device on the same schematic page">Page</button>
+              <button type="button" data-similar="net" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device connected to this one by a net">Net</button>
+            </div>
           </div>
           <!-- Multi-Page Schematic "Move to Page" Container -->
           <div id="popMoveToPageSection"></div>
@@ -4457,7 +4477,7 @@ diagram = "diagram.json"</pre>
     </div>
   </div>
   <script src="assets/vendor/avr8js/avr8js.js?v=20261205v_fnd3"></script>
-  <script type="module" src="src/main.js?v=0.1.0-2b2b1a9e"></script>
+  <script type="module" src="src/main.js?v=0.1.0-8c77f4ec"></script>
 <style id="simide-wire-stroke-hit-fix">
     #schematicSvgLayer { pointer-events: none !important; }
     #schematicSvgLayer .wire-group { pointer-events: none !important; }

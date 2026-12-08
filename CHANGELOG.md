@@ -7,6 +7,10 @@ History before 0.1.0 (Requests 1–163) lives in `docs/SIMIDE_CONVERSATION_AND_C
 ## [Unreleased]
 
 ### Added
+- Diagram schema v3 with first-class nets (`diagram.nets`); older SimIDE versions open v3 files read-only, and the bridge keeps `<file>.schema-v<old>.bak` on the first upgrading save (FND-A4, B1).
+- Check run rules ERC-PAGE-001 (device on a report page), ERC-COL-001/002 (IEC 60445 conductor colours), ERC-NET-001..003 (net definitions) (IEC-G1, IEC-G2, B2).
+- Reports › Nets & wire numbers: edit names / wire numbers / potentials, By-potential navigator, Renumber wires, Wire list CSV; wire number labels on canvas and PDF (B2, B4).
+- Multi-selection popover fields (Function, Location (+), Manufacturer, Part no.) with *VARIES*, one undo step and group Lock to one state; Select similar by type, IEC class letter, page or net, with an optional key; Manufacturer / Part no. columns in the BOM CSV (SEL-1, SEL-2).
 - Open-core licensing like Wokwi: `LICENSE` (proprietary, paid), MIT for `assets/hostsim/` and `src/modules/`, `NOTICE`, `docs/LICENSING.md` (FND-11).
 
 ## [0.1.0] - 2026-12-05

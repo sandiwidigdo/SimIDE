@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-2b2b1a9e;sha256=560310507f983a272913261a475cffd379a9f6188ea2e1b33da3abcc4ca6cb67;built=2026-12-08T19:57:25Z">
+  <meta name="simide-bundle" content="v=0.1.0-8c77f4ec;sha256=e7a064fe63b814a5658139a23f0e9685552806402eca5935a9c7b3f417f06679;built=2026-12-08T20:15:39Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -4512,6 +4512,26 @@ svg g[data-simide-layer="title-block"]:hover > rect:first-of-type {
             <label for="popMechLink" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Mech. link</label>
             <select id="popMechLink" class="min-w-0 flex-1 px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="Mechanical linkage (dashed line, IEC 60617) to another device on this page"><option value="">—</option></select>
           </div>
+          <!-- P181 SEL-1: location (+, IEC 81346) and order data; with a multi-selection these set every selected device (*VARIES* = values differ) -->
+          <div id="popLocRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <label for="popLocation" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Location</label>
+            <input id="popLocation" type="text" maxlength="24" spellcheck="false" autocomplete="off" class="mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-200 focus:outline-none focus:border-cyan-500" style="width:72px;user-select:text" title="Location aspect (+) per IEC 81346, e.g. +S1 for cabinet S1. Shown in front of the tag in the parts list.">
+            <input id="popManufacturer" type="text" maxlength="40" spellcheck="false" autocomplete="off" class="min-w-0 flex-1 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500" style="user-select:text" title="Manufacturer (parts list and BOM)">
+          </div>
+          <div id="popPartNoRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <label for="popPartNumber" class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap">Part no.</label>
+            <input id="popPartNumber" type="text" maxlength="40" spellcheck="false" autocomplete="off" class="mono min-w-0 flex-1 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500" style="user-select:text" title="Order / part number (parts list and BOM)">
+          </div>
+          <!-- P181 SEL-2: Select similar (AutoCAD SELECTSIMILAR) — also a configurable key in Settings › Shortcuts -->
+          <div id="popSimilarRow" class="px-1 flex items-center gap-1.5 text-[10.5px]">
+            <span class="text-slate-400 shrink-0" style="width:62px;white-space:nowrap" title="Select similar (AutoCAD SELECTSIMILAR): add every device like this one on the canvas">Similar</span>
+            <div class="flex items-center gap-1 min-w-0 flex-1">
+              <button type="button" data-similar="type" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device of the same type on this canvas">Type</button>
+              <button type="button" data-similar="code" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device with the same IEC 81346 class letter (-K, -Q …)">Class letter</button>
+              <button type="button" data-similar="page" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device on the same schematic page">Page</button>
+              <button type="button" data-similar="net" class="px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300" title="Select every device connected to this one by a net">Net</button>
+            </div>
+          </div>
           <!-- Multi-Page Schematic "Move to Page" Container -->
           <div id="popMoveToPageSection"></div>
           <div id="popPartBody" class="space-y-2"></div>
@@ -6408,6 +6428,10 @@ diagram = "diagram.json"</pre>
     });
     return pins;
   }
+  function orderData(p) {
+    const a = p.attrs || {};
+    return { manufacturer: String(a.manufacturer || ""), partNumber: String(a.partNumber || a.orderNumber || "") };
+  }
   function buildComponents(parts, usedPins, src, warnings) {
     const refCount = /* @__PURE__ */ Object.create(null);
     return parts.map((p) => {
@@ -6421,6 +6445,7 @@ diagram = "diagram.json"</pre>
         title: String(d.title || p.label || p.type || p.id),
         family: String(d.family || ""),
         rating: ratingOf(p),
+        ...orderData(p),
         page: src.page,
         pins: componentPins(p, src.pinsOf, usedPins.get(String(p.id))),
         part: p
@@ -6517,8 +6542,8 @@ diagram = "diagram.json"</pre>
     const groups = /* @__PURE__ */ new Map();
     (pages || []).forEach((pg) => {
       (pg.netlist.components || []).forEach((c) => {
-        const key = [c.type, c.title, c.rating, pg.assembly || ""].join("\0");
-        const g = groups.get(key) || groups.set(key, { qty: 0, tags: [], designation: c.title, family: c.family, type: c.type, rating: c.rating, assembly: pg.assembly || "" }).get(key);
+        const key = [c.type, c.title, c.rating, c.manufacturer, c.partNumber, pg.assembly || ""].join("\0");
+        const g = groups.get(key) || groups.set(key, { qty: 0, tags: [], designation: c.title, family: c.family, type: c.type, rating: c.rating, manufacturer: c.manufacturer || "", partNumber: c.partNumber || "", assembly: pg.assembly || "" }).get(key);
         g.qty++;
         g.tags.push(tagToRef(c.tag));
       });
@@ -6532,10 +6557,10 @@ diagram = "diagram.json"</pre>
     return String(a || "").split(" / ").map((seg) => /^[-=+]/.test(seg) ? tagToRef(seg) : seg).join(" / ");
   }
   function bomCsv(pages) {
-    const header = ["Item", "Qty", "Device tags", "Designation", "Family", "Part type", "Rating", "Assembly"];
+    const header = ["Item", "Qty", "Device tags", "Designation", "Family", "Part type", "Rating", "Assembly", "Manufacturer", "Part no."];
     const lines = [header.map(csvCell).join(",")];
     bomRows(pages).forEach((r, i) => {
-      lines.push([i + 1, r.qty, r.tags.join(" "), r.designation, r.family, r.type, r.rating, assemblyText(r.assembly)].map(csvCell).join(","));
+      lines.push([i + 1, r.qty, r.tags.join(" "), r.designation, r.family, r.type, r.rating, assemblyText(r.assembly), r.manufacturer, r.partNumber].map(csvCell).join(","));
     });
     return "\uFEFF" + lines.join("\r\n") + "\r\n";
   }
@@ -7845,9 +7870,9 @@ diagram = "diagram.json"</pre>
     };
   }
   var FN_HEADER_RE = /([A-Za-z_][\w:~]*)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override\s*)?$/;
-  function paramNames(text2) {
-    if (text2.trim() === "" || text2.trim() === "void") return [];
-    return splitTopLevel(text2, ",").map((pp) => {
+  function paramNames(text3) {
+    if (text3.trim() === "" || text3.trim() === "void") return [];
+    return splitTopLevel(text3, ",").map((pp) => {
       const cleaned = pp.replace(/=[\s\S]*$/, "").replace(/\[[^\]]*\]/g, "").trim();
       const nm = cleaned.match(/([A-Za-z_]\w*)\s*$/);
       return nm ? nm[1] : "";
@@ -7907,16 +7932,16 @@ diagram = "diagram.json"</pre>
   var LOCAL_CONST_RE = new RegExp("\\b(?:static\\s+)?(?:const|constexpr)\\s+(?:static\\s+)?(?:unsigned\\s+|signed\\s+)?(?:" + SCALAR_TYPES + ")\\s+(?:const\\s+)?([A-Za-z_]\\w*)\\s*=\\s*([^;,{}]+?)\\s*[;,]", "g");
   var LOCAL_ARRAY_RE = /\b(?:(?:static|const|constexpr)\s+)*(?:unsigned\s+)?(?:int|uint8_t|uint16_t|byte|short|gpio_num_t|pin_size_t)\s+([A-Za-z_]\w*)\s*\[[^\]]*\]\s*=\s*\{([^{}]*)\}/g;
   var OBJECT_DECL_RE = new RegExp("\\b(" + OBJECT_TYPES.join("|") + ")\\s+(?:\\*\\s*)?([A-Za-z_]\\w*)\\s*(\\(([^;]*)\\))?\\s*;", "g");
-  var listItems = (text2) => splitTopLevel(text2, ",").map((x) => x.trim()).filter(Boolean);
-  function addTopDeclaration(sym, text2) {
-    let m = text2.match(ARRAY_DECL_RE);
+  var listItems = (text3) => splitTopLevel(text3, ",").map((x) => x.trim()).filter(Boolean);
+  function addTopDeclaration(sym, text3) {
+    let m = text3.match(ARRAY_DECL_RE);
     if (m) {
       sym.arrays[m[1]] = listItems(m[2]);
       sym.declared.add(m[1]);
       return;
     }
-    m = text2.match(SCALAR_DECL_RE);
-    if (!m || /\{/.test(text2)) return;
+    m = text3.match(SCALAR_DECL_RE);
+    if (!m || /\{/.test(text3)) return;
     const isConst = /\b(?:const|constexpr)\b/.test(m[1] + " " + m[3].slice(0, 6));
     splitTopLevel(m[3].replace(/^\s*const\s+/, ""), ",").forEach((decl) => {
       const dm = decl.match(/^\s*[*&]*\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:=\s*([\s\S]+))?$/);
@@ -8004,12 +8029,12 @@ diagram = "diagram.json"</pre>
     }
     return defs;
   }
-  function parseElement(members, text2) {
+  function parseElement(members, text3) {
     const out = /* @__PURE__ */ Object.create(null);
     members.forEach((mm) => {
       if (mm.def !== null && mm.def !== void 0) out[mm.name] = mm.def;
     });
-    let inner = String(text2 || "").trim();
+    let inner = String(text3 || "").trim();
     if (inner[0] === "{" && matchClose(inner, 0) === inner.length - 1) inner = inner.slice(1, -1);
     let pos = 0;
     listItems(inner).forEach((item) => {
@@ -9059,8 +9084,8 @@ diagram = "diagram.json"</pre>
   function stripComments(code) {
     return String(code || "").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/[^\n]*/g, (m) => " ".repeat(m.length));
   }
-  function lineAt(text2, idx) {
-    return text2.slice(0, idx).split("\n").length;
+  function lineAt(text3, idx) {
+    return text3.slice(0, idx).split("\n").length;
   }
   function skipQuoted(src, i) {
     const q = src[i];
@@ -10436,12 +10461,112 @@ ${xref}
     simideTreePathOfNode: pathOfNode
   });
 
+  // src/modules/selection.mjs
+  var selection_exports = {};
+  __export(selection_exports, {
+    SELECTION_FIELDS: () => SELECTION_FIELDS,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS7,
+    SIMILAR_BY: () => SIMILAR_BY,
+    VARIES: () => VARIES,
+    classLetters: () => classLetters,
+    commonField: () => commonField,
+    groupLockTarget: () => groupLockTarget,
+    normalizeLocation: () => normalizeLocation,
+    setFieldOnParts: () => setFieldOnParts,
+    similarPartIds: () => similarPartIds
+  });
+  var VARIES = "*VARIES*";
+  var text2 = (v, n) => String(v === null || v === void 0 ? "" : v).replace(/[<>"`\u0000-\u001f]/g, "").trim().slice(0, n);
+  function normalizeLocation(raw) {
+    const body = text2(raw, 24).replace(/\s+/g, "").replace(/^\++/, "").replace(/[^A-Za-z0-9.+_-]/g, "");
+    return body ? "+" + body.toUpperCase() : "";
+  }
+  var SELECTION_FIELDS = Object.freeze({
+    funcText: { label: "Function", clean: (v) => String(v === null || v === void 0 ? "" : v).replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 60) },
+    location: { label: "Location (+)", clean: normalizeLocation },
+    manufacturer: { label: "Manufacturer", clean: (v) => text2(v, 40) },
+    partNumber: { label: "Part no.", clean: (v) => text2(v, 40) }
+  });
+  var attrOf = (p, key) => String(p && p.attrs && p.attrs[key] || "");
+  function commonField(parts, key) {
+    const vals = [...new Set((parts || []).filter(Boolean).map((p) => attrOf(p, key)))];
+    return vals.length === 1 ? { value: vals[0], varies: false } : { value: "", varies: vals.length > 1 };
+  }
+  function setFieldOnParts(parts, key, raw, onFirstChange) {
+    const field = SELECTION_FIELDS[key];
+    if (!field) return 0;
+    const value = field.clean(raw);
+    const todo = (parts || []).filter((p) => p && attrOf(p, key) !== value);
+    if (todo.length && typeof onFirstChange === "function") onFirstChange();
+    todo.forEach((p) => {
+      if (!p.attrs || typeof p.attrs !== "object") p.attrs = {};
+      if (value) p.attrs[key] = value;
+      else delete p.attrs[key];
+    });
+    return todo.length;
+  }
+  var groupLockTarget = (states) => !(states || []).every(Boolean);
+  var SIMILAR_BY = Object.freeze(["type", "code", "page", "net"]);
+  function classLetters(tag) {
+    const last = String(tag || "").split("-").pop() || "";
+    const m = last.match(/^[A-Za-z]+/);
+    return m ? m[0].toUpperCase() : "";
+  }
+  var deviceOf2 = (ep) => String(ep).slice(0, String(ep).lastIndexOf(":"));
+  function netPeers(schem, id) {
+    const peers = /* @__PURE__ */ new Set();
+    resolveNets(schem).nets.forEach((n) => {
+      const devs = n.endpoints.map(deviceOf2);
+      if (devs.includes(id)) devs.forEach((d) => peers.add(d));
+    });
+    return peers;
+  }
+  function similarPartIds(schem, refId, by, ctx) {
+    const c = ctx || {};
+    const parts = (schem && Array.isArray(schem.parts) ? schem.parts : []).filter((p) => p && p.id !== void 0 && p.id !== null);
+    const ref = parts.find((p) => String(p.id) === String(refId));
+    if (!ref) return [];
+    const codeOf = (p) => classLetters(typeof c.codeOf === "function" ? c.codeOf(p) : "");
+    const pageOf = (p) => typeof c.pageOf === "function" ? c.pageOf(p) : "";
+    const tests = {
+      type: () => (p) => String(p.type) === String(ref.type),
+      code: () => {
+        const want = codeOf(ref);
+        return (p) => !!want && codeOf(p) === want;
+      },
+      page: () => {
+        const want = pageOf(ref);
+        return (p) => !!want && pageOf(p) === want;
+      },
+      net: () => {
+        const peers = netPeers(schem, String(ref.id));
+        return (p) => peers.has(String(p.id));
+      }
+    };
+    if (!Object.prototype.hasOwnProperty.call(tests, by)) return [];
+    const like = tests[by]();
+    const candidate = typeof c.candidate === "function" ? c.candidate : () => true;
+    const others = parts.filter((p) => p !== ref && candidate(p) && like(p)).map((p) => String(p.id));
+    return [String(ref.id)].concat(others);
+  }
+  var SIMIDE_GLOBALS7 = Object.freeze({
+    SIMIDE_VARIES: VARIES,
+    SIMIDE_SELECTION_FIELDS: SELECTION_FIELDS,
+    SIMIDE_SIMILAR_BY: SIMILAR_BY,
+    simideNormalizeLocation: normalizeLocation,
+    simideCommonField: commonField,
+    simideSetFieldOnParts: setFieldOnParts,
+    simideGroupLockTarget: groupLockTarget,
+    simideClassLetters: classLetters,
+    simideSimilarPartIds: similarPartIds
+  });
+
   // src/modules/sheets_viewports.mjs
   var sheets_viewports_exports = {};
   __export(sheets_viewports_exports, {
     PAGE_BG_PRESETS: () => PAGE_BG_PRESETS,
     SCHEMA: () => SCHEMA,
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS7,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS8,
     SIZES: () => SIZES,
     frameForSheet: () => frameForSheet,
     hexToRgb01: () => hexToRgb01,
@@ -10702,7 +10827,7 @@ ${xref}
     const c = hexToRgb01(hex);
     return !!c && 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 0.5;
   }
-  var SIMIDE_GLOBALS7 = Object.freeze({
+  var SIMIDE_GLOBALS8 = Object.freeze({
     simideNormalizePageBackground: normalizePageBackground,
     simidePageBackgroundRgb: hexToRgb01,
     simidePageBackgroundIsDark: isDarkBackground,
@@ -10725,7 +10850,7 @@ ${xref}
   var title_block_template_exports = {};
   __export(title_block_template_exports, {
     BUILTIN: () => BUILTIN,
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS8,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS9,
     defaultTemplate: () => defaultTemplate,
     hitTest: () => hitTest,
     hitTestAll: () => hitTestAll,
@@ -10950,7 +11075,7 @@ ${xref}
   function hitTest(tpl, x, y, only) {
     return hitTestAll(tpl, x, y, only)[0] || null;
   }
-  var SIMIDE_GLOBALS8 = Object.freeze({
+  var SIMIDE_GLOBALS9 = Object.freeze({
     SIMIDE_TB_BUILTIN_ATTRS: BUILTIN,
     simideDefaultTitleBlockTemplate: defaultTemplate,
     simideStripTitleBlockTemplate: stripTemplate,
@@ -10965,7 +11090,7 @@ ${xref}
   // src/modules/trace_bus.mjs
   var trace_bus_exports = {};
   __export(trace_bus_exports, {
-    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS9,
+    SIMIDE_GLOBALS: () => SIMIDE_GLOBALS10,
     busReport: () => busReport,
     busTimingMessages: () => busTimingMessages,
     createTrace: () => createTrace,
@@ -10998,8 +11123,8 @@ ${xref}
         promoteToAnalog(lane, value, meta);
         if (appendChange(lane.points, t, value, maxPoints) && t > trace.t) trace.t = t;
       },
-      recordSerial(t, tag, text2) {
-        serial.push({ t, tag: String(tag || ""), text: String(text2 || "") });
+      recordSerial(t, tag, text3) {
+        serial.push({ t, tag: String(tag || ""), text: String(text3 || "") });
         if (serial.length > maxSerial) serial.splice(0, serial.length - maxSerial);
         if (t > trace.t) trace.t = t;
       },
@@ -11070,8 +11195,8 @@ ${xref}
     for (let i = 1; i < lane.points.length; i++) out.push({ t: lane.points[i][0], from: lane.points[i - 1][1], to: lane.points[i][1] });
     return out;
   }
-  function parsePlotLine(text2) {
-    const s = String(text2 || "").trim();
+  function parsePlotLine(text3) {
+    const s = String(text3 || "").trim();
     if (!s || s.length > 400) return null;
     const out = {};
     if (/[:=]/.test(s)) {
@@ -11168,8 +11293,8 @@ ${xref}
   function stripComments2(code) {
     return String(code || "").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/\/\/[^\n]*/g, (m) => " ".repeat(m.length));
   }
-  function lineAt2(text2, idx) {
-    return text2.slice(0, idx).split("\n").length;
+  function lineAt2(text3, idx) {
+    return text3.slice(0, idx).split("\n").length;
   }
   function constantValue2(code, name) {
     const s = String(code || "");
@@ -11393,7 +11518,7 @@ ${xref}
       };
     });
   }
-  var SIMIDE_GLOBALS9 = Object.freeze({
+  var SIMIDE_GLOBALS10 = Object.freeze({
     simideCreateTrace: createTrace,
     simideTraceValueAt: traceValueAt,
     simideTraceTransitions: traceTransitions,
@@ -11418,6 +11543,7 @@ ${xref}
     scenario_runner: scenario_runner_exports,
     schematic_pages: schematic_pages_exports,
     schematic_tree: schematic_tree_exports,
+    selection: selection_exports,
     sheets_viewports: sheets_viewports_exports,
     title_block_template: title_block_template_exports,
     trace_bus: trace_bus_exports
@@ -18675,18 +18801,18 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       setTimeout(() => el.remove(), 300);
     }, 3200);
   }
-  function copyTextSafe(text2, label) {
+  function copyTextSafe(text3, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text2).then(() => {
+      navigator.clipboard.writeText(text3).then(() => {
         showToast(`[OK] Copied ${label} to clipboard`, "success");
-      }).catch(() => fallbackCopy(text2, label));
+      }).catch(() => fallbackCopy(text3, label));
     } else {
-      fallbackCopy(text2, label);
+      fallbackCopy(text3, label);
     }
   }
-  function fallbackCopy(text2, label) {
+  function fallbackCopy(text3, label) {
     const ta = document.createElement("textarea");
-    ta.value = text2;
+    ta.value = text3;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
@@ -18699,14 +18825,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     ta.remove();
   }
-  function appendSerialLog__base(tag, text2, color = "text-slate-300") {
+  function appendSerialLog__base(tag, text3, color = "text-slate-300") {
     const box = document.getElementById("serialMonitorOutput");
     if (!box) return;
     const now = /* @__PURE__ */ new Date();
     const ts = now.toTimeString().split(" ")[0] + "." + String(now.getMilliseconds()).padStart(3, "0");
     const line = document.createElement("div");
     line.className = `leading-relaxed ${color}`;
-    line.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="font-semibold text-cyan-400">[${tag}]</span> ${text2.replace(/</g, "&lt;")}`;
+    line.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="font-semibold text-cyan-400">[${tag}]</span> ${text3.replace(/</g, "&lt;")}`;
     box.appendChild(line);
     while (box.children.length > 80) {
       box.removeChild(box.firstChild);
@@ -28470,11 +28596,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     showToast(`Del Deleted "${part.label || part.id}" (${removedWires} conductor(s) removed). Press Ctrl+Z to Undo.`, "warn");
   });
   var simideDeviceTagFieldWired = false;
-  function simideDeviceTagHint(text2, tone) {
+  function simideDeviceTagHint(text3, tone) {
     const hint = document.getElementById("popDeviceTagHint");
     if (!hint) return;
-    hint.textContent = text2 || "";
-    hint.title = text2 || "";
+    hint.textContent = text3 || "";
+    hint.title = text3 || "";
     const toneCls = { ok: "text-emerald-300", warn: "text-amber-300", err: "text-rose-300" }[tone] || "text-slate-500";
     hint.className = "mono truncate min-w-0 flex-1 " + toneCls;
   }
@@ -28501,6 +28627,51 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       });
     }
   }
+  function simidePopoverParts(part) {
+    const ids = simideSelectedPartIds();
+    const list = ids.length > 1 && ids.indexOf(String(part.id)) >= 0 ? ids : [String(part.id)];
+    return list.map((id) => (currentSchematic.parts || []).find((p) => p && String(p.id) === id)).filter(Boolean);
+  }
+  function simideSetPopoverField(part, key, value) {
+    const parts = simidePopoverParts(part);
+    const n = setFieldOnParts(parts, key, value, () => pushSchematicHistory(`${SELECTION_FIELDS[key].label}${parts.length > 1 ? ` (${parts.length} devices)` : ""}`));
+    if (n) simideNotifySchematicChanged("device-props", { canvas: "full", sync: true });
+    return n;
+  }
+  function simideShowPopoverField(el, parts, key, placeholder) {
+    const st = commonField(parts, key);
+    if (document.activeElement !== el) el.value = st.value;
+    el.placeholder = st.varies ? VARIES : placeholder;
+    el.title = st.varies ? `The ${parts.length} selected devices differ; a value typed here is set on all of them.` : "";
+  }
+  var partOfField = (el) => (currentSchematic.parts || []).find((x) => x && String(x.id) === el.dataset.partId);
+  var PROP_FIELDS = [["popLocation", "location", "+S1"], ["popManufacturer", "manufacturer", "Manufacturer"], ["popPartNumber", "partNumber", "Order / part number"]];
+  function simideSyncPopoverProps(part) {
+    const parts = simidePopoverParts(part);
+    PROP_FIELDS.forEach(([id, key, ph]) => {
+      const el = (
+        /** @type {HTMLInputElement|null} */
+        document.getElementById(id)
+      );
+      if (!el) return;
+      el.dataset.partId = String(part.id);
+      simideShowPopoverField(el, parts, key, ph);
+      if (el.dataset.wired) return;
+      el.dataset.wired = "1";
+      el.addEventListener("change", () => {
+        const p = partOfField(el);
+        if (p) {
+          simideSetPopoverField(p, key, el.value);
+          simideSyncPopoverProps(p);
+        }
+      });
+      el.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") el.blur();
+      });
+    });
+    document.querySelector('#popSimilarRow [data-similar="page"]')?.classList.toggle("hidden", !isSchematicSymbolMode());
+  }
   function simideSyncPopoverFuncLink(part) {
     const ft = document.getElementById("popFuncText"), ml = document.getElementById("popMechLink");
     const rows = [document.getElementById("popFuncRow"), document.getElementById("popMechRow")];
@@ -28508,7 +28679,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     rows.forEach((r) => r && r.classList.toggle("hidden", !schemNow));
     if (!ft || !ml || !part || !schemNow) return;
     const at = part.attrs || {};
-    if (document.activeElement !== ft) ft.value = at.funcText || "";
+    simideShowPopoverField(ft, simidePopoverParts(part), "funcText", "Text above the device, e.g. Emergency stop");
     const pg = typeof getPartSchemPageId === "function" ? getPartSchemPageId(part, currentSchematic) : "";
     const others = (currentSchematic.parts || []).filter((q) => q && q.id !== part.id && (!pg || getPartSchemPageId(q, currentSchematic) === pg));
     const H = simideEscapeHtml || String;
@@ -28525,12 +28696,14 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     ml.dataset.partId = part.id;
     if (!ft.dataset.wired) {
       ft.dataset.wired = "1";
-      const save = () => {
-        const p = (currentSchematic.parts || []).find((x) => x && x.id === ft.dataset.partId);
-        if (p && typeof simideSetPartFunctionAndLink === "function") simideSetPartFunctionAndLink(p, ft.value, ml.value);
-      };
-      ft.addEventListener("change", save);
-      ml.addEventListener("change", save);
+      ft.addEventListener("change", () => {
+        const p = partOfField(ft);
+        if (p) simideSetPopoverField(p, "funcText", ft.value);
+      });
+      ml.addEventListener("change", () => {
+        const p = partOfField(ml);
+        if (p && typeof simideSetPartFunctionAndLink === "function") simideSetPartFunctionAndLink(p, null, ml.value);
+      });
       ft.addEventListener("keydown", (e) => {
         e.stopPropagation();
         if (e.key === "Enter") ft.blur();
@@ -28544,6 +28717,10 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     try {
       simideSyncPopoverFuncLink(part);
+    } catch (e) {
+    }
+    try {
+      simideSyncPopoverProps(part);
     } catch (e) {
     }
     const input = document.getElementById("popDeviceTagInput");
@@ -28827,7 +29004,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       const mb = document.createElement("div");
       mb.id = "popMultiSelectBanner";
       mb.className = "text-[10.5px] px-1.5 py-1 rounded border border-cyan-700/60 bg-cyan-500/10 text-cyan-200";
-      mb.textContent = `⧉ ${multiN} devices selected — Rotate, Duplicate, Delete, Lock${simState.canvasViewMode === "schematic" ? " and Move to page" : ""} apply to all. Esc or a click on empty canvas ends the selection.`;
+      mb.textContent = `⧉ ${multiN} devices selected — Rotate, Duplicate, Delete, Lock${simState.canvasViewMode === "schematic" ? ", Move to page, Function" : ""}, Location, Manufacturer and Part no. apply to all (${VARIES} = the devices differ). Esc or a click on empty canvas ends the selection.`;
       bodyEl.insertBefore(mb, bodyEl.firstChild);
     }
     document.getElementById("popBtnSaveToCustomLibrary")?.addEventListener("click", () => {
@@ -30115,7 +30292,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       wrap("toggleSchematicPartLock", (orig) => function(partId) {
         const ids = isGroup(partId);
         if (!ids) return orig.apply(this, arguments);
-        groupRun(`Lock ${ids.length} devices`, ids, (id) => orig(id));
+        const lockedOf = (id) => isSchematicPartLocked(currentSchematic.parts.find((q) => q && String(q.id) === id));
+        const lock = groupLockTarget(ids.map(lockedOf));
+        groupRun(`${lock ? "Lock" : "Unlock"} ${ids.length} devices`, ids.filter((id) => lockedOf(id) !== lock), (id) => orig(id));
         simideSetSelection(ids, partId);
         openComponentPopover(String(partId), null, true);
       });
@@ -30149,7 +30328,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     else setTimeout(install, 0);
     const EMPTY = { schematicViewport: 1, schematicPlaneSizer: 1, schematicPlane: 1, schematicSvgLayer: 1 };
     let mq = null;
-    const SC_DEFAULT = { add: "meta-ctrl", selmode: "shift", key: "", rotate: "each" };
+    const SC_DEFAULT = { add: "meta-ctrl", selmode: "shift", key: "", rotate: "each", similar: "", similarBy: "type" };
+    const RESERVED_KEYS = "fprdg0123456789";
     const MODS = [["meta-ctrl", "Cmd / Ctrl"], ["shift", "Shift"], ["alt", "Alt / Option"], ["none", "None"]];
     window.SIMIDE_SHORTCUT_DEFAULTS = SC_DEFAULT;
     window.simideShortcuts = simideBind__11("simideShortcuts", function() {
@@ -30167,6 +30347,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       if (c.selmode !== "none" && c.selmode === c.add) return { error: "Add to selection and Select mode cannot use the same modifier." };
       c.key = String(c.key || "").slice(0, 1).toLowerCase().replace(/[^a-z0-9]/, "");
       if (c.rotate !== "group") c.rotate = "each";
+      c.similar = String(c.similar || "").slice(0, 1).toLowerCase().replace(/[^a-z0-9]/, "");
+      if (c.similar && (c.similar === c.key || RESERVED_KEYS.indexOf(c.similar) >= 0)) return { error: `Key "${c.similar.toUpperCase()}" already has a canvas command; choose another key for Select similar.` };
+      if (SIMILAR_BY.indexOf(c.similarBy) < 0) c.similarBy = "type";
       try {
         localStorage.setItem("simide.shortcuts", JSON.stringify(c));
       } catch (e) {
@@ -30193,6 +30376,50 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       e.stopPropagation();
       simideToggleCanvasSelectMode();
     }, true);
+    const SIMILAR_LABEL = { type: "type", code: "IEC class letter", page: "page", net: "net" };
+    function simideSelectSimilar(by, refId) {
+      const s = currentSchematic, ref = String(refId || simState.selectedPartId || "");
+      if (!s || !ref) return [];
+      const shown = new Set(getVisiblePartsForSchematicMode(s).map((p) => String(p.id)));
+      const ids = similarPartIds(s, ref, by, {
+        codeOf: (p) => {
+          try {
+            return (getIecDesignatorForPart(p, s) || {}).code || "";
+          } catch (e) {
+            return "";
+          }
+        },
+        pageOf: (p) => isSchematicSymbolMode() ? getPartSchemPageId(p, s) : "",
+        candidate: (p) => shown.has(String(p.id))
+      });
+      if (!ids.length) return [];
+      simideSetSelection(ids, ref);
+      document.getElementById("wirePopover")?.classList.add("hidden");
+      openComponentPopover(ref, null, true);
+      msg(ids.length > 1 ? `⧉ ${ids.length} devices with the same ${SIMILAR_LABEL[by]} selected` : `No other device with the same ${SIMILAR_LABEL[by]} on this canvas`, ids.length > 1 ? "success" : "info");
+      return ids;
+    }
+    document.addEventListener("keydown", (e) => {
+      const c = simideShortcuts(), t = (
+        /** @type {HTMLElement} */
+        e.target
+      );
+      if (!c.similar || e.ctrlKey || e.metaKey || e.altKey || String(e.key || "").toLowerCase() !== c.similar || !simState.selectedPartId) return;
+      if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      simideSelectSimilar(c.similarBy);
+    }, true);
+    document.addEventListener("click", (e) => {
+      const b = (
+        /** @type {HTMLElement} */
+        e.target.closest && /** @type {HTMLElement} */
+        e.target.closest("#componentPopover [data-similar]")
+      );
+      if (!b) return;
+      e.stopPropagation();
+      simideSelectSimilar(b.getAttribute("data-similar"), b.closest("#componentPopover") && simState.selectedPartId);
+    });
     window.simideRenderShortcutSettings = simideBind__11("simideRenderShortcutSettings", function() {
       const box = document.getElementById("settingsShortcutTools");
       if (!box) return;
@@ -30206,6 +30433,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       ${row("Switch to select mode", "Modifier + click on the canvas = the cursor button: a drag then draws a selection rectangle.", sel("selmode", MODS))}
       ${row("Select mode on / off", "Key that toggles select mode (empty = none).", `<input data-sc="key" value="${H(c.key || "")}" maxlength="1" placeholder="—" style="width:42px;padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;text-align:center">`)}
       ${row("Selection rectangle", "Left → right: window (device fully inside). Right → left: crossing (device touched). Works in select mode.", `<span style="color:#94a3b8">fixed</span>`)}
+      ${row("Select similar", "Key that selects every device like the selected one on this canvas (AutoCAD Select similar); empty = none. Also as buttons in the device popover.", `<input data-sc="similar" value="${H(c.similar || "")}" maxlength="1" placeholder="—" style="width:42px;padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;text-align:center">`)}
+      ${row("Select similar by", "What the key compares with the selected device.", sel("similarBy", [["type", "Same type"], ["code", "Same IEC 81346 class letter (-K, -Q …)"], ["page", "Same page"], ["net", "Connected by a net"]]))}
       ${row("Rotate a multi-selection", "Each device 90° in its own place, or the whole group 90° around the centre of the selection (AutoCAD).", sel("rotate", [["each", "Each device in place"], ["group", "Whole group around its centre"]]))}
       ${row("End selection / back to pan mode", "Ends the selection and leaves select mode. A click on empty canvas also ends the selection.", `<span style="color:#94a3b8">Esc</span>`)}
       </table><div data-sc-msg style="font-size:11px;color:#fca5a5"></div>
@@ -33497,6 +33726,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
   }
   simideEsmPublish("design_export");
   simideEsmPublish("nets");
+  simideEsmPublish("selection");
   (function() {
     if (typeof window === "undefined" || typeof document === "undefined") return;
     function rootSchematic() {
@@ -33579,7 +33809,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     function safeName(s) {
       return String(s || "design").replace(/[^A-Za-z0-9_.-]+/g, "_").replace(/^_+|_+$/g, "") || "design";
     }
-    async function saveExport(filename, text2, mime) {
+    async function saveExport(filename, text3, mime) {
       const node = activeNode();
       const folder = node ? node.folder || node.name : "";
       if (folder && simState && simState.bridgeUrl) {
@@ -33588,13 +33818,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
           const resp = await fetch(`${simState.bridgeUrl}/sim/save_disk_file`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ rel_path: rel, content: text2 })
+            body: JSON.stringify({ rel_path: rel, content: text3 })
           });
           if (resp.ok) return { saved: true, rel };
         } catch (e) {
         }
       }
-      const blob = new Blob([text2], { type: mime || "text/plain;charset=utf-8" });
+      const blob = new Blob([text3], { type: mime || "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -33615,26 +33845,26 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       }
       const date = (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z");
       const base = safeName(design.title) + "_" + stamp();
-      let text2 = "", filename = "", mime = "text/plain;charset=utf-8", label = "";
+      let text3 = "", filename = "", mime = "text/plain;charset=utf-8", label = "";
       if (kind === "bom") {
-        text2 = window.simideDesignBomCsv(design.pages);
+        text3 = window.simideDesignBomCsv(design.pages);
         filename = `${base}_BOM.csv`;
         mime = "text/csv;charset=utf-8";
         label = "BOM (CSV)";
       } else if (kind === "kicad") {
-        text2 = window.simideDesignKicadNetlist(design.root, { date, source: design.title });
+        text3 = window.simideDesignKicadNetlist(design.root, { date, source: design.title });
         filename = `${base}.net`;
         label = "KiCad netlist";
       } else if (kind === "spice") {
-        text2 = window.simideDesignSpiceNetlist(design.root, { date });
+        text3 = window.simideDesignSpiceNetlist(design.root, { date });
         filename = `${base}.cir`;
         label = "SPICE netlist (structural)";
       } else {
         throw new Error(`Unknown export kind '${kind}'`);
       }
-      const result = { kind, filename, text: text2, warnings: design.root.warnings.slice(), components: design.root.components.length, nets: design.root.nets.length };
+      const result = { kind, filename, text: text3, warnings: design.root.warnings.slice(), components: design.root.components.length, nets: design.root.nets.length };
       if (o.save === false) return result;
-      const where = await saveExport(filename, text2, mime);
+      const where = await saveExport(filename, text3, mime);
       result.saved = where.saved;
       result.path = where.rel;
       if (typeof showToast === "function") {
@@ -34094,11 +34324,11 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       toast(`Page duplicated: ${plan.parts.length} devices, ${plan.connections.length} conductors (new devices get automatic device tags)`, "success");
       return { pageId: newId, parts: plan.parts.length, connections: plan.connections.length };
     });
-    window.simideEditPageDescription = simideBind__15("simideEditPageDescription", function(pageId, text2) {
+    window.simideEditPageDescription = simideBind__15("simideEditPageDescription", function(pageId, text3) {
       const s = currentSchematic;
       const pg = pagesOf(s).find((p) => p.id === pageId);
       if (!pg) return false;
-      let v = text2;
+      let v = text3;
       if (v === void 0 && typeof window.prompt === "function") v = window.prompt(`Page description P.${pg.num}:`, pg.desc || "");
       if (v === null || v === void 0) return false;
       history("Page description");
@@ -34645,12 +34875,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         toast("No devices in this selection.", "warning");
         return null;
       }
-      const text2 = window.simideDesignBomCsv(pages);
+      const text3 = window.simideDesignBomCsv(pages);
       const sc = scopeFrom(typeof scope === "string" ? scope : "project");
       const filename = `SimIDE_${sc.type === "project" ? "project" : sc.id}_BOM_${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv`.replace(/[^A-Za-z0-9_.\-]/g, "_");
-      const result = { filename, text: text2, nodes: used.length, rows: window.simideDesignBomRows(pages).length };
+      const result = { filename, text: text3, nodes: used.length, rows: window.simideDesignBomRows(pages).length };
       if (o.save === false) return result;
-      const where = await simideSaveTextExport(filename, text2, "text/csv;charset=utf-8");
+      const where = await simideSaveTextExport(filename, text3, "text/csv;charset=utf-8");
       result.saved = where.saved;
       result.path = where.rel;
       toast(where.saved ? `BOM saved to ${where.rel} (${used.length} node(s), ${result.rows} rows)` : `BOM downloaded: ${filename}`, "success");
@@ -37982,6 +38212,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const d = tagOf(p, s), a = p.attrs || {};
         let tag = d.code || p.id;
         if (parentTag && tag.indexOf(parentTag) !== 0) tag = parentTag + tag;
+        if (/^\+\S/.test(String(a.location || ""))) tag = String(a.location) + tag;
         const desc = String(p.label || d.family || "").replace(/^\s*[A-Z]{1,4}[_-]?[A-Z0-9_]*\d+[A-Z0-9_]*\s*:\s*/, "").replace(/^\s*[A-Z][A-Z0-9_]{1,15}\s*:\s*/, "");
         const fam = /\bblock\b/i.test(String(d.family || "")) ? "" : String(d.family || "");
         const kind = String(p.type || "").replace(/^(simide|wokwi|board|part)-/i, "").replace(/-/g, " ").replace(/\b\w+/g, (w) => w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1));
@@ -38576,12 +38807,12 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         toast("No conductors in this system.", "warning");
         return null;
       }
-      const text2 = wireListCsv(rows);
+      const text3 = wireListCsv(rows);
       const sys = typeof simideTitleBlockNodeName === "function" && simideTitleBlockNodeName(s) || "system";
       const filename = `SimIDE_${sys}_WireList_${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv`.replace(/[^A-Za-z0-9_.-]/g, "_");
-      const result = { filename, text: text2, rows: rows.length };
+      const result = { filename, text: text3, rows: rows.length };
       if (opts && opts.save === false) return result;
-      const where = await simideSaveTextExport(filename, text2, "text/csv;charset=utf-8");
+      const where = await simideSaveTextExport(filename, text3, "text/csv;charset=utf-8");
       result.saved = where.saved;
       result.path = where.rel;
       toast(where.saved ? `Wire list saved to ${where.rel} (${rows.length} conductors)` : `Wire list downloaded: ${filename}`, "success");
@@ -39246,8 +39477,8 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         const io = typeof simideMcuPinIo === "function" ? simideMcuPinIo(m, mine.split(":")[1]) : null;
         if (!io || !io.symbol || /^Serial|^Wire|^SPI/i.test(io.symbol)) return;
         if (func.some((f) => f.partId === dev.id)) return;
-        const text2 = commentOf(code, io.symbol) || human(io.symbol);
-        func.push({ partId: dev.id, pin, symbol: io.symbol, text: text2, existing: dev.attrs && dev.attrs.funcText || "" });
+        const text3 = commentOf(code, io.symbol) || human(io.symbol);
+        func.push({ partId: dev.id, pin, symbol: io.symbol, text: text3, existing: dev.attrs && dev.attrs.funcText || "" });
         bySym[io.symbol.toUpperCase()] = dev.id;
       }));
       const links = [];
@@ -43787,9 +44018,9 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     }
     syncFirmwareDrivenStatusPanel(m1, isMega2);
   }
-  function simideSetUiText(el, text2, cls) {
+  function simideSetUiText(el, text3, cls) {
     if (!el) return;
-    if (el.textContent !== text2) el.textContent = text2;
+    if (el.textContent !== text3) el.textContent = text3;
     if (cls !== void 0 && el.className !== cls) el.className = cls;
   }
   function simideSetUiShown(el, shown) {
@@ -43851,13 +44082,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
         rowFor("lblRelayParB", "RELAY_PAR_B", "B");
       }
     }
-    const chkLabel = (id, view, key, text2) => {
+    const chkLabel = (id, view, key, text3) => {
       const chk = document.getElementById(id);
       const lbl = chk ? chk.closest("label") : null;
       if (!lbl) return;
       const pin = view.pins[key];
       simideSetUiShown(lbl, !!pin);
-      if (pin) simideSetUiText(lbl.querySelector("span"), `${text2} (P${pin})`);
+      if (pin) simideSetUiText(lbl.querySelector("span"), `${text3} (P${pin})`);
     };
     chkLabel("chkTorenKosong", v1, "TOREN_FLOAT", "Float");
     chkLabel("chkPressureSw", v2, "PRESSURE_SW", "Press");
@@ -44667,14 +44898,14 @@ monitor_speed = 115200`;
     });
     {
       let original = null;
-      const traced = function(tag, text2, color) {
+      const traced = function(tag, text3, color) {
         const ctx = window.__simideScenarioContext;
         const tr = ctx && ctx.trace || simideTrace;
         const t = ctx && ctx.trace ? ctx.t : window.simideTraceClock;
         try {
           if (tr) {
-            tr.recordSerial(t, tag, text2);
-            const plot = window.simideParsePlotLine(text2);
+            tr.recordSerial(t, tag, text3);
+            const plot = window.simideParsePlotLine(text3);
             if (plot) Object.keys(plot).forEach((k) => tr.record(t, `plot:${k}`, plot[k], { group: "plot", kind: "analog", label: k }));
           }
         } catch (e) {
@@ -44932,8 +45163,8 @@ monitor_speed = 115200`;
     window.simideDownloadTrace = simideBind__21("simideDownloadTrace", function(format) {
       const tr = currentTrace();
       const keys = (simideAnalyzerState.renderedLanes || []).concat(simideAnalyzerState.renderedPlotLanes || []);
-      const text2 = format === "vcd" ? window.simideTraceToVcd(tr, keys, { date: (/* @__PURE__ */ new Date()).toISOString() }) : window.simideTraceToCsv(tr, keys);
-      const blob = new Blob([text2], { type: format === "vcd" ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8" });
+      const text3 = format === "vcd" ? window.simideTraceToVcd(tr, keys, { date: (/* @__PURE__ */ new Date()).toISOString() }) : window.simideTraceToCsv(tr, keys);
+      const blob = new Blob([text3], { type: format === "vcd" ? "text/plain;charset=utf-8" : "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -44942,7 +45173,7 @@ monitor_speed = 115200`;
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1e3);
-      return text2.length;
+      return text3.length;
     });
   })();
 
@@ -46021,9 +46252,9 @@ monitor_speed = 115200`;
     const enc = new TextEncoder(), dec = new TextDecoder();
     let dev = null;
     window.simideBleDevice = simideBind__23("simideBleDevice", () => dev);
-    function log(dir, text2) {
+    function log(dir, text3) {
       if (!dev) return;
-      dev.log.unshift({ t: (/* @__PURE__ */ new Date()).toLocaleTimeString(), dir, text: text2 });
+      dev.log.unshift({ t: (/* @__PURE__ */ new Date()).toLocaleTimeString(), dir, text: text3 });
       if (dev.log.length > 80) dev.log.pop();
       renderLog();
     }
@@ -46152,14 +46383,14 @@ monitor_speed = 115200`;
         return k.some((x) => /^(c|cmd|command)$/i.test(x)) && k.some((x) => /^(ok|res|result)$/i.test(x));
       });
     }
-    function handleWrite(text2, uuid) {
-      log("↓", text2);
+    function handleWrite(text3, uuid) {
+      log("↓", text3);
       if (twinRunning()) {
         dev.fw.writes = (dev.fw.writes || 0) + 1;
-        twinSend(["W " + String(uuid || dev.profile.commandUuid || "").toLowerCase() + " " + toHex(text2)]);
+        twinSend(["W " + String(uuid || dev.profile.commandUuid || "").toLowerCase() + " " + toHex(text3)]);
         return;
       }
-      const head = String(text2).split(/[:\s]/)[0];
+      const head = String(text3).split(/[:\s]/)[0];
       if (/^GET/i.test(head)) {
         const want = head.slice(3).toLowerCase();
         const i = dev.profile.formats.findIndex((f) => want && f.fn.toLowerCase().indexOf(want) >= 0 && f.fn.toLowerCase().indexOf("ack") < 0);
@@ -47671,10 +47902,10 @@ monitor_speed = 115200`;
       const lastLevel = {}, lastMode = {}, txBuf = ["", "", "", ""], rxQueue = [[], [], [], []], baudSent = {};
       let sensors = [], lastStat = 0, statCyc = 0;
       const driven = /* @__PURE__ */ new Set();
-      function parseHex(text2, size) {
+      function parseHex(text3, size) {
         const bytes = new Uint8Array(size);
         let base = 0;
-        String(text2 || "").split(/\r?\n/).forEach((line) => {
+        String(text3 || "").split(/\r?\n/).forEach((line) => {
           if (line[0] !== ":") return;
           const n = parseInt(line.substr(1, 2), 16), addr = parseInt(line.substr(3, 4), 16), type = parseInt(line.substr(7, 2), 16);
           if (type === 0) for (let i = 0; i < n; i++) {
@@ -48932,13 +49163,13 @@ monitor_speed = 115200`;
       const activeNode = (simState.projectTree?.nodes || []).find((n) => n.id === simState.projectTree.active_node_id) || simState.projectTree?.nodes?.[0];
       let lastFwKey = null;
       for (const f of files) {
-        const text2 = await f.text();
+        const text3 = await f.text();
         if (activeNode && typeof addOrUpdateNodeInoFile === "function") {
-          lastFwKey = await addOrUpdateNodeInoFile(activeNode.id, f.name, text2, true);
+          lastFwKey = await addOrUpdateNodeInoFile(activeNode.id, f.name, text3, true);
         } else {
           const key = `imported_${f.name.replace(/[^a-zA-Z0-9]/g, "_")}`;
           const bId = f.name.toLowerCase().includes("esp32") ? "board-esp32-c3-devkitm-1" : simState.activeBoardId;
-          simState.firmwareFiles[key] = { filename: f.name, board_id: bId, code: text2 };
+          simState.firmwareFiles[key] = { filename: f.name, board_id: bId, code: text3 };
           lastFwKey = key;
         }
       }
@@ -49446,9 +49677,9 @@ ${x.output || ""}`).join("\n\n") || "❌ Bridge not responding.";
     document.getElementById("inputImportDiagramTab").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const text2 = await f.text();
-      document.getElementById("diagramJsonArea").value = text2;
-      applyDiagramJsonStringToSchematic(text2);
+      const text3 = await f.text();
+      document.getElementById("diagramJsonArea").value = text3;
+      applyDiagramJsonStringToSchematic(text3);
       simState.snapshotBaseline = JSON.parse(JSON.stringify(currentSchematic));
       showToast(`📐 Imported schematic ${f.name} & saved as Baseline Snapshot!`, "success");
     });
@@ -50842,8 +51073,8 @@ void loop() {
       document.querySelectorAll(".help-nav-btn").forEach(function(b) {
         var sec = b.getAttribute("data-help-sec");
         var panel = document.querySelector('.help-doc-panel[data-help-panel="' + sec + '"]');
-        var text2 = ((b.textContent || "") + " " + (panel ? panel.textContent : "")).toLowerCase();
-        var match = !q || text2.includes(q);
+        var text3 = ((b.textContent || "") + " " + (panel ? panel.textContent : "")).toLowerCase();
+        var match = !q || text3.includes(q);
         b.classList.toggle("hidden", !match);
         if (match && !firstMatch) firstMatch = sec;
       });
@@ -56775,14 +57006,14 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
         for (const f of fileList) {
           const fname = f.name;
           const low = fname.toLowerCase();
-          const text2 = await f.text();
+          const text3 = await f.text();
           if (low.endsWith(".ino")) {
             node.deleted_ino_files = (node.deleted_ino_files || []).filter((x) => x !== fname);
             node.ino_files = Array.isArray(node.ino_files) ? node.ino_files : [];
-            const meta = typeof classifyInoRoleAndBoard === "function" ? classifyInoRoleAndBoard(fname, text2, node.board_id) : { role: low.includes("esp32") ? "bridge" : "mcu", board_id: low.includes("esp32") ? "board-esp32-c3-devkitm-1" : node.board_id || "simide-arduino-mega", chip_label: low.includes("esp32") ? "ESP32-C3" : "Mega 2560" };
+            const meta = typeof classifyInoRoleAndBoard === "function" ? classifyInoRoleAndBoard(fname, text3, node.board_id) : { role: low.includes("esp32") ? "bridge" : "mcu", board_id: low.includes("esp32") ? "board-esp32-c3-devkitm-1" : node.board_id || "simide-arduino-mega", chip_label: low.includes("esp32") ? "ESP32-C3" : "Mega 2560" };
             const ex = node.ino_files.find((x) => x && x.filename === fname);
             if (ex) {
-              ex.content = text2;
+              ex.content = text3;
               ex.role = meta.role;
               ex.board_id = meta.board_id;
               ex.chip_label = meta.chip_label;
@@ -56792,27 +57023,27 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
                 role: meta.role,
                 board_id: meta.board_id,
                 chip_label: meta.chip_label,
-                content: text2,
+                content: text3,
                 active: false
               });
             }
             if (meta.role === "bridge") {
               if (!masterFile || !node.companion_ino_file) {
                 node.companion_ino_file = fname;
-                node.companion_ino_content = text2;
+                node.companion_ino_content = text3;
               }
             } else {
               if (!masterFile || !node.ino_file) {
                 node.ino_file = fname;
-                node.ino_content = text2;
+                node.ino_content = text3;
               }
             }
             loadedCount++;
           } else if (low === "diagram.json") {
             node.diagram_file = fname;
-            node.diagram_content = text2;
+            node.diagram_content = text3;
             try {
-              const dObj = JSON.parse(text2);
+              const dObj = JSON.parse(text3);
               if (Array.isArray(dObj.layouts) && dObj.layouts.length > 0) {
                 node.layouts = dObj.layouts;
                 node.active_layout_id = dObj.active_layout_id || dObj.layouts[0].id;
@@ -56822,7 +57053,7 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
             loadedCount++;
           } else if (low === "layouts.json") {
             try {
-              const lObj = JSON.parse(text2);
+              const lObj = JSON.parse(text3);
               const arr = Array.isArray(lObj) ? lObj : lObj.layouts;
               if (Array.isArray(arr) && arr.length > 0) {
                 node.layouts_file = fname;
@@ -56833,15 +57064,15 @@ ${String(jsFile.content).replace(/<\/script/gi, "<\\/script")}
             } catch (e) {
             }
           } else if (low.startsWith("sub_") && low.endsWith(".json")) {
-            node.sub_files_content[fname] = text2;
+            node.sub_files_content[fname] = text3;
             loadedCount++;
           } else if (low === "platformio.ini") {
             node.pio_file = fname;
-            node.pio_content = text2;
+            node.pio_content = text3;
             loadedCount++;
           } else if (low.endsWith(".toml")) {
             node.toml_file = fname;
-            node.toml_content = text2;
+            node.toml_content = text3;
             loadedCount++;
           }
         }

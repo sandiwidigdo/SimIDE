@@ -1,6 +1,6 @@
 ---
 name: autocad-canvas-multiselect-pan
-description: Implement AutoCAD-style canvas multi-selection (configurable modifier click — Cmd/Ctrl by default, Shift+click switches to Select mode — left-to-right Window vs right-to-left Crossing marquee), decoupled popover closing, dedicated Select vs Pan toolbar modes, configurable selection shortcuts, atomic group transforms (drag, in-place vs group-center 90-degree rotation, delete, duplicate, lock, mode-scoped move-to-page), and view-toggle selection follow. Use when building interactive CAD/ECAD/node-graph canvases with multi-select, marquee selection, pan/select mode switching, or group rotation.
+description: Implement AutoCAD-style canvas multi-selection (configurable modifier click — Cmd/Ctrl by default, Shift+click switches to Select mode — left-to-right Window vs right-to-left Crossing marquee), decoupled popover closing, dedicated Select vs Pan toolbar modes, configurable selection shortcuts, atomic group transforms (drag, in-place vs group-center 90-degree rotation, delete, duplicate, lock, mode-scoped move-to-page), multi-selection property fields with *VARIES* and one undo step, Select similar / Quick Select, and view-toggle selection follow. Use when building interactive CAD/ECAD/node-graph canvases with multi-select, marquee selection, pan/select mode switching, group rotation, group property editing, or select-similar.
 ---
 # AutoCAD-Style Canvas Multi-Selection, Pan Modes, and Group Actions
 
@@ -47,9 +47,17 @@ Build predictable, conflict-free CAD/ECAD canvas selection supporting Window/Cro
    - Provide a **Rotate a multi-selection** setting with two modes:
      - **Each device in place (default):** rotates every selected object 90 degrees around its own center.
      - **Whole group around its centre:** computes the selection centre `(cx, cy)` (mean of the selected objects' centres) and rotates each object's centre 90 degrees clockwise around it along with its orientation.
-3. Compute group transforms from **model coordinates** (mode-scoped position + drawn width/height), never from `getBoundingClientRect()` right after a render: the DOM may not be re-rendered yet, which makes results and tests flaky. Assert against the model in runtime tests as well.
+3. **Group lock = one state for all (AutoCAD):** lock every object when any of them is unlocked, else unlock all; toggle only the objects whose state differs. Toggling each object on its own leaves a mixed selection mixed.
+4. Compute group transforms from **model coordinates** (mode-scoped position + drawn width/height), never from `getBoundingClientRect()` right after a render: the DOM may not be re-rendered yet, which makes results and tests flaky. Assert against the model in runtime tests as well.
 
-### 4. Follow Selected Objects Across Synchronized Views
+### 4. Edit Properties of the Whole Selection (*VARIES*) and Select Similar
+
+1. Keep the rules pure (no DOM): a field table `{ key: { label, clean } }`, `commonField(objs, key)` → `{ value, varies }`, and `setFieldOnParts(objs, key, raw, onFirstChange)` that cleans the value once, changes only objects whose value differs, calls `onFirstChange()` **once before the first change** (the caller records one undo step there) and returns the count — 0 means no undo step.
+2. The popover field edits the whole selection when the shown object belongs to it, else only that object. Differing values show an **empty field with `*VARIES*` as placeholder** (never write `*VARIES*` into the value), and a tooltip saying a typed value goes to all. Pair relations (e.g. a mechanical link between two devices) stay single-object.
+3. Normalise codes the same way everywhere they are compared (e.g. IEC 81346 location `+S1`: strip spaces, one `+`, uppercase) — otherwise `+s1` and `+S1` become two locations.
+4. **Select similar:** `similarPartIds(model, refId, by, { codeOf, pageOf, candidate })` with `by` ∈ type / class letter of the tag's last level / page / net (union-find nets), reference first; candidates = objects shown on the current canvas only. Offer it as popover buttons and as an optional single key in Settings; refuse keys already bound to canvas commands, digits and the select-mode key. Ignore the key while focus is in an input/select/textarea or a modifier is held.
+
+### 5. Follow Selected Objects Across Synchronized Views
 
 - When toggling between views (e.g., Wiring <-> Schematic Pages):
   1. Before rendering the target view, switch the active schematic page to the selected device's page (`getPartSchemPageId`) without triggering an extra intermediate render.
@@ -59,6 +67,7 @@ Build predictable, conflict-free CAD/ECAD canvas selection supporting Window/Cro
 ## Verification
 
 - Test marquee selection and pan conflict using **real pointer/mouse events** (`mousedown` -> `mousemove` -> `mouseup`) in a headless browser while the Canvas tab is visible (so viewport width/height > 0), verifying canvas scroll/pan stays fixed in Select mode and pans in Pan mode.
+- For group fields: set differing values, reopen the group popover and assert the `*VARIES*` placeholder; type one value, assert it on every object, then **one** Undo restores all. Click the Select-similar button with a real click and dispatch the configured key; restore `localStorage` shortcuts in `finally`.
 - Verify closing the popover (`x`) keeps objects selected, marquee selection opens the group popover, `Escape` returns to Pan mode, and both rotation modes revert in a single Undo step.
 
 ## Gotchas

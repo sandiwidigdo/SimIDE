@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-2b2b1a9e`)
-* **QA Gate v2 Status:** **214 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-8c77f4ec`)
+* **QA Gate v2 Status:** **216 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -21,7 +21,7 @@ All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pe
 | Tier | Focus | Items (in order) | Estimate | Why here |
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-5; revoke the old Telegram bot tokens in BotFather | ~1–2 hours | Only the user can do these |
-| **1** | User order P181 (in progress) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → ~~B2~~ → ~~B4~~ → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
+| **1** | User order P181 (done 9 Dec 2026) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → ~~B2~~ → ~~B4~~ → ~~SEL-1~~ → ~~SEL-2~~ | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
 | **2** | Safety net for bridge & agents | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source, IEC-G3 | ~2–3 sessions | Remaining safety items |
 | **3** | Rest of Package B & selection | B3 cross-node links, SEL-3 copy/paste, SEL-4 conductors follow selection | ~2–3 days | Builds on tier 1 |
 | **5** | IEC documentation (EPLAN) | BENCH-11, BENCH-12, BENCH-8, BENCH-3 (needs the user's =/+ codes), then E1 → E2 → E3 → E4 | ~4–6 days | Completes the document set |
@@ -141,8 +141,8 @@ The character of SimIDE is a dense 100% offline desktop ECAD/CAD *workbench* (no
 | **IEC-G1** | **Report pages must not contain devices:** Move to page shows only circuit pages; a device without a page (new from Wiring / its page deleted) falls back to the first circuit page, not Cover/ToC; Check run `ERC-PAGE-001` when a device is on a report page. | P1 | 2 | 1–2 hours | `DONE` (P181: fallback + page init skip report pages, Move to… refuses them, ERC-PAGE-001, R31.17) | **Approved by the user 30 Nov 2026; to be done after user confirmation.** P112 finding: `getPartSchemPageId` (src/02) uses `pages[0]` as the fallback = Cover/ToC since P102/P103; the Move to page dropdown (src/03d) and `movePartToSchematicPage` accept report pages. P102 "make it the standard" pattern. |
 | **IEC-G2** | **IEC 60445 conductor colors enforced:** GNYE only for PE and PE must be GNYE (`ERC-COL-001`, error); BU used for something other than neutral although a neutral exists (info). | P2 | 3 | 1–2 hours | `DONE` (P181: ERC-COL-001 error GNYE ⇔ PE over the whole net, ERC-COL-002 info BU ≠ N) | **Approved by the user 30 Nov 2026; to be done after user confirmation.** The cover (P103) already shows the IEC 60445 meaning, but there is no Check run rule yet. |
 | **IEC-G3** | **Release check before Export PDF (warning, non-blocking):** on Export, if there are Check run errors or incomplete data (Approved/Revision in the title block, cover rated data, report pages not up to date), SimIDE shows a **warning** listing the findings (each item clickable to its source); the user can still **Continue export** or cancel to fix. | P2 | 4 | 2–3 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Does not fill in any data automatically. Aligned with BENCH-11 (revision). |
-| **SEL-1** | **Multi-selection properties (AutoCAD *VARIES*):** change Function text, Location (+), Manufacturer/part no., Lock for all selected devices at once, one undo. | P1 | 5 | 3–4 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Completes P107 ("a group is treated like a single device"): the group popover fields currently only change the primary device. |
-| **SEL-2** | **Select similar / Quick Select (AutoCAD):** select all devices with the same type, IEC 81346 code letter, page, or net. | P2 | 3 | 2 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Shortcut configured in Settings › Shortcuts (P109). |
+| **SEL-1** | **Multi-selection properties (AutoCAD *VARIES*):** change Function text, Location (+), Manufacturer/part no., Lock for all selected devices at once, one undo. | P1 | 5 | 3–4 hours | `DONE` (9 Dec 2026, P181) | Popover rows Function, Location (+), Manufacturer, Part no. set every selected device in one undo step; differing values show *VARIES*; group Lock sets one state for all (lock all when any is unlocked). Location appears in front of the tag in the Parts list (`+S1-K1`); Manufacturer / Part no. are new BOM CSV columns. Pure rules `src/modules/selection.mjs`; QA R31.20. |
+| **SEL-2** | **Select similar / Quick Select (AutoCAD):** select all devices with the same type, IEC 81346 code letter, page, or net. | P2 | 3 | 2 hours | `DONE` (9 Dec 2026, P181) | Popover row "Similar": Type / Class letter / Page / Net, among the devices shown on the canvas; optional key + criterion in Settings › Shortcuts (keys of canvas commands F P R D G and digits refused). QA R31.20. |
 | **SEL-3** | **Copy/Paste group (Cmd/Ctrl+C, V) between pages & systems:** conductors between the copied devices come along, device tags are renumbered automatically (unique IEC 81346). | P2 | 6 | 4–6 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Duplicate (D) currently copies only devices, without the conductors between them. Related to S3 (move between nodes). |
 | **SEL-4** | **Conductors & labels follow rectangle selection / Cmd+click:** change color, cable (-W), lock route for many conductors at once. | P2 | 5 | 3–4 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Absorbs FU-2 (lock many conductors). |
 | **SEL-5** | **Align / Distribute (AutoCAD ALIGN, EPLAN Align):** align selected devices on a line, equal spacing, to grid. | P3 | 3 | 2–3 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Aligned with FU-3 (4 mm grid) and tidy IEC 61082 layout. |
@@ -226,7 +226,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 3. Open Decisions (Awaiting User Approval)
 
-- [ ] **Proposal P112 (§2-I)**: all approved (30 Nov 2026); awaiting user confirmation to start (recommended order: IEC-G1 → SEL-1 → NAV-2).
+- [ ] **Proposal P112 (§2-I)**: all approved (30 Nov 2026); IEC-G1, IEC-G2, SEL-1 and SEL-2 done in P181; the rest follow the priority tiers (§0).
 - [x] **Phase order (§1A)**: replaced by the P180 priority order (approved).
 - [x] **UI standard (`UI-1`..`UI-3`)**: approved P180; scheduled as tier 7.
 - [ ] **Decisions `O2` & `O3`**: Retention period of `layouts.json.migrated.bak` (proposal: 2 releases) and the status of the Python `step_simulation` (`C1`: *test harness* / remove from the UI path / leave as is).
@@ -246,6 +246,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 151)** — Request 181: SEL-1 + SEL-2 `DONE` — multi-selection popover fields (Function, Location (+), Manufacturer, Part no.) for all selected devices with *VARIES* and one undo step, group Lock to one state; Select similar by type, IEC class letter, page or net (popover buttons + optional key in Settings › Shortcuts); Location in the Parts list tag, Manufacturer / Part no. in the BOM CSV. Tier 1 (user order P181) complete.
 * **9 Dec 2026 (Rev 150)** — Request 181: B2 + B4 `DONE` — wire numbers & net names in the conductor popover and the new Reports › Nets & wire numbers dialog (filter, "By potential" navigator with cross-probe, Renumber wires in page / position order with one undo, Wire list CSV); wire number labels on canvas = PDF (rotated on vertical conductors, greedy placement against neighbouring labels, page text scale), toggle in Conductor style; Check run `ERC-NET-001..003`.
 * **9 Dec 2026 (Rev 149)** — Request 181: B1 `DONE` — first-class nets (`src/modules/nets.mjs`): only nets with user data are stored, bound to one connection point (`anchor`), the rest derived; orphans / conflicts reported for B2; `diagram.json` schema v3 (migration + fixture + bridge sanitizer); prior art KiCad / EPLAN recorded.
 * **9 Dec 2026 (Rev 148)** — Request 181: IEC-G1 `DONE` (real cause: `ensureSchematicPagesInitialized` put devices without a page on page 1 = Cover/ToC; now the first circuit page; Move to… lists and accepts circuit pages only; ERC-PAGE-001) and IEC-G2 `DONE` (ERC-COL-001/002, IEC 60445).
