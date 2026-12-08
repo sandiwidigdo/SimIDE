@@ -11,7 +11,7 @@
 1. **`CLAUDE.md`** / **`AGENTS.md`** — agent entry point, 3-Tier index, Resume Protocol, and Roadmap Resume Protocol.
 2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** (~33 KB) — all hard engineering rules, the QA gate, the anti-duplicate Drive protocol, mandatory write-back, and the P1–P139 anti-regression list.
 3. **`SIMIDE_WORK_CHECKPOINT.md`** (~17 KB) — status of active tasks (`IN PROGRESS` / `BLOCKED`) and evidence of the last step.
-4. **`SIMIDE_ROADMAP_RESUME.md`** (~34 KB) — **the single official source** for all plans, concepts, and ideas not yet implemented (including `PENDING APPROVAL` status & the list of rejected ideas).
+4. **`SIMIDE_ROADMAP_RESUME.md`** — **the single official source** for all plans, concepts, and ideas not yet implemented (including `PENDING APPROVAL` status & the list of rejected ideas). Onboarding reads §1–§5 (~97 KB); **§6 = one specification card per open item (~59 KB), read on demand** with `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md` before working on that item.
 5. **`docs/WORKING_METHOD.md`** (~13 KB) — **the 4 core SimIDE principles from the user** (real industry standards, CAD muscle memory, one entry point & non-destructive automation, density + offline + QA discipline) and how agents work (8 working principles including *open-source prior art first*, the standard workflow, methods per type of work, lessons from issues, anti-patterns, report checklist).
 
 > **Markdown file layout (P99):** the root contains only onboarding files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md` for humans. All other markdown lives in **`docs/`**. New markdown files must be created in `docs/`.

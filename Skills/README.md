@@ -16,7 +16,7 @@ One skill = one folder `Skills/<nama-skill>/SKILL.md`.
     `pending/` folder to the user (with the list of names); the user uploads them via Chrome — select all zips at once and **Replace**
     for each skill that already exists (Replace all, do not compare one by one). After the user confirms, the agent runs
     `--mark-uploaded <nama>…`. Shared claude.ai account: mention the changes to the user in the report.
-  - Procedure C has never been run (status in the SKILL-SYNC roadmap); after the first proven run, turn it into a skill.
+  - Procedure C first ran on 5 Dec 2026 (P153/P154); the Cowork check is still open (SKILL-SYNC in the roadmap). Once the user confirms Cowork, turn the procedure into a skill.
 - Project-specific skills (hard rules, anti-regression) stay in `.claude/skills/simide-engineering-guardrails/` — **not** part of this folder.
 
 ## Mandatory rules (P117)

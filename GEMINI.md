@@ -6,7 +6,7 @@ The 3-Tier onboarding instructions, Resume Protocol, and Roadmap Resume Protocol
 1. `AGENTS.md` (3-Tier Master Index of all `.md` files)
 2. `.claude/skills/simide-engineering-guardrails/SKILL.md`
 3. `SIMIDE_WORK_CHECKPOINT.md`
-4. `SIMIDE_ROADMAP_RESUME.md` (the only reference for plans and ideas not yet implemented — must be updated whenever an idea/concept/status changes, then run `python3 tools/build_roadmap_html.py` so `SIMIDE_ROADMAP_RESUME.html` changes too)
+4. `SIMIDE_ROADMAP_RESUME.md` (the only reference for plans and ideas not yet implemented — must be updated whenever an idea/concept/status changes, then run `python3 tools/build_roadmap_html.py` so `SIMIDE_ROADMAP_RESUME.html` changes too) Onboarding reads §1–§5 (~97 KB); **§6 = one specification card per open item (~59 KB), read on demand** with `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md` before working on that item.
 5. `docs/WORKING_METHOD.md` (the 4 core SimIDE principles from the user + the mandatory way of thinking and working methodology for all agents)
 
 - **Required before opening a full code file or proposing a new feature:** check `docs/CODE_MAP.md` §4 first, then `grep -n <symbol> docs/CODE_INDEX.md` for the exact line.

@@ -10,7 +10,7 @@
 1. **`AGENTS.md`** / **`CLAUDE.md`** — document index, Resume Protocol, Roadmap Resume Protocol.
 2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** — hard technical rules, QA gate, Drive protocol, anti-regression list P1–P139.
 3. **`SIMIDE_WORK_CHECKPOINT.md`** — active task status & evidence of the last step.
-4. **`SIMIDE_ROADMAP_RESUME.md`** — **the single official source** for all plans, concepts, & unimplemented ideas (+ `PENDING APPROVAL` status).
+4. **`SIMIDE_ROADMAP_RESUME.md`** — **the single official source** for all plans, concepts, & unimplemented ideas (+ `PENDING APPROVAL` status). Onboarding reads §1–§5 (~97 KB); **§6 = one specification card per open item (~59 KB), read on demand** with `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md` before working on that item.
 5. **`docs/WORKING_METHOD.md`** — mandatory way of thinking & working methodology for all agents (the 4 core SimIDE principles from the user, working principles, workflow, lessons from issues, anti-patterns).
 
 ### Tier 2 — Read according to the task topic (*On-Demand*)

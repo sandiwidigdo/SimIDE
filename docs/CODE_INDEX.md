@@ -2637,6 +2637,18 @@ tests/test_release_manifest.py:71                def·    test_single_file_rollb
 tests/test_release_manifest.py:79                def·    test_missing_project_manifest_is_reported
 ```
 
+### `tests/test_roadmap_html.py` — 59 lines
+
+> Roadmap reading view (P95, P182): status badges, item specification cards and their links to the table rows.
+
+```text
+tests/test_roadmap_html.py:7                     const   HERE
+tests/test_roadmap_html.py:28                    class   RoadmapHtmlTest
+tests/test_roadmap_html.py:29                    def·    test_status_badges_cover_english_status_words
+tests/test_roadmap_html.py:41                    def·    test_spec_cards_link_both_ways
+tests/test_roadmap_html.py:51                    def·    test_build_is_deterministic_and_english
+```
+
 ### `tests/test_secret_scan.py` — 25 lines
 
 ```text

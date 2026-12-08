@@ -54,7 +54,7 @@ Every text the user sees in SimIDE is **English**: menus, buttons, tooltips, dia
 placeholders, Check run messages, compiler / bridge messages shown in the app, the Serial/Server consoles' own
 messages, and the **Help** pages. Indonesian (or mixed) UI text is a defect. QA **S2.12** fails on Indonesian words in
 UI strings. Exceptions: user data (project, page, device and firmware text the user typed), firmware/source code,
-code comments, and the agent/developer docs in `docs/` (these stay Indonesian).
+code comments, and the agent/developer docs in `docs/` (these are English as well since DOC-EN, P162, but S2.12 does not scan them).
 
 | # | Rule |
 |---|---|
