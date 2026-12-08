@@ -6,7 +6,7 @@
 
 ## In progress
 
-(none — P181 done; next per roadmap: tier 2 FND-7, FND-10, FND-15, IEC-G3)
+(none — P182 DONE; next per roadmap: tier 0 user checks, then tier 2 FND-7, FND-10, FND-15, IEC-G3)
 
 ## Drive sync PENDING
 
@@ -15,6 +15,7 @@
 format: `- <base commit>..<merged commit> <date> <task id>`; rule in `CLAUDE.md` §2. A session without access to the local Drive folder adds a line; the next session on the Mac syncs and removes it.
 
 ## History (summary)
+- **9 Dec 2026 — P182 DONE (roadmap tidy-up):** 13 false `DONE` corrected (11 `PARTIAL`, 2 `SUPERSEDED`), UX-6 `DONE`, new VER-6 + B5, Rev 146 tier/status errors fixed, §6 Item Specifications (76 cards) in Markdown + HTML with row ↔ card links, header rule 7, secondary docs corrected; public-repo finding left to the user (roadmap §3). Branch `docs/p182-roadmap-specs`.
 - **9 Dec 2026 — P181 DONE (tier 1 in the user's order):** FND-A4 (PR #24: old-version fixtures, `.schema-v<old>.bak` on the first upgrading save, QA S5.34), IEC-G1 + IEC-G2 (PR #25: ERC-PAGE-001, ERC-COL-001/002), B1 (PR #26: first-class nets, schema v3), B2 + B4 (PR #27: Nets & wire numbers dialog, wire number labels, wire list CSV, ERC-NET-001..003), SEL-1 + SEL-2 (branch `feat/p181-sel-multiselect`: multi-selection fields with *VARIES* + one undo, group lock one state, Select similar, location in Parts list, Manufacturer / Part no. in BOM; `src/modules/selection.mjs`, R31.20). Each item merged via `tools/pr_merge.py` and Drive synced. User still revokes the old Telegram tokens in BotFather.
 - **9 Dec 2026 — P180 DONE:** roadmap Rev 146 (all pending items approved, CLEAN-7/FND-A1 done, priority tiers 0–9); Telegram tokens replaced by a dummy value locally (user still revokes them in BotFather). Next: tier 1 (FND-7, FND-10, FND-15).
 - **7 Dec 2026 — P174–P178 FND-A2 DONE:** esbuild migration M0–M3 (all src ES modules, esbuild IIFE bundle, window coupling 2 792 → 41 in `tools/window_api.json`, custom ESM linker retired, test-only `tests_js/link_esm_for_tests.py`); rebased on P179; QA macOS 207 PASS, Windows/Linux by cloud session; merged to `main` and Drive synced (incl. pending FND-13).

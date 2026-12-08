@@ -81,8 +81,8 @@
   "branches": 0
  },
  "py:tools/build_roadmap_html.py": {
-  "lines": 0,
-  "branches": 0
+  "lines": 79.1,
+  "branches": 71.7
  },
  "py:tools/build_skills_bundle.py": {
   "lines": 43.1,

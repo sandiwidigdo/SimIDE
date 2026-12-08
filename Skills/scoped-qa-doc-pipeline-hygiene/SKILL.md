@@ -1,6 +1,6 @@
 ---
 name: scoped-qa-doc-pipeline-hygiene
-description: Implement tiered dynamic QA execution (--only filtering), deterministic Markdown-to-HTML human-readable roadmap generation with SHA-256 drift gates, and AI-optimized repository folder hygiene with synced ignore files. Use when speeding up browser QA suites for UI tweaks, generating offline HTML views of Markdown roadmaps, organizing onboarding vs archive docs to save AI tokens, or keeping .ignore/.cursorignore/.geminiignore synchronized.
+description: Implement tiered dynamic QA execution (--only filtering), deterministic Markdown-to-HTML human-readable roadmap generation with SHA-256 drift gates, and AI-optimized repository folder hygiene with synced ignore files. Use when speeding up browser QA suites for UI tweaks, generating offline HTML views of Markdown roadmaps, organizing onboarding vs archive docs to save AI tokens, keeping .ignore/.cursorignore/.geminiignore synchronized, or auditing a roadmap for false DONE statuses and giving every open item a specification card.
 ---
 # Scoped QA, Doc Pipeline, and Repo Hygiene
 
@@ -35,6 +35,15 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 2. Add a static QA gate that computes the SHA-256 of the source `.md` file and fails if the generated `.html` is missing or has a mismatched hash.
 3. Treat the `.html` file as strictly generated output (never hand-edited) and require running the generator whenever the `.md` file changes.
 
+### 2b. Keep Roadmap Statuses Honest and Give Every Open Item a Specification
+
+1. **Status discipline rule in the roadmap header:** `DONE` only when every part of the row's text exists in the code with evidence (file, test or QA check); an open remainder = `PARTIAL` with the remainder named in the row; a result later reverted = `SUPERSEDED`; an item absorbed by another = `MERGED`. A decision row may be `DECIDED` and still have an open execution part.
+2. **Audit every `DONE` row against the code, not the notes:** split the rows over a few read-only agents, ask each for evidence per claim (file / symbol / test / count) and for claims with no evidence, then re-check each finding yourself before changing a status. Typical false `DONE` causes: a metric that changed meaning (reads reduced, publications not), a split that a later refactor reverted, a row whose text promises more than one deliverable, a manual check that never ran.
+3. **One spec card per open item** in a separate section after the history (`#### <ID> — title`), with fixed fields: Goal, Source (request / date), Scope (+ out of scope), Acceptance, Touches (real paths / symbols), Depends on, Tests, Open questions. Facts only — anything not known goes into Open questions, never invented. Delete the card when the item becomes `DONE`.
+4. **Keep onboarding cheap:** state in the agent entry files that the table sections are onboarding reading and the spec section is read on demand (`grep -n "#### <ID> —"`).
+5. **Generator support:** parse the spec headings first, then render table rows with `id="row-<id>"` plus a "spec ↓" link only when a card exists, and each card as `<div class="spec" id="spec-<id>">` with an "↑ table" link back; include the cards in the quick filter. Match status badges by prefix (`APPROVED (concept)`) and keep the status words in one map.
+6. **Consistency checks before shipping:** every table row has the same cell count (an unescaped `|` inside backticks silently splits a row — escape it as `\|` and split rows on `(?<!\\)\|`); every non-`DONE` row has a card and every card has a row; every card ID appears in the priority tiers.
+
 ### 3. Enforce Multi-Agent Repository Hygiene
 
 1. **Keep the root directory strictly for onboarding:** Retain only agent entrypoints (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`), human entrypoint (`README.md`), active checkpoint, and active roadmap (`.md` + generated `.html`). Move historical logs and task progress tables into `docs/`.
@@ -47,6 +56,7 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 - Run `node run_full_simide_qa.js --only=<suite>` and confirm it runs only matching suites and prints the `SCOPED GREEN` disclaimer.
 - Run the HTML generator, modify one character in the `.md` source, and verify the SHA-256 QA gate fails until regenerated.
 - Verify `.ignore`, `.cursorignore`, and `.geminiignore` match byte-for-byte via the static QA check.
+- Roadmap with specs: a unit test builds a small Markdown sample and asserts `row-<id>` ↔ `spec-<id>` links both ways, no link for a row without a card, and status badges for every status word.
 
 ## Gotchas
 
