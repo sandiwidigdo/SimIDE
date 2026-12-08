@@ -1460,6 +1460,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solution:** `.gitattributes` (`* text=auto eol=lf`, CRLF for .bat/.cmd, binaries); portable helpers in `assets/hostsim/simide_host.h` + new `simide_net.h` (winsock2); `b30` tries g++ first on Windows and falls through to the next compiler on a compile error, links `ws2_32`; POSIX paths in `tools/lint.js` and `tools/drive_dup_check.py`; `.github/workflows/windows-qa.yml` runs only via workflow_dispatch. Windows: 202 PASS / 0 FAIL / 1 WARN.
 **Numbering:** first opened as P174 in PR #15 (closed unmerged by the owner); P174–P178 are taken by FND-A2 on `migrate/esbuild`, Rev 139–143 too, so this work is P179 / Rev 144 / Batch 165 (Batches 160–164 left for P174–P178). Re-opened as a new PR on the user's choice (option A).
 
+### Request 180 — roadmap: approvals, done items, priority order, dummy Telegram token (9 Dec 2026)
+**User:** update the items that are done; all `PENDING APPROVAL` items approved; replace the Telegram token with a dummy value; reorder the priorities.
+**Solution:** `SIMIDE_ROADMAP_RESUME.md` Rev 146 — 23 items `APPROVED` (P180), CLEAN-7 `DONE` (FND-A2 M2), FND-A1 `DONE`; §1A replaced by an approved priority order (tiers 0–9: user checks → FND-7/10/15 → IEC-G1..G3 → Package B → SEL-1..4 → BENCH/E → UX → UI → continuous code quality → simulation). Telegram bot tokens in the local (untracked) `dashboard_config.json` and in local archive copies replaced by `000000000:DUMMY_TELEGRAM_BOT_TOKEN_REPLACE_ME`; no backup of the real token kept on purpose; revoking the old tokens in BotFather stays a user action.
+**Result:** static QA green; Drive synced.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
