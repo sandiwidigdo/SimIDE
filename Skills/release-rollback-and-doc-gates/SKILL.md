@@ -114,3 +114,14 @@ Verified in SimIDE P147 (popover 1,792→244 lines, router 1,309→615, PDF writ
 - Google Drive and Finder leave copies named `name (2).ext`, `name 2.ext`, `name.json 2.bak2` and `name 01.08.31.ext`. Scan the mirror for these patterns after every sync (skip archive/vendor folders, report a duplicated folder once) and fail the sync step if any exist.
 - Cleanup procedure: compare each copy with its base by hash and date, keep the newest, archive any content found nowhere else (search the whole tree by sha256 first), move the rest to the Trash.
 - Stronger form (verified, SimIDE P172): make the mirror equal `git ls-files` exactly — compare the file sets and bytes after every sync and fail on EXTRA / MISSING / DIFFERENT, with an explicit allow-list of local-only data that must match `.gitignore`. Watch for blanket ignores hiding needed files (`*.pem` hid a vendored `certifi/cacert.pem`).
+
+## Data-schema gate: no silent shape change (verified 9 Dec 2026)
+- Keep one fixture file per old schema version (`fixtures/<doc>/v<N>_<name>.json`) and a test that opens each one,
+  upgrades it to the current version, checks that records and unknown keys survive, and that the migration is idempotent.
+- Lock the "shape" the app knows (e.g. the list of known root keys) together with the schema number in a small JSON
+  lock file; the gate fails when the shape changes while the number stays the same, and when the number moves without
+  `--update`. Cheap, catches the common "added a root key, forgot the migration" mistake.
+- When two runtimes guard the same file (JS migration owner + server guard), the gate compares their schema constants.
+- Back up the original once before the first upgrading save as `<file>.schema-v<old>.bak` and never overwrite it —
+  rotating `.bak` copies lose the pre-migration file after a few saves.
+- Prove the test bites: remove the backup call (mutation) and see the test fail before restoring it.

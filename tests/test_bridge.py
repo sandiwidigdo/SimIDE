@@ -213,6 +213,23 @@ class SafeJoinUnitTests(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    def test_pre_upgrade_copy_only_when_the_schema_rises(self):
+        """FND-A4: no file, bad JSON, same or lower schema -> nothing kept; a rise keeps the old file once."""
+        keep_copy = self.mod._keep_pre_upgrade_copy
+        path = os.path.join(self.tmp, "diagram.json")
+        self.assertIsNone(keep_copy(path, json.dumps({"schema_version": 2})), "no file on disk")
+        with open(path, "w") as f:
+            json.dump({"schema_version": 1, "parts": [], "connections": [], "tag": "old"}, f)
+        self.assertIsNone(keep_copy(path, "{not json"))
+        self.assertIsNone(keep_copy(path, json.dumps([1])))
+        self.assertIsNone(keep_copy(path, json.dumps({"parts": []})), "same schema (1)")
+        kept = keep_copy(path, json.dumps({"schema_version": 2}))
+        self.assertEqual(kept, path + ".schema-v1.bak")
+        with open(path, "w") as f:
+            json.dump({"schema_version": 1, "tag": "changed"}, f)
+        keep_copy(path, json.dumps({"schema_version": 2}))
+        self.assertEqual(json.load(open(kept))["tag"], "old", "never overwritten")
+
     def test_accepts_relative_paths(self):
         sj = self.mod.safe_join
         real_base = os.path.realpath(self.base)
@@ -723,6 +740,24 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         self.assertEqual(json.load(open(path))["schema_version"], 99, "newer file untouched even with force")
         stored["schema_version"] = 2
         open(path, "w").write(json.dumps(stored))
+
+    def test_schema_upgrade_keeps_pre_migration_copy(self):
+        """FND-A4: the first save that raises the schema keeps the old file as .schema-v<old>.bak, never overwritten."""
+        node = self._node()
+        path = self._path(node)
+        self._save(node, self._diag(6), force=True)
+        old = dict(json.load(open(path)), schema_version=1, legacy_marker="v1")
+        old.pop("rev", None)
+        open(path, "w").write(json.dumps(old))
+        keep = path + ".schema-v1.bak"
+        if os.path.exists(keep):
+            os.remove(keep)
+        status, _h, data = self._save(node, self._diag(6, {"schema_version": 2}), force=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.load(open(keep))["legacy_marker"], "v1", "pre-migration original kept")
+        status, _h, data = self._save(node, self._diag(6, {"schema_version": 2}), force=True)
+        self.assertEqual(json.load(open(keep))["legacy_marker"], "v1", "same-schema saves never touch it")
+        os.remove(keep)
 
     def test_failed_write_keeps_original(self):
         node = self._node()

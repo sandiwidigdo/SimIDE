@@ -1540,7 +1540,7 @@ bridge_parts/b00_core.py:5                       const   SIMIDE_BASE_DIR
 bridge_parts/b00_core.py:6                       const   SIMIDE_BRIDGE_FILE
 ```
 
-### `bridge_parts/b05_project_files.py` — 1,261 lines
+### `bridge_parts/b05_project_files.py` — 1,280 lines
 
 > The SimIDE install folder is never a project: it stands for the default project folder.
 
@@ -1620,14 +1620,15 @@ bridge_parts/b05_project_files.py:1044           def     _rotate_backups
 bridge_parts/b05_project_files.py:1061           def     _write_text_safely
 bridge_parts/b05_project_files.py:1068           def     _diagram_rev_on_disk
 bridge_parts/b05_project_files.py:1088           def     _prepare_diagram_save
-bridge_parts/b05_project_files.py:1126           def     _cleanup_stale_temp_files
-bridge_parts/b05_project_files.py:1152           def     _load_json_with_bak
-bridge_parts/b05_project_files.py:1163           def     _preserve_corrupt_file
-bridge_parts/b05_project_files.py:1179           def     validate_dashboard_url
-bridge_parts/b05_project_files.py:1191           def     validate_loopback_browser_url
-bridge_parts/b05_project_files.py:1208           def     _as_int
-bridge_parts/b05_project_files.py:1242           def     _guess_mime
-bridge_parts/b05_project_files.py:1250           def     _vendor_file_for
+bridge_parts/b05_project_files.py:1126           def     _keep_pre_upgrade_copy
+bridge_parts/b05_project_files.py:1145           def     _cleanup_stale_temp_files
+bridge_parts/b05_project_files.py:1171           def     _load_json_with_bak
+bridge_parts/b05_project_files.py:1182           def     _preserve_corrupt_file
+bridge_parts/b05_project_files.py:1198           def     validate_dashboard_url
+bridge_parts/b05_project_files.py:1210           def     validate_loopback_browser_url
+bridge_parts/b05_project_files.py:1227           def     _as_int
+bridge_parts/b05_project_files.py:1261           def     _guess_mime
+bridge_parts/b05_project_files.py:1269           def     _vendor_file_for
 ```
 
 ### `bridge_parts/b10_offline_server_state_qa.py` — 473 lines
@@ -1818,7 +1819,7 @@ bridge_parts/b50_gpio_matrix_and_cluster.py:1082 def     start_virtual_esp_http_
 bridge_parts/b50_gpio_matrix_and_cluster.py:1083 class   EspNodeHandler
 ```
 
-### `bridge_parts/b60_control_api.py` — 1,623 lines
+### `bridge_parts/b60_control_api.py` — 1,624 lines
 
 ```text
 bridge_parts/b60_control_api.py:28               def     start_sim_control_server
@@ -1841,39 +1842,39 @@ bridge_parts/b60_control_api.py:522              route   /sim/project/create
 bridge_parts/b60_control_api.py:538              route   /sim/project/browse_fs
 bridge_parts/b60_control_api.py:566              route   /sim/tree/
 bridge_parts/b60_control_api.py:571              route   /sim/tree/save_state
-bridge_parts/b60_control_api.py:684              route   /sim/tree/add_node
-bridge_parts/b60_control_api.py:717              route   /sim/tree/rename_node
-bridge_parts/b60_control_api.py:739              route   /sim/tree/delete_node
-bridge_parts/b60_control_api.py:778              route   /sim/tree/delete_ino
-bridge_parts/b60_control_api.py:825              route   /sim/tree/set_active_ino
-bridge_parts/b60_control_api.py:874              route   /sim/tree/select_file
-bridge_parts/b60_control_api.py:959              route   /sim/set
-bridge_parts/b60_control_api.py:999              route   /sim/command
-bridge_parts/b60_control_api.py:1009             route   /sim/toolchain/status
-bridge_parts/b60_control_api.py:1013             route   /sim/toolchain/setup
-bridge_parts/b60_control_api.py:1017             route   /sim/toolchain/job
-bridge_parts/b60_control_api.py:1022             route   /sim/lib/list
-bridge_parts/b60_control_api.py:1027             route   /sim/lib/uninstall
-bridge_parts/b60_control_api.py:1031             route   /sim/lib/resolve
-bridge_parts/b60_control_api.py:1035             route   /sim/lib/install
-bridge_parts/b60_control_api.py:1039             route   /sim/avr/hex
-bridge_parts/b60_control_api.py:1043             route   /sim/hostfw/start
-bridge_parts/b60_control_api.py:1048             route   /sim/hostfw/send
-bridge_parts/b60_control_api.py:1052             route   /sim/hostfw/events
-bridge_parts/b60_control_api.py:1055             route   /sim/hostfw/link
-bridge_parts/b60_control_api.py:1058             route   /sim/hostfw/stop
-bridge_parts/b60_control_api.py:1062             route   /sim/compile
-bridge_parts/b60_control_api.py:1093             route   /sim/server/set_main_py
-bridge_parts/b60_control_api.py:1142             route   /sim/server/workspace
-bridge_parts/b60_control_api.py:1160             route   /sim/server/delete_file
-bridge_parts/b60_control_api.py:1189             route   /sim/server/offline_rewrite
-bridge_parts/b60_control_api.py:1204             route   /sim/layout/save_pdf
-bridge_parts/b60_control_api.py:1355             route   /sim/server/delete_folder
-bridge_parts/b60_control_api.py:1374             route   /sim/open_browser
-bridge_parts/b60_control_api.py:1415             route   /sim/dashboard/stop
-bridge_parts/b60_control_api.py:1435             route   /sim/dashboard/start
-bridge_parts/b60_control_api.py:1506             route   /sim/project/load
-bridge_parts/b60_control_api.py:1596             route   /sim/rfc2217
+bridge_parts/b60_control_api.py:685              route   /sim/tree/add_node
+bridge_parts/b60_control_api.py:718              route   /sim/tree/rename_node
+bridge_parts/b60_control_api.py:740              route   /sim/tree/delete_node
+bridge_parts/b60_control_api.py:779              route   /sim/tree/delete_ino
+bridge_parts/b60_control_api.py:826              route   /sim/tree/set_active_ino
+bridge_parts/b60_control_api.py:875              route   /sim/tree/select_file
+bridge_parts/b60_control_api.py:960              route   /sim/set
+bridge_parts/b60_control_api.py:1000             route   /sim/command
+bridge_parts/b60_control_api.py:1010             route   /sim/toolchain/status
+bridge_parts/b60_control_api.py:1014             route   /sim/toolchain/setup
+bridge_parts/b60_control_api.py:1018             route   /sim/toolchain/job
+bridge_parts/b60_control_api.py:1023             route   /sim/lib/list
+bridge_parts/b60_control_api.py:1028             route   /sim/lib/uninstall
+bridge_parts/b60_control_api.py:1032             route   /sim/lib/resolve
+bridge_parts/b60_control_api.py:1036             route   /sim/lib/install
+bridge_parts/b60_control_api.py:1040             route   /sim/avr/hex
+bridge_parts/b60_control_api.py:1044             route   /sim/hostfw/start
+bridge_parts/b60_control_api.py:1049             route   /sim/hostfw/send
+bridge_parts/b60_control_api.py:1053             route   /sim/hostfw/events
+bridge_parts/b60_control_api.py:1056             route   /sim/hostfw/link
+bridge_parts/b60_control_api.py:1059             route   /sim/hostfw/stop
+bridge_parts/b60_control_api.py:1063             route   /sim/compile
+bridge_parts/b60_control_api.py:1094             route   /sim/server/set_main_py
+bridge_parts/b60_control_api.py:1143             route   /sim/server/workspace
+bridge_parts/b60_control_api.py:1161             route   /sim/server/delete_file
+bridge_parts/b60_control_api.py:1190             route   /sim/server/offline_rewrite
+bridge_parts/b60_control_api.py:1205             route   /sim/layout/save_pdf
+bridge_parts/b60_control_api.py:1356             route   /sim/server/delete_folder
+bridge_parts/b60_control_api.py:1375             route   /sim/open_browser
+bridge_parts/b60_control_api.py:1416             route   /sim/dashboard/stop
+bridge_parts/b60_control_api.py:1436             route   /sim/dashboard/start
+bridge_parts/b60_control_api.py:1507             route   /sim/project/load
+bridge_parts/b60_control_api.py:1597             route   /sim/rfc2217
 ```
 
 ### `bridge_parts/b70_flask_shim_and_dashboard_hook.py` — 907 lines
@@ -2025,7 +2026,7 @@ build_simide_bundle.py:138                       def·    inline_js
 build_simide_bundle.py:163                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 1,970 lines
+### `run_full_simide_qa.js` — 1,978 lines
 
 ```text
 run_full_simide_qa.js:40                         const   ROOT
@@ -2042,20 +2043,20 @@ run_full_simide_qa.js:140                        fn      staticSuites
 run_full_simide_qa.js:908                        const   ID_MONTHS
 run_full_simide_qa.js:1008                       const   SIZE_BUDGET
 run_full_simide_qa.js:1009                       const   SIZE_CAPS
-run_full_simide_qa.js:1487                       fn      unitSuites
-run_full_simide_qa.js:1532                       fn      freePort
-run_full_simide_qa.js:1545                       fn      copyProject
-run_full_simide_qa.js:1577                       fn      purgeStaleQaTemp
-run_full_simide_qa.js:1594                       fn      findChromium
-run_full_simide_qa.js:1623                       fn      playwrightChromiums
-run_full_simide_qa.js:1655                       fn      headlessFlags
-run_full_simide_qa.js:1671                       fn      httpJson
-run_full_simide_qa.js:1687                       const   BANNER_CHECKS
-run_full_simide_qa.js:1688                       fn      writeTrackerBanners
-run_full_simide_qa.js:1757                       const   PERF_BASELINE
-run_full_simide_qa.js:1758                       fn      median
-run_full_simide_qa.js:1762                       fn      perfCheck
-run_full_simide_qa.js:1804                       fn      runtimeSuites
+run_full_simide_qa.js:1495                       fn      unitSuites
+run_full_simide_qa.js:1540                       fn      freePort
+run_full_simide_qa.js:1553                       fn      copyProject
+run_full_simide_qa.js:1585                       fn      purgeStaleQaTemp
+run_full_simide_qa.js:1602                       fn      findChromium
+run_full_simide_qa.js:1631                       fn      playwrightChromiums
+run_full_simide_qa.js:1663                       fn      headlessFlags
+run_full_simide_qa.js:1679                       fn      httpJson
+run_full_simide_qa.js:1695                       const   BANNER_CHECKS
+run_full_simide_qa.js:1696                       fn      writeTrackerBanners
+run_full_simide_qa.js:1765                       const   PERF_BASELINE
+run_full_simide_qa.js:1766                       fn      median
+run_full_simide_qa.js:1770                       fn      perfCheck
+run_full_simide_qa.js:1812                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,461 lines
@@ -2164,6 +2165,13 @@ tests_js/test_design_export.js:63                fn      parensBalanced
 tests_js/test_design_export.js:378               const   UNIVERSAL
 ```
 
+### `tests_js/test_diagram_schema.js` — 85 lines
+
+```text
+tests_js/test_diagram_schema.js:12               const   ROOT
+tests_js/test_diagram_schema.js:32               const   SCHEMA
+```
+
 ### `tests_js/test_firmware_pin_usage.js` — 755 lines
 
 ```text
@@ -2267,7 +2275,7 @@ tests/test_avr_hex.py:15                         def·    test_non_avr_board_is_
 tests/test_avr_hex.py:21                         def·    test_mega_hex_is_built_and_cached
 ```
 
-### `tests/test_bridge.py` — 1,290 lines
+### `tests/test_bridge.py` — 1,325 lines
 
 > SimIDE bridge security & Server-tab contract tests (stdlib unittest only, pytest-compatible).
 > Run from the project root:
@@ -2291,81 +2299,83 @@ tests/test_bridge.py:186                         def     raw_http
 tests/test_bridge.py:204                         class   SafeJoinUnitTests
 tests/test_bridge.py:206                         def·    setUpClass
 tests/test_bridge.py:213                         def·    tearDownClass
-tests/test_bridge.py:216                         def·    test_accepts_relative_paths
-tests/test_bridge.py:223                         def·    test_rejects_unsafe_paths
-tests/test_bridge.py:247                         def·    test_rejects_symlink_escape
-tests/test_bridge.py:255                         def·    test_offline_rewriter_unit
-tests/test_bridge.py:279                         def·    test_validators
-tests/test_bridge.py:307                         class   BridgeSecurityTests
-tests/test_bridge.py:308                         def·    test_health_without_token
-tests/test_bridge.py:314                         def·    test_status_and_ping_without_token
-tests/test_bridge.py:318                         def·    test_missing_or_wrong_token_401
-tests/test_bridge.py:325                         def·    test_wrong_host_403
-tests/test_bridge.py:333                         def·    test_no_cors_headers
-tests/test_bridge.py:351                         def·    test_text_plain_post_415
-tests/test_bridge.py:360                         def·    test_body_limits
-tests/test_bridge.py:372                         def·    test_invalid_json_400
-tests/test_bridge.py:376                         def·    test_unknown_routes_404
-tests/test_bridge.py:381                         def·    test_static_serving_and_traversal
-tests/test_bridge.py:402                         def·    test_studio_token_and_qa_injection
-tests/test_bridge.py:416                         def·    test_qa_report_roundtrip
-tests/test_bridge.py:424                         def·    test_open_browser_rejects_non_loopback
-tests/test_bridge.py:437                         def·    test_set_dashboard_url_validation
-tests/test_bridge.py:443                         def·    test_save_disk_file_containment
-tests/test_bridge.py:453                         class   SchematicTreeStateTests
-tests/test_bridge.py:454                         def·    test_schematic_tree_roundtrip_and_sanitising
-tests/test_bridge.py:486                         def·    test_schematic_tree_limits_and_type_check
-tests/test_bridge.py:502                         class   TitleBlockStateTests
-tests/test_bridge.py:503                         def·    test_title_block_roundtrip_and_sanitising
-tests/test_bridge.py:519                         def·    test_title_block_type_check_and_token
-tests/test_bridge.py:526                         class   TitleBlockTemplateTests
-tests/test_bridge.py:527                         def·    test_template_roundtrip_and_sanitising
-tests/test_bridge.py:591                         def·    test_template_type_check
-tests/test_bridge.py:598                         class   TitleBlockLibraryTests
-tests/test_bridge.py:609                         def·    test_save_list_get_overwrite_delete
-tests/test_bridge.py:632                         def·    test_rejects_bad_names_paths_templates_and_tokens
-tests/test_bridge.py:649                         class   SafeDiagramPersistenceTests
-tests/test_bridge.py:653                         def·    _node
-tests/test_bridge.py:662                         def·    _diag
-tests/test_bridge.py:667                         def·    _save
-tests/test_bridge.py:672                         def·    _path
-tests/test_bridge.py:677                         def·    test_rev_conflict_force_and_backups
-tests/test_bridge.py:698                         def·    test_suspicious_drop_invalid_and_untouched_file
-tests/test_bridge.py:713                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
-tests/test_bridge.py:727                         def·    test_failed_write_keeps_original
-tests/test_bridge.py:749                         def·    test_stale_temp_cleanup
-tests/test_bridge.py:763                         class   SheetFormatTests
-tests/test_bridge.py:764                         def·    test_cover_sanitised_and_returned
-tests/test_bridge.py:779                         def·    test_abbreviations_sanitised_and_returned
-tests/test_bridge.py:800                         def·    test_sheet_format_sanitised_and_returned
-tests/test_bridge.py:813                         class   ProjectScenarioTests
-tests/test_bridge.py:814                         def·    test_scenarios_list_and_containment
-tests/test_bridge.py:834                         class   ServerTabContractTests
-tests/test_bridge.py:835                         def·    ws
-tests/test_bridge.py:838                         def·    test_a_traversal_rejected_on_set_main_py
-tests/test_bridge.py:846                         def·    test_b_set_main_py_missing_file_404
-tests/test_bridge.py:852                         def·    test_c_workspace_sync_traversal_and_hidden
-tests/test_bridge.py:874                         def·    test_d_main_py_persistence_roundtrip
-tests/test_bridge.py:924                         def·    test_e_delete_file_traversal
-tests/test_bridge.py:931                         def·    test_f_delete_folder
-tests/test_bridge.py:948                         def·    test_g_template_never_overwritten
-tests/test_bridge.py:998                         def·    test_h_offline_rewrite_endpoint
-tests/test_bridge.py:1013                        def·    test_i_dashboard_lifecycle_offline_and_loopback
-tests/test_bridge.py:1058                        def     _listening_on_non_loopback
-tests/test_bridge.py:1074                        class   TestClusterProfileUniversalA5
-tests/test_bridge.py:1077                        def·    test_neutral_profile_when_absent
-tests/test_bridge.py:1086                        def·    test_explicit_none_profile_is_neutral
-tests/test_bridge.py:1092                        def·    test_groundtank_profile_loads_all_nodes_and_macros
-tests/test_bridge.py:1106                        class   TestExternalProjectFolderAProj
-tests/test_bridge.py:1109                        def·    test_workspace_endpoint_and_external_create_open_switch
-tests/test_bridge.py:1164                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
-tests/test_bridge.py:1198                        def·    test_project_folder_holds_user_files_only
-tests/test_bridge.py:1255                        class   TestServerBacklog
-tests/test_bridge.py:1256                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
-tests/test_bridge.py:1271                        class   TitleBlockStripTest
-tests/test_bridge.py:1272                        def·    test_fit_width_kept
-tests/test_bridge.py:1281                        class   TocModeTest
-tests/test_bridge.py:1282                        def·    test_save_state_toc_mode_source
+tests/test_bridge.py:216                         def·    test_pre_upgrade_copy_only_when_the_schema_rises
+tests/test_bridge.py:233                         def·    test_accepts_relative_paths
+tests/test_bridge.py:240                         def·    test_rejects_unsafe_paths
+tests/test_bridge.py:264                         def·    test_rejects_symlink_escape
+tests/test_bridge.py:272                         def·    test_offline_rewriter_unit
+tests/test_bridge.py:296                         def·    test_validators
+tests/test_bridge.py:324                         class   BridgeSecurityTests
+tests/test_bridge.py:325                         def·    test_health_without_token
+tests/test_bridge.py:331                         def·    test_status_and_ping_without_token
+tests/test_bridge.py:335                         def·    test_missing_or_wrong_token_401
+tests/test_bridge.py:342                         def·    test_wrong_host_403
+tests/test_bridge.py:350                         def·    test_no_cors_headers
+tests/test_bridge.py:368                         def·    test_text_plain_post_415
+tests/test_bridge.py:377                         def·    test_body_limits
+tests/test_bridge.py:389                         def·    test_invalid_json_400
+tests/test_bridge.py:393                         def·    test_unknown_routes_404
+tests/test_bridge.py:398                         def·    test_static_serving_and_traversal
+tests/test_bridge.py:419                         def·    test_studio_token_and_qa_injection
+tests/test_bridge.py:433                         def·    test_qa_report_roundtrip
+tests/test_bridge.py:441                         def·    test_open_browser_rejects_non_loopback
+tests/test_bridge.py:454                         def·    test_set_dashboard_url_validation
+tests/test_bridge.py:460                         def·    test_save_disk_file_containment
+tests/test_bridge.py:470                         class   SchematicTreeStateTests
+tests/test_bridge.py:471                         def·    test_schematic_tree_roundtrip_and_sanitising
+tests/test_bridge.py:503                         def·    test_schematic_tree_limits_and_type_check
+tests/test_bridge.py:519                         class   TitleBlockStateTests
+tests/test_bridge.py:520                         def·    test_title_block_roundtrip_and_sanitising
+tests/test_bridge.py:536                         def·    test_title_block_type_check_and_token
+tests/test_bridge.py:543                         class   TitleBlockTemplateTests
+tests/test_bridge.py:544                         def·    test_template_roundtrip_and_sanitising
+tests/test_bridge.py:608                         def·    test_template_type_check
+tests/test_bridge.py:615                         class   TitleBlockLibraryTests
+tests/test_bridge.py:626                         def·    test_save_list_get_overwrite_delete
+tests/test_bridge.py:649                         def·    test_rejects_bad_names_paths_templates_and_tokens
+tests/test_bridge.py:666                         class   SafeDiagramPersistenceTests
+tests/test_bridge.py:670                         def·    _node
+tests/test_bridge.py:679                         def·    _diag
+tests/test_bridge.py:684                         def·    _save
+tests/test_bridge.py:689                         def·    _path
+tests/test_bridge.py:694                         def·    test_rev_conflict_force_and_backups
+tests/test_bridge.py:715                         def·    test_suspicious_drop_invalid_and_untouched_file
+tests/test_bridge.py:730                         def·    test_newer_schema_is_read_only_and_unknown_keys_kept
+tests/test_bridge.py:744                         def·    test_schema_upgrade_keeps_pre_migration_copy
+tests/test_bridge.py:762                         def·    test_failed_write_keeps_original
+tests/test_bridge.py:784                         def·    test_stale_temp_cleanup
+tests/test_bridge.py:798                         class   SheetFormatTests
+tests/test_bridge.py:799                         def·    test_cover_sanitised_and_returned
+tests/test_bridge.py:814                         def·    test_abbreviations_sanitised_and_returned
+tests/test_bridge.py:835                         def·    test_sheet_format_sanitised_and_returned
+tests/test_bridge.py:848                         class   ProjectScenarioTests
+tests/test_bridge.py:849                         def·    test_scenarios_list_and_containment
+tests/test_bridge.py:869                         class   ServerTabContractTests
+tests/test_bridge.py:870                         def·    ws
+tests/test_bridge.py:873                         def·    test_a_traversal_rejected_on_set_main_py
+tests/test_bridge.py:881                         def·    test_b_set_main_py_missing_file_404
+tests/test_bridge.py:887                         def·    test_c_workspace_sync_traversal_and_hidden
+tests/test_bridge.py:909                         def·    test_d_main_py_persistence_roundtrip
+tests/test_bridge.py:959                         def·    test_e_delete_file_traversal
+tests/test_bridge.py:966                         def·    test_f_delete_folder
+tests/test_bridge.py:983                         def·    test_g_template_never_overwritten
+tests/test_bridge.py:1033                        def·    test_h_offline_rewrite_endpoint
+tests/test_bridge.py:1048                        def·    test_i_dashboard_lifecycle_offline_and_loopback
+tests/test_bridge.py:1093                        def     _listening_on_non_loopback
+tests/test_bridge.py:1109                        class   TestClusterProfileUniversalA5
+tests/test_bridge.py:1112                        def·    test_neutral_profile_when_absent
+tests/test_bridge.py:1121                        def·    test_explicit_none_profile_is_neutral
+tests/test_bridge.py:1127                        def·    test_groundtank_profile_loads_all_nodes_and_macros
+tests/test_bridge.py:1141                        class   TestExternalProjectFolderAProj
+tests/test_bridge.py:1144                        def·    test_workspace_endpoint_and_external_create_open_switch
+tests/test_bridge.py:1199                        def·    test_external_project_saves_stay_in_project_and_open_needs_a_project_folder
+tests/test_bridge.py:1233                        def·    test_project_folder_holds_user_files_only
+tests/test_bridge.py:1290                        class   TestServerBacklog
+tests/test_bridge.py:1291                        def·    test_listen_backlog_is_deep_enough_for_parallel_script_loads
+tests/test_bridge.py:1306                        class   TitleBlockStripTest
+tests/test_bridge.py:1307                        def·    test_fit_width_kept
+tests/test_bridge.py:1316                        class   TocModeTest
+tests/test_bridge.py:1317                        def·    test_save_state_toc_mode_source
 ```
 
 ### `tests/test_bridge_undefined_names.py` — 20 lines

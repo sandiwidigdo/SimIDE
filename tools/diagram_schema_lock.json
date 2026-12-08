@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "root_keys": [
+    "activeSchemPageId",
+    "active_layout_id",
+    "author",
+    "connections",
+    "editor",
+    "layouts",
+    "layouts_file",
+    "legacy_layouts",
+    "namedViews",
+    "node_manifest",
+    "pageFrame",
+    "parts",
+    "rev",
+    "schemPages",
+    "schema_version",
+    "sub_assemblies",
+    "sub_file",
+    "sub_id",
+    "version"
+  ]
+}

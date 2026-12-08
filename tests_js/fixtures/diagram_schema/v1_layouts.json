@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "author": "SimIDE fixture",
+  "editor": "simide",
+  "parts": [
+    { "type": "wokwi-arduino-mega", "id": "mega", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": 40, "left": 300, "attrs": { "color": "red" } }
+  ],
+  "connections": [["mega:13", "led1:A", "green", []], ["led1:C", "mega:GND.1", "black", []]],
+  "layouts": [
+    {
+      "id": "layout_1",
+      "name": "MAIN",
+      "paperSize": "A3",
+      "orientation": "landscape",
+      "viewports": [{ "id": "vp_1", "sourceKey": "active:main", "x": 30, "y": 30, "w": 1330, "h": 810, "showHeader": true, "title": "VP-1" }]
+    }
+  ],
+  "active_layout_id": "layout_1",
+  "futureKey": { "keep": true }
+}

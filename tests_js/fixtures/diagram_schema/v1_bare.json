@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "parts": [{ "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} }],
+  "connections": []
+}

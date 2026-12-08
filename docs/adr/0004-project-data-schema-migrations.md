@@ -19,6 +19,15 @@
 4. **When the features are judged sufficient:** write a "format 1.0" JSON Schema, merge the pre-1.0 migrations into a single converter, then
    enforce semver-style compatibility rules (optional additions = minor, changes/removals = major + migration) — a new ADR.
 
+## Implementation (P181, 9 Dec 2026)
+- Fixtures per version: `tests_js/fixtures/diagram_schema/v<N>_<name>.json`; `tests_js/test_diagram_schema.js` opens every
+  fixture, upgrades it to the current schema, checks parts / connections / unknown keys are kept and that it is idempotent.
+- Backup before migrating: the bridge keeps the on-disk file once as `<file>.schema-v<old>.bak` (`_keep_pre_upgrade_copy`,
+  b05) on the first save that raises its schema; never overwritten, so it outlives the rotating `.bak` files.
+- Gate QA S5.34 (`tools/diagram_schema.js`, lock `tools/diagram_schema_lock.json`): JS `SCHEMA` = bridge
+  `SIMIDE_DIAGRAM_SCHEMA`, a fixture for every version, and a change of the app's known root keys (`KNOWN_ROOT`, src/05b)
+  without a schema bump fails. After a bump with migration + fixture: `node tools/diagram_schema.js --update`.
+
 ## Consequences
 - (+) The user's old project files always open and get upgraded; no silent shape changes.
 - (+) Per-version fixtures become permanent regression tests.

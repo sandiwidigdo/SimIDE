@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "schema_version": 2,
+  "parts": [
+    { "type": "wokwi-arduino-mega", "id": "mega", "top": 0, "left": 0, "attrs": {}, "schemPageId": "page_1" },
+    { "type": "wokwi-led", "id": "led1", "top": 40, "left": 300, "attrs": { "color": "red" }, "schemPageId": "page_2" }
+  ],
+  "connections": [["mega:13", "led1:A", "green", []], ["led1:C", "mega:GND.1", "black", []]],
+  "schemPages": [{ "id": "page_1", "title": "Controller" }, { "id": "page_2", "title": "Outputs" }],
+  "activeSchemPageId": "page_1",
+  "namedViews": [],
+  "futureKey": { "keep": true }
+}
