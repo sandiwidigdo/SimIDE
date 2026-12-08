@@ -7,7 +7,7 @@
 
 ## 1. Front-end modules (load order of `simide_studio_modular.html`)
 
-### `simide_studio_modular.html` — 4,476 lines
+### `simide_studio_modular.html` — 4,496 lines
 
 ```text
 simide_studio_modular.html:9                     section 100% FULL OFFLINE CSS & HARDWARE SVG ENGINE (ZERO EXTERNAL CDN DEPENDENCIES)
@@ -50,56 +50,57 @@ simide_studio_modular.html:2655                  section FLOATING ⋮ THREE-DOT 
 simide_studio_modular.html:2837                  section Schematic (IEC) View Icon
 simide_studio_modular.html:2850                  section DRAGGABLE FLOATING COMPONENT INSPECTOR POPOVER (Wokwi Action Toolbar + Full SimIDE Telemetry)
 simide_studio_modular.html:2921                  section P101 (BENCH-10): function text above the device + mechanical link to another device of the page
-simide_studio_modular.html:2935                  section DRAGGABLE FLOATING WIRE / CONDUCTOR INSPECTOR POPOVER (Wokwi 15-Color Bar + Fault Injection)
-simide_studio_modular.html:2941                  section Permintaan 67: rotate the interruption-point label that opened this popover (IEC: 0° / 90°)
-simide_studio_modular.html:2969                  section ECAD Schematic Connection Representation (Per-Selected Conductor: Direct Connection vs Interruption Point)
-simide_studio_modular.html:2970                  section Permintaan 68 (BENCH-5 / BENCH-7): IEC conductor data + inline terminal of this conductor
-simide_studio_modular.html:3014                  section INTERACTIVE WOKWI SCHEMATIC VIEWPORT (4-WAY FREE SCROLL & PAN)
-simide_studio_modular.html:3024                  section SVG Orthogonal Wire Layer (Renders at z:25 ABOVE part visuals so wires plug visibly into header holes)
-simide_studio_modular.html:3031                  section AUTOCAD PAPER SPACE VIEWPORT (4-WAY FREE SCROLL & PINCH ZOOM)
-simide_studio_modular.html:3036                  section Scaled Paper Plane with transform-origin: 0 0 and 180px Left / 120px Top Padding so top is NEVER clipped!
-simide_studio_modular.html:3043                  section Layer Holding All Interactive Resizable CAD Viewports (MVIEW)
-simide_studio_modular.html:3046                  section ISO 7200 Engineering Title Block (Bottom-Right Corner of Printable Area)
-simide_studio_modular.html:3054                  section COLLAPSIBLE BOTTOM-LEFT FLOATING PAGES BAR (FLUSH AT BOTTOM)
-simide_studio_modular.html:3072                  section Permintaan 68: Table of contents page (generated report page, like EPLAN)
-simide_studio_modular.html:3074                  section BENCH-12 (P96): report pages (Parts list, Terminal diagram)
-simide_studio_modular.html:3084                  section COLLAPSIBLE BOTTOM-LEFT FLOATING LAYOUT BAR (LIKE AUTOCAD)
-simide_studio_modular.html:3119                  section Pinned Right: + New Layout & Clone Buttons (NEVER HIDDEN EVEN WHEN 10+ LAYOUTS EXIST!)
-simide_studio_modular.html:3166                  section TAB 2: NODE PREVIEW (7-NODE SMART FACTORY CLUSTER TELEMETRY)
-simide_studio_modular.html:3169                  section ANALYZER TAB: Scenario test runner, Logic analyzer, Serial plotter, Bus timing (src/04b, src/04c)
-simide_studio_modular.html:3247                  section TAB 3: FIRMWARE (.INO), COMPILER, DIAGRAM.JSON & SERIAL MONITOR
-simide_studio_modular.html:3295                  section Target Board Selector & Smart .ino Auto-Detection Bar (Arduino IDE 2.x Style)
-simide_studio_modular.html:3352                  section Window 2: Schematic JSON (diagram.json / sub_*.json)
-simide_studio_modular.html:3409                  section Window 5: Custom Part & Macro Library JSON (custom_parts_library.json / .part.json)
-simide_studio_modular.html:3433                  section SERIAL MONITOR & UART BRIDGE INSPECTOR
-simide_studio_modular.html:3465                  section TAB 4: MULTIFUNCTION PYTHON SERVER WORKSPACE & LIVE DASHBOARD VIEW
-simide_studio_modular.html:3470                  section FLOATING START / STOP SERVER BUTTON & THREE-DOTS (⋮) MENU
-simide_studio_modular.html:3492                  section FLOATING ⋮ THREE-DOT POPUP MENU FOR SERVER TAB
-simide_studio_modular.html:3523                  section STATE A (STOPPED): MULTIFUNCTION FILE & FOLDER WORKSPACE VIEW
-simide_studio_modular.html:3566                  section LEFT (5 Cols): HIERARCHICAL SUBFOLDER & FILE DEPENDENCY EXPLORER
-simide_studio_modular.html:3592                  section RIGHT (7 Cols): BUILT-IN FILE / DEPENDENCY CODE EDITOR & CONSOLE LOGS
-simide_studio_modular.html:3639                  section STATE B (RUNNING): FULL-TAB LIVE PYTHON DASHBOARD VIEWPORT
-simide_studio_modular.html:3646                  section STATE C (P120): BLE DASHBOARD (Web Bluetooth page ↔ virtual ESP32), filled by src/04d
-simide_studio_modular.html:3654                  section TAB 4: HELP (SIMIDE ARCHITECTURE & ELECTRICAL ENGINEERING GUIDE)
-simide_studio_modular.html:3690                  section SECTION 1: GETTING STARTED & EXTERNAL PROJECTS
-simide_studio_modular.html:3732                  section SECTION 2: CANVAS WIRING & SCHEMATIC
-simide_studio_modular.html:3747                  section SECTION 3: PAGES, SHEETS & VIEWPORTS
-simide_studio_modular.html:3762                  section SECTION 4: FIRMWARE & ANALYZER
-simide_studio_modular.html:3775                  section SECTION 5: VERIFY (ERC) & EXPORT
-simide_studio_modular.html:3795                  section SECTION 6: SERVER TAB
-simide_studio_modular.html:3808                  section SECTION 7: FILE FORMATS REFERENCE (.JSON, .INI, .TOML)
-simide_studio_modular.html:4005                  section 8. SUPPORTED HARDWARE & PART REFERENCE (WOKWI-STYLE OFFLINE CATALOG)
-simide_studio_modular.html:4050                  section Dual Offline Visual Previews: 1:1 Wiring + IEC 60617 Symbol
-simide_studio_modular.html:4110                  section SECTION 8: SHORTCUTS & TROUBLESHOOTING
-simide_studio_modular.html:4143                  section EXTERNAL PROJECT MANAGER MODAL (EPLAN STYLE — Paket A-PROJ)
-simide_studio_modular.html:4242                  section LOCAL HIL BRIDGE & PYTHON SCADA SERVER CONFIGURATION MODAL
-simide_studio_modular.html:4276                  section CREATE NEW SUB-ASSEMBLY MODAL
-simide_studio_modular.html:4322                  section TOAST NOTIFICATION CONTAINER
-simide_studio_modular.html:4325                  section SimIDE Modular JavaScript Engine (6 Focused Modules in src/)
-simide_studio_modular.html:4327                  section P91: Settings dialog (EPLAN style: category tree left, settings right, footer buttons)
-simide_studio_modular.html:4347                  section CAD Display Theme Selector (Multi Color | SolidWorks/Inventor Dark | SolidWorks/Inventor Light)
-simide_studio_modular.html:4377                  section MCU Simulation Engine Selector (P136: Firmware twin | AVR emulator avr8js)
-simide_studio_modular.html:4460                  module  src/main.js
+simide_studio_modular.html:2940                  section P181 SEL-2: Select similar (AutoCAD SELECTSIMILAR) — also a configurable key in Settings › Shortcuts
+simide_studio_modular.html:2955                  section DRAGGABLE FLOATING WIRE / CONDUCTOR INSPECTOR POPOVER (Wokwi 15-Color Bar + Fault Injection)
+simide_studio_modular.html:2961                  section Permintaan 67: rotate the interruption-point label that opened this popover (IEC: 0° / 90°)
+simide_studio_modular.html:2989                  section ECAD Schematic Connection Representation (Per-Selected Conductor: Direct Connection vs Interruption Point)
+simide_studio_modular.html:2990                  section Permintaan 68 (BENCH-5 / BENCH-7): IEC conductor data + inline terminal of this conductor
+simide_studio_modular.html:3034                  section INTERACTIVE WOKWI SCHEMATIC VIEWPORT (4-WAY FREE SCROLL & PAN)
+simide_studio_modular.html:3044                  section SVG Orthogonal Wire Layer (Renders at z:25 ABOVE part visuals so wires plug visibly into header holes)
+simide_studio_modular.html:3051                  section AUTOCAD PAPER SPACE VIEWPORT (4-WAY FREE SCROLL & PINCH ZOOM)
+simide_studio_modular.html:3056                  section Scaled Paper Plane with transform-origin: 0 0 and 180px Left / 120px Top Padding so top is NEVER clipped!
+simide_studio_modular.html:3063                  section Layer Holding All Interactive Resizable CAD Viewports (MVIEW)
+simide_studio_modular.html:3066                  section ISO 7200 Engineering Title Block (Bottom-Right Corner of Printable Area)
+simide_studio_modular.html:3074                  section COLLAPSIBLE BOTTOM-LEFT FLOATING PAGES BAR (FLUSH AT BOTTOM)
+simide_studio_modular.html:3092                  section Permintaan 68: Table of contents page (generated report page, like EPLAN)
+simide_studio_modular.html:3094                  section BENCH-12 (P96): report pages (Parts list, Terminal diagram)
+simide_studio_modular.html:3104                  section COLLAPSIBLE BOTTOM-LEFT FLOATING LAYOUT BAR (LIKE AUTOCAD)
+simide_studio_modular.html:3139                  section Pinned Right: + New Layout & Clone Buttons (NEVER HIDDEN EVEN WHEN 10+ LAYOUTS EXIST!)
+simide_studio_modular.html:3186                  section TAB 2: NODE PREVIEW (7-NODE SMART FACTORY CLUSTER TELEMETRY)
+simide_studio_modular.html:3189                  section ANALYZER TAB: Scenario test runner, Logic analyzer, Serial plotter, Bus timing (src/04b, src/04c)
+simide_studio_modular.html:3267                  section TAB 3: FIRMWARE (.INO), COMPILER, DIAGRAM.JSON & SERIAL MONITOR
+simide_studio_modular.html:3315                  section Target Board Selector & Smart .ino Auto-Detection Bar (Arduino IDE 2.x Style)
+simide_studio_modular.html:3372                  section Window 2: Schematic JSON (diagram.json / sub_*.json)
+simide_studio_modular.html:3429                  section Window 5: Custom Part & Macro Library JSON (custom_parts_library.json / .part.json)
+simide_studio_modular.html:3453                  section SERIAL MONITOR & UART BRIDGE INSPECTOR
+simide_studio_modular.html:3485                  section TAB 4: MULTIFUNCTION PYTHON SERVER WORKSPACE & LIVE DASHBOARD VIEW
+simide_studio_modular.html:3490                  section FLOATING START / STOP SERVER BUTTON & THREE-DOTS (⋮) MENU
+simide_studio_modular.html:3512                  section FLOATING ⋮ THREE-DOT POPUP MENU FOR SERVER TAB
+simide_studio_modular.html:3543                  section STATE A (STOPPED): MULTIFUNCTION FILE & FOLDER WORKSPACE VIEW
+simide_studio_modular.html:3586                  section LEFT (5 Cols): HIERARCHICAL SUBFOLDER & FILE DEPENDENCY EXPLORER
+simide_studio_modular.html:3612                  section RIGHT (7 Cols): BUILT-IN FILE / DEPENDENCY CODE EDITOR & CONSOLE LOGS
+simide_studio_modular.html:3659                  section STATE B (RUNNING): FULL-TAB LIVE PYTHON DASHBOARD VIEWPORT
+simide_studio_modular.html:3666                  section STATE C (P120): BLE DASHBOARD (Web Bluetooth page ↔ virtual ESP32), filled by src/04d
+simide_studio_modular.html:3674                  section TAB 4: HELP (SIMIDE ARCHITECTURE & ELECTRICAL ENGINEERING GUIDE)
+simide_studio_modular.html:3710                  section SECTION 1: GETTING STARTED & EXTERNAL PROJECTS
+simide_studio_modular.html:3752                  section SECTION 2: CANVAS WIRING & SCHEMATIC
+simide_studio_modular.html:3767                  section SECTION 3: PAGES, SHEETS & VIEWPORTS
+simide_studio_modular.html:3782                  section SECTION 4: FIRMWARE & ANALYZER
+simide_studio_modular.html:3795                  section SECTION 5: VERIFY (ERC) & EXPORT
+simide_studio_modular.html:3815                  section SECTION 6: SERVER TAB
+simide_studio_modular.html:3828                  section SECTION 7: FILE FORMATS REFERENCE (.JSON, .INI, .TOML)
+simide_studio_modular.html:4025                  section 8. SUPPORTED HARDWARE & PART REFERENCE (WOKWI-STYLE OFFLINE CATALOG)
+simide_studio_modular.html:4070                  section Dual Offline Visual Previews: 1:1 Wiring + IEC 60617 Symbol
+simide_studio_modular.html:4130                  section SECTION 8: SHORTCUTS & TROUBLESHOOTING
+simide_studio_modular.html:4163                  section EXTERNAL PROJECT MANAGER MODAL (EPLAN STYLE — Paket A-PROJ)
+simide_studio_modular.html:4262                  section LOCAL HIL BRIDGE & PYTHON SCADA SERVER CONFIGURATION MODAL
+simide_studio_modular.html:4296                  section CREATE NEW SUB-ASSEMBLY MODAL
+simide_studio_modular.html:4342                  section TOAST NOTIFICATION CONTAINER
+simide_studio_modular.html:4345                  section SimIDE Modular JavaScript Engine (6 Focused Modules in src/)
+simide_studio_modular.html:4347                  section P91: Settings dialog (EPLAN style: category tree left, settings right, footer buttons)
+simide_studio_modular.html:4367                  section CAD Display Theme Selector (Multi Color | SolidWorks/Inventor Dark | SolidWorks/Inventor Light)
+simide_studio_modular.html:4397                  section MCU Simulation Engine Selector (P136: Firmware twin | AVR emulator avr8js)
+simide_studio_modular.html:4480                  module  src/main.js
 ```
 
 ### `src/01_offline_tailwind.css` — 1,583 lines
@@ -133,7 +134,7 @@ src/00_simide_core_utils.js:230                  window  window.simideDecorateDi
 src/00_simide_core_utils.js:231                  fn      start
 ```
 
-### `src/00b_esm_core.js` — 33 lines
+### `src/00b_esm_core.js` — 35 lines
 
 > SimIDE — pure core entry (FND-A2 M3, ADR-0002): the ES modules in src/modules/*.mjs (MIT, docs/LICENSING.md) are bundled
 > by esbuild like every other module. A legacy file publishes one module's SIMIDE_GLOBALS on window at its old load
@@ -422,48 +423,56 @@ src/03c_canvas_wire_router.js:3245               fn·     addJunctionDot
 src/03c_canvas_wire_router.js:3532               fn·     findPartOrPinUnderClientPoint
 ```
 
-### `src/03d_canvas_component_popovers.js` — 2,373 lines
+### `src/03d_canvas_component_popovers.js` — 2,451 lines
 
 ```text
-src/03d_canvas_component_popovers.js:22          fn      simideBind__
-src/03d_canvas_component_popovers.js:118         section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
-src/03d_canvas_component_popovers.js:177         window  window.cancelActiveWireRouting
-src/03d_canvas_component_popovers.js:410         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
-src/03d_canvas_component_popovers.js:459         window  window.updateComponentPopoverLockBtnUI
-src/03d_canvas_component_popovers.js:494         window  window.toggleSchematicPartLock
-src/03d_canvas_component_popovers.js:525         window  window.rotateSchematicPartById
-src/03d_canvas_component_popovers.js:570         window  window.duplicateSchematicPartById
-src/03d_canvas_component_popovers.js:600         window  window.deleteSchematicPartById
-src/03d_canvas_component_popovers.js:726         window  window.simideCommitPopoverDeviceTag
-src/03d_canvas_component_popovers.js:740         window  window.openComponentPopover
-src/03d_canvas_component_popovers.js:1002        window  window.WOKWI_WIRE_COLOR_PALETTE
-src/03d_canvas_component_popovers.js:1004        window  window.setSelectedWireColor
-src/03d_canvas_component_popovers.js:1120        window  window.getInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1142        window  window.saveInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1148        window  window.updateInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1157        window  window.selectAllInoAutoGenExtras
-src/03d_canvas_component_popovers.js:1324        window  window.syncInoAutoGenPopoverUi
-src/03d_canvas_component_popovers.js:1355        window  window.toggleInoAutoGenPopover
-src/03d_canvas_component_popovers.js:1377        window  window.generateSchematicFromActiveIno
-src/03d_canvas_component_popovers.js:2088        window  window.generateSchematicFromNodeIno
-src/03d_canvas_component_popovers.js:2104        window  window.simideClearCanvasSelection
-src/03d_canvas_component_popovers.js:2120        window  window.simideSelectedPartIds
-src/03d_canvas_component_popovers.js:2126        window  window.simideIsPartSelected
-src/03d_canvas_component_popovers.js:2131        window  window.simideSetSelection
-src/03d_canvas_component_popovers.js:2138        window  window.simideClearSelection
-src/03d_canvas_component_popovers.js:2144        window  window.simidePartClick
-src/03d_canvas_component_popovers.js:2162        fn      groupRun
-src/03d_canvas_component_popovers.js:2174        fn      install
-src/03d_canvas_component_popovers.js:2242        const   EMPTY
-src/03d_canvas_component_popovers.js:2248        const   SC_DEFAULT
-src/03d_canvas_component_popovers.js:2249        const   MODS
-src/03d_canvas_component_popovers.js:2250        window  window.SIMIDE_SHORTCUT_DEFAULTS
-src/03d_canvas_component_popovers.js:2251        window  window.simideShortcuts
-src/03d_canvas_component_popovers.js:2255        window  window.simideSaveShortcuts
-src/03d_canvas_component_popovers.js:2264        window  window.simideShortcutMod
-src/03d_canvas_component_popovers.js:2283        window  window.simideRenderShortcutSettings
-src/03d_canvas_component_popovers.js:2315        window  window.simideToggleCanvasSelectMode
-src/03d_canvas_component_popovers.js:2351        window  window.simideSelectInRect
+src/03d_canvas_component_popovers.js:23          fn      simideBind__
+src/03d_canvas_component_popovers.js:119         section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
+src/03d_canvas_component_popovers.js:178         window  window.cancelActiveWireRouting
+src/03d_canvas_component_popovers.js:411         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
+src/03d_canvas_component_popovers.js:460         window  window.updateComponentPopoverLockBtnUI
+src/03d_canvas_component_popovers.js:495         window  window.toggleSchematicPartLock
+src/03d_canvas_component_popovers.js:526         window  window.rotateSchematicPartById
+src/03d_canvas_component_popovers.js:571         window  window.duplicateSchematicPartById
+src/03d_canvas_component_popovers.js:601         window  window.deleteSchematicPartById
+src/03d_canvas_component_popovers.js:655         fn      simidePopoverParts
+src/03d_canvas_component_popovers.js:661         fn      simideSetPopoverField
+src/03d_canvas_component_popovers.js:668         fn      simideShowPopoverField
+src/03d_canvas_component_popovers.js:676         const   PROP_FIELDS
+src/03d_canvas_component_popovers.js:677         fn      simideSyncPopoverProps
+src/03d_canvas_component_popovers.js:763         window  window.simideCommitPopoverDeviceTag
+src/03d_canvas_component_popovers.js:777         window  window.openComponentPopover
+src/03d_canvas_component_popovers.js:1039        window  window.WOKWI_WIRE_COLOR_PALETTE
+src/03d_canvas_component_popovers.js:1041        window  window.setSelectedWireColor
+src/03d_canvas_component_popovers.js:1157        window  window.getInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1179        window  window.saveInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1185        window  window.updateInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1194        window  window.selectAllInoAutoGenExtras
+src/03d_canvas_component_popovers.js:1361        window  window.syncInoAutoGenPopoverUi
+src/03d_canvas_component_popovers.js:1392        window  window.toggleInoAutoGenPopover
+src/03d_canvas_component_popovers.js:1414        window  window.generateSchematicFromActiveIno
+src/03d_canvas_component_popovers.js:2125        window  window.generateSchematicFromNodeIno
+src/03d_canvas_component_popovers.js:2141        window  window.simideClearCanvasSelection
+src/03d_canvas_component_popovers.js:2157        window  window.simideSelectedPartIds
+src/03d_canvas_component_popovers.js:2163        window  window.simideIsPartSelected
+src/03d_canvas_component_popovers.js:2168        window  window.simideSetSelection
+src/03d_canvas_component_popovers.js:2175        window  window.simideClearSelection
+src/03d_canvas_component_popovers.js:2181        window  window.simidePartClick
+src/03d_canvas_component_popovers.js:2199        fn      groupRun
+src/03d_canvas_component_popovers.js:2211        fn      install
+src/03d_canvas_component_popovers.js:2282        const   EMPTY
+src/03d_canvas_component_popovers.js:2289        const   SC_DEFAULT
+src/03d_canvas_component_popovers.js:2290        const   RESERVED_KEYS
+src/03d_canvas_component_popovers.js:2291        const   MODS
+src/03d_canvas_component_popovers.js:2292        window  window.SIMIDE_SHORTCUT_DEFAULTS
+src/03d_canvas_component_popovers.js:2293        window  window.simideShortcuts
+src/03d_canvas_component_popovers.js:2297        window  window.simideSaveShortcuts
+src/03d_canvas_component_popovers.js:2309        window  window.simideShortcutMod
+src/03d_canvas_component_popovers.js:2329        const   SIMILAR_LABEL
+src/03d_canvas_component_popovers.js:2330        fn      simideSelectSimilar
+src/03d_canvas_component_popovers.js:2359        window  window.simideRenderShortcutSettings
+src/03d_canvas_component_popovers.js:2393        window  window.simideToggleCanvasSelectMode
+src/03d_canvas_component_popovers.js:2429        window  window.simideSelectInRect
 ```
 
 ### `src/03d2_component_popover_sections.js` — 1,588 lines
@@ -517,31 +526,31 @@ src/03e_canvas_erc_crossprobe.js:1593            window  window.simideClearErcHi
 src/03e_canvas_erc_crossprobe.js:1735            window  window.simideFocusErcMessage
 ```
 
-### `src/03f_design_export_and_checks.js` — 291 lines
+### `src/03f_design_export_and_checks.js` — 292 lines
 
 ```text
 src/03f_design_export_and_checks.js:12           fn      simideBind__
 src/03f_design_export_and_checks.js:50           marker  @@SIMIDE_DESIGN_EXPORT_BEGIN
 src/03f_design_export_and_checks.js:52           marker  @@SIMIDE_DESIGN_EXPORT_END
-src/03f_design_export_and_checks.js:61           fn·     rootSchematic
-src/03f_design_export_and_checks.js:64           fn·     designatorOf
-src/03f_design_export_and_checks.js:68           fn·     pinsOf
-src/03f_design_export_and_checks.js:80           fn·     isMcu
-src/03f_design_export_and_checks.js:84           fn·     baseOpts
-src/03f_design_export_and_checks.js:93           fn·     activeNode
-src/03f_design_export_and_checks.js:97           fn·     designTitle
-src/03f_design_export_and_checks.js:103          window  window.simideCollectDesign
-src/03f_design_export_and_checks.js:121          fn·     stamp
-src/03f_design_export_and_checks.js:126          fn·     safeName
-src/03f_design_export_and_checks.js:129          fn·     saveExport
-src/03f_design_export_and_checks.js:155          window  window.simideSaveTextExport
-src/03f_design_export_and_checks.js:157          window  window.simideExportDesign
-src/03f_design_export_and_checks.js:189          window  window.simideRenumberDuplicateDeviceTags
-src/03f_design_export_and_checks.js:212          fn·     simideDesignCheckRule
-src/03f_design_export_and_checks.js:224          window  window.simideDesignCheckRule
-src/03f_design_export_and_checks.js:231          fn·     simideSubAssemblyIecRule
-src/03f_design_export_and_checks.js:265          window  window.simideSubAssemblyIecRule
-src/03f_design_export_and_checks.js:269          fn·     simideIecPageColourRule
+src/03f_design_export_and_checks.js:62           fn·     rootSchematic
+src/03f_design_export_and_checks.js:65           fn·     designatorOf
+src/03f_design_export_and_checks.js:69           fn·     pinsOf
+src/03f_design_export_and_checks.js:81           fn·     isMcu
+src/03f_design_export_and_checks.js:85           fn·     baseOpts
+src/03f_design_export_and_checks.js:94           fn·     activeNode
+src/03f_design_export_and_checks.js:98           fn·     designTitle
+src/03f_design_export_and_checks.js:104          window  window.simideCollectDesign
+src/03f_design_export_and_checks.js:122          fn·     stamp
+src/03f_design_export_and_checks.js:127          fn·     safeName
+src/03f_design_export_and_checks.js:130          fn·     saveExport
+src/03f_design_export_and_checks.js:156          window  window.simideSaveTextExport
+src/03f_design_export_and_checks.js:158          window  window.simideExportDesign
+src/03f_design_export_and_checks.js:190          window  window.simideRenumberDuplicateDeviceTags
+src/03f_design_export_and_checks.js:213          fn·     simideDesignCheckRule
+src/03f_design_export_and_checks.js:225          window  window.simideDesignCheckRule
+src/03f_design_export_and_checks.js:232          fn·     simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:266          window  window.simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:270          fn·     simideIecPageColourRule
 ```
 
 ### `src/03g_schematic_pages_eplan.js` — 459 lines
@@ -715,7 +724,7 @@ src/03j_sheets_and_viewports.js:969              window  window.simideGoToNamedV
 src/03j_sheets_and_viewports.js:978              window  window.simideOpenNamedViewsPanel
 ```
 
-### `src/03k_iec_annotations.js` — 2,174 lines
+### `src/03k_iec_annotations.js` — 2,175 lines
 
 ```text
 src/03k_iec_annotations.js:21                    fn      simideBind__
@@ -757,92 +766,92 @@ src/03k_iec_annotations.js:875                   window  window.simideIsReportPa
 src/03k_iec_annotations.js:876                   window  window.simideReportDocType
 src/03k_iec_annotations.js:888                   fn      eachDevice
 src/03k_iec_annotations.js:898                   window  window.simidePartsListRows
-src/03k_iec_annotations.js:922                   window  window.simideTerminalRows
-src/03k_iec_annotations.js:943                   window  window.simideAddReportPage
-src/03k_iec_annotations.js:961                   window  window.simideReportsButton
-src/03k_iec_annotations.js:980                   fn      reportGeom
-src/03k_iec_annotations.js:994                   window  window.simideCableListRows
-src/03k_iec_annotations.js:1014                  window  window.simideSyncReportPages
-src/03k_iec_annotations.js:1040                  window  window.simideReportPageSvg
-src/03k_iec_annotations.js:1096                  window  window.simideNormalizeCableTag
-src/03k_iec_annotations.js:1097                  window  window.simideCablesOf
-src/03k_iec_annotations.js:1098                  window  window.simideNextCableTag
-src/03k_iec_annotations.js:1103                  window  window.simideSetCable
-src/03k_iec_annotations.js:1124                  window  window.simideDeleteCable
-src/03k_iec_annotations.js:1134                  window  window.simideSetConductorCable
-src/03k_iec_annotations.js:1146                  window  window.simideCableUsage
-src/03k_iec_annotations.js:1153                  fn      longestSeg
-src/03k_iec_annotations.js:1161                  fn      cableGeometry
-src/03k_iec_annotations.js:1196                  window  window.simideCableAnnotSvg
-src/03k_iec_annotations.js:1234                  fn      cableRule
-src/03k_iec_annotations.js:1251                  window  window.simideOpenCablesDialog
-src/03k_iec_annotations.js:1296                  window  window.simideFillConductorCableForm
-src/03k_iec_annotations.js:1340                  fn      simideEditNet
-src/03k_iec_annotations.js:1354                  fn      pageTextOf
-src/03k_iec_annotations.js:1361                  fn      rankOfNet
-src/03k_iec_annotations.js:1372                  fn      renumberOrder
-src/03k_iec_annotations.js:1379                  fn      simideRenumberProjectWires
-src/03k_iec_annotations.js:1392                  fn      simideProbeNet
-src/03k_iec_annotations.js:1413                  fn      endpointTag
-src/03k_iec_annotations.js:1419                  fn      simideExportWireList
-src/03k_iec_annotations.js:1437                  fn      fillNetFields
-src/03k_iec_annotations.js:1456                  const   POPOVER_FIELDS
-src/03k_iec_annotations.js:1466                  fn      simideNetRule
-src/03k_iec_annotations.js:1471                  const   CLASS_LABEL
-src/03k_iec_annotations.js:1475                  fn      netRowHtml
-src/03k_iec_annotations.js:1488                  fn      unboundHtml
-src/03k_iec_annotations.js:1496                  fn      netsBodyHtml
-src/03k_iec_annotations.js:1511                  const   NETS_DIALOG_HTML
-src/03k_iec_annotations.js:1528                  fn      focusedField
-src/03k_iec_annotations.js:1533                  fn      applyRenumber
-src/03k_iec_annotations.js:1539                  const   NETS_COMMANDS
-src/03k_iec_annotations.js:1545                  fn      deleteDefinition
-src/03k_iec_annotations.js:1550                  fn      onNetsClick
-src/03k_iec_annotations.js:1561                  fn      onNetsChange
-src/03k_iec_annotations.js:1568                  fn      simideOpenNetsDialog
-src/03k_iec_annotations.js:1605                  window  window.SIMIDE_COMMON_ABBREVIATIONS
-src/03k_iec_annotations.js:1608                  window  window.simideProjectAbbreviations
-src/03k_iec_annotations.js:1609                  window  window.simideSaveProjectAbbreviations
-src/03k_iec_annotations.js:1620                  window  window.simideSetPartAbbreviation
-src/03k_iec_annotations.js:1633                  fn      refreshCheckRun
-src/03k_iec_annotations.js:1637                  window  window.simideRefreshAbbrCheck
-src/03k_iec_annotations.js:1640                  fn      eachPart
-src/03k_iec_annotations.js:1647                  window  window.simideAbbreviationRows
-src/03k_iec_annotations.js:1661                  fn      abbrRule
-src/03k_iec_annotations.js:1679                  window  window.simideRenderAbbrSettings
-src/03k_iec_annotations.js:1744                  fn      usageFor
-src/03k_iec_annotations.js:1759                  window  window.simideMcuPinIo
-src/03k_iec_annotations.js:1775                  window  window.simideIoListRows
-src/03k_iec_annotations.js:1802                  fn      box
-src/03k_iec_annotations.js:1809                  fn      visible
-src/03k_iec_annotations.js:1810                  fn      funcGeom
-src/03k_iec_annotations.js:1812                  fn      linkPath
-src/03k_iec_annotations.js:1820                  window  window.simideMechLinks
-src/03k_iec_annotations.js:1833                  window  window.simideDeviceAnnotSvg
-src/03k_iec_annotations.js:1861                  window  window.simideSetPartFunctionAndLink
-src/03k_iec_annotations.js:1892                  const   WORDS
-src/03k_iec_annotations.js:1899                  fn      firmwareText
-src/03k_iec_annotations.js:1904                  fn      commentOf
-src/03k_iec_annotations.js:1909                  const   PAIRS
-src/03k_iec_annotations.js:1910                  window  window.simideFirmwareDeviceProposals
-src/03k_iec_annotations.js:1941                  window  window.simideOpenFirmwareGenerator
-src/03k_iec_annotations.js:1999                  const   RANK
-src/03k_iec_annotations.js:2000                  window  window.SIMIDE_REPORT_PAGE_ORDER
-src/03k_iec_annotations.js:2003                  window  window.simideOrderReportPages
-src/03k_iec_annotations.js:2038                  const   FIELDS
-src/03k_iec_annotations.js:2042                  window  window.SIMIDE_COVER_FIELDS
-src/03k_iec_annotations.js:2043                  const   COLOUR
-src/03k_iec_annotations.js:2044                  const   MEANING
-src/03k_iec_annotations.js:2045                  window  window.simideCoverData
-src/03k_iec_annotations.js:2046                  window  window.simideSaveCoverData
-src/03k_iec_annotations.js:2057                  window  window.simideCoverColourRows
-src/03k_iec_annotations.js:2063                  window  window.simideCoverPageSvg
-src/03k_iec_annotations.js:2111                  const   PROJ
-src/03k_iec_annotations.js:2113                  window  window.SIMIDE_COVER_PROJECT_FIELDS
-src/03k_iec_annotations.js:2114                  window  window.simideCloseCoverProperties
-src/03k_iec_annotations.js:2115                  window  window.simideCoverPropertiesOk
-src/03k_iec_annotations.js:2128                  window  window.simideOpenCoverProperties
-src/03k_iec_annotations.js:2160                  window  window.simideRenderCoverSettings
+src/03k_iec_annotations.js:923                   window  window.simideTerminalRows
+src/03k_iec_annotations.js:944                   window  window.simideAddReportPage
+src/03k_iec_annotations.js:962                   window  window.simideReportsButton
+src/03k_iec_annotations.js:981                   fn      reportGeom
+src/03k_iec_annotations.js:995                   window  window.simideCableListRows
+src/03k_iec_annotations.js:1015                  window  window.simideSyncReportPages
+src/03k_iec_annotations.js:1041                  window  window.simideReportPageSvg
+src/03k_iec_annotations.js:1097                  window  window.simideNormalizeCableTag
+src/03k_iec_annotations.js:1098                  window  window.simideCablesOf
+src/03k_iec_annotations.js:1099                  window  window.simideNextCableTag
+src/03k_iec_annotations.js:1104                  window  window.simideSetCable
+src/03k_iec_annotations.js:1125                  window  window.simideDeleteCable
+src/03k_iec_annotations.js:1135                  window  window.simideSetConductorCable
+src/03k_iec_annotations.js:1147                  window  window.simideCableUsage
+src/03k_iec_annotations.js:1154                  fn      longestSeg
+src/03k_iec_annotations.js:1162                  fn      cableGeometry
+src/03k_iec_annotations.js:1197                  window  window.simideCableAnnotSvg
+src/03k_iec_annotations.js:1235                  fn      cableRule
+src/03k_iec_annotations.js:1252                  window  window.simideOpenCablesDialog
+src/03k_iec_annotations.js:1297                  window  window.simideFillConductorCableForm
+src/03k_iec_annotations.js:1341                  fn      simideEditNet
+src/03k_iec_annotations.js:1355                  fn      pageTextOf
+src/03k_iec_annotations.js:1362                  fn      rankOfNet
+src/03k_iec_annotations.js:1373                  fn      renumberOrder
+src/03k_iec_annotations.js:1380                  fn      simideRenumberProjectWires
+src/03k_iec_annotations.js:1393                  fn      simideProbeNet
+src/03k_iec_annotations.js:1414                  fn      endpointTag
+src/03k_iec_annotations.js:1420                  fn      simideExportWireList
+src/03k_iec_annotations.js:1438                  fn      fillNetFields
+src/03k_iec_annotations.js:1457                  const   POPOVER_FIELDS
+src/03k_iec_annotations.js:1467                  fn      simideNetRule
+src/03k_iec_annotations.js:1472                  const   CLASS_LABEL
+src/03k_iec_annotations.js:1476                  fn      netRowHtml
+src/03k_iec_annotations.js:1489                  fn      unboundHtml
+src/03k_iec_annotations.js:1497                  fn      netsBodyHtml
+src/03k_iec_annotations.js:1512                  const   NETS_DIALOG_HTML
+src/03k_iec_annotations.js:1529                  fn      focusedField
+src/03k_iec_annotations.js:1534                  fn      applyRenumber
+src/03k_iec_annotations.js:1540                  const   NETS_COMMANDS
+src/03k_iec_annotations.js:1546                  fn      deleteDefinition
+src/03k_iec_annotations.js:1551                  fn      onNetsClick
+src/03k_iec_annotations.js:1562                  fn      onNetsChange
+src/03k_iec_annotations.js:1569                  fn      simideOpenNetsDialog
+src/03k_iec_annotations.js:1606                  window  window.SIMIDE_COMMON_ABBREVIATIONS
+src/03k_iec_annotations.js:1609                  window  window.simideProjectAbbreviations
+src/03k_iec_annotations.js:1610                  window  window.simideSaveProjectAbbreviations
+src/03k_iec_annotations.js:1621                  window  window.simideSetPartAbbreviation
+src/03k_iec_annotations.js:1634                  fn      refreshCheckRun
+src/03k_iec_annotations.js:1638                  window  window.simideRefreshAbbrCheck
+src/03k_iec_annotations.js:1641                  fn      eachPart
+src/03k_iec_annotations.js:1648                  window  window.simideAbbreviationRows
+src/03k_iec_annotations.js:1662                  fn      abbrRule
+src/03k_iec_annotations.js:1680                  window  window.simideRenderAbbrSettings
+src/03k_iec_annotations.js:1745                  fn      usageFor
+src/03k_iec_annotations.js:1760                  window  window.simideMcuPinIo
+src/03k_iec_annotations.js:1776                  window  window.simideIoListRows
+src/03k_iec_annotations.js:1803                  fn      box
+src/03k_iec_annotations.js:1810                  fn      visible
+src/03k_iec_annotations.js:1811                  fn      funcGeom
+src/03k_iec_annotations.js:1813                  fn      linkPath
+src/03k_iec_annotations.js:1821                  window  window.simideMechLinks
+src/03k_iec_annotations.js:1834                  window  window.simideDeviceAnnotSvg
+src/03k_iec_annotations.js:1862                  window  window.simideSetPartFunctionAndLink
+src/03k_iec_annotations.js:1893                  const   WORDS
+src/03k_iec_annotations.js:1900                  fn      firmwareText
+src/03k_iec_annotations.js:1905                  fn      commentOf
+src/03k_iec_annotations.js:1910                  const   PAIRS
+src/03k_iec_annotations.js:1911                  window  window.simideFirmwareDeviceProposals
+src/03k_iec_annotations.js:1942                  window  window.simideOpenFirmwareGenerator
+src/03k_iec_annotations.js:2000                  const   RANK
+src/03k_iec_annotations.js:2001                  window  window.SIMIDE_REPORT_PAGE_ORDER
+src/03k_iec_annotations.js:2004                  window  window.simideOrderReportPages
+src/03k_iec_annotations.js:2039                  const   FIELDS
+src/03k_iec_annotations.js:2043                  window  window.SIMIDE_COVER_FIELDS
+src/03k_iec_annotations.js:2044                  const   COLOUR
+src/03k_iec_annotations.js:2045                  const   MEANING
+src/03k_iec_annotations.js:2046                  window  window.simideCoverData
+src/03k_iec_annotations.js:2047                  window  window.simideSaveCoverData
+src/03k_iec_annotations.js:2058                  window  window.simideCoverColourRows
+src/03k_iec_annotations.js:2064                  window  window.simideCoverPageSvg
+src/03k_iec_annotations.js:2112                  const   PROJ
+src/03k_iec_annotations.js:2114                  window  window.SIMIDE_COVER_PROJECT_FIELDS
+src/03k_iec_annotations.js:2115                  window  window.simideCloseCoverProperties
+src/03k_iec_annotations.js:2116                  window  window.simideCoverPropertiesOk
+src/03k_iec_annotations.js:2129                  window  window.simideOpenCoverProperties
+src/03k_iec_annotations.js:2161                  window  window.simideRenderCoverSettings
 ```
 
 ### `src/04_json_sync_and_firmware_sim.js` — 5,194 lines
@@ -2091,7 +2100,7 @@ run_full_simide_qa.js:1770                       fn      perfCheck
 run_full_simide_qa.js:1812                       fn      runtimeSuites
 ```
 
-### `qa/simide_runtime_suites.js` — 3,600 lines
+### `qa/simide_runtime_suites.js` — 3,695 lines
 
 ```text
 qa/simide_runtime_suites.js:16                   const   ONLY
@@ -2116,10 +2125,10 @@ qa/simide_runtime_suites.js:349                  fn      badPage
 qa/simide_runtime_suites.js:792                  window  window.prompt
 qa/simide_runtime_suites.js:1204                 window  window.confirm
 qa/simide_runtime_suites.js:2820                 fn·     drag
-qa/simide_runtime_suites.js:3177                 window  window.fetch
-qa/simide_runtime_suites.js:3187                 window  window.verifyActiveInoCode
-qa/simide_runtime_suites.js:3580                 fn      finish
-qa/simide_runtime_suites.js:3588                 fn      main
+qa/simide_runtime_suites.js:3272                 window  window.fetch
+qa/simide_runtime_suites.js:3282                 window  window.verifyActiveInoCode
+qa/simide_runtime_suites.js:3675                 fn      finish
+qa/simide_runtime_suites.js:3683                 fn      main
 ```
 
 ### `tools/build_code_index.js` — 250 lines
@@ -2180,7 +2189,7 @@ tests_js/test_ble_initial_values.js:10           const   ROOT
 
 ### `tests_js/test_coverage_tool.js` — 40 lines
 
-### `tests_js/test_design_export.js` — 450 lines
+### `tests_js/test_design_export.js` — 474 lines
 
 ```text
 tests_js/test_design_export.js:13                const   ROOT
@@ -2194,7 +2203,7 @@ tests_js/test_design_export.js:26                const   DESIGNATOR
 tests_js/test_design_export.js:29                const   DIAGRAM
 tests_js/test_design_export.js:53                fn      test
 tests_js/test_design_export.js:63                fn      parensBalanced
-tests_js/test_design_export.js:378               const   UNIVERSAL
+tests_js/test_design_export.js:402               const   UNIVERSAL
 ```
 
 ### `tests_js/test_diagram_schema.js` — 85 lines
@@ -2267,6 +2276,8 @@ tests_js/test_schematic_tree.js:37               fn      test
 tests_js/test_schematic_tree.js:118              const   SCHEM_A
 tests_js/test_schematic_tree.js:178              fn      sampleIndex
 ```
+
+### `tests_js/test_selection.js` — 121 lines
 
 ### `tests_js/test_sheets_viewports.js` — 321 lines
 

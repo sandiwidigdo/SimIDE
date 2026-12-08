@@ -51,6 +51,7 @@ function simideBind__(name, value) {
     simideEsmPublish("design_export"); // pure core: src/modules/design_export.mjs (P148 CLEAN-4b)
     // @@SIMIDE_DESIGN_EXPORT_END
     simideEsmPublish("nets"); // Package B1 (P181): src/modules/nets.mjs — simideResolveNets, simideSetNetData
+    simideEsmPublish("selection"); // SEL-1/2 (P181): src/modules/selection.mjs — *VARIES* fields, Select similar
 
     // ========================================================================
     // Browser glue: live schematic -> design netlist, exports, Check run rule, Verify tab actions

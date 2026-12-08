@@ -1,7 +1,8 @@
 import "./03c_canvas_wire_router.js";
 import { WOKWI_BOARDS, currentSchematic, isPartSubAssembly, openSubAssemblyView, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
 import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
-import { PART_CATALOG_SPECS, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageObjById, getSchematicPages, isConnectionCrossPageInSchematic, movePartToSchematicPage } from "./02d_schematic_pages_and_part_specs.js";
+import { PART_CATALOG_SPECS, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageObjById, getSchematicPages, getVisiblePartsForSchematicMode, isConnectionCrossPageInSchematic, movePartToSchematicPage } from "./02d_schematic_pages_and_part_specs.js";
+import { SELECTION_FIELDS, SIMILAR_BY, VARIES, commonField, groupLockTarget, setFieldOnParts, similarPartIds } from "./modules/selection.mjs";
 import { isCircuitPage } from "./modules/design_export.mjs";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, showToast, simideA, simideH, simideJsArg, simideNormalizeDeviceTag, simideNotifySchematicChanged, simideSetPartDeviceTag } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
@@ -650,6 +651,43 @@ Object.defineProperties(window, {
         });
       }
     }
+    // P181 SEL-1: the devices a popover field edits — the whole multi-selection, else the device itself
+    function simidePopoverParts(part) {
+      const ids = simideSelectedPartIds();
+      const list = ids.length > 1 && ids.indexOf(String(part.id)) >= 0 ? ids : [String(part.id)];
+      return list.map(id => (currentSchematic.parts || []).find(p => p && String(p.id) === id)).filter(Boolean);
+    }
+    // one undo step for the whole selection (none when nothing changes); returns the number of devices changed
+    function simideSetPopoverField(part, key, value) {
+      const parts = simidePopoverParts(part);
+      const n = setFieldOnParts(parts, key, value, () => pushSchematicHistory(`${SELECTION_FIELDS[key].label}${parts.length > 1 ? ` (${parts.length} devices)` : ""}`));
+      if (n) simideNotifySchematicChanged("device-props", { canvas: "full", sync: true });
+      return n;
+    }
+    // the shared value, or an empty field showing *VARIES* when the selected devices differ (AutoCAD Properties)
+    function simideShowPopoverField(el, parts, key, placeholder) {
+      const st = commonField(parts, key);
+      if (document.activeElement !== el) el.value = st.value;
+      el.placeholder = st.varies ? VARIES : placeholder;
+      el.title = st.varies ? `The ${parts.length} selected devices differ; a value typed here is set on all of them.` : "";
+    }
+    const partOfField = el => (currentSchematic.parts || []).find(x => x && String(x.id) === el.dataset.partId);
+    // P181 SEL-1: location (IEC 81346 +), manufacturer, part number — for the device or the whole multi-selection
+    const PROP_FIELDS = [["popLocation", "location", "+S1"], ["popManufacturer", "manufacturer", "Manufacturer"], ["popPartNumber", "partNumber", "Order / part number"]];
+    function simideSyncPopoverProps(part) {
+      const parts = simidePopoverParts(part);
+      PROP_FIELDS.forEach(([id, key, ph]) => {
+        const el = /** @type {HTMLInputElement|null} */ (document.getElementById(id));
+        if (!el) return;
+        el.dataset.partId = String(part.id);
+        simideShowPopoverField(el, parts, key, ph);
+        if (el.dataset.wired) return;
+        el.dataset.wired = "1";
+        el.addEventListener("change", () => { const p = partOfField(el); if (p) { simideSetPopoverField(p, key, el.value); simideSyncPopoverProps(p); } });
+        el.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") el.blur(); });
+      });
+      document.querySelector('#popSimilarRow [data-similar="page"]')?.classList.toggle("hidden", !isSchematicSymbolMode());
+    }
     // P101 (BENCH-10): function text + mechanical link; both rows only in the Pages view
     export function simideSyncPopoverFuncLink(part) {
       const ft = document.getElementById("popFuncText"), ml = document.getElementById("popMechLink");
@@ -658,7 +696,7 @@ Object.defineProperties(window, {
       rows.forEach(r => r && r.classList.toggle("hidden", !schemNow));
       if (!ft || !ml || !part || !schemNow) return;
       const at = part.attrs || {};
-      if (document.activeElement !== ft) ft.value = at.funcText || "";
+      simideShowPopoverField(ft, simidePopoverParts(part), "funcText", "Text above the device, e.g. Emergency stop"); // P181 SEL-1
       const pg = typeof getPartSchemPageId === "function" ? getPartSchemPageId(part, currentSchematic) : "";
       const others = (currentSchematic.parts || []).filter(q => q && q.id !== part.id && (!pg || getPartSchemPageId(q, currentSchematic) === pg));
       const H = simideEscapeHtml || String;
@@ -668,17 +706,16 @@ Object.defineProperties(window, {
       ft.dataset.partId = part.id; ml.dataset.partId = part.id;
       if (!ft.dataset.wired) {
         ft.dataset.wired = "1";
-        const save = () => {
-          const p = (currentSchematic.parts || []).find(x => x && x.id === ft.dataset.partId);
-          if (p && typeof simideSetPartFunctionAndLink === "function") simideSetPartFunctionAndLink(p, ft.value, ml.value);
-        };
-        ft.addEventListener("change", save); ml.addEventListener("change", save);
+        // P181 SEL-1: the function text goes to the whole selection; the mechanical link stays a pair of two devices
+        ft.addEventListener("change", () => { const p = partOfField(ft); if (p) simideSetPopoverField(p, "funcText", ft.value); });
+        ml.addEventListener("change", () => { const p = partOfField(ml); if (p && typeof simideSetPartFunctionAndLink === "function") simideSetPartFunctionAndLink(p, null, ml.value); });
         ft.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") ft.blur(); });
       }
     }
     export function simideSyncPopoverDeviceTag(part, keepHint = false) {
       try { simideSyncPopoverAbbr(part); } catch (e) { /* field not in this popover */ }
       try { simideSyncPopoverFuncLink(part); } catch (e) { /* field not in this popover */ }
+      try { simideSyncPopoverProps(part); } catch (e) { /* field not in this popover */ }
       const input = document.getElementById("popDeviceTagInput");
       if (!input || !part) return;
       if (!simideDeviceTagFieldWired) simideWireDeviceTagField(input);
@@ -956,7 +993,7 @@ Object.defineProperties(window, {
         const mb = document.createElement("div");
         mb.id = "popMultiSelectBanner";
         mb.className = "text-[10.5px] px-1.5 py-1 rounded border border-cyan-700/60 bg-cyan-500/10 text-cyan-200";
-        mb.textContent = `⧉ ${multiN} devices selected — Rotate, Duplicate, Delete, Lock${simState.canvasViewMode === "schematic" ? " and Move to page" : ""} apply to all. Esc or a click on empty canvas ends the selection.`; // Move to page: Pages view only (P94)
+        mb.textContent = `⧉ ${multiN} devices selected — Rotate, Duplicate, Delete, Lock${simState.canvasViewMode === "schematic" ? ", Move to page, Function" : ""}, Location, Manufacturer and Part no. apply to all (${VARIES} = the devices differ). Esc or a click on empty canvas ends the selection.`; // Move to page: Pages view only (P94)
         bodyEl.insertBefore(mb, bodyEl.firstChild);
       }
       document.getElementById("popBtnSaveToCustomLibrary")?.addEventListener("click", () => {
@@ -2217,7 +2254,10 @@ Object.defineProperties(window, {
     });
     wrap("toggleSchematicPartLock", orig => function (partId) {
       const ids = isGroup(partId); if (!ids) return orig.apply(this, arguments);
-      groupRun(`Lock ${ids.length} devices`, ids, id => orig(id));
+      // P181 SEL-1 (AutoCAD): one state for all — lock all when any is unlocked, else unlock all
+      const lockedOf = id => isSchematicPartLocked(currentSchematic.parts.find(q => q && String(q.id) === id));
+      const lock = groupLockTarget(ids.map(lockedOf));
+      groupRun(`${lock ? "Lock" : "Unlock"} ${ids.length} devices`, ids.filter(id => lockedOf(id) !== lock), id => orig(id));
       simideSetSelection(ids, partId); openComponentPopover(String(partId), null, true);
     });
     wrap("movePartToSchematicPage", orig => function (partId, target, title, opts) {
@@ -2245,7 +2285,9 @@ Object.defineProperties(window, {
   //   add     = modifier + click that adds / removes a device (default Cmd/Ctrl)
   //   selmode = modifier + click on the canvas that switches to select mode (default Shift)
   //   key     = key that toggles select mode (default none); Esc always returns to pan mode
-  const SC_DEFAULT = { add: "meta-ctrl", selmode: "shift", key: "", rotate: "each" }; // P111 rotate: "each" | "group"
+  //   similar / similarBy = key that selects devices like the selected one, and by what (P181 SEL-2; default none / type)
+  const SC_DEFAULT = { add: "meta-ctrl", selmode: "shift", key: "", rotate: "each", similar: "", similarBy: "type" }; // P111 rotate: "each" | "group"
+  const RESERVED_KEYS = "fprdg0123456789"; // single-key canvas commands (src/06): fit, pins, rotate, duplicate, grid, wire colours
   const MODS = [["meta-ctrl", "Cmd / Ctrl"], ["shift", "Shift"], ["alt", "Alt / Option"], ["none", "None"]];
   window.SIMIDE_SHORTCUT_DEFAULTS = SC_DEFAULT;
   window.simideShortcuts = simideBind__("simideShortcuts", function () {
@@ -2258,6 +2300,9 @@ Object.defineProperties(window, {
     if (c.selmode !== "none" && c.selmode === c.add) return { error: "Add to selection and Select mode cannot use the same modifier." };
     c.key = String(c.key || "").slice(0, 1).toLowerCase().replace(/[^a-z0-9]/, "");
     if (c.rotate !== "group") c.rotate = "each";
+    c.similar = String(c.similar || "").slice(0, 1).toLowerCase().replace(/[^a-z0-9]/, "");
+    if (c.similar && (c.similar === c.key || RESERVED_KEYS.indexOf(c.similar) >= 0)) return { error: `Key "${c.similar.toUpperCase()}" already has a canvas command; choose another key for Select similar.` };
+    if (SIMILAR_BY.indexOf(c.similarBy) < 0) c.similarBy = "type";
     try { localStorage.setItem("simide.shortcuts", JSON.stringify(c)); } catch (e) { /* private mode: session only */ }
     return c;
   });
@@ -2280,6 +2325,37 @@ Object.defineProperties(window, {
     e.preventDefault(); e.stopPropagation();
     simideToggleCanvasSelectMode();
   }, true);
+  // P181 SEL-2: Select similar (AutoCAD SELECTSIMILAR / Quick Select) among the devices shown on this canvas
+  const SIMILAR_LABEL = { type: "type", code: "IEC class letter", page: "page", net: "net" };
+  function simideSelectSimilar(by, refId) {
+    const s = currentSchematic, ref = String(refId || simState.selectedPartId || "");
+    if (!s || !ref) return [];
+    const shown = new Set(getVisiblePartsForSchematicMode(s).map(p => String(p.id)));
+    const ids = similarPartIds(s, ref, by, {
+      codeOf: p => { try { return (getIecDesignatorForPart(p, s) || {}).code || ""; } catch (e) { return ""; } },
+      pageOf: p => (isSchematicSymbolMode() ? getPartSchemPageId(p, s) : ""),
+      candidate: p => shown.has(String(p.id)),
+    });
+    if (!ids.length) return [];
+    simideSetSelection(ids, ref);
+    document.getElementById("wirePopover")?.classList.add("hidden");
+    openComponentPopover(ref, null, true);
+    msg(ids.length > 1 ? `⧉ ${ids.length} devices with the same ${SIMILAR_LABEL[by]} selected` : `No other device with the same ${SIMILAR_LABEL[by]} on this canvas`, ids.length > 1 ? "success" : "info");
+    return ids;
+  }
+  document.addEventListener("keydown", e => {
+    const c = simideShortcuts(), t = /** @type {HTMLElement} */ (e.target);
+    if (!c.similar || e.ctrlKey || e.metaKey || e.altKey || String(e.key || "").toLowerCase() !== c.similar || !simState.selectedPartId) return;
+    if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); e.stopPropagation();
+    simideSelectSimilar(c.similarBy);
+  }, true);
+  document.addEventListener("click", e => {
+    const b = /** @type {HTMLElement} */ (e.target).closest && /** @type {HTMLElement} */ (e.target).closest("#componentPopover [data-similar]");
+    if (!b) return;
+    e.stopPropagation();
+    simideSelectSimilar(b.getAttribute("data-similar"), b.closest("#componentPopover") && simState.selectedPartId);
+  });
   window.simideRenderShortcutSettings = simideBind__("simideRenderShortcutSettings", function () {
     const box = document.getElementById("settingsShortcutTools");
     if (!box) return;
@@ -2293,6 +2369,8 @@ Object.defineProperties(window, {
       ${row("Switch to select mode", "Modifier + click on the canvas = the cursor button: a drag then draws a selection rectangle.", sel("selmode", MODS))}
       ${row("Select mode on / off", "Key that toggles select mode (empty = none).", `<input data-sc="key" value="${H(c.key || "")}" maxlength="1" placeholder="—" style="width:42px;padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;text-align:center">`)}
       ${row("Selection rectangle", "Left → right: window (device fully inside). Right → left: crossing (device touched). Works in select mode.", `<span style="color:#94a3b8">fixed</span>`)}
+      ${row("Select similar", "Key that selects every device like the selected one on this canvas (AutoCAD Select similar); empty = none. Also as buttons in the device popover.", `<input data-sc="similar" value="${H(c.similar || "")}" maxlength="1" placeholder="—" style="width:42px;padding:3px 6px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:2px;font-size:12px;text-align:center">`)}
+      ${row("Select similar by", "What the key compares with the selected device.", sel("similarBy", [["type", "Same type"], ["code", "Same IEC 81346 class letter (-K, -Q …)"], ["page", "Same page"], ["net", "Connected by a net"]]))}
       ${row("Rotate a multi-selection", "Each device 90° in its own place, or the whole group 90° around the centre of the selection (AutoCAD).", sel("rotate", [["each", "Each device in place"], ["group", "Whole group around its centre"]]))}
       ${row("End selection / back to pan mode", "Ends the selection and leaves select mode. A click on empty canvas also ends the selection.", `<span style="color:#94a3b8">Esc</span>`)}
       </table><div data-sc-msg style="font-size:11px;color:#fca5a5"></div>

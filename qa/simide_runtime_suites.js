@@ -3066,6 +3066,101 @@
       }
       return problems.length ? problems.join("; ") : true;
     });
+    await suite("R31.20", "SEL-1/SEL-2 multi-selection: Function / Location / Manufacturer / Part no. on all selected devices (*VARIES*, one undo), group lock one state, Select similar (popover buttons + configurable key, reserved keys refused) (Request 181)", async function () {
+      if (typeof window.simideSimilarPartIds !== "function" || typeof window.simideCommonField !== "function") return "selection module not published";
+      var S = currentSchematic, problems = [], prevView = simState.canvasViewMode;
+      window.setCanvasViewMode("schematic");
+      await sleep(80);
+      // two devices of one type shown on one circuit page
+      var prevPage = window.getActiveSchemPageId(S), pair = null;
+      var circuit = window.getSchematicPages(S).filter(function (p) { return p && !p.kind; });
+      for (var pi = 0; pi < circuit.length && !pair; pi++) {
+        window.setActiveSchemPageId(circuit[pi].id, S, true);
+        var byType = {};
+        window.getVisiblePartsForSchematicMode(S).forEach(function (p) { if (!p || !p.type || pair) return; (byType[p.type] = byType[p.type] || []).push(p); if (byType[p.type].length === 2) pair = byType[p.type]; });
+      }
+      if (!pair) {
+        if (prevPage) window.setActiveSchemPageId(prevPage, S, true);
+        window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+        return { status: "SKIP", details: "no two devices of one type on any circuit page of the QA project" };
+      }
+      var ids = [String(pair[0].id), String(pair[1].id)];
+      var saved = ids.map(function (id) { return JSON.stringify(currentSchematic.parts.find(function (q) { return String(q.id) === id; })); });
+      var keepSc = null; try { keepSc = localStorage.getItem("simide.shortcuts"); } catch (e) { /* ignore */ }
+      var fire = function (el, v) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
+      var part = function (i) { return currentSchematic.parts.find(function (q) { return String(q.id) === ids[i]; }); };
+      var attr = function (i, k) { var p = part(i); return String((p && p.attrs && p.attrs[k]) || ""); };
+      var openGroup = async function () { window.simideSetSelection(ids, ids[0]); window.openComponentPopover(ids[0], null, true); await sleep(40); };
+      try {
+        // *VARIES* when the selected devices differ
+        part(0).attrs = Object.assign({}, part(0).attrs, { manufacturer: "QA-M1" });
+        part(1).attrs = Object.assign({}, part(1).attrs, { manufacturer: "QA-M2" });
+        await openGroup();
+        var man = document.getElementById("popManufacturer"), loc = document.getElementById("popLocation"), pn = document.getElementById("popPartNumber"), ft = document.getElementById("popFuncText");
+        if (!man || !loc || !pn || !ft) return "Location / Manufacturer / Part no. / Function fields missing in the device popover";
+        if (man.value !== "" || man.placeholder !== window.SIMIDE_VARIES) problems.push("differing values not shown as *VARIES* (" + man.value + " / " + man.placeholder + ")");
+        // one value for all, one undo step
+        fire(loc, "s 1");
+        if (attr(0, "location") !== "+S1" || attr(1, "location") !== "+S1") problems.push("location not set on both devices: " + attr(0, "location") + " / " + attr(1, "location"));
+        window.undoSchematicAction(); await sleep(120);
+        if (attr(0, "location") || attr(1, "location")) problems.push("one undo did not restore the location of both devices");
+        await openGroup();
+        fire(document.getElementById("popLocation"), "+S1"); fire(document.getElementById("popManufacturer"), "QA Maker"); fire(document.getElementById("popPartNumber"), "QA-123"); fire(document.getElementById("popFuncText"), "QA function");
+        ["manufacturer", "partNumber", "funcText"].forEach(function (k, j) { var want = ["QA Maker", "QA-123", "QA function"][j]; if (attr(0, k) !== want || attr(1, k) !== want) problems.push(k + " not set on both devices"); });
+        await openGroup();
+        if (document.getElementById("popManufacturer").value !== "QA Maker") problems.push("shared value not shown after the change");
+        var row = (window.simidePartsListRows() || []).find(function (r) { return String(r.partId) === ids[0]; });
+        if (!row || String(row.tag).indexOf("+S1-") !== 0 || String(row.maker).indexOf("QA Maker / QA-123") < 0) problems.push("parts list misses location / maker: " + JSON.stringify(row && [row.tag, row.maker]));
+        // group lock: one state for all (lock all when any is unlocked)
+        var locked = function (i) { return !!window.isSchematicPartLocked(part(i)); };
+        window.simideSetSelection([ids[0]], ids[0]);
+        if (!locked(0)) window.toggleSchematicPartLock(ids[0]);
+        if (locked(1)) { window.simideSetSelection([ids[1]], ids[1]); window.toggleSchematicPartLock(ids[1]); }
+        if (!locked(0) || locked(1)) problems.push("could not prepare a mixed lock state");
+        else {
+          window.simideSetSelection(ids, ids[0]); window.toggleSchematicPartLock(ids[0]);
+          if (!locked(0) || !locked(1)) problems.push("group lock with a mixed selection did not lock all");
+          window.toggleSchematicPartLock(ids[0]);
+          if (locked(0) || locked(1)) problems.push("second group lock did not unlock all");
+        }
+        // Select similar: popover button
+        window.simideSetSelection([ids[0]], ids[0]); window.openComponentPopover(ids[0], null, true); await sleep(40);
+        var btn = document.querySelector('#componentPopover [data-similar="type"]');
+        if (!btn) problems.push("Select similar buttons missing in the popover");
+        else {
+          btn.click(); await sleep(40);
+          var sel = window.simideSelectedPartIds();
+          if (sel.indexOf(ids[1]) < 0) problems.push("Select similar (type) missed a device of the same type");
+          if (sel.some(function (id) { var p = currentSchematic.parts.find(function (q) { return String(q.id) === id; }); return !p || p.type !== pair[0].type; })) problems.push("Select similar (type) took another type");
+        }
+        // configurable key; keys of canvas commands are refused
+        if (!window.simideSaveShortcuts({ similar: "r" }).error) problems.push("reserved key R accepted for Select similar");
+        var c = window.simideSaveShortcuts({ similar: "q", similarBy: "code" });
+        if (c.error || c.similar !== "q" || c.similarBy !== "code") problems.push("Select similar key not saved: " + JSON.stringify(c));
+        if (window.simideSaveShortcuts({ similarBy: "colour" }).similarBy !== "type") problems.push("unknown Select similar mode not reset to type");
+        window.simideSaveShortcuts({ similar: "q", similarBy: "type" });
+        window.simideSetSelection([ids[0]], ids[0]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "q", bubbles: true })); await sleep(40);
+        if (window.simideSelectedPartIds().indexOf(ids[1]) < 0) problems.push("Select similar key did not select the device of the same type");
+        var box = document.getElementById("settingsShortcutTools"), tmpBox = null;
+        if (!box) { tmpBox = box = document.createElement("div"); box.id = "settingsShortcutTools"; document.body.appendChild(box); }
+        window.simideRenderShortcutSettings();
+        if (!box.querySelector('[data-sc="similar"]') || !box.querySelector('[data-sc="similarBy"]')) problems.push("Settings › Shortcuts has no Select similar rows");
+        if (tmpBox) tmpBox.remove();
+      } finally {
+        try { if (keepSc === null) localStorage.removeItem("simide.shortcuts"); else localStorage.setItem("simide.shortcuts", keepSc); } catch (e) { /* ignore */ }
+        if (document.getElementById("settingsShortcutTools")) window.simideRenderShortcutSettings();
+        var C = currentSchematic;
+        ids.forEach(function (id, i) { var k = C.parts.findIndex(function (q) { return String(q.id) === id; }); if (k >= 0) C.parts[k] = JSON.parse(saved[i]); });
+        window.simideClearSelection();
+        document.getElementById("componentPopover") && document.getElementById("componentPopover").classList.add("hidden");
+        if (prevPage) window.setActiveSchemPageId(prevPage, C, true);
+        window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("qa-restore", { canvas: "full", sync: false });
+        await sleep(80);
+      }
+      return problems.length ? problems.join("; ") : true;
+    });
     await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Request 119/120)", async function () {
       if (typeof window.simideOpenBleDashboard !== "function") return "simideOpenBleDashboard missing";
       var fw = "#include <BLEDevice.h>\n#include <BLE2902.h>\n#define BLE_NAME \"QA-Kompresor\"\n#define SVC_UUID \"0000aaaa-0000-1000-8000-00805f9b34fb\"\n#define ST_UUID \"0000aaa1-0000-1000-8000-00805f9b34fb\"\n#define CMD_UUID \"0000aaa2-0000-1000-8000-00805f9b34fb\"\n" +

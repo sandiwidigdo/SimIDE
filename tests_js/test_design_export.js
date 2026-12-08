@@ -177,6 +177,30 @@ test("BOM grouping: identical devices share one row, assemblies stay apart", () 
   assert.ok(W.simideDesignBomCsv([{ netlist: nlRoot, assembly: "" }]).includes("1,2,H1 H2,LED red,"), "row text");
 });
 
+test("BOM order data (P181 SEL-1): Manufacturer / Part no. columns, different part numbers stay apart", () => {
+  const des = (p) => ({ code: p.attrs.deviceTag, title: p.label });
+  const mk = (id, tag, pn) => ({
+    id,
+    type: "simide-relay",
+    label: "Relay",
+    attrs: { deviceTag: tag, manufacturer: "Siemens", partNumber: pn },
+  });
+  const old = { id: "k4", type: "simide-relay", label: "Relay", attrs: { deviceTag: "-K4", orderNumber: "OLD-1" } };
+  const nl = W.simideBuildDesignNetlist(
+    { parts: [mk("k1", "-K1", "3RT2015"), mk("k2", "-K2", "3RT2015"), mk("k3", "-K3", "3RT2016"), old], connections: [] },
+    { designator: des },
+  );
+  const rows = W.simideDesignBomRows([{ netlist: nl, assembly: "" }]);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(rows.map((r) => [r.qty, r.tags.join(" "), r.manufacturer, r.partNumber]))), [
+    [2, "K1 K2", "Siemens", "3RT2015"],
+    [1, "K3", "Siemens", "3RT2016"],
+    [1, "K4", "", "OLD-1"],
+  ]);
+  const csv = W.simideDesignBomCsv([{ netlist: nl, assembly: "" }]);
+  assert.ok(csv.includes("Assembly,Manufacturer,Part no.\r\n"), "header");
+  assert.ok(csv.includes(",Siemens,3RT2015\r\n"), "row text");
+});
+
 test("BOM assembly column: sub-assembly tag cleaned, node name kept (project BOM)", () => {
   const des = (p) => ({ code: p.attrs.deviceTag, title: p.label });
   const mk = (id) => ({ id, type: "wokwi-led", label: "LED red", attrs: { deviceTag: "-H1" } });
@@ -192,7 +216,7 @@ test("BOM assembly column: sub-assembly tag cleaned, node name kept (project BOM
     .trim()
     .split("\r\n")
     .slice(1)
-    .map((l) => l.split(",").pop());
+    .map((l) => l.split(",")[7]); // Assembly column (Manufacturer / Part no. follow)
   assert.deepStrictEqual(cells.sort(), ["", "A1", "Mega 1 (v22)", "Mega 1 (v22) / A1"].sort());
 });
 

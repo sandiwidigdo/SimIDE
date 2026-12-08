@@ -901,6 +901,7 @@ let openNetsDialog = () => null; // set by the "Nets & wire numbers" section (P1
       const d = tagOf(p, s), a = p.attrs || {};
       let tag = d.code || p.id;
       if (parentTag && tag.indexOf(parentTag) !== 0) tag = parentTag + tag;
+      if (/^\+\S/.test(String(a.location || ""))) tag = String(a.location) + tag; // P181 SEL-1: location aspect +S1-K1 (IEC 81346)
       // P98: description without a legacy tag prefix ("R1: 220Ω …" -> "220Ω …"); Type = model / value or the part kind,
       // never the symbol category ("SCHEM BLOCK" / "BLOCK" are placeholders of the symbol, not a type)
       const desc = String(p.label || d.family || "").replace(/^\s*[A-Z]{1,4}[_-]?[A-Z0-9_]*\d+[A-Z0-9_]*\s*:\s*/, "").replace(/^\s*[A-Z][A-Z0-9_]{1,15}\s*:\s*/, "");
