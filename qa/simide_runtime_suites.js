@@ -2927,6 +2927,36 @@
       if (node.ino_file !== oldMain) problems.push("old main not restored");
       return problems.length ? problems.join("; ") : true;
     });
+    await suite("R31.17", "IEC-G1/G2: devices never land on report pages (fallback, Move to…, ERC-PAGE-001) and IEC 60445 conductor colours are checked (ERC-COL-001) (Request 181)", async function () {
+      if (typeof window.simideIsCircuitPage !== "function") return "simideIsCircuitPage missing";
+      var rule = (window.SIMIDE_ERC_RULES || []).find(function (r) { return r && r.ruleId === "simide-iec-page-colour"; });
+      if (!rule) return "Check run rule simide-iec-page-colour not registered";
+      var S = currentSchematic, problems = [], prevView = simState.canvasViewMode, prevPage = window.getActiveSchemPageId(S);
+      var before = S.schemPages.map(function (p) { return p.id; });
+      window.setCanvasViewMode("schematic");
+      var pid = window.simideAddReportPage("cover"); await sleep(120);
+      var part = (S.parts || []).find(function (p) { return p && p.id; });
+      if (!part) return { status: "SKIP", details: "no device in the QA project" };
+      var saved = { a: part.schemPageId, b: part.attrs && part.attrs.schemPageId };
+      delete part.schemPageId; if (part.attrs) delete part.attrs.schemPageId;
+      var fb = window.getPartSchemPageId(part, S);
+      if (fb === pid || !window.simideIsCircuitPage(window.getSchemPageObjById(fb, S))) problems.push("fallback page is a report page: " + fb);
+      if (window.movePartToSchematicPage(part.id, pid, "", { silent: true, skipHistory: true }) !== null) problems.push("Move to… accepted the cover sheet");
+      if ((part.schemPageId || "") === pid) problems.push("part moved onto the cover sheet");
+      part.schemPageId = pid;
+      var msgs = rule({ schematic: S }) || [];
+      if (!msgs.some(function (m) { return m.code === "ERC-PAGE-001" && m.deviceTag === part.id; })) problems.push("ERC-PAGE-001 missing for a device on the cover sheet");
+      var colour = rule({ schematic: { schemPages: [], parts: [], connections: [["k1:13", "k1:A1", "black", [], { ccode: "GNYE" }]] } }) || [];
+      if (!colour.some(function (m) { return m.code === "ERC-COL-001"; })) problems.push("ERC-COL-001 missing for a GNYE control conductor");
+      // cleanup
+      if (saved.a === undefined) delete part.schemPageId; else part.schemPageId = saved.a;
+      if (saved.b !== undefined) part.attrs.schemPageId = saved.b;
+      S.schemPages = before.map(function (id) { return S.schemPages.find(function (p) { return p.id === id; }); }).filter(Boolean);
+      window.ensureSchematicPagesInitialized(S);
+      if (prevPage) window.setActiveSchemPageId(prevPage, S, true);
+      window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+      return problems.length ? problems.join("; ") : true;
+    });
     await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Request 119/120)", async function () {
       if (typeof window.simideOpenBleDashboard !== "function") return "simideOpenBleDashboard missing";
       var fw = "#include <BLEDevice.h>\n#include <BLE2902.h>\n#define BLE_NAME \"QA-Kompresor\"\n#define SVC_UUID \"0000aaaa-0000-1000-8000-00805f9b34fb\"\n#define ST_UUID \"0000aaa1-0000-1000-8000-00805f9b34fb\"\n#define CMD_UUID \"0000aaa2-0000-1000-8000-00805f9b34fb\"\n" +

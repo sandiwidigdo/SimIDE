@@ -10,6 +10,7 @@ import { SIMIDE_REPORT_PAGE_ORDER } from "./03k_iec_annotations.js";
 import { renderProjectSchematicSubTab, renderProjectTreeSidebar } from "./05b_project_tree_sidebar.js";
 import { isSchematicPartLocked } from "./03c_canvas_wire_router.js";
 import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+import { firstCircuitPageId, isCircuitPage } from "./modules/design_export.mjs";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let SIMIDE_IEC_SYMBOL;
 function simideBind__(name, value) {
@@ -55,6 +56,7 @@ Object.defineProperties(window, {
       });
       const validIds = new Set(schem.schemPages.map(pg => pg.id));
       const firstId = schem.schemPages[0].id;
+      const partFallbackId = firstCircuitPageId(schem.schemPages); // IEC-G1: a device without a page never lands on Cover / ToC
       if (!schem.activeSchemPageId || !validIds.has(schem.activeSchemPageId)) {
         if (typeof simState === "object" && simState && simState.activeSchemPageId && validIds.has(simState.activeSchemPageId)) {
           schem.activeSchemPageId = simState.activeSchemPageId;
@@ -69,8 +71,8 @@ Object.defineProperties(window, {
         schem.parts.forEach(p => {
           if (!p) return;
           p.attrs = p.attrs || {};
-          const rawPid = p.schemPageId || p.attrs.schemPageId || firstId;
-          const cleanPid = validIds.has(rawPid) ? rawPid : firstId;
+          const rawPid = p.schemPageId || p.attrs.schemPageId || partFallbackId;
+          const cleanPid = validIds.has(rawPid) ? rawPid : partFallbackId;
           p.schemPageId = cleanPid;
           p.attrs.schemPageId = cleanPid;
         });
@@ -104,7 +106,7 @@ Object.defineProperties(window, {
       if (!part) return "page_1";
       const schem = schemObj || currentSchematic;
       const pages = ensureSchematicPagesInitialized(schem);
-      const firstId = pages[0]?.id || "page_1";
+      const firstId = firstCircuitPageId(pages); // IEC-G1: never a report page (cover, ToC, lists)
       const raw = part.schemPageId || part.attrs?.schemPageId || firstId;
       return pages.some(pg => pg.id === raw) ? raw : firstId;
     }
@@ -204,6 +206,11 @@ Object.defineProperties(window, {
       const part = schem.parts.find(p => p.id === partId);
       if (!part) return null;
       const pages = ensureSchematicPagesInitialized(schem);
+      const reportTarget = pages.find(pg => pg.id === targetPageId && !isCircuitPage(pg));
+      if (reportTarget) { // IEC-G1: report pages are generated, devices stay on circuit pages
+        if (typeof showToast === "function" && !options.silent) showToast(`"${reportTarget.title}" is a report page — devices can only be placed on circuit pages.`, "warning");
+        return null;
+      }
       if (typeof pushSchematicHistory === "function" && !options.skipHistory) {
         pushSchematicHistory(`Move ${part.id} to Schematic Page`);
       }
@@ -211,7 +218,7 @@ Object.defineProperties(window, {
       if (targetPageId === "__new__" || (!pages.some(pg => pg.id === targetPageId) && newPageTitle)) {
         targetPage = createNewSchematicPage(newPageTitle, schem);
       } else {
-        targetPage = pages.find(pg => pg.id === targetPageId) || pages[0];
+        targetPage = pages.find(pg => pg.id === targetPageId) || pages.find(isCircuitPage) || pages[0];
       }
       if (!targetPage) return null;
 

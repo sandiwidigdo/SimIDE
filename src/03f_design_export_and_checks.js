@@ -6,6 +6,7 @@ import { resolveWokwiElementTag } from "./03b_canvas_part_renderers.js";
 import { evaluateCircuitVerification } from "./03e_canvas_erc_crossprobe.js";
 import { WOKWI_NATIVE_PIN_INFO } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { pushSchematicHistory } from "./06_cad_paper_layout_and_custom_parts.js";
+import { conductorColourMessages, reportPageDeviceMessages } from "./modules/design_export.mjs";
 // FND-A2 M2 step C: names this module publishes on window, also exported (tools/refactor/promote_window_names.js)
 export let simideCollectDesign, simideDesignCheckRule, simideExportDesign, simideRenumberDuplicateDeviceTags, simideSaveTextExport;
 function simideBind__(name, value) {
@@ -262,6 +263,15 @@ function simideBind__(name, value) {
       simideSubAssemblyIecRule.ruleId = "simide-subassembly-iec";
       window.simideSubAssemblyIecRule = simideSubAssemblyIecRule;
       if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideSubAssemblyIecRule.ruleId)) SIMIDE_ERC_RULES.push(simideSubAssemblyIecRule);
+
+      // IEC-G1 / IEC-G2 (P181): ERC-PAGE-001 device on a report page; ERC-COL-001/002 IEC 60445 conductor colours.
+      function simideIecPageColourRule(ctx) {
+        const schem = ctx && ctx.schematic;
+        if (!schem) return [];
+        return reportPageDeviceMessages(schem).concat(conductorColourMessages(schem));
+      }
+      simideIecPageColourRule.ruleId = "simide-iec-page-colour";
+      if (!SIMIDE_ERC_RULES.some(r => r && r.ruleId === simideIecPageColourRule.ruleId)) SIMIDE_ERC_RULES.push(simideIecPageColourRule);
 
       // Verify tab buttons (delegated, no inline handlers)
       document.addEventListener("click", ev => {

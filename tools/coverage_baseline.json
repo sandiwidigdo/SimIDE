@@ -2,7 +2,7 @@
  "@py_platform": "darwin",
  "js:src/modules/design_export.mjs": {
   "lines": 99.6,
-  "branches": 67.3
+  "branches": 70.6
  },
  "js:src/modules/firmware_pin_usage.mjs": {
   "lines": 91.9,

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-007d53c5;sha256=3c44751bb9f39e3582435cc079f5360e23c73676e4047701a48c99cfe2335d45;built=2026-12-08T18:57:11Z">
+  <meta name="simide-bundle" content="v=0.1.0-4e893998;sha256=1676dee320d761311466adee484a8a4c4f8df6db6375d6a63a9baf689e2bba06;built=2026-12-08T19:10:34Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -6250,8 +6250,12 @@ diagram = "diagram.json"</pre>
     bomRows: () => bomRows,
     buildDesignCheckMessages: () => buildDesignCheckMessages,
     buildDesignNetlist: () => buildDesignNetlist,
+    conductorColourMessages: () => conductorColourMessages,
+    firstCircuitPageId: () => firstCircuitPageId,
+    isCircuitPage: () => isCircuitPage,
     kicadNetlist: () => kicadNetlist,
     planDeviceTagRenumber: () => planDeviceTagRenumber,
+    reportPageDeviceMessages: () => reportPageDeviceMessages,
     spiceNetlist: () => spiceNetlist
   });
   function isGroundPin(name) {
@@ -6878,7 +6882,65 @@ diagram = "diagram.json"</pre>
     });
     return plan;
   }
+  var isCircuitPage = (pg) => !!pg && !pg.kind;
+  function firstCircuitPageId(pages) {
+    const list = Array.isArray(pages) ? pages : [];
+    const pg = list.find(isCircuitPage) || list[0];
+    return pg ? pg.id : "page_1";
+  }
+  function reportPageDeviceMessages(schem) {
+    const pages = schem && Array.isArray(schem.schemPages) ? schem.schemPages : [];
+    const report = new Map(pages.filter((pg) => pg && pg.kind).map((pg) => [pg.id, pg]));
+    if (!report.size || !Array.isArray(schem.parts)) return [];
+    const out = [];
+    schem.parts.forEach((p) => {
+      const pid = p && (p.schemPageId || p.attrs && p.attrs.schemPageId);
+      const pg = pid && report.get(pid);
+      if (!pg) return;
+      out.push({
+        severity: "error",
+        code: "ERC-PAGE-001",
+        deviceTag: p.id,
+        text: `Device ${p.id} is on report page "${pg.title || pg.id}" — report pages are generated; move it to a circuit page (Move to…).`
+      });
+    });
+    return out;
+  }
+  var PE_PIN_RE = /^(PE|PEN)([._]\d+)?$/i;
+  var NEUTRAL_PIN_RE = /^N([._]\d+)?$/i;
+  function conductorNets(conns) {
+    const uf = makeUnionFind();
+    conns.forEach((c) => uf.union(c[0], c[1]));
+    const pe = /* @__PURE__ */ new Set(), neutral = /* @__PURE__ */ new Set();
+    conns.forEach((c) => [c[0], c[1]].forEach((ep) => {
+      const k = splitKey(ep);
+      if (k && PE_PIN_RE.test(k.pin)) pe.add(uf.find(ep));
+      if (k && NEUTRAL_PIN_RE.test(k.pin)) neutral.add(uf.find(ep));
+    }));
+    return { rootOf: (c) => uf.find(c[0]), pe, neutral };
+  }
+  function conductorColourMessages(schem) {
+    const raw = schem && Array.isArray(schem.connections) ? schem.connections : [];
+    const conns = raw.filter((c) => Array.isArray(c) && c[0] && c[1]);
+    if (!conns.length) return [];
+    const nets = conductorNets(conns);
+    const out = [];
+    conns.forEach((c) => {
+      const code = String(c[4] && c[4].ccode || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+      if (!code) return;
+      const root3 = nets.rootOf(c), isPe = nets.pe.has(root3);
+      const at = `${c[0]} ⇄ ${c[1]}`;
+      if (code === "GNYE" && !isPe) out.push({ severity: "error", code: "ERC-COL-001", text: `Conductor ${at} is green-yellow (GNYE), which IEC 60445 reserves for the protective conductor PE.` });
+      else if (isPe && code !== "GNYE") out.push({ severity: "error", code: "ERC-COL-001", text: `Conductor ${at} is part of PE but coded ${code} — the protective conductor must be green-yellow (GNYE, IEC 60445).` });
+      else if (code === "BU" && nets.neutral.size && !nets.neutral.has(root3)) out.push({ severity: "info", code: "ERC-COL-002", text: `Conductor ${at} is blue (BU) but is not the neutral N — IEC 60445 recommends BU for N when a neutral exists.` });
+    });
+    return out;
+  }
   var SIMIDE_GLOBALS = Object.freeze({
+    simideIsCircuitPage: isCircuitPage,
+    simideFirstCircuitPageId: firstCircuitPageId,
+    simideReportPageDeviceMessages: reportPageDeviceMessages,
+    simideConductorColourMessages: conductorColourMessages,
     simideBuildDesignNetlist: buildDesignNetlist,
     simideBuildDesignCheckMessages: buildDesignCheckMessages,
     simideDesignBomRows: bomRows,
@@ -15245,6 +15307,7 @@ ${xref}
     });
     const validIds = new Set(schem.schemPages.map((pg) => pg.id));
     const firstId = schem.schemPages[0].id;
+    const partFallbackId = firstCircuitPageId(schem.schemPages);
     if (!schem.activeSchemPageId || !validIds.has(schem.activeSchemPageId)) {
       if (typeof simState === "object" && simState && simState.activeSchemPageId && validIds.has(simState.activeSchemPageId)) {
         schem.activeSchemPageId = simState.activeSchemPageId;
@@ -15259,8 +15322,8 @@ ${xref}
       schem.parts.forEach((p) => {
         if (!p) return;
         p.attrs = p.attrs || {};
-        const rawPid = p.schemPageId || p.attrs.schemPageId || firstId;
-        const cleanPid = validIds.has(rawPid) ? rawPid : firstId;
+        const rawPid = p.schemPageId || p.attrs.schemPageId || partFallbackId;
+        const cleanPid = validIds.has(rawPid) ? rawPid : partFallbackId;
         p.schemPageId = cleanPid;
         p.attrs.schemPageId = cleanPid;
       });
@@ -15290,7 +15353,7 @@ ${xref}
     if (!part) return "page_1";
     const schem = schemObj || currentSchematic;
     const pages = ensureSchematicPagesInitialized(schem);
-    const firstId = pages[0]?.id || "page_1";
+    const firstId = firstCircuitPageId(pages);
     const raw = part.schemPageId || part.attrs?.schemPageId || firstId;
     return pages.some((pg) => pg.id === raw) ? raw : firstId;
   }
@@ -15383,6 +15446,11 @@ ${xref}
     const part = schem.parts.find((p) => p.id === partId);
     if (!part) return null;
     const pages = ensureSchematicPagesInitialized(schem);
+    const reportTarget = pages.find((pg) => pg.id === targetPageId && !isCircuitPage(pg));
+    if (reportTarget) {
+      if (typeof showToast === "function" && !options.silent) showToast(`"${reportTarget.title}" is a report page — devices can only be placed on circuit pages.`, "warning");
+      return null;
+    }
     if (typeof pushSchematicHistory === "function" && !options.skipHistory) {
       pushSchematicHistory(`Move ${part.id} to Schematic Page`);
     }
@@ -15390,7 +15458,7 @@ ${xref}
     if (targetPageId === "__new__" || !pages.some((pg) => pg.id === targetPageId) && newPageTitle) {
       targetPage = createNewSchematicPage(newPageTitle, schem);
     } else {
-      targetPage = pages.find((pg) => pg.id === targetPageId) || pages[0];
+      targetPage = pages.find((pg) => pg.id === targetPageId) || pages.find(isCircuitPage) || pages[0];
     }
     if (!targetPage) return null;
     const prevPageId = getPartSchemPageId(part, schem);
@@ -28375,7 +28443,7 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
       });
     }
     if (typeof getSchematicPages === "function") {
-      const pages = getSchematicPages(currentSchematic);
+      const pages = getSchematicPages(currentSchematic).filter(isCircuitPage);
       const curPageId = getPartSchemPageId(part, currentSchematic);
       const curPageObj = getSchemPageObjById(curPageId, currentSchematic);
       const isSchemNow = isSchematicSymbolMode();
@@ -33373,6 +33441,13 @@ Click "Verify / Compile" to run a full C++ compile via Arduino CLI.`
     simideSubAssemblyIecRule.ruleId = "simide-subassembly-iec";
     window.simideSubAssemblyIecRule = simideSubAssemblyIecRule;
     if (!SIMIDE_ERC_RULES.some((r) => r && r.ruleId === simideSubAssemblyIecRule.ruleId)) SIMIDE_ERC_RULES.push(simideSubAssemblyIecRule);
+    function simideIecPageColourRule(ctx) {
+      const schem = ctx && ctx.schematic;
+      if (!schem) return [];
+      return reportPageDeviceMessages(schem).concat(conductorColourMessages(schem));
+    }
+    simideIecPageColourRule.ruleId = "simide-iec-page-colour";
+    if (!SIMIDE_ERC_RULES.some((r) => r && r.ruleId === simideIecPageColourRule.ruleId)) SIMIDE_ERC_RULES.push(simideIecPageColourRule);
     document.addEventListener("click", (ev) => {
       const btn = ev.target && ev.target.closest ? ev.target.closest("[data-design-action]") : null;
       if (!btn) return;

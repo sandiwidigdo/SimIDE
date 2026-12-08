@@ -2,6 +2,7 @@ import "./03c_canvas_wire_router.js";
 import { WOKWI_BOARDS, currentSchematic, isPartSubAssembly, openSubAssemblyView, simState, simideSet__currentSchematic } from "./02_boards_and_subassembly_presets.js";
 import { getPartModeLeft, getPartModeTop, setPartModeCoords } from "./02c_wokwi_pin_catalog_and_layout.js";
 import { PART_CATALOG_SPECS, getActiveSchemPageId, getEffectivePartLayout, getPartSchemPageId, getSchemPageObjById, getSchematicPages, isConnectionCrossPageInSchematic, movePartToSchematicPage } from "./02d_schematic_pages_and_part_specs.js";
+import { isCircuitPage } from "./modules/design_export.mjs";
 import { CANVAS_PAD_X, CANVAS_PAD_Y, appendSerialLog, getDynamicWireImpactForConnection, getExpectedConnectionsForPreset, getIecDesignatorForPart, isRoleConnected, setConnModeWaypoints, showToast, simideA, simideH, simideJsArg, simideNormalizeDeviceTag, simideNotifySchematicChanged, simideSetPartDeviceTag } from "./03_canvas_svg_and_wiring.js";
 import { sanitizeSimIdeType } from "./03b_canvas_part_renderers.js";
 import { arrangeSchematicWiresAndParts, isSchematicPartLocked, renderSchematicWires, syncWirePopoverLockUi } from "./03c_canvas_wire_router.js";
@@ -864,7 +865,7 @@ Object.defineProperties(window, {
 
       // Multi-Page Schematic "Move to Page" Button & Inline Page Selector/Creator inside #componentPopover!
       if (typeof getSchematicPages === "function") {
-        const pages = getSchematicPages(currentSchematic);
+        const pages = getSchematicPages(currentSchematic).filter(isCircuitPage); // IEC-G1: no report pages as targets
         const curPageId = getPartSchemPageId(part, currentSchematic);
         const curPageObj = getSchemPageObjById(curPageId, currentSchematic);
         const isSchemNow = isSchematicSymbolMode();

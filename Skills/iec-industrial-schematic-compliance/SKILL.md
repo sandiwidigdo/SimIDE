@@ -67,3 +67,17 @@ Audit any generated or reviewed industrial schematic against this checklist:
 - **Mixing project name into `SYSTEM (=)`:** On cover, ToC, and project-level legend sheets, leave `SYSTEM (=)` blank so functional system indices stay clean.
 - **Unmarked spare cable cores:** Leaving an unused core of a 4-core sensor cable unconnected without an `isolated` marker triggers ERC floating-net ambiguity and confuses panel wiremen.
 - **Missing orange-wire warning on pre-main-breaker circuits:** Auxiliary lighting, service sockets, or UPS feeds tapped ahead of `QF1` must be marked `OG`/`OR` with a clear warning banner per IEC 60204-1.
+
+## Report pages and IEC 60445 colour checks (verified 9 Dec 2026)
+- Generated report pages (cover, ToC, parts / terminal / cable lists, abbreviations, I/O overview) never hold devices.
+  Mark them with a page `kind`; "circuit page" = page without a kind. Every fallback that assigns a page to a device
+  without one (page initialisation, "page of part", "Move to…") must use the **first circuit page**, not `pages[0]` —
+  once a cover / ToC is sorted to the front, `pages[0]` silently becomes the cover. Add a Check run error
+  (e.g. ERC-PAGE-001) for devices explicitly placed on a report page instead of moving them silently.
+- Refuse a move to a report page **before** pushing the undo snapshot, or the refusal leaves an empty undo step.
+- IEC 60445 colour rule on the conductor colour code (not the canvas stroke colour): build nets with union-find over
+  conductor ends; a net is PE when any end is a PE/PEN pin and neutral when any end is an N pin. Error when GNYE is on a
+  non-PE net or a coded PE conductor is not GNYE; info when BU is used off the neutral while the design has a neutral.
+  Uncoded conductors are skipped (no noise on DC designs).
+- A browser runtime test that creates a cover page and checks the fallback found the real root cause; a pure unit
+  test of the helper alone would not have.

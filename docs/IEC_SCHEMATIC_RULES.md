@@ -110,7 +110,7 @@ IEC 60757 (colour code). Benchmark: EPLAN (Bühler SYRUS 1100) and ELCAD (Satisl
 
 ## 9. IEC-Related Check Runs
 
-`ERC-TAG-001` duplicate tag · `ERC-TAG-002` wrong letter code · `ERC-SUB-001` sub-assembly interface · `ERC-TRM-001` duplicate inline terminal · `ERC-CBL-001/002/003` -W cable (missing cores / duplicate core / undefined cable) · `ERC-ABR-001` abbreviation not yet explained.
+`ERC-PAGE-001` device on a report page (devices only on circuit pages; the page fallback and "Move to…" skip report pages) · `ERC-COL-001` GNYE only for PE and a coded PE conductor must be GNYE (IEC 60445, error) · `ERC-COL-002` BU used for a non-neutral conductor when a neutral exists (info) · `ERC-TAG-001` duplicate tag · `ERC-TAG-002` wrong letter code · `ERC-SUB-001` sub-assembly interface · `ERC-TRM-001` duplicate inline terminal · `ERC-CBL-001/002/003` -W cable (missing cores / duplicate core / undefined cable) · `ERC-ABR-001` abbreviation not yet explained.
 
 ## 10. User Project Tidying Procedure (mandatory)
 
