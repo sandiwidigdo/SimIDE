@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-007d53c5`)
-* **QA Gate v2 Status:** **209 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-4e893998`)
+* **QA Gate v2 Status:** **211 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -21,7 +21,7 @@ All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pe
 | Tier | Focus | Items (in order) | Estimate | Why here |
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-5; revoke the old Telegram bot tokens in BotFather | ~1–2 hours | Only the user can do these |
-| **1** | User order P181 (in progress) | FND-A4 implementation → IEC-G1 + IEC-G2 → B1 → B2 → B4 → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
+| **1** | User order P181 (in progress) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → B1 → B2 → B4 → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
 | **2** | Safety net for bridge & agents | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source, IEC-G3 | ~2–3 sessions | Remaining safety items |
 | **3** | Rest of Package B & selection | B3 cross-node links, SEL-3 copy/paste, SEL-4 conductors follow selection | ~2–3 days | Builds on tier 1 |
 | **5** | IEC documentation (EPLAN) | BENCH-11, BENCH-12, BENCH-8, BENCH-3 (needs the user's =/+ codes), then E1 → E2 → E3 → E4 | ~4–6 days | Completes the document set |
@@ -138,8 +138,8 @@ The character of SimIDE is a dense 100% offline desktop ECAD/CAD *workbench* (no
 
 | ID | Plan / Idea | Priority | Difficulty (1–10) | Estimate | Status | Prerequisites / Technical Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **IEC-G1** | **Report pages must not contain devices:** Move to page shows only circuit pages; a device without a page (new from Wiring / its page deleted) falls back to the first circuit page, not Cover/ToC; Check run `ERC-PAGE-001` when a device is on a report page. | P1 | 2 | 1–2 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** P112 finding: `getPartSchemPageId` (src/02) uses `pages[0]` as the fallback = Cover/ToC since P102/P103; the Move to page dropdown (src/03d) and `movePartToSchematicPage` accept report pages. P102 "make it the standard" pattern. |
-| **IEC-G2** | **IEC 60445 conductor colors enforced:** GNYE only for PE and PE must be GNYE (`ERC-COL-001`, error); BU used for something other than neutral although a neutral exists (info). | P2 | 3 | 1–2 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** The cover (P103) already shows the IEC 60445 meaning, but there is no Check run rule yet. |
+| **IEC-G1** | **Report pages must not contain devices:** Move to page shows only circuit pages; a device without a page (new from Wiring / its page deleted) falls back to the first circuit page, not Cover/ToC; Check run `ERC-PAGE-001` when a device is on a report page. | P1 | 2 | 1–2 hours | `DONE` (P181: fallback + page init skip report pages, Move to… refuses them, ERC-PAGE-001, R31.17) | **Approved by the user 30 Nov 2026; to be done after user confirmation.** P112 finding: `getPartSchemPageId` (src/02) uses `pages[0]` as the fallback = Cover/ToC since P102/P103; the Move to page dropdown (src/03d) and `movePartToSchematicPage` accept report pages. P102 "make it the standard" pattern. |
+| **IEC-G2** | **IEC 60445 conductor colors enforced:** GNYE only for PE and PE must be GNYE (`ERC-COL-001`, error); BU used for something other than neutral although a neutral exists (info). | P2 | 3 | 1–2 hours | `DONE` (P181: ERC-COL-001 error GNYE ⇔ PE over the whole net, ERC-COL-002 info BU ≠ N) | **Approved by the user 30 Nov 2026; to be done after user confirmation.** The cover (P103) already shows the IEC 60445 meaning, but there is no Check run rule yet. |
 | **IEC-G3** | **Release check before Export PDF (warning, non-blocking):** on Export, if there are Check run errors or incomplete data (Approved/Revision in the title block, cover rated data, report pages not up to date), SimIDE shows a **warning** listing the findings (each item clickable to its source); the user can still **Continue export** or cancel to fix. | P2 | 4 | 2–3 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Does not fill in any data automatically. Aligned with BENCH-11 (revision). |
 | **SEL-1** | **Multi-selection properties (AutoCAD *VARIES*):** change Function text, Location (+), Manufacturer/part no., Lock for all selected devices at once, one undo. | P1 | 5 | 3–4 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Completes P107 ("a group is treated like a single device"): the group popover fields currently only change the primary device. |
 | **SEL-2** | **Select similar / Quick Select (AutoCAD):** select all devices with the same type, IEC 81346 code letter, page, or net. | P2 | 3 | 2 hours | `PLANNED` | **Approved by the user 30 Nov 2026; to be done after user confirmation.** Shortcut configured in Settings › Shortcuts (P109). |
@@ -246,6 +246,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 148)** — Request 181: IEC-G1 `DONE` (real cause: `ensureSchematicPagesInitialized` put devices without a page on page 1 = Cover/ToC; now the first circuit page; Move to… lists and accepts circuit pages only; ERC-PAGE-001) and IEC-G2 `DONE` (ERC-COL-001/002, IEC 60445).
 * **9 Dec 2026 (Rev 147)** — Request 181: tier 1 reordered by the user (FND-A4 → IEC-G1+G2 → B1 → B2 → B4 → SEL-1 → SEL-2); FND-A4 `DONE`: old-version fixtures + migration test, pre-upgrade `.schema-v<old>.bak` in the bridge, QA S5.34 schema gate.
 * **9 Dec 2026 (Rev 146)** — Request 180: all `PENDING APPROVAL` items approved by the user; CLEAN-7 and FND-A1 marked `DONE`; §1A replaced by an approved priority order (tiers 0–9); Telegram bot tokens replaced by a dummy value locally (revocation in BotFather stays a user action).
 * **7 Dec 2026 (Rev 145)** — FND-A2 `DONE`: esbuild migration (M0–M3) merged to `main` after QA on macOS, Windows and Linux.

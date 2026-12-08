@@ -191,35 +191,35 @@ src/02c_wokwi_pin_catalog_and_layout.js:1337     window  window.setPartModeCoord
 src/02c_wokwi_pin_catalog_and_layout.js:1364     window  window.DEFAULT_EPLAN_SCHEM_COORDS
 ```
 
-### `src/02d_schematic_pages_and_part_specs.js` — 1,692 lines
+### `src/02d_schematic_pages_and_part_specs.js` — 1,699 lines
 
 ```text
-src/02d_schematic_pages_and_part_specs.js:15     fn      simideBind__
-src/02d_schematic_pages_and_part_specs.js:80     window  window.ensureSchematicPagesInitialized
-src/02d_schematic_pages_and_part_specs.js:85     window  window.getSchematicPages
-src/02d_schematic_pages_and_part_specs.js:93     window  window.getActiveSchemPageId
-src/02d_schematic_pages_and_part_specs.js:101    window  window.getActiveSchemPageObj
-src/02d_schematic_pages_and_part_specs.js:111    window  window.getPartSchemPageId
-src/02d_schematic_pages_and_part_specs.js:118    window  window.getSchemPageObjById
-src/02d_schematic_pages_and_part_specs.js:124    window  window.getSchemPageNumber
-src/02d_schematic_pages_and_part_specs.js:135    window  window.getVisiblePartsForSchematicMode
-src/02d_schematic_pages_and_part_specs.js:148    window  window.isConnectionCrossPageInSchematic
-src/02d_schematic_pages_and_part_specs.js:173    window  window.setActiveSchemPageId
-src/02d_schematic_pages_and_part_specs.js:174    window  window.selectSchematicPage
-src/02d_schematic_pages_and_part_specs.js:199    window  window.createNewSchematicPage
-src/02d_schematic_pages_and_part_specs.js:264    window  window.movePartToSchematicPage
-src/02d_schematic_pages_and_part_specs.js:281    window  window.renameSchematicPage
-src/02d_schematic_pages_and_part_specs.js:291    window  window.isWiringDerivedSchematicPart
-src/02d_schematic_pages_and_part_specs.js:299    window  window.getWiringDerivedPartsOnPage
-src/02d_schematic_pages_and_part_specs.js:327    window  window.canDeleteSchematicPage
-src/02d_schematic_pages_and_part_specs.js:367    window  window.deleteSchematicPage
-src/02d_schematic_pages_and_part_specs.js:424    window  window.resolveSchematicModePartOverlaps
-src/02d_schematic_pages_and_part_specs.js:461    window  window.ensureSchematicModePositionsInitialized
-src/02d_schematic_pages_and_part_specs.js:465    window  window.SIMIDE_IEC_SYMBOL
-src/02d_schematic_pages_and_part_specs.js:496    fn·     buildBoundarySpec
-src/02d_schematic_pages_and_part_specs.js:733    window  window.getIecSchematicEffectiveLayout
-src/02d_schematic_pages_and_part_specs.js:863    window  window.getEffectivePartLayout
-src/02d_schematic_pages_and_part_specs.js:1691   window  window.PART_CATALOG_SPECS
+src/02d_schematic_pages_and_part_specs.js:16     fn      simideBind__
+src/02d_schematic_pages_and_part_specs.js:82     window  window.ensureSchematicPagesInitialized
+src/02d_schematic_pages_and_part_specs.js:87     window  window.getSchematicPages
+src/02d_schematic_pages_and_part_specs.js:95     window  window.getActiveSchemPageId
+src/02d_schematic_pages_and_part_specs.js:103    window  window.getActiveSchemPageObj
+src/02d_schematic_pages_and_part_specs.js:113    window  window.getPartSchemPageId
+src/02d_schematic_pages_and_part_specs.js:120    window  window.getSchemPageObjById
+src/02d_schematic_pages_and_part_specs.js:126    window  window.getSchemPageNumber
+src/02d_schematic_pages_and_part_specs.js:137    window  window.getVisiblePartsForSchematicMode
+src/02d_schematic_pages_and_part_specs.js:150    window  window.isConnectionCrossPageInSchematic
+src/02d_schematic_pages_and_part_specs.js:175    window  window.setActiveSchemPageId
+src/02d_schematic_pages_and_part_specs.js:176    window  window.selectSchematicPage
+src/02d_schematic_pages_and_part_specs.js:201    window  window.createNewSchematicPage
+src/02d_schematic_pages_and_part_specs.js:271    window  window.movePartToSchematicPage
+src/02d_schematic_pages_and_part_specs.js:288    window  window.renameSchematicPage
+src/02d_schematic_pages_and_part_specs.js:298    window  window.isWiringDerivedSchematicPart
+src/02d_schematic_pages_and_part_specs.js:306    window  window.getWiringDerivedPartsOnPage
+src/02d_schematic_pages_and_part_specs.js:334    window  window.canDeleteSchematicPage
+src/02d_schematic_pages_and_part_specs.js:374    window  window.deleteSchematicPage
+src/02d_schematic_pages_and_part_specs.js:431    window  window.resolveSchematicModePartOverlaps
+src/02d_schematic_pages_and_part_specs.js:468    window  window.ensureSchematicModePositionsInitialized
+src/02d_schematic_pages_and_part_specs.js:472    window  window.SIMIDE_IEC_SYMBOL
+src/02d_schematic_pages_and_part_specs.js:503    fn·     buildBoundarySpec
+src/02d_schematic_pages_and_part_specs.js:740    window  window.getIecSchematicEffectiveLayout
+src/02d_schematic_pages_and_part_specs.js:870    window  window.getEffectivePartLayout
+src/02d_schematic_pages_and_part_specs.js:1698   window  window.PART_CATALOG_SPECS
 ```
 
 ### `src/02e_ino_parser_and_wire_roles.js` — 1,200 lines
@@ -422,48 +422,48 @@ src/03c_canvas_wire_router.js:3240               fn·     addJunctionDot
 src/03c_canvas_wire_router.js:3527               fn·     findPartOrPinUnderClientPoint
 ```
 
-### `src/03d_canvas_component_popovers.js` — 2,372 lines
+### `src/03d_canvas_component_popovers.js` — 2,373 lines
 
 ```text
-src/03d_canvas_component_popovers.js:21          fn      simideBind__
-src/03d_canvas_component_popovers.js:117         section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
-src/03d_canvas_component_popovers.js:176         window  window.cancelActiveWireRouting
-src/03d_canvas_component_popovers.js:409         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
-src/03d_canvas_component_popovers.js:458         window  window.updateComponentPopoverLockBtnUI
-src/03d_canvas_component_popovers.js:493         window  window.toggleSchematicPartLock
-src/03d_canvas_component_popovers.js:524         window  window.rotateSchematicPartById
-src/03d_canvas_component_popovers.js:569         window  window.duplicateSchematicPartById
-src/03d_canvas_component_popovers.js:599         window  window.deleteSchematicPartById
-src/03d_canvas_component_popovers.js:725         window  window.simideCommitPopoverDeviceTag
-src/03d_canvas_component_popovers.js:739         window  window.openComponentPopover
-src/03d_canvas_component_popovers.js:1001        window  window.WOKWI_WIRE_COLOR_PALETTE
-src/03d_canvas_component_popovers.js:1003        window  window.setSelectedWireColor
-src/03d_canvas_component_popovers.js:1119        window  window.getInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1141        window  window.saveInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1147        window  window.updateInoAutoGenConfig
-src/03d_canvas_component_popovers.js:1156        window  window.selectAllInoAutoGenExtras
-src/03d_canvas_component_popovers.js:1323        window  window.syncInoAutoGenPopoverUi
-src/03d_canvas_component_popovers.js:1354        window  window.toggleInoAutoGenPopover
-src/03d_canvas_component_popovers.js:1376        window  window.generateSchematicFromActiveIno
-src/03d_canvas_component_popovers.js:2087        window  window.generateSchematicFromNodeIno
-src/03d_canvas_component_popovers.js:2103        window  window.simideClearCanvasSelection
-src/03d_canvas_component_popovers.js:2119        window  window.simideSelectedPartIds
-src/03d_canvas_component_popovers.js:2125        window  window.simideIsPartSelected
-src/03d_canvas_component_popovers.js:2130        window  window.simideSetSelection
-src/03d_canvas_component_popovers.js:2137        window  window.simideClearSelection
-src/03d_canvas_component_popovers.js:2143        window  window.simidePartClick
-src/03d_canvas_component_popovers.js:2161        fn      groupRun
-src/03d_canvas_component_popovers.js:2173        fn      install
-src/03d_canvas_component_popovers.js:2241        const   EMPTY
-src/03d_canvas_component_popovers.js:2247        const   SC_DEFAULT
-src/03d_canvas_component_popovers.js:2248        const   MODS
-src/03d_canvas_component_popovers.js:2249        window  window.SIMIDE_SHORTCUT_DEFAULTS
-src/03d_canvas_component_popovers.js:2250        window  window.simideShortcuts
-src/03d_canvas_component_popovers.js:2254        window  window.simideSaveShortcuts
-src/03d_canvas_component_popovers.js:2263        window  window.simideShortcutMod
-src/03d_canvas_component_popovers.js:2282        window  window.simideRenderShortcutSettings
-src/03d_canvas_component_popovers.js:2314        window  window.simideToggleCanvasSelectMode
-src/03d_canvas_component_popovers.js:2350        window  window.simideSelectInRect
+src/03d_canvas_component_popovers.js:22          fn      simideBind__
+src/03d_canvas_component_popovers.js:118         section 7. DRAG-AND-DROP PARTS, PIN-TO-PIN WIRING & WOKWI POPOVERS
+src/03d_canvas_component_popovers.js:177         window  window.cancelActiveWireRouting
+src/03d_canvas_component_popovers.js:410         section 8. WOKWI-STYLE FLOATING POPOVER ON SENSOR / COMPONENT CLICK
+src/03d_canvas_component_popovers.js:459         window  window.updateComponentPopoverLockBtnUI
+src/03d_canvas_component_popovers.js:494         window  window.toggleSchematicPartLock
+src/03d_canvas_component_popovers.js:525         window  window.rotateSchematicPartById
+src/03d_canvas_component_popovers.js:570         window  window.duplicateSchematicPartById
+src/03d_canvas_component_popovers.js:600         window  window.deleteSchematicPartById
+src/03d_canvas_component_popovers.js:726         window  window.simideCommitPopoverDeviceTag
+src/03d_canvas_component_popovers.js:740         window  window.openComponentPopover
+src/03d_canvas_component_popovers.js:1002        window  window.WOKWI_WIRE_COLOR_PALETTE
+src/03d_canvas_component_popovers.js:1004        window  window.setSelectedWireColor
+src/03d_canvas_component_popovers.js:1120        window  window.getInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1142        window  window.saveInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1148        window  window.updateInoAutoGenConfig
+src/03d_canvas_component_popovers.js:1157        window  window.selectAllInoAutoGenExtras
+src/03d_canvas_component_popovers.js:1324        window  window.syncInoAutoGenPopoverUi
+src/03d_canvas_component_popovers.js:1355        window  window.toggleInoAutoGenPopover
+src/03d_canvas_component_popovers.js:1377        window  window.generateSchematicFromActiveIno
+src/03d_canvas_component_popovers.js:2088        window  window.generateSchematicFromNodeIno
+src/03d_canvas_component_popovers.js:2104        window  window.simideClearCanvasSelection
+src/03d_canvas_component_popovers.js:2120        window  window.simideSelectedPartIds
+src/03d_canvas_component_popovers.js:2126        window  window.simideIsPartSelected
+src/03d_canvas_component_popovers.js:2131        window  window.simideSetSelection
+src/03d_canvas_component_popovers.js:2138        window  window.simideClearSelection
+src/03d_canvas_component_popovers.js:2144        window  window.simidePartClick
+src/03d_canvas_component_popovers.js:2162        fn      groupRun
+src/03d_canvas_component_popovers.js:2174        fn      install
+src/03d_canvas_component_popovers.js:2242        const   EMPTY
+src/03d_canvas_component_popovers.js:2248        const   SC_DEFAULT
+src/03d_canvas_component_popovers.js:2249        const   MODS
+src/03d_canvas_component_popovers.js:2250        window  window.SIMIDE_SHORTCUT_DEFAULTS
+src/03d_canvas_component_popovers.js:2251        window  window.simideShortcuts
+src/03d_canvas_component_popovers.js:2255        window  window.simideSaveShortcuts
+src/03d_canvas_component_popovers.js:2264        window  window.simideShortcutMod
+src/03d_canvas_component_popovers.js:2283        window  window.simideRenderShortcutSettings
+src/03d_canvas_component_popovers.js:2315        window  window.simideToggleCanvasSelectMode
+src/03d_canvas_component_popovers.js:2351        window  window.simideSelectInRect
 ```
 
 ### `src/03d2_component_popover_sections.js` — 1,588 lines
@@ -517,30 +517,31 @@ src/03e_canvas_erc_crossprobe.js:1593            window  window.simideClearErcHi
 src/03e_canvas_erc_crossprobe.js:1735            window  window.simideFocusErcMessage
 ```
 
-### `src/03f_design_export_and_checks.js` — 280 lines
+### `src/03f_design_export_and_checks.js` — 290 lines
 
 ```text
-src/03f_design_export_and_checks.js:11           fn      simideBind__
-src/03f_design_export_and_checks.js:49           marker  @@SIMIDE_DESIGN_EXPORT_BEGIN
-src/03f_design_export_and_checks.js:51           marker  @@SIMIDE_DESIGN_EXPORT_END
-src/03f_design_export_and_checks.js:59           fn·     rootSchematic
-src/03f_design_export_and_checks.js:62           fn·     designatorOf
-src/03f_design_export_and_checks.js:66           fn·     pinsOf
-src/03f_design_export_and_checks.js:78           fn·     isMcu
-src/03f_design_export_and_checks.js:82           fn·     baseOpts
-src/03f_design_export_and_checks.js:91           fn·     activeNode
-src/03f_design_export_and_checks.js:95           fn·     designTitle
-src/03f_design_export_and_checks.js:101          window  window.simideCollectDesign
-src/03f_design_export_and_checks.js:119          fn·     stamp
-src/03f_design_export_and_checks.js:124          fn·     safeName
-src/03f_design_export_and_checks.js:127          fn·     saveExport
-src/03f_design_export_and_checks.js:153          window  window.simideSaveTextExport
-src/03f_design_export_and_checks.js:155          window  window.simideExportDesign
-src/03f_design_export_and_checks.js:187          window  window.simideRenumberDuplicateDeviceTags
-src/03f_design_export_and_checks.js:210          fn·     simideDesignCheckRule
-src/03f_design_export_and_checks.js:222          window  window.simideDesignCheckRule
-src/03f_design_export_and_checks.js:229          fn·     simideSubAssemblyIecRule
-src/03f_design_export_and_checks.js:263          window  window.simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:12           fn      simideBind__
+src/03f_design_export_and_checks.js:50           marker  @@SIMIDE_DESIGN_EXPORT_BEGIN
+src/03f_design_export_and_checks.js:52           marker  @@SIMIDE_DESIGN_EXPORT_END
+src/03f_design_export_and_checks.js:60           fn·     rootSchematic
+src/03f_design_export_and_checks.js:63           fn·     designatorOf
+src/03f_design_export_and_checks.js:67           fn·     pinsOf
+src/03f_design_export_and_checks.js:79           fn·     isMcu
+src/03f_design_export_and_checks.js:83           fn·     baseOpts
+src/03f_design_export_and_checks.js:92           fn·     activeNode
+src/03f_design_export_and_checks.js:96           fn·     designTitle
+src/03f_design_export_and_checks.js:102          window  window.simideCollectDesign
+src/03f_design_export_and_checks.js:120          fn·     stamp
+src/03f_design_export_and_checks.js:125          fn·     safeName
+src/03f_design_export_and_checks.js:128          fn·     saveExport
+src/03f_design_export_and_checks.js:154          window  window.simideSaveTextExport
+src/03f_design_export_and_checks.js:156          window  window.simideExportDesign
+src/03f_design_export_and_checks.js:188          window  window.simideRenumberDuplicateDeviceTags
+src/03f_design_export_and_checks.js:211          fn·     simideDesignCheckRule
+src/03f_design_export_and_checks.js:223          window  window.simideDesignCheckRule
+src/03f_design_export_and_checks.js:230          fn·     simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:264          window  window.simideSubAssemblyIecRule
+src/03f_design_export_and_checks.js:268          fn·     simideIecPageColourRule
 ```
 
 ### `src/03g_schematic_pages_eplan.js` — 459 lines
@@ -2059,7 +2060,7 @@ run_full_simide_qa.js:1770                       fn      perfCheck
 run_full_simide_qa.js:1812                       fn      runtimeSuites
 ```
 
-### `qa/simide_runtime_suites.js` — 3,461 lines
+### `qa/simide_runtime_suites.js` — 3,491 lines
 
 ```text
 qa/simide_runtime_suites.js:16                   const   ONLY
@@ -2084,10 +2085,10 @@ qa/simide_runtime_suites.js:349                  fn      badPage
 qa/simide_runtime_suites.js:792                  window  window.prompt
 qa/simide_runtime_suites.js:1204                 window  window.confirm
 qa/simide_runtime_suites.js:2820                 fn·     drag
-qa/simide_runtime_suites.js:3038                 window  window.fetch
-qa/simide_runtime_suites.js:3048                 window  window.verifyActiveInoCode
-qa/simide_runtime_suites.js:3441                 fn      finish
-qa/simide_runtime_suites.js:3449                 fn      main
+qa/simide_runtime_suites.js:3068                 window  window.fetch
+qa/simide_runtime_suites.js:3078                 window  window.verifyActiveInoCode
+qa/simide_runtime_suites.js:3471                 fn      finish
+qa/simide_runtime_suites.js:3479                 fn      main
 ```
 
 ### `tools/build_code_index.js` — 250 lines
@@ -2201,6 +2202,12 @@ tests_js/test_firmware_pin_usage.js:594          const   PANEL_SRC
 tests_js/test_firmware_pin_usage.js:599          const   LEGACY_V22
 tests_js/test_firmware_pin_usage.js:606          const   GENERIC_SKETCH
 tests_js/test_firmware_pin_usage.js:609          fn      makeUiSandbox
+```
+
+### `tests_js/test_iec_page_colour.js` — 102 lines
+
+```text
+tests_js/test_iec_page_colour.js:30              const   PAGES
 ```
 
 ### `tests_js/test_part_renderer_keys.js` — 68 lines

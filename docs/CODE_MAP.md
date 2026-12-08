@@ -219,6 +219,9 @@ Bridge (127.0.0.1:5055): SimControlHandler.do_GET / do_POST            [bridge_p
 | ERC-TAG-001 | Duplicate device tag on one page | src/03f |
 | ERC-TAG-002 | Manual tag does not match the IEC 81346-2 class of the device type | src/03f |
 | ERC-SUB-001 | Sub-assembly parent pin ≠ the interface terminal inside it | src/03f |
+| ERC-PAGE-001 | Device assigned to a report page (cover, ToC, lists) — devices belong on circuit pages (IEC-G1, P181) | src/03f + modules/design_export |
+| ERC-COL-001 | GNYE on a conductor that is not PE, or a coded PE conductor that is not GNYE (IEC 60445, IEC-G2) | src/03f + modules/design_export |
+| ERC-COL-002 (info) | BU on a conductor that is not the neutral although the design has a neutral (IEC 60445) | src/03f + modules/design_export |
 | ERC-TRM-001 | Inline terminal number used by two conductors | src/03k |
 | ERC-CBL-001 | -W cable: more conductors than cores | src/03k |
 | ERC-CBL-002 | -W cable: one core used by two conductors | src/03k |

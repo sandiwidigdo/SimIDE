@@ -580,7 +580,70 @@ export function planDeviceTagRenumber(parts, designator) {
   return plan;
 }
 
+// ------------------------------------------------------------------ IEC-G1: devices only on circuit pages
+// A page with a `kind` (toc, cover, partslist, terminals, cables, abbrev, iolist) is a generated report page.
+export const isCircuitPage = pg => !!pg && !pg.kind;
+export function firstCircuitPageId(pages) {
+  const list = Array.isArray(pages) ? pages : [];
+  const pg = list.find(isCircuitPage) || list[0];
+  return pg ? pg.id : "page_1";
+}
+// ERC-PAGE-001 (error): a device assigned to a report page (reports are generated; devices belong on circuit pages).
+export function reportPageDeviceMessages(schem) {
+  const pages = (schem && Array.isArray(schem.schemPages)) ? schem.schemPages : [];
+  const report = new Map(pages.filter(pg => pg && pg.kind).map(pg => [pg.id, pg]));
+  if (!report.size || !Array.isArray(schem.parts)) return [];
+  const out = [];
+  schem.parts.forEach(p => {
+    const pid = p && (p.schemPageId || (p.attrs && p.attrs.schemPageId));
+    const pg = pid && report.get(pid);
+    if (!pg) return;
+    out.push({ severity: "error", code: "ERC-PAGE-001", deviceTag: p.id,
+      text: `Device ${p.id} is on report page "${pg.title || pg.id}" — report pages are generated; move it to a circuit page (Move to…).` });
+  });
+  return out;
+}
+
+// ------------------------------------------------------------------ IEC-G2: IEC 60445 conductor colours
+const PE_PIN_RE = /^(PE|PEN)([._]\d+)?$/i;
+const NEUTRAL_PIN_RE = /^N([._]\d+)?$/i;
+// conductor index -> net root, plus which roots carry a PE / neutral connection point
+function conductorNets(conns) {
+  const uf = makeUnionFind();
+  conns.forEach(c => uf.union(c[0], c[1]));
+  const pe = new Set(), neutral = new Set();
+  conns.forEach(c => [c[0], c[1]].forEach(ep => {
+    const k = splitKey(ep);
+    if (k && PE_PIN_RE.test(k.pin)) pe.add(uf.find(ep));
+    if (k && NEUTRAL_PIN_RE.test(k.pin)) neutral.add(uf.find(ep));
+  }));
+  return { rootOf: c => uf.find(c[0]), pe, neutral };
+}
+// ERC-COL-001 (error): GNYE on a conductor that is not PE, or a PE conductor coded in another colour.
+// ERC-COL-002 (info): BU on a conductor that is not the neutral although the design has a neutral (IEC 60445 6.2.2).
+export function conductorColourMessages(schem) {
+  const raw = (schem && Array.isArray(schem.connections)) ? schem.connections : [];
+  const conns = raw.filter(c => Array.isArray(c) && c[0] && c[1]);
+  if (!conns.length) return [];
+  const nets = conductorNets(conns);
+  const out = [];
+  conns.forEach(c => {
+    const code = String((c[4] && c[4].ccode) || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+    if (!code) return;
+    const root = nets.rootOf(c), isPe = nets.pe.has(root);
+    const at = `${c[0]} ⇄ ${c[1]}`;
+    if (code === "GNYE" && !isPe) out.push({ severity: "error", code: "ERC-COL-001", text: `Conductor ${at} is green-yellow (GNYE), which IEC 60445 reserves for the protective conductor PE.` });
+    else if (isPe && code !== "GNYE") out.push({ severity: "error", code: "ERC-COL-001", text: `Conductor ${at} is part of PE but coded ${code} — the protective conductor must be green-yellow (GNYE, IEC 60445).` });
+    else if (code === "BU" && nets.neutral.size && !nets.neutral.has(root)) out.push({ severity: "info", code: "ERC-COL-002", text: `Conductor ${at} is blue (BU) but is not the neutral N — IEC 60445 recommends BU for N when a neutral exists.` });
+  });
+  return out;
+}
+
 export const SIMIDE_GLOBALS = Object.freeze({
+  simideIsCircuitPage: isCircuitPage,
+  simideFirstCircuitPageId: firstCircuitPageId,
+  simideReportPageDeviceMessages: reportPageDeviceMessages,
+  simideConductorColourMessages: conductorColourMessages,
   simideBuildDesignNetlist: buildDesignNetlist,
   simideBuildDesignCheckMessages: buildDesignCheckMessages,
   simideDesignBomRows: bomRows,
