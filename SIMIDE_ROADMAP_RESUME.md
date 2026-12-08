@@ -11,8 +11,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-b7d69428`)
-* **QA Gate v2 Status:** **213 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-2b2b1a9e`)
+* **QA Gate v2 Status:** **214 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -21,7 +21,7 @@ All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pe
 | Tier | Focus | Items (in order) | Estimate | Why here |
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-5; revoke the old Telegram bot tokens in BotFather | ~1–2 hours | Only the user can do these |
-| **1** | User order P181 (in progress) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → B2 → B4 → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
+| **1** | User order P181 (in progress) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → ~~B2~~ → ~~B4~~ → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
 | **2** | Safety net for bridge & agents | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source, IEC-G3 | ~2–3 sessions | Remaining safety items |
 | **3** | Rest of Package B & selection | B3 cross-node links, SEL-3 copy/paste, SEL-4 conductors follow selection | ~2–3 days | Builds on tier 1 |
 | **5** | IEC documentation (EPLAN) | BENCH-11, BENCH-12, BENCH-8, BENCH-3 (needs the user's =/+ codes), then E1 → E2 → E3 → E4 | ~4–6 days | Completes the document set |
@@ -97,9 +97,9 @@ The character of SimIDE is a dense 100% offline desktop ECAD/CAD *workbench* (no
 | ID | Plan / Idea | Priority | Difficulty (1–10) | Estimate | Status | Prerequisites / Technical Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **B1** | First-class Net model: `nets[]` (`id`, `name`, `nameSource`, `wireNo`, `class`) on top of the runtime Union-Find + `diagram.json` v2→v3 migration + bridge sanitizer. | P1 | 8 | 4–6 hours | `DONE` (P181: `src/modules/nets.mjs`, schema v3, bridge `_sanitize_nets`, R31.18) | Recommended after `A5`; prerequisite for B2–B4 and EPLAN Phase 2. |
-| **B2** | Wire numbers & net naming (edit in the conductor popover & the `Nets` panel), *Renumber wires* (+ undo), a wire number label toggle on the canvas/PDF, and Check run `ERC-NET-001..003`. | P1 | 6 | 3–4 hours | `PLANNED` | Depends on `B1`. |
+| **B2** | Wire numbers & net naming (edit in the conductor popover & the `Nets` panel), *Renumber wires* (+ undo), a wire number label toggle on the canvas/PDF, and Check run `ERC-NET-001..003`. | P1 | 6 | 3–4 hours | `DONE` (P181: popover Net / Wire no. / Potential, Reports › Nets & wire numbers, Renumber with one undo, labels canvas = PDF with greedy placement, `ERC-NET-001..003`, R31.19) | Depends on `B1`. |
 | **B3** | Cross-node links: `links[]` (`uart`, `rs485`, `power`, `signal`) in `workspace_tree.json`, shown in the Schematic Tree & page xref, plus `ERC-LNK-001/002`. | P2 | 8 | 4–6 hours | `PLANNED` | Depends on `B1`. |
-| **B4** | `potential` attribute on Nets, a Potential/Net Navigator (*cross-probe*), and **Wire List (CSV)** export. | P2 | 5 | 2–4 hours | `PLANNED` | Depends on `B1`–`B2`. |
+| **B4** | `potential` attribute on Nets, a Potential/Net Navigator (*cross-probe*), and **Wire List (CSV)** export. | P2 | 5 | 2–4 hours | `DONE` (P181: `potential` in the popover & dialog, "By potential" navigator with cross-probe, Wire list CSV) | Depends on `B1`–`B2`. |
 
 ### F. Advanced EPLAN Features (Medium–Long Term)
 
@@ -246,6 +246,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 150)** — Request 181: B2 + B4 `DONE` — wire numbers & net names in the conductor popover and the new Reports › Nets & wire numbers dialog (filter, "By potential" navigator with cross-probe, Renumber wires in page / position order with one undo, Wire list CSV); wire number labels on canvas = PDF (rotated on vertical conductors, greedy placement against neighbouring labels, page text scale), toggle in Conductor style; Check run `ERC-NET-001..003`.
 * **9 Dec 2026 (Rev 149)** — Request 181: B1 `DONE` — first-class nets (`src/modules/nets.mjs`): only nets with user data are stored, bound to one connection point (`anchor`), the rest derived; orphans / conflicts reported for B2; `diagram.json` schema v3 (migration + fixture + bridge sanitizer); prior art KiCad / EPLAN recorded.
 * **9 Dec 2026 (Rev 148)** — Request 181: IEC-G1 `DONE` (real cause: `ensureSchematicPagesInitialized` put devices without a page on page 1 = Cover/ToC; now the first circuit page; Move to… lists and accepts circuit pages only; ERC-PAGE-001) and IEC-G2 `DONE` (ERC-COL-001/002, IEC 60445).
 * **9 Dec 2026 (Rev 147)** — Request 181: tier 1 reordered by the user (FND-A4 → IEC-G1+G2 → B1 → B2 → B4 → SEL-1 → SEL-2); FND-A4 `DONE`: old-version fixtures + migration test, pre-upgrade `.schema-v<old>.bak` in the bridge, QA S5.34 schema gate.

@@ -2976,6 +2976,96 @@
       if (savedNets === "null") delete S.nets; else S.nets = JSON.parse(savedNets);
       return problems.length ? problems.join("; ") : true;
     });
+    await suite("R31.19", "Package B2/B4: nets & wire numbers — popover fields, Nets dialog (edit, by potential, cross-probe, Renumber + undo), wire number labels canvas = PDF, ERC-NET (Request 181)", async function () {
+      var rule = (window.SIMIDE_ERC_RULES || []).find(function (r) { return r && r.ruleId === "simide-nets"; });
+      if (!rule) return "Check run rule simide-nets not registered";
+      var S = currentSchematic, problems = [], prevView = simState.canvasViewMode;
+      var savedNets = JSON.stringify(S.nets || null), savedStyle = JSON.stringify(S.conductorStyle || null);
+      var fire = function (el, v) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
+      window.setCanvasViewMode("schematic");
+      await sleep(80);
+      // a circuit page with a conductor drawn long enough for labels (as the renderer needs)
+      var prevPage = window.getActiveSchemPageId(S), idx = -1;
+      var longest = function (p) { var L = 0; for (var k = 1; k < (p || []).length; k++) L = Math.max(L, Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])); return L; };
+      var circuit = window.getSchematicPages(S).filter(function (p) { return p && !p.kind; });
+      for (var pi = 0; pi < circuit.length && idx < 0; pi++) {
+        window.setActiveSchemPageId(circuit[pi].id, S, true);
+        var polys = (window.computeAllArrangedWirePolylines(S, window.getArrangeConfig()) || {}).polylines || [];
+        idx = (S.connections || []).findIndex(function (c, i) { return Array.isArray(c) && c[0] && c[1] && window.getConnSchemDisplayMode(c) !== "ports" && longest(polys[i]) >= 24; });
+      }
+      if (idx < 0) {
+        if (prevPage) window.setActiveSchemPageId(prevPage, S, true);
+        window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+        return { status: "SKIP", details: "no drawn conductor on any circuit page of the QA project" };
+      }
+      try {
+        // conductor popover: Net / Wire no. / Potential
+        window.openWirePopover(idx);
+        var no = document.getElementById("popWireNetNo"), pot = document.getElementById("popWireNetPotential");
+        if (!no || !pot) problems.push("net fields missing in the conductor popover");
+        else {
+          fire(no, "QA7"); fire(pot, "+24V");
+          var n = window.simideNetOf(currentSchematic, idx);
+          if (!n || n.wireNo !== "QA7" || n.potential !== "+24V") problems.push("popover did not set the net: " + JSON.stringify(n && [n.wireNo, n.potential]));
+          var svg = window.simideRenderIecAnnotationsSvg(currentSchematic, "white");
+          if (svg.indexOf('data-iec-wireno="1"') < 0 || svg.indexOf(">QA7<") < 0) problems.push("wire number label not drawn (canvas = PDF renderer)");
+          if (!window.simideConductorAnnotRects(currentSchematic, (window.computeAllArrangedWirePolylines(currentSchematic, window.getArrangeConfig()) || {}).polylines).some(function (r) { return r.kind === "wireno"; })) problems.push("wire number is no Auto-Arrange obstacle");
+          window.simideSetConductorStyle(Object.assign({}, window.simideConductorStyle(), { wireNumbers: false }));
+          if (window.simideRenderIecAnnotationsSvg(currentSchematic, "white").indexOf('data-iec-wireno="1"') >= 0) problems.push("hidden wire numbers still drawn");
+          window.simideSetConductorStyle(Object.assign({}, window.simideConductorStyle(), { wireNumbers: true }));
+        }
+        document.getElementById("wirePopover") && document.getElementById("wirePopover").classList.add("hidden");
+        // Reports menu -> Nets & wire numbers
+        var menu = window.simideReportsButton(document.body), open = menu && menu.querySelector("[data-open-nets]");
+        if (!open) return "Reports menu has no Nets & wire numbers entry";
+        open.click(); await sleep(60);
+        var dlg = document.getElementById("simideNetsDialog");
+        if (!dlg) return "Nets dialog did not open";
+        var key = window.simideNetOf(currentSchematic, idx).key;
+        var row = dlg.querySelector('[data-net-key="' + CSS.escape(key) + '"]');
+        if (!row) problems.push("net row missing");
+        else {
+          fire(row.querySelector('[data-nf="name"]'), "QA_NET");
+          if (window.simideNetOf(currentSchematic, idx).name !== "QA_NET") problems.push("dialog did not rename the net");
+          row = dlg.querySelector('[data-net-key="' + CSS.escape(key) + '"]');
+          row.querySelector("td:nth-child(5)").click();
+          var probed = window.simideNetOf(currentSchematic, key);
+          if (probed.conductors.indexOf(simState.selectedWireIdx) < 0) problems.push("row click did not cross-probe the net (selected " + simState.selectedWireIdx + ")");
+        }
+        var view = dlg.querySelector("[data-nets-view]"); fire(view, "potentials");
+        if (!dlg.querySelector('[data-potential-group="+24V"]')) problems.push("by-potential view has no +24V group");
+        // Renumber wires + one undo step
+        var before = JSON.stringify(currentSchematic.nets || []);
+        dlg.querySelector('[data-ncmd="renumber"]').click();
+        dlg.querySelector('[data-nr="start"]').value = "1";
+        dlg.querySelector('[data-ncmd="renumber-apply"]').click(); await sleep(60);
+        var nets = window.simideResolveNets(currentSchematic).nets.filter(function (x) { return x.class !== "pe"; });
+        if (!nets.length || nets.some(function (x) { return !/^\d+$/.test(x.wireNo); })) problems.push("renumber left nets without a number");
+        var nos = nets.map(function (x) { return x.wireNo; });
+        if (new Set(nos).size !== nos.length) problems.push("renumber gave duplicate numbers");
+        window.undoSchematicAction(); await sleep(250);
+        if (JSON.stringify(currentSchematic.nets || []) !== before) problems.push("undo did not restore the wire numbers");
+        // ERC-NET-003: one wire number on two nets
+        var others = window.simideResolveNets(currentSchematic).nets.filter(function (x) { return x.key !== key; });
+        if (others.length) {
+          window.simideSetNetData(currentSchematic, others[0].key, { wireNo: "QA7" });
+          if (!(rule({ schematic: currentSchematic }) || []).some(function (m) { return m.code === "ERC-NET-003"; })) problems.push("ERC-NET-003 missing for a duplicate wire number");
+        }
+        dlg.querySelector('[data-ncmd="close"]').click();
+        if (document.getElementById("simideNetsDialog")) problems.push("Close did not close the dialog");
+      } finally {
+        document.getElementById("simideNetsDialog") && document.getElementById("simideNetsDialog").remove();
+        var C = currentSchematic;
+        if (savedNets === "null") delete C.nets; else C.nets = JSON.parse(savedNets);
+        if (savedStyle === "null") delete C.conductorStyle; else C.conductorStyle = JSON.parse(savedStyle);
+        simState.selectedWireIdx = null;
+        if (prevPage) window.setActiveSchemPageId(prevPage, C, true);
+        window.setCanvasViewMode(prevView === "schematic" ? "schematic" : "physical");
+        if (typeof window.simideNotifySchematicChanged === "function") window.simideNotifySchematicChanged("qa-restore", { canvas: "full", sync: false });
+        await sleep(80);
+      }
+      return problems.length ? problems.join("; ") : true;
+    });
     await suite("R32.1", "BLE-1 virtual BLE: GATT profile + JSON formats from firmware; a Web Bluetooth dashboard connects, subscribes, writes, receives notify / auto-ack through the navigator.bluetooth shim; runs inside the Server tab (Request 119/120)", async function () {
       if (typeof window.simideOpenBleDashboard !== "function") return "simideOpenBleDashboard missing";
       var fw = "#include <BLEDevice.h>\n#include <BLE2902.h>\n#define BLE_NAME \"QA-Kompresor\"\n#define SVC_UUID \"0000aaaa-0000-1000-8000-00805f9b34fb\"\n#define ST_UUID \"0000aaa1-0000-1000-8000-00805f9b34fb\"\n#define CMD_UUID \"0000aaa2-0000-1000-8000-00805f9b34fb\"\n" +

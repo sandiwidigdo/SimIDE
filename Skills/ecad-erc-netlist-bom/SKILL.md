@@ -71,3 +71,19 @@ Build a deterministic electrical connectivity analyzer, extensible Electrical Ru
   removes it when all user fields are emptied — so "clear name" leaves no junk in the file.
 - Bump the file schema for the new root key (migration + old-version fixture + server-side sanitiser that only cleans,
   never migrates).
+
+## Wire numbers, renumbering and label placement (verified 9 Dec 2026)
+- Renumber as a pure function over the resolved nets: `order` (net keys sorted by page index, then device x, then y)
+  + `prefix` + `start`; mode "all" or "only missing"; nets of excluded classes (PE) keep their numbers and those
+  numbers are reserved so no other net gets them. Return the changes; the UI records ONE undo step, and none when a
+  dry run on a JSON copy changes nothing.
+- Check run on top of the model: two stored records on one net (error), a record on no conductor (warning), one
+  wire number or user name on two unconnected nets (error). Give each message `partId` + `pin` of the net's first
+  point so the existing "click a message → highlight" works without new code.
+- Wire list (connection list) CSV: one row per conductor (wire no., net, potential, class, from, to, conductor data,
+  page); device tags without the IEC "-" prefix, a formula guard on every cell, UTF-8 BOM + CRLF for spreadsheets.
+- Labels on dense buses: compute placement once in a shared helper used by both the SVG renderer and the
+  Auto-Arrange obstacle list; rotate labels on vertical conductors; try fractions along the longest segment
+  (0.5, 0.3, 0.7, …) until the box clears the boxes already placed, skipping the spot of an inline terminal.
+- Gotcha: if the page draws annotation text larger than its base size (annotative scaling per page frame), compute
+  the collision boxes AND the text offsets from the shown size, or labels collide on screen while the math says clear.
