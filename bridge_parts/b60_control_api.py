@@ -641,6 +641,7 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
                                             self._send_json(rej.status, dict(rej.body, node_id=nid))
                                             return
                                         n["diagram_file"] = diag_fn
+                                        b05._keep_pre_upgrade_copy(diag_path, raw_diag_str)
                                         b05._write_text_safely(diag_path, raw_diag_str)
                                         saved_rev = new_rev
                                         # Also extract embedded sub_schematic objects from diagram.json and write physical sub_*.json files!

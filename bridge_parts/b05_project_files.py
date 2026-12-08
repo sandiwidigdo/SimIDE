@@ -1123,6 +1123,25 @@ def _prepare_diagram_save(path: str, raw, base_rev=None, force=False):
     return json.dumps(obj, indent=2, ensure_ascii=False), cur_rev + 1
 
 
+def _keep_pre_upgrade_copy(path: str, text: str):
+    """FND-A4 (ADR-0004): before a save raises the schema of a diagram on disk, keep the old file once as
+    <file>.schema-v<old>.bak. Never overwritten, so the pre-migration original survives the rotating .bak files.
+    Returns the backup path, or None when nothing had to be kept."""
+    if not os.path.isfile(path):
+        return None
+    _rev, _parts, old_schema = _diagram_rev_on_disk(path)
+    try:
+        new_schema = int(json.loads(text).get("schema_version") or 1)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    if new_schema <= old_schema:
+        return None
+    keep = f"{path}.schema-v{old_schema}.bak"
+    if not os.path.exists(keep):
+        shutil.copy2(path, keep)
+    return keep
+
+
 def _cleanup_stale_temp_files(base_dir: str, max_age_s: int = 3600):
     """Startup: remove '.<name>.<random>.tmp' files left by an interrupted atomic write (older than an hour)."""
     removed = 0

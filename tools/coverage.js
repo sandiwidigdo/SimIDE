@@ -110,7 +110,9 @@ function collectJs() {
       const start = Number(key.split("-")[0]);
       if (start < span.start || start >= span.end) return;
       bTotal++;
-      if (hit) bHit++;
+      // union over test processes: V8 reports a block as its own range only where it was NOT run, so a block another
+      // process ran shows up there as plain executed characters, not under the same key
+      if (hit || hitChars[start]) bHit++;
     });
     rows["js:src/modules/" + span.name + ".mjs"] = {
       lines: pct(lines.filter((o) => hitChars[o]).length, lines.length),

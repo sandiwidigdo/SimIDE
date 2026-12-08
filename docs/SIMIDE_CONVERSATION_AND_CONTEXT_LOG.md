@@ -1465,6 +1465,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Solution:** `SIMIDE_ROADMAP_RESUME.md` Rev 146 — 23 items `APPROVED` (P180), CLEAN-7 `DONE` (FND-A2 M2), FND-A1 `DONE`; §1A replaced by an approved priority order (tiers 0–9: user checks → FND-7/10/15 → IEC-G1..G3 → Package B → SEL-1..4 → BENCH/E → UX → UI → continuous code quality → simulation). Telegram bot tokens in the local (untracked) `dashboard_config.json` and in local archive copies replaced by `000000000:DUMMY_TELEGRAM_BOT_TOKEN_REPLACE_ME`; no backup of the real token kept on purpose; revoking the old tokens in BotFather stays a user action.
 **Result:** static QA green; Drive synced.
 
+### Request 181 — tier 1 in the user's order: FND-A4, IEC-G1+G2, Package B (B1, B2, B4), SEL-1/2 (9 Dec 2026)
+**User:** "Kerjakan yang anda rekomendasikan sebelumnya: 1. FND-A4 2. IEC-G1 + IEC-G2 3. Paket B (B1 → B2 → B4) 4. SEL-1/2" (after asking why FND-A4 had been dropped from the P180 order — it had been wrongly treated as done because the decision existed; the enforcement did not).
+**FND-A4 (done):** old-version fixtures `tests_js/fixtures/diagram_schema/v1_bare|v1_layouts|v2_pages.json` + `tests_js/test_diagram_schema.js` (upgrade, keep parts/connections/unknown keys, idempotent, newer = read-only, JS = bridge schema); bridge keeps `<file>.schema-v<old>.bak` once on the first upgrading save (`_keep_pre_upgrade_copy`, b05/b60, test proven by mutation); QA S5.34 `tools/diagram_schema.js` with lock `tools/diagram_schema_lock.json` (root-key change without a bump fails — proven by adding `nets` to `KNOWN_ROOT`). ADR-0004 "Implementation", guardrails rule 16, CODE_MAP, skill `release-rollback-and-doc-gates` updated.
+**Tool fix:** `tools/coverage.js` counted a JS block as missed when only another test process had run it (V8 reports a block under its own range key only where it did not run) — the new fixture test made `sheets_viewports.mjs` branches "drop" 81.9 → 81.6 %. Blocks now count as hit when any process ran their first character; baseline raised.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

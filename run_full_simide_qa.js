@@ -1387,6 +1387,14 @@ function staticSuites() {
       return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
     },
   );
+  check(
+    "S5.34",
+    "diagram.json schema gate (FND-A4, ADR-0004): JS migration owner = bridge guard, an old-version fixture per schema version, and no root-key change without a schema bump (tools/diagram_schema.js)",
+    () => {
+      const r = run(process.execPath, ["tools/diagram_schema.js"]);
+      return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
+    },
+  );
   check("S5.9", "roadmap resume protocol: SIMIDE_ROADMAP_RESUME.md exists and is referenced by every agent entry point", () => {
     if (!exists("SIMIDE_ROADMAP_RESUME.md")) return "SIMIDE_ROADMAP_RESUME.md missing";
     const rm = read("SIMIDE_ROADMAP_RESUME.md");

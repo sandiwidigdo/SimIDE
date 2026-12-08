@@ -6,7 +6,7 @@
 
 ## In progress
 
-(none — FND-A2 DONE; next: remaining FND items, each needs the user's approval)
+- **P181 tier 1 (user order) — IN PROGRESS:** FND-A4 **DONE** (fixtures, pre-upgrade backup, QA S5.34; branch `feat/p181-fnd-a4`). Next: IEC-G1 + IEC-G2, then B1 → B2 → B4, then SEL-1 → SEL-2. One branch + PR per item, Drive sync after each merge.
 
 ## Drive sync PENDING
 

@@ -11,20 +11,19 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 180 / Batch 165 (`?v=0.1.0-007d53c5`)
-* **QA Gate v2 Status:** **207 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 181 / Batch 165 (`?v=0.1.0-007d53c5`)
+* **QA Gate v2 Status:** **209 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
-All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pending approval saya approve"). Work top-down; within a tier, left to right. Items in tier 8 run continuously in small slices alongside the others.
+All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pending approval saya approve"); tier 1 reordered by the user in P181. Work top-down; within a tier, left to right. Items in tier 8 run continuously in small slices alongside the others.
 
 | Tier | Focus | Items (in order) | Estimate | Why here |
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-5; revoke the old Telegram bot tokens in BotFather | ~1–2 hours | Only the user can do these |
-| **1** | Safety net for data & bridge | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source | ~2–3 sessions | Protects project files before data-model work |
-| **2** | IEC quick wins | IEC-G1 → IEC-G2 → IEC-G3 | ~1–2 days | Small, direct standards compliance |
-| **3** | Package B — persistent nets | B1 → B2 → B4 → B3 | ~2–3 days | Prerequisite for E1 and wire lists; schema bump per FND-A4 |
-| **4** | CAD selection workflow | SEL-1 → SEL-2 → SEL-3 → SEL-4 | ~2–3 days | Biggest daily-use gain |
+| **1** | User order P181 (in progress) | FND-A4 implementation → IEC-G1 + IEC-G2 → B1 → B2 → B4 → SEL-1 → SEL-2 | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
+| **2** | Safety net for bridge & agents | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source, IEC-G3 | ~2–3 sessions | Remaining safety items |
+| **3** | Rest of Package B & selection | B3 cross-node links, SEL-3 copy/paste, SEL-4 conductors follow selection | ~2–3 days | Builds on tier 1 |
 | **5** | IEC documentation (EPLAN) | BENCH-11, BENCH-12, BENCH-8, BENCH-3 (needs the user's =/+ codes), then E1 → E2 → E3 → E4 | ~4–6 days | Completes the document set |
 | **6** | UX tidy-up | UX-5, UX-6, P49-FIT, FU-1..FU-9 | ~2–3 days | One control per action |
 | **7** | UI design system | UI-1 → UI-2 → UI-3 | ~5–8 hours | After the UX tidy-up settles the controls |
@@ -204,7 +203,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-A1** | Decision: location of the git repo (outside Drive + Drive as a release mirror, vs git in Drive, vs staying without git). | P0 | 2 | discussion | `DECIDED` (P157: GitHub) · `DONE` (P158/P161: repo `sandiwidigdo/SimIDE`, Drive = release mirror) | User: "Use GitHub" (private repo). Steps: GitHub access on this machine (no GitHub connector yet in the Claude Code session; `gh` not installed), a permanent local repo outside Drive, a **new** history without secrets (the working copy history contains the real Telegram bot token in `projects/server_workspace/dashboard_config.json`), then push. Drive remains the release mirror. |
 | **FND-A2** | Decision: final module system (custom ESM linker vs a standard offline bundler e.g. esbuild vs hybrid). | P0 | 3 | discussion | `DECIDED` (P157: esbuild, all code at once) · `DONE` (P174–P178: M0–M3, merged to `main` 7 Dec 2026) | The user chose migrating everything at once (not the recommended hybrid). Mitigation: done on a dedicated branch after FND-1, 36 global-script files → ES modules with explicit imports (which also completes CLEAN-7), a single cutover after full QA + a behavior comparator; the per-OS esbuild binary is installed offline in devtools. |
 | **FND-A3** | Decision: final type level (`tsc` is currently `strict: false`): strict for the core / gradual / stay loose / move to TypeScript. | P0 | 2 | discussion | `DECIDED` (P157: strict across all code) | The user chose strict across all code. Measured P157: `strict: true` = 10,523 errors (TS7006 implicit any 4,495, TS2339 2,015, TS7053 587, TS7005 445, TS18047 354; most in `04` 922, `06` 833, `03c` 722, `03k` 621, `05` 589, `firmware_pin_usage.mjs` 525). Execution: per-file strict ratchet (a file that is touched must be clean, the count only goes down); types written after A2 (esbuild opens up the `.ts` option). Replaces the CLEAN-8b target. |
-| **FND-A4** | Decision: project data format — schema version rules, migration, validation (JSON Schema) and old-file compatibility tests. | P0 | 3 | discussion | `DECIDED` (P159: approved by the user) | Proposal: during pre-final, every feature that changes data **must** bump `schema_version` + a vN→vN+1 migration function in a single owner + a sample old-version file as a test fixture + an automatic backup before migration; versions newer than the app are rejected (not overwritten). When the format is finalized: JSON Schema "format 1.0", pre-1.0 migrations merged into a single converter, then semver-style compatibility rules. |
+| **FND-A4** | Decision: project data format — schema version rules, migration, validation (JSON Schema) and old-file compatibility tests. | P0 | 3 | discussion | `DECIDED` (P159) · `DONE` (P181: fixtures per version, pre-upgrade backup, QA S5.34) | Proposal: during pre-final, every feature that changes data **must** bump `schema_version` + a vN→vN+1 migration function in a single owner + a sample old-version file as a test fixture + an automatic backup before migration; versions newer than the app are rejected (not overwritten). When the format is finalized: JSON Schema "format 1.0", pre-1.0 migrations merged into a single converter, then semver-style compatibility rules. |
 | **FND-1** | A real git repo per FND-A1 (branch per agent/task, release tags, permanent history). | P1 | 4 | 1 session | `DONE` (P161) | Private repo `github.com/sandiwidigdo/SimIDE`, working copy `~/Developer/SimIDE`, Drive = mirror. P161: branch rule `<agent>/<roadmap-id>-<short>` + PR (`docs/GIT_WORKFLOW.md`); `main` is protected (CI `static-qa` green required, no force-push/delete). Release tags follow FND-12. P168: repo private on the free plan → no server-side protection; replaced by `tools/git-hooks/pre-push` (no push to `main`) + `tools/pr_merge.py` (merge only with green `static-qa` + `runtime-qa`). |
 | **FND-2** | CI: static QA + automatic Node/Python tests on every commit (locally via hook and/or remote). | P1 | 5 | 1 session | `DONE` (P161) | `.github/workflows/ci.yml`: secret scan, `tests/`, `tests_js/`, static QA on every push/PR; merge is blocked on failure. Two Linux-specific findings fixed: the `unix` macro in the RTClib shim, Python coverage is only ratcheted on the baseline platform (`@py_platform`). |
 | **FND-3** | Headless runtime QA (a browser without the agent navigating manually), offline. | P1 | 6 | 1–2 sessions | `DONE` (P163) | Done: headless browser found without a person (PATH / Playwright Chromium / `SIMIDE_QA_BROWSER`, Linux root flags), CI job `runtime-qa` runs the full gate, scoped runs self-contained; found and fixed a false save conflict (R22.5). |
@@ -247,6 +246,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 147)** — Request 181: tier 1 reordered by the user (FND-A4 → IEC-G1+G2 → B1 → B2 → B4 → SEL-1 → SEL-2); FND-A4 `DONE`: old-version fixtures + migration test, pre-upgrade `.schema-v<old>.bak` in the bridge, QA S5.34 schema gate.
 * **9 Dec 2026 (Rev 146)** — Request 180: all `PENDING APPROVAL` items approved by the user; CLEAN-7 and FND-A1 marked `DONE`; §1A replaced by an approved priority order (tiers 0–9); Telegram bot tokens replaced by a dummy value locally (revocation in BotFather stays a user action).
 * **7 Dec 2026 (Rev 145)** — FND-A2 `DONE`: esbuild migration (M0–M3) merged to `main` after QA on macOS, Windows and Linux.
 * **7 Dec 2026 (Rev 144)** — Request 179: FND-13 `DONE` — Windows QA on request only (`workflow_dispatch`), hostsim portable to Windows (real user bug: firmware twin failed to compile on Windows), `.gitattributes` LF, path separators fixed; Windows gate 202 PASS / 0 FAIL.

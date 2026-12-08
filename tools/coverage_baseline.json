@@ -6,7 +6,7 @@
  },
  "js:src/modules/firmware_pin_usage.mjs": {
   "lines": 91.9,
-  "branches": 66.6
+  "branches": 66.7
  },
  "js:src/modules/scenario_runner.mjs": {
   "lines": 99.7,
@@ -14,7 +14,7 @@
  },
  "js:src/modules/schematic_pages.mjs": {
   "lines": 99,
-  "branches": 65.6
+  "branches": 73.8
  },
  "js:src/modules/schematic_tree.mjs": {
   "lines": 98.9,
@@ -22,7 +22,7 @@
  },
  "js:src/modules/sheets_viewports.mjs": {
   "lines": 95.8,
-  "branches": 81.9
+  "branches": 82.2
  },
  "js:src/modules/title_block_template.mjs": {
   "lines": 100,
@@ -37,8 +37,8 @@
   "branches": 100
  },
  "py:bridge_parts/b05_project_files.py": {
-  "lines": 49.4,
-  "branches": 37.7
+  "lines": 51.5,
+  "branches": 39.1
  },
  "py:bridge_parts/b10_offline_server_state_qa.py": {
   "lines": 54.2,
@@ -49,8 +49,8 @@
   "branches": 38.9
  },
  "py:bridge_parts/b30_host_firmware_twin.py": {
-  "lines": 42.6,
-  "branches": 32.2
+  "lines": 43.3,
+  "branches": 32.8
  },
  "py:bridge_parts/b40_node_state_and_libraries.py": {
   "lines": 81.3,
