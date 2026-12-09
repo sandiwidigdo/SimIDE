@@ -1,8 +1,8 @@
 # SimIDE — Working Method (How Agents Think & Work)
 
-> Required reading for every agent (Claude Code, Codex, Cursor, Gemini, …) after `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`.
+> Required reading for every agent (Claude Code, Codex, Cursor, Gemini, …) after `AGENTS.md` (the single rule source; `CLAUDE.md` / `GEMINI.md` only point to it).
 > This document does **not** repeat technical rules: code rules → skill `simide-engineering-guardrails`; drawing rules →
-> `docs/IEC_SCHEMATIC_RULES.md`; UI rules → `docs/UI_STYLE_RULES.md`; resuming work → Resume Protocol in `CLAUDE.md` §2;
+> `docs/IEC_SCHEMATIC_RULES.md`; UI rules → `docs/UI_STYLE_RULES.md`; resuming work → Resume Protocol in `AGENTS.md` §2;
 > plans → `SIMIDE_ROADMAP_RESUME.md`.
 > §1 = **what** is built (core principles from the user, P113). §2–§7 = **how** agents work (distilled from Request 51–113).
 > When the way of working changes, update this file in the same session. Each thing is written in one place; other sections refer to it.

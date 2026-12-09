@@ -12,8 +12,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 185 / Batch 165 (`?v=0.1.0-2ba12456`)
-* **QA Gate v2 Status:** **220 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 186 / Batch 165 (`?v=0.1.0-2ba12456`)
+* **QA Gate v2 Status:** **221 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -23,7 +23,7 @@ All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pe
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-6; FND-13 remainder (WebView2 desktop check, also closes the FND-A2 desktop condition); GitHub-side protection decision (§3); revoke the old Telegram bot tokens in BotFather; SKILL-SYNC upload + Cowork check; watch REL-1 / REL-2 | ~1–2 hours | Only the user can do these |
 | **1** | User order P181 (done 9 Dec 2026) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → ~~B2~~ → ~~B4~~ → ~~SEL-1~~ → ~~SEL-2~~ | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
-| **2** | Safety net for bridge & agents | FND-15 single agent-rule source (brought forward by the user in P185), FND-7 bridge integration tests, FND-10 security audit, IEC-G3 | ~2–3 sessions | Remaining safety items |
+| **2** | Safety net for bridge & agents | ~~FND-15~~ (done P186), FND-7 bridge integration tests, FND-10 security audit, IEC-G3 | ~2–3 sessions | Remaining safety items |
 | **3** | Rest of Package B, selection & navigation | B5, B3, SEL-3, SEL-4 (absorbs FU-2), SEL-5, NAV-1, NAV-2, SC-1 | ~3–4 days | Builds on tier 1 |
 | **4** | IEC documentation (EPLAN) | BENCH-11, BENCH-12 remainder, BENCH-8, BENCH-3 + E3 (need the user's =/+ codes), BENCH-9 remainder, BENCH-6 remainder, then E1 remainder → E4 | ~4–6 days | Completes the document set |
 | **5** | UX tidy-up | UX-5 remainder, P49-FIT remainder, FU-1, FU-3, FU-4, FU-5, FU-6, FU-7, FU-8 remainder, FU-9 | ~2–3 days | One control per action |
@@ -227,7 +227,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-12** | App semver version + `CHANGELOG` + release tags; `?v=` automatic from the content hash. | P2 | 3 | ½ session | `DONE` (P164) | `VERSION` (0.1.0), `CHANGELOG.md` (Keep a Changelog), tag `v0.1.0`; `?v=` = `<semver>-<sha256(src/)[:8]>` written by `tools/version.py --stamp`, checked by QA S5.29; `--release patch\|minor\|major` bumps version + changelog. |
 | **FND-13** | Cross-platform QA: Windows (WebView2, paths) alongside macOS. | P2 | 5 | 1 session | `PARTIAL` (P179: Windows QA gate `DONE`) | Manual workflow `.github/workflows/windows-qa.yml` (`workflow_dispatch` only, never automatic): full gate on `windows-latest` 202 PASS / 0 FAIL. Fixed: hostsim `localtime_r`/`gmtime_r`/`timegm`/`tm_gmtoff` and POSIX sockets (portable `simide_host.h` + `simide_net.h`), g++-first host compiler with fallback, `.gitattributes` LF, POSIX paths in lint baseline + `drive_dup_check`. Open: WebView2 desktop shell check on a real Windows PC. **Audit P182 (9 Dec 2026):** the row names WebView2, which is not verified yet → `PARTIAL`; the same manual check closes the FND-A2 remainder (spec in §6). |
 | **FND-14** | Local structured logging standard + crash handling in the bridge/desktop. | P3 | 4 | 1 session | `APPROVED` (P180) | Not yet audited in depth. **Audit P182 (9 Dec 2026):** frontend keeps an in-memory error list, the desktop writes two temp logs, the bridge prints tracebacks; the `logging` module is not used anywhere. |
-| **FND-15** | A single source of agent rules: `AGENTS.md` is the source, `CLAUDE.md`/`GEMINI.md` only reference it; current rules separated from history (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 session | `APPROVED` (P180) | Reduces onboarding burden and duplication. **Audit P182 (9 Dec 2026):** today `CLAUDE.md` is the real source and `AGENTS.md` points to it — the opposite of the target; the size claims in the Tier-1 lists are stale. |
+| **FND-15** | A single source of agent rules: `AGENTS.md` is the source, `CLAUDE.md`/`GEMINI.md` only reference it; current rules separated from history (P1–P139 → ADR/CHANGELOG). | P1 | 4 | 1 session | `DONE` (P186) | Reduces onboarding burden and duplication. **Audit P182 (9 Dec 2026):** today `CLAUDE.md` is the real source and `AGENTS.md` points to it — the opposite of the target; the size claims in the Tier-1 lists are stale. **Done P186 (9 Dec 2026):** `AGENTS.md` is the source, `CLAUDE.md` imports it (`@AGENTS.md`), `GEMINI.md` points to it; the P1–P185 history moved to `docs/ANTI_REGRESSION_HISTORY.md` (guardrails skill 56 → 18 KB); Tier-1 sizes corrected; QA S5.6/S5.9/S5.12/S5.14 adapted, new S5.37 guards it. |
 | **FND-16** | Documents for humans: `CONTRIBUTING`, a concise architecture diagram (C4), Definition of Done in one place; the large log/ARCHITECTURE trimmed. | P2 | 3 | 1 session | `APPROVED` (P180) | **Audit P182 (9 Dec 2026):** not started. |
 | **FND-17** | QA reports & banners generated automatically from QA results (not retyped in 3–4 files). | P1 | 3 | ½ session | `DONE` (P163) | Done: `node run_full_simide_qa.js --write-banners --request=N` writes the QA report banner + Result, progress status and roadmap §1 from the run and re-checks S5.7/S5.15/S5.10. |
 | **DOC-EN** | The entire repo content to English in a developer style: all markdown (±1.36 MB including history ±0.75 MB), code comments, QA/tool messages; Indonesian QA keywords ("LULUS", "Permintaan", "Batch", "Hasil") replaced with English equivalents along with their checkers; new entries from then on are written in English. Conversation with the user remains in Indonesian. | P1 | 6 | several sessions | `PARTIAL` (P162: Markdown + QA keywords `DONE`) | All Markdown (≈880 KB across 29 files, history included) translated to developer English via 62 chunks; QA keywords switched (PASSED, Result, Request N, Last Updated, Chapter, In progress / History) together with their checks; `Permintaan N` → `Request N` in code comments/test names. Left as is: end-user UI text of the example dashboard (`assets/examples/groundtank/dashboard`) and project data under `projects/`. **Audit P182 (9 Dec 2026):** code comments are not finished — Indonesian comments / docstrings remain in about 17 code files (e.g. `src/03e`, `src/04`, `bridge_parts/b10` `b20` `b50` `b70` `b80`, `simide_bridge.py`), and `Permintaan N` remains in `simide_studio_modular.html` (3×) and `src/01_offline_tailwind.css` (4×). |
@@ -265,6 +265,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 156)** — Request 186: FND-15 `DONE` — one source of agent rules (`AGENTS.md`; `CLAUDE.md` imports it, `GEMINI.md` points to it), anti-regression history moved to `docs/ANTI_REGRESSION_HISTORY.md`, Tier-1 sizes corrected, QA S5.37; §6 card removed.
 * **9 Dec 2026 (Rev 155)** — Request 185: agent-efficiency audit acted on (user: "Kerjakan 1, 2, 5, 6, 7", 4 with a note, 3 and 8 deferred). New §2-N rows AGT-1..AGT-8: AGT-1/2/4/5/6/7 `DONE` (search hygiene + QA S5.35, data blobs moved to ignored files, short resume + 5-entry checkpoint History + QA S5.36, `tools/finish.py` + `tools/ship.py`, `--quiet` + 0 ResourceWarnings, CI push only on `main`), AGT-3 and AGT-8 `DEFERRED` by the user with §6 cards. FND-15 moved to the front of tier 2 (user).
 * **9 Dec 2026 (Rev 154)** — Request 184: documentation-only QA approved by the user — `node run_full_simide_qa.js --docs-only` runs the static + unit checks (~35 s) with guard D1 (`tools/docs_only.js`: every file changed against `origin/main` must be documentation, else FAIL); runtime suites run in CI before `tools/pr_merge.py` merges. FU-8 note and spec updated (changed-file → suite mapping for code still open). Rules in `CLAUDE.md`, guardrails §3, `docs/WORKING_METHOD.md` principle 5, `docs/GIT_WORKFLOW.md`.
 * **9 Dec 2026 (Rev 153)** — Request 183: repository visibility decided — the user keeps `sandiwidigdo/SimIDE` **public** (§3 closed); `LICENSE` stays proprietary; full git history scanned for tokens (only dummy values). FND-A1, FND-1 and LIC-OSS notes, the FND-10 / LIC-OSS specs, ADR-0001 (amendment), `docs/LICENSING.md`, `docs/GIT_WORKFLOW.md`, `docs/FOUNDATION_CHECKLIST.md`, `CLAUDE.md` / `AGENTS.md` updated. New open decision: GitHub-side protection (branch protection, secret scanning + push protection, Dependabot), tier 0.
@@ -1095,15 +1096,6 @@ One card per item that is `PARTIAL` or not yet started, and per `PROPOSED` follo
 - **Touches:** `simide_bridge.py`, `bridge_parts/b00`, `b60`, `b80`, `simide_desktop.py`, `src/00_simide_core_utils.js`.
 - **Depends on:** the FND-10 threat model. · **Tests:** new tests in `tests/` (forced exception, token redaction).
 - **Open questions:** format (JSON lines?), location, retention? Send frontend errors to the bridge?
-
-#### FND-15 — One source of agent rules
-- **Goal:** `CLAUDE.md` is the real source today and the protocols are repeated in three files; ~34 KB of history sits in the guardrails skill.
-- **Source:** P156; approved P180; tier 2.
-- **Scope:** `AGENTS.md` holds the rules, `CLAUDE.md` / `GEMINI.md` only point to it; the anti-regression history moves to ADRs / CHANGELOG / the log; fix all size claims.
-- **Acceptance:** each rule's text exists once; S5.6, S5.9, S5.12, S5.14, S5.30 adapted and green; Claude Code still loads the rules; the stated Tier-1 sizes match the files.
-- **Touches:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/skills/simide-engineering-guardrails/SKILL.md`, `docs/adr/`, `CHANGELOG.md`, `run_full_simide_qa.js`.
-- **Depends on:** none; feeds FND-16. · **Tests:** S5.6, S5.9, S5.12, S5.14, S5.30.
-- **Open questions:** should `CLAUDE.md` import `AGENTS.md` or only reference it? Where does the P1–P163 list go?
 
 #### FND-16 — Documents for humans
 - **Goal:** no CONTRIBUTING, no architecture diagram, a scattered Definition of Done; the log (~306 KB) and ARCHITECTURE (~141 KB) keep growing.

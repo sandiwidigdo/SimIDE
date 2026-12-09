@@ -1340,17 +1340,21 @@ function staticSuites() {
       return need.length ? "not ignored: " + need.join(", ") : true;
     },
   );
-  check("S5.6", "resume protocol is published to every agent entry point + work checkpoint exists", () => {
-    const need = {
-      "CLAUDE.md": /RESUME PROTOCOL/,
-      "AGENTS.md": /RESUME PROTOCOL/,
-      "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md": /RESUME PROTOCOL/,
-      ".claude/skills/simide-engineering-guardrails/SKILL.md": /RESUME PROTOCOL/,
-      "SIMIDE_WORK_CHECKPOINT.md": /## In progress[\s\S]*## History/,
-    };
-    const bad = Object.keys(need).filter((f) => !exists(f) || !need[f].test(read(f)));
-    return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
-  });
+  check(
+    "S5.6",
+    "resume protocol lives in AGENTS.md (the single rule source, FND-15), CLAUDE.md imports it + work checkpoint exists",
+    () => {
+      const need = {
+        "CLAUDE.md": /^@AGENTS\.md$/m,
+        "AGENTS.md": /RESUME PROTOCOL/,
+        "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md": /RESUME PROTOCOL/,
+        ".claude/skills/simide-engineering-guardrails/SKILL.md": /AGENTS\.md/,
+        "SIMIDE_WORK_CHECKPOINT.md": /## In progress[\s\S]*## History/,
+      };
+      const bad = Object.keys(need).filter((f) => !exists(f) || !need[f].test(read(f)));
+      return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
+    },
+  );
   check(
     "S5.36",
     "short checkpoint (P185): History in SIMIDE_WORK_CHECKPOINT.md keeps at most 5 entries and nothing after it; older entries live in docs/CHECKPOINT_HISTORY.md (resume reads only the checkpoint top)",
@@ -1445,12 +1449,12 @@ function staticSuites() {
     if (missingSec.length) return `SIMIDE_ROADMAP_RESUME.md misses: ${missingSec.join(", ")}`;
     const refs = [
       "README.md",
-      "CLAUDE.md",
       "AGENTS.md",
-      "GEMINI.md",
       "docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md",
       ".claude/skills/simide-engineering-guardrails/SKILL.md",
     ].filter((f) => !exists(f) || !read(f).includes("SIMIDE_ROADMAP_RESUME.md"));
+    const ptr = AGENT_POINTERS.filter((f) => !exists(f) || !read(f).includes("AGENTS.md"));
+    if (ptr.length) return `entry point does not point to AGENTS.md: ${ptr.join(", ")}`;
     return refs.length ? `missing SIMIDE_ROADMAP_RESUME.md reference in: ${refs.join(", ")}` : true;
   });
   check("S5.5", "docs/CODE_MAP.md only names symbols that exist in the code", () => {
@@ -1495,9 +1499,9 @@ function staticSuites() {
       .map((m) => m.rel.slice(0, m.rel.indexOf("_")))
       .filter((prefix) => !new RegExp(`\\b${prefix.replace(/\//g, "\\/")}\\b`).test(sec4));
     if (missingMods.length) return `src modules missing from CODE_MAP.md §4: ${missingMods.join(", ")}`;
-    const refs = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "docs/WORKING_METHOD.md"].filter(
-      (f) => !exists(f) || !read(f).includes("CODE_MAP.md") || !read(f).includes("CODE_INDEX.md"),
-    );
+    const refs = ["AGENTS.md", "docs/WORKING_METHOD.md"]
+      .filter((f) => !exists(f) || !read(f).includes("CODE_MAP.md") || !read(f).includes("CODE_INDEX.md"))
+      .concat(AGENT_POINTERS.filter((f) => !exists(f) || !read(f).includes("AGENTS.md")));
     return refs.length ? `missing CODE_MAP.md / CODE_INDEX.md rule in: ${refs.join(", ")}` : true;
   });
   // P116: rollback guard — an old snapshot is consistent with itself, so the checks above cannot see it.
@@ -1517,22 +1521,54 @@ function staticSuites() {
   // P117: shared agent skills — valid, indexed, zipped, and announced to every agent entry point.
   check(
     "S5.14",
-    "shared skills: Skills/*/SKILL.md valid, Skills/README.md index and SimIDE_Skills_Bundle.zip current, rule in CLAUDE/AGENTS/GEMINI (P117)",
+    "shared skills: Skills/*/SKILL.md valid, Skills/README.md index and SimIDE_Skills_Bundle.zip current, rule in AGENTS.md, which CLAUDE/GEMINI point to (P117, FND-15)",
     () => {
       if (!exists("tools/build_skills_bundle.py")) return "tools/build_skills_bundle.py missing";
       const r = run(PY, ["tools/build_skills_bundle.py", "--check"], {
         env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }),
       });
       if (r.status !== 0) return String(r.stdout || r.stderr || "").trim();
-      const miss = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"].filter((f) => !exists(f) || !read(f).includes("Skills/README.md"));
+      const miss = (read("AGENTS.md").includes("Skills/README.md") ? [] : ["AGENTS.md"]).concat(
+        AGENT_POINTERS.filter((f) => !exists(f) || !read(f).includes("AGENTS.md")),
+      );
       return miss.length ? `shared-skills rule missing in: ${miss.join(", ")}` : true;
     },
+  );
+  check(
+    "S5.37",
+    "one source of agent rules (FND-15): CLAUDE.md / GEMINI.md are short pointers to AGENTS.md, the guardrails skill holds no protocol copy or history list, and the Tier-1 sizes stated in AGENTS.md match the files (±30 %)",
+    () => singleRuleSourceProblems().join("; ") || true,
   );
 }
 
 // ---------------------------------------------------------------------------------------------
 // 2. UNIT + BACKEND SUITES
 // ---------------------------------------------------------------------------------------------
+const AGENT_POINTERS = ["CLAUDE.md", "GEMINI.md"];
+const GUARD_SKILL = ".claude/skills/simide-engineering-guardrails/SKILL.md";
+
+function singleRuleSourceProblems() {
+  const out = [];
+  for (const f of AGENT_POINTERS) {
+    const t = exists(f) ? read(f) : "";
+    if (!t.includes("AGENTS.md")) out.push(`${f} must point to AGENTS.md`);
+    if (t.length > 1500 || /RESUME PROTOCOL|## \d/.test(t)) out.push(`${f} holds rules — move them to AGENTS.md`);
+  }
+  if (!/^@AGENTS\.md$/m.test(exists("CLAUDE.md") ? read("CLAUDE.md") : ""))
+    out.push("CLAUDE.md must import AGENTS.md with a line '@AGENTS.md'");
+  const g = read(GUARD_SKILL);
+  if (/RESUME PROTOCOL|Anti-regression list|^- P\d/m.test(g))
+    out.push("guardrails skill repeats a protocol or the history list (history → docs/ANTI_REGRESSION_HISTORY.md)");
+  const tier1 = /### Tier 1[\s\S]*?\n### /.exec(read("AGENTS.md"));
+  for (const m of (tier1 ? tier1[0] : "").matchAll(/\*\*`([^`]+)`\*\* \(~(\d+) KB/g)) {
+    const kb = exists(m[1]) ? fs.statSync(path.join(ROOT, m[1])).size / 1024 : -1;
+    if (kb < 0 || Math.abs(kb - +m[2]) > Math.max(2, kb * 0.3))
+      out.push(`AGENTS.md says ${m[1]} ~${m[2]} KB, file is ${Math.round(kb)} KB`);
+  }
+  if (!exists("docs/ANTI_REGRESSION_HISTORY.md")) out.push("docs/ANTI_REGRESSION_HISTORY.md missing");
+  return out;
+}
+
 function unitSuites() {
   say("\n[U] Unit & backend tests");
   check("U1.1", "src/00 core helpers (escape, safe path, SVG id scoping, bridge URL)", () => {
