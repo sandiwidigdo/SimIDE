@@ -22,6 +22,7 @@
  *                                              (--perf-rounds=N, --update writes the baseline). The main gate only WARNs on timing.
  *   node run_full_simide_qa.js --write-banners --request=163   full run that also writes the QA status lines in
  *                                              docs/QA_AUDIT_REPORT.md, docs/SIMIDE_TASK_PROGRESS.md and roadmap §1 (FND-17)
+ *   node run_full_simide_qa.js --fail-fast     skip the runtime suites when a static check (other than S5.7/S5.15/S5.10) failed (P190)
  *   node run_full_simide_qa.js --quiet         print only FAIL / WARN / SKIP lines and the RESULT line (P185, for
  *                                              AI agents and scripts; combine with any mode). --json keeps every result.
  *   options: --timeout=240  --keep-temp  --json=qa_report.json
@@ -1914,6 +1915,14 @@ async function runtimeSuites() {
   if (ARGS["docs-only"]) {
     record("R0", "runtime suites", "SKIP", "--docs-only: runtime suites run in CI (runtime-qa) before the merge");
     return "docs-only";
+  }
+  // P190 `--fail-fast`: a static failure (other than the banner checks --write-banners fixes) stops before the
+  // ~2-minute browser suites, so the agent fixes it first instead of waiting for a run that cannot be green.
+  const BANNER_IDS = new Set(["S5.7", "S5.15", "S5.10"]);
+  const staticFails = results.filter((r) => r.status === "FAIL" && !BANNER_IDS.has(r.id)).map((r) => r.id);
+  if (ARGS["fail-fast"] && staticFails.length) {
+    record("R0", "runtime suites", "SKIP", "--fail-fast: fix the static failures first (" + staticFails.join(", ") + ")");
+    return "skipped";
   }
   if (ARGS["static-only"] || ARGS.browser === "none") {
     record("R0", "runtime suites", "SKIP", "--static-only: runtime suites were NOT run");

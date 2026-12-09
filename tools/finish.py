@@ -41,11 +41,15 @@ def plan(mode, request=None):
     ]
     if mode == "docs":
         return docs + [("QA --docs-only", ["node", "run_full_simide_qa.js", "--docs-only", "--quiet"])]
-    qa = ["node", "run_full_simide_qa.js", "--write-banners", "--quiet"] + ([f"--request={request}"] if request else [])
+    qa = ["node", "run_full_simide_qa.js", "--write-banners", "--quiet", "--fail-fast"] + ([f"--request={request}"] if request else [])
     return (
         [
             ("version stamp", [PY, "-B", "tools/version.py", "--stamp"]),
             ("format", ["node", "tools/format.js", "--write"]),
+            # P190: seconds-fast checks first — the most common reasons a 2.5-minute full QA had to be rerun
+            ("quick: types", ["node", "tools/typecheck.js"]),
+            ("quick: lint", ["node", "tools/lint.js"]),
+            ("quick: module order", ["node", "tools/module_order.js", "--check"]),
             ("code index", ["node", "tools/build_code_index.js"]),
             ("bundle", [PY, "-B", "build_simide_bundle.py"]),
         ]
@@ -86,6 +90,8 @@ def main(argv=None):
             print("\n".join(body[-25:]))  # quiet QA: only problems + RESULT
         else:
             print(f"  {'ok  ' if r.returncode == 0 else 'FAIL'} {label}: {last_line(out)}")
+            if r.returncode != 0:  # P190: show what to fix now, so the agent does not rerun the step to read it
+                print("\n".join([x for x in out.splitlines() if x.strip()][-15:]))
         if r.returncode != 0:
             return r.returncode
     clean_pycache()
