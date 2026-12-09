@@ -185,5 +185,13 @@ class LibraryLookupP187Tests(unittest.TestCase):
         self.assertEqual(out["updates_available"][0]["name"], "Other")
 
 
+class CoreRelinkP188Tests(unittest.TestCase):
+    def test_core_link_broken_detection(self):
+        bad = "twi.c:88: undefined reference to `digitalWrite'\ncrtatmega2560.o:(.init9+0x0): undefined reference to `main'"
+        self.assertTrue(b._core_link_broken(bad))
+        self.assertFalse(b._core_link_broken("x.ino:3: error: expected ';'"))
+        self.assertFalse(b._core_link_broken("undefined reference to `setup'\nundefined reference to `main'"))
+
+
 if __name__ == "__main__":
     unittest.main()

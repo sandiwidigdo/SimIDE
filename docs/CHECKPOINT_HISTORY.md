@@ -5,6 +5,7 @@
 > History, not a source of truth for current rules — `grep` it; do not read it in full.
 
 ## History (older entries)
+- **9 Dec 2026 — P183 DONE:** repository stays **public** (user decision); git history scanned — only dummy tokens; ADR-0001 amendment, LICENSING / GIT_WORKFLOW / checklist / CLAUDE / AGENTS / roadmap updated; GitHub-side protection is a new open owner decision (§3). Nothing changed on GitHub.
 - **9 Dec 2026 — P182 DONE (roadmap tidy-up):** 13 false `DONE` corrected (11 `PARTIAL`, 2 `SUPERSEDED`), UX-6 `DONE`, new VER-6 + B5, Rev 146 tier/status errors fixed, §6 Item Specifications (76 cards) in Markdown + HTML with row ↔ card links, header rule 7, secondary docs corrected; public-repo finding left to the user (roadmap §3). Branch `docs/p182-roadmap-specs`.
 
 - **9 Dec 2026 — P181 DONE (tier 1 in the user's order):** FND-A4 (PR #24: old-version fixtures, `.schema-v<old>.bak` on the first upgrading save, QA S5.34), IEC-G1 + IEC-G2 (PR #25: ERC-PAGE-001, ERC-COL-001/002), B1 (PR #26: first-class nets, schema v3), B2 + B4 (PR #27: Nets & wire numbers dialog, wire number labels, wire list CSV, ERC-NET-001..003), SEL-1 + SEL-2 (branch `feat/p181-sel-multiselect`: multi-selection fields with *VARIES* + one undo, group lock one state, Select similar, location in Parts list, Manufacturer / Part no. in BOM; `src/modules/selection.mjs`, R31.20). Each item merged via `tools/pr_merge.py` and Drive synced. User still revokes the old Telegram tokens in BotFather.
