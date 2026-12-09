@@ -1177,7 +1177,7 @@ src/04f_avr_emulator.js:259                      window  window.simideAvrBoardSp
 src/04f_avr_emulator.js:261                      window  window.SimideAvrTwin
 ```
 
-### `src/05_project_tree_and_node_bundle.js` — 3,183 lines
+### `src/05_project_tree_and_node_bundle.js` — 3,189 lines
 
 ```text
 src/05_project_tree_and_node_bundle.js:22        fn      simideBind__
@@ -1199,69 +1199,69 @@ src/05_project_tree_and_node_bundle.js:888       fn·     setCanvasFullscreen
 src/05_project_tree_and_node_bundle.js:1030      window  window.verifyActiveInoCode
 src/05_project_tree_and_node_bundle.js:1184      window  window.simideOfferToolchainSetup
 src/05_project_tree_and_node_bundle.js:1256      window  window.simideOfferMissingLibraries
-src/05_project_tree_and_node_bundle.js:1338      window  window.simideOpenLibraryManager
-src/05_project_tree_and_node_bundle.js:1527      fn·     startPythonDashboardNow
-src/05_project_tree_and_node_bundle.js:1609      fn·     applySidebarVisibility
-src/05_project_tree_and_node_bundle.js:1610      fn·     loadNodeIntoWorkspace
-src/05_project_tree_and_node_bundle.js:1636      fn      _escH
-src/05_project_tree_and_node_bundle.js:1639      fn      _escA
-src/05_project_tree_and_node_bundle.js:1642      fn      _bridgeBase
-src/05_project_tree_and_node_bundle.js:1646      fn      refreshProjectWorkspaceMeta
-src/05_project_tree_and_node_bundle.js:1671      fn      renderProjectManagerUi
-src/05_project_tree_and_node_bundle.js:1720      window  window.simideRefreshProjectWorkspaceMeta
-src/05_project_tree_and_node_bundle.js:1722      window  window.simideOpenProjectManager
-src/05_project_tree_and_node_bundle.js:1733      window  window.simideCloseProjectManager
-src/05_project_tree_and_node_bundle.js:1742      window  window.simideSwitchPmTab
-src/05_project_tree_and_node_bundle.js:1755      window  window.simidePmPickFolder
-src/05_project_tree_and_node_bundle.js:1788      window  window.simidePmPickProjectFile
-src/05_project_tree_and_node_bundle.js:1812      fn      simidePollOpenRequest
-src/05_project_tree_and_node_bundle.js:1820      window  window.simidePollOpenRequest
-src/05_project_tree_and_node_bundle.js:1826      window  window.simidePmBrowseDir
-src/05_project_tree_and_node_bundle.js:1854      window  window.simidePmBrowseUp
-src/05_project_tree_and_node_bundle.js:1858      window  window.simidePmSelectBrowsedDir
-src/05_project_tree_and_node_bundle.js:1865      window  window.simidePmOpenFolder
-src/05_project_tree_and_node_bundle.js:1890      window  window.simidePmCreateProject
-src/05_project_tree_and_node_bundle.js:1920      window  window.simideSelectHelpSection
-src/05_project_tree_and_node_bundle.js:1942      const   SIMIDE_HW_CAT_LABELS
-src/05_project_tree_and_node_bundle.js:1951      const   SIMIDE_HW_ALIAS_MAP
-src/05_project_tree_and_node_bundle.js:1971      const   SIMIDE_HW_DOCS_META
-src/05_project_tree_and_node_bundle.js:2505      fn      inferHardwareCategory
-src/05_project_tree_and_node_bundle.js:2516      fn      prettifyPartKey
-src/05_project_tree_and_node_bundle.js:2528      fn      hwPartSource
-src/05_project_tree_and_node_bundle.js:2539      window  window.simideHwPartSource
-src/05_project_tree_and_node_bundle.js:2541      fn      buildSyntheticDocPart
-src/05_project_tree_and_node_bundle.js:2571      fn      inferPinDescription
-src/05_project_tree_and_node_bundle.js:2621      fn      renderOfflineFallbackCardSvg
-src/05_project_tree_and_node_bundle.js:2646      fn      renderPartPreviewThumb
-src/05_project_tree_and_node_bundle.js:2678      fn      buildFallbackCodeExample
-src/05_project_tree_and_node_bundle.js:2702      window  window.simideHardwareCatalogKeys
-src/05_project_tree_and_node_bundle.js:2715      window  window.simideGetHardwareCatalogList
-src/05_project_tree_and_node_bundle.js:2734      window  window.__simideHwActiveCat
-src/05_project_tree_and_node_bundle.js:2735      window  window.__simideHwSearchQuery
-src/05_project_tree_and_node_bundle.js:2737      window  window.simideSelectHardwareCategory
-src/05_project_tree_and_node_bundle.js:2748      window  window.simideFilterHardwareCatalog
-src/05_project_tree_and_node_bundle.js:2753      window  window.simideRenderHardwareCatalog
-src/05_project_tree_and_node_bundle.js:2756      window  window.__simideHwCatalogRendered
-src/05_project_tree_and_node_bundle.js:2792      window  window.simideResolveHardwareDocKey
-src/05_project_tree_and_node_bundle.js:2802      window  window.simideCloseHardwarePartDoc
-src/05_project_tree_and_node_bundle.js:2810      window  window.simideOpenHardwarePartDoc
-src/05_project_tree_and_node_bundle.js:2892      window  window.simideFilterHelpDocs
-src/05_project_tree_and_node_bundle.js:2906      window  window.simideCopyHelpCode
-src/05_project_tree_and_node_bundle.js:2920      window  window.simideSetWindowMaximized
-src/05_project_tree_and_node_bundle.js:2935      window  window.simideApplyOsTitlebarMetrics
-src/05_project_tree_and_node_bundle.js:3005      window  window.simideInitDesktopTitlebar
-src/05_project_tree_and_node_bundle.js:3023      window  window.__simideNativeShell
-src/05_project_tree_and_node_bundle.js:3058      fn      nativeWin
-src/05_project_tree_and_node_bundle.js:3061      window  window.simideNativeTitlebar
-src/05_project_tree_and_node_bundle.js:3065      fn      isDragSurface
-src/05_project_tree_and_node_bundle.js:3119      const   PATHS
-src/05_project_tree_and_node_bundle.js:3120      fn      pageSettingsHtml
-src/05_project_tree_and_node_bundle.js:3136      window  window.simideRenderPageSettings
-src/05_project_tree_and_node_bundle.js:3140      window  window.simideShowSettingsCategory
-src/05_project_tree_and_node_bundle.js:3150      window  window.__simideSettingsCat
-src/05_project_tree_and_node_bundle.js:3152      window  window.simideOpenSettings
-src/05_project_tree_and_node_bundle.js:3158      window  window.simideCloseSettings
-src/05_project_tree_and_node_bundle.js:3182      window  window.triggerCanvasPanelButton
+src/05_project_tree_and_node_bundle.js:1344      window  window.simideOpenLibraryManager
+src/05_project_tree_and_node_bundle.js:1533      fn·     startPythonDashboardNow
+src/05_project_tree_and_node_bundle.js:1615      fn·     applySidebarVisibility
+src/05_project_tree_and_node_bundle.js:1616      fn·     loadNodeIntoWorkspace
+src/05_project_tree_and_node_bundle.js:1642      fn      _escH
+src/05_project_tree_and_node_bundle.js:1645      fn      _escA
+src/05_project_tree_and_node_bundle.js:1648      fn      _bridgeBase
+src/05_project_tree_and_node_bundle.js:1652      fn      refreshProjectWorkspaceMeta
+src/05_project_tree_and_node_bundle.js:1677      fn      renderProjectManagerUi
+src/05_project_tree_and_node_bundle.js:1726      window  window.simideRefreshProjectWorkspaceMeta
+src/05_project_tree_and_node_bundle.js:1728      window  window.simideOpenProjectManager
+src/05_project_tree_and_node_bundle.js:1739      window  window.simideCloseProjectManager
+src/05_project_tree_and_node_bundle.js:1748      window  window.simideSwitchPmTab
+src/05_project_tree_and_node_bundle.js:1761      window  window.simidePmPickFolder
+src/05_project_tree_and_node_bundle.js:1794      window  window.simidePmPickProjectFile
+src/05_project_tree_and_node_bundle.js:1818      fn      simidePollOpenRequest
+src/05_project_tree_and_node_bundle.js:1826      window  window.simidePollOpenRequest
+src/05_project_tree_and_node_bundle.js:1832      window  window.simidePmBrowseDir
+src/05_project_tree_and_node_bundle.js:1860      window  window.simidePmBrowseUp
+src/05_project_tree_and_node_bundle.js:1864      window  window.simidePmSelectBrowsedDir
+src/05_project_tree_and_node_bundle.js:1871      window  window.simidePmOpenFolder
+src/05_project_tree_and_node_bundle.js:1896      window  window.simidePmCreateProject
+src/05_project_tree_and_node_bundle.js:1926      window  window.simideSelectHelpSection
+src/05_project_tree_and_node_bundle.js:1948      const   SIMIDE_HW_CAT_LABELS
+src/05_project_tree_and_node_bundle.js:1957      const   SIMIDE_HW_ALIAS_MAP
+src/05_project_tree_and_node_bundle.js:1977      const   SIMIDE_HW_DOCS_META
+src/05_project_tree_and_node_bundle.js:2511      fn      inferHardwareCategory
+src/05_project_tree_and_node_bundle.js:2522      fn      prettifyPartKey
+src/05_project_tree_and_node_bundle.js:2534      fn      hwPartSource
+src/05_project_tree_and_node_bundle.js:2545      window  window.simideHwPartSource
+src/05_project_tree_and_node_bundle.js:2547      fn      buildSyntheticDocPart
+src/05_project_tree_and_node_bundle.js:2577      fn      inferPinDescription
+src/05_project_tree_and_node_bundle.js:2627      fn      renderOfflineFallbackCardSvg
+src/05_project_tree_and_node_bundle.js:2652      fn      renderPartPreviewThumb
+src/05_project_tree_and_node_bundle.js:2684      fn      buildFallbackCodeExample
+src/05_project_tree_and_node_bundle.js:2708      window  window.simideHardwareCatalogKeys
+src/05_project_tree_and_node_bundle.js:2721      window  window.simideGetHardwareCatalogList
+src/05_project_tree_and_node_bundle.js:2740      window  window.__simideHwActiveCat
+src/05_project_tree_and_node_bundle.js:2741      window  window.__simideHwSearchQuery
+src/05_project_tree_and_node_bundle.js:2743      window  window.simideSelectHardwareCategory
+src/05_project_tree_and_node_bundle.js:2754      window  window.simideFilterHardwareCatalog
+src/05_project_tree_and_node_bundle.js:2759      window  window.simideRenderHardwareCatalog
+src/05_project_tree_and_node_bundle.js:2762      window  window.__simideHwCatalogRendered
+src/05_project_tree_and_node_bundle.js:2798      window  window.simideResolveHardwareDocKey
+src/05_project_tree_and_node_bundle.js:2808      window  window.simideCloseHardwarePartDoc
+src/05_project_tree_and_node_bundle.js:2816      window  window.simideOpenHardwarePartDoc
+src/05_project_tree_and_node_bundle.js:2898      window  window.simideFilterHelpDocs
+src/05_project_tree_and_node_bundle.js:2912      window  window.simideCopyHelpCode
+src/05_project_tree_and_node_bundle.js:2926      window  window.simideSetWindowMaximized
+src/05_project_tree_and_node_bundle.js:2941      window  window.simideApplyOsTitlebarMetrics
+src/05_project_tree_and_node_bundle.js:3011      window  window.simideInitDesktopTitlebar
+src/05_project_tree_and_node_bundle.js:3029      window  window.__simideNativeShell
+src/05_project_tree_and_node_bundle.js:3064      fn      nativeWin
+src/05_project_tree_and_node_bundle.js:3067      window  window.simideNativeTitlebar
+src/05_project_tree_and_node_bundle.js:3071      fn      isDragSurface
+src/05_project_tree_and_node_bundle.js:3125      const   PATHS
+src/05_project_tree_and_node_bundle.js:3126      fn      pageSettingsHtml
+src/05_project_tree_and_node_bundle.js:3142      window  window.simideRenderPageSettings
+src/05_project_tree_and_node_bundle.js:3146      window  window.simideShowSettingsCategory
+src/05_project_tree_and_node_bundle.js:3156      window  window.__simideSettingsCat
+src/05_project_tree_and_node_bundle.js:3158      window  window.simideOpenSettings
+src/05_project_tree_and_node_bundle.js:3164      window  window.simideCloseSettings
+src/05_project_tree_and_node_bundle.js:3188      window  window.triggerCanvasPanelButton
 ```
 
 ### `src/05b_project_tree_sidebar.js` — 2,277 lines
@@ -1803,36 +1803,42 @@ bridge_parts/b30_host_firmware_twin.py:874       def     _parse_gcc_diagnostics
 bridge_parts/b30_host_firmware_twin.py:912       def     analyze_and_compile_ino
 ```
 
-### `bridge_parts/b40_node_state_and_libraries.py` — 461 lines
+### `bridge_parts/b40_node_state_and_libraries.py` — 552 lines
 
 > -> (is_esp, board_id, chip_label) from the file name and the firmware itself (P118).
 
 ```text
-bridge_parts/b40_node_state_and_libraries.py:18  def     _ino_strip_comments
-bridge_parts/b40_node_state_and_libraries.py:22  def     _ino_target
-bridge_parts/b40_node_state_and_libraries.py:40  def     _classify_ino_role_and_board
-bridge_parts/b40_node_state_and_libraries.py:49  def     _node_has_real_avr_main
-bridge_parts/b40_node_state_and_libraries.py:93  def     _is_managed_build_file
-bridge_parts/b40_node_state_and_libraries.py:107 def     _starter_pio_text
-bridge_parts/b40_node_state_and_libraries.py:111 def     _starter_toml_text
-bridge_parts/b40_node_state_and_libraries.py:123 def     _simide_local_store
-bridge_parts/b40_node_state_and_libraries.py:135 def     _user_lib_map_path
-bridge_parts/b40_node_state_and_libraries.py:139 def     _load_user_lib_map
-bridge_parts/b40_node_state_and_libraries.py:148 def     _save_user_lib_map
-bridge_parts/b40_node_state_and_libraries.py:155 def     _sketch_includes
-bridge_parts/b40_node_state_and_libraries.py:164 def     _available_headers
-bridge_parts/b40_node_state_and_libraries.py:183 def·    add_files
-bridge_parts/b40_node_state_and_libraries.py:208 def     _detect_missing_library_headers
-bridge_parts/b40_node_state_and_libraries.py:227 def     _norm_lib
-bridge_parts/b40_node_state_and_libraries.py:231 def     _rank_library_candidates
-bridge_parts/b40_node_state_and_libraries.py:264 def     _search_library_candidates
-bridge_parts/b40_node_state_and_libraries.py:280 def     resolve_missing_libraries
-bridge_parts/b40_node_state_and_libraries.py:299 def     install_libraries
-bridge_parts/b40_node_state_and_libraries.py:336 def     _library_depends
-bridge_parts/b40_node_state_and_libraries.py:348 def     list_installed_libraries
-bridge_parts/b40_node_state_and_libraries.py:391 def     uninstall_libraries
-bridge_parts/b40_node_state_and_libraries.py:417 def     _write_node_build_configs
-bridge_parts/b40_node_state_and_libraries.py:456 def     _atomic_write_text
+bridge_parts/b40_node_state_and_libraries.py:19  def     _ino_strip_comments
+bridge_parts/b40_node_state_and_libraries.py:23  def     _ino_target
+bridge_parts/b40_node_state_and_libraries.py:41  def     _classify_ino_role_and_board
+bridge_parts/b40_node_state_and_libraries.py:50  def     _node_has_real_avr_main
+bridge_parts/b40_node_state_and_libraries.py:94  def     _is_managed_build_file
+bridge_parts/b40_node_state_and_libraries.py:108 def     _starter_pio_text
+bridge_parts/b40_node_state_and_libraries.py:112 def     _starter_toml_text
+bridge_parts/b40_node_state_and_libraries.py:136 def     _simide_local_store
+bridge_parts/b40_node_state_and_libraries.py:148 def     _user_lib_map_path
+bridge_parts/b40_node_state_and_libraries.py:152 def     _load_user_lib_map
+bridge_parts/b40_node_state_and_libraries.py:161 def     _save_user_lib_map
+bridge_parts/b40_node_state_and_libraries.py:168 def     _sketch_includes
+bridge_parts/b40_node_state_and_libraries.py:177 def     _available_headers
+bridge_parts/b40_node_state_and_libraries.py:196 def·    add_files
+bridge_parts/b40_node_state_and_libraries.py:221 def     _detect_missing_library_headers
+bridge_parts/b40_node_state_and_libraries.py:240 def     _norm_lib
+bridge_parts/b40_node_state_and_libraries.py:244 def     _library_queries
+bridge_parts/b40_node_state_and_libraries.py:253 def     _name_score
+bridge_parts/b40_node_state_and_libraries.py:263 def     _rank_library_candidates
+bridge_parts/b40_node_state_and_libraries.py:292 def     _cli_run
+bridge_parts/b40_node_state_and_libraries.py:299 def     _cli_lib_search
+bridge_parts/b40_node_state_and_libraries.py:310 def     _refresh_library_index
+bridge_parts/b40_node_state_and_libraries.py:325 def     _search_library_candidates
+bridge_parts/b40_node_state_and_libraries.py:344 def     _updatable_libraries
+bridge_parts/b40_node_state_and_libraries.py:354 def     resolve_missing_libraries
+bridge_parts/b40_node_state_and_libraries.py:375 def     install_libraries
+bridge_parts/b40_node_state_and_libraries.py:427 def     _library_depends
+bridge_parts/b40_node_state_and_libraries.py:439 def     list_installed_libraries
+bridge_parts/b40_node_state_and_libraries.py:482 def     uninstall_libraries
+bridge_parts/b40_node_state_and_libraries.py:508 def     _write_node_build_configs
+bridge_parts/b40_node_state_and_libraries.py:547 def     _atomic_write_text
 ```
 
 ### `bridge_parts/b50_gpio_matrix_and_cluster.py` — 1,156 lines
@@ -2569,24 +2575,31 @@ tests/test_ino_build_configs.py:67               def·    test_user_main_choice_
 tests/test_ino_build_configs.py:73               def·    test_configs_written_for_starter_and_kept_when_edited
 ```
 
-### `tests/test_library_diagnosis.py` — 119 lines
+### `tests/test_library_diagnosis.py` — 190 lines
 
 > LIB-1 (P122): compile library diagnosis — blocked folders, missing headers, no caching of failures.
 
 ```text
-tests/test_library_diagnosis.py:13               class   LibraryDiagnosisTests
-tests/test_library_diagnosis.py:14               def·    test_missing_headers_clang_and_gcc
-tests/test_library_diagnosis.py:22               def·    test_no_missing_headers
-tests/test_library_diagnosis.py:25               def·    test_access_report_ok_and_absent
-tests/test_library_diagnosis.py:31               def·    test_access_report_permission_denied
-tests/test_library_diagnosis.py:45               def·    test_failed_compile_not_cached
-tests/test_library_diagnosis.py:49               def·    test_missing_header_does_not_fall_back_to_gpp
-tests/test_library_diagnosis.py:56               class   LibraryResolveInstallTests
-tests/test_library_diagnosis.py:59               def·    test_includes_and_missing_detection
-tests/test_library_diagnosis.py:65               def·    test_available_headers_scan
-tests/test_library_diagnosis.py:78               def·    test_rank_candidates_exact_first
-tests/test_library_diagnosis.py:91               def·    test_install_rejects_names_not_offered
-tests/test_library_diagnosis.py:100              def·    test_install_offered_records_map_and_clears_cache
+tests/test_library_diagnosis.py:14               class   LibraryDiagnosisTests
+tests/test_library_diagnosis.py:15               def·    test_missing_headers_clang_and_gcc
+tests/test_library_diagnosis.py:23               def·    test_no_missing_headers
+tests/test_library_diagnosis.py:26               def·    test_access_report_ok_and_absent
+tests/test_library_diagnosis.py:32               def·    test_access_report_permission_denied
+tests/test_library_diagnosis.py:46               def·    test_failed_compile_not_cached
+tests/test_library_diagnosis.py:50               def·    test_missing_header_does_not_fall_back_to_gpp
+tests/test_library_diagnosis.py:57               class   LibraryResolveInstallTests
+tests/test_library_diagnosis.py:60               def·    test_includes_and_missing_detection
+tests/test_library_diagnosis.py:66               def·    test_available_headers_scan
+tests/test_library_diagnosis.py:79               def·    test_rank_candidates_exact_first
+tests/test_library_diagnosis.py:92               def·    test_install_rejects_names_not_offered
+tests/test_library_diagnosis.py:101              def·    test_install_offered_records_map_and_clears_cache
+tests/test_library_diagnosis.py:118              class   LibraryLookupP187Tests
+tests/test_library_diagnosis.py:121              def·    setUp
+tests/test_library_diagnosis.py:124              def·    test_lib_suffix_and_known_map
+tests/test_library_diagnosis.py:131              def·    test_u8g2_found_when_stem_search_is_empty
+tests/test_library_diagnosis.py:140              def·    test_known_library_offered_when_search_fails
+tests/test_library_diagnosis.py:145              def·    test_cli_output_decoded_as_utf8
+tests/test_library_diagnosis.py:150              def·    test_install_refreshes_index_and_upgrades_installed
 ```
 
 ### `tests/test_library_manager.py` — 79 lines

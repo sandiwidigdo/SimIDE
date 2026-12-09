@@ -4,6 +4,7 @@ import sys, os
 import json
 import re
 import subprocess
+import time
 from bridge_parts import b20_boards_and_compiler as b20
 from bridge_parts import b30_host_firmware_twin as b30
 
@@ -118,6 +119,18 @@ def _starter_toml_text(pname: str, node: str) -> str:
 _LIB_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-+()]{0,79}$")
 _LIB_OFFERED = set()          # install allow-list: only names this bridge offered in a resolve
 _LIB_SEARCH_CACHE = {}
+# P187: headers whose Library Manager name cannot be derived from the header name (verified against library_index.json).
+_KNOWN_HEADER_LIBRARIES = {
+    "U8g2lib": "U8g2", "U8x8lib": "U8g2", "MUIU8g2": "U8g2",
+    "Adafruit_GFX": "Adafruit GFX Library", "Adafruit_Sensor": "Adafruit Unified Sensor",
+    "DHT": "DHT sensor library", "DHT_U": "DHT sensor library",
+    "NimBLEDevice": "NimBLE-Arduino", "TinyGPS++": "TinyGPSPlus",
+    "SSD1306Wire": "ESP8266 and ESP32 OLED driver for SSD1306 displays",
+    "SH1106Wire": "ESP8266 and ESP32 OLED driver for SSD1306 displays",
+    "BlynkSimpleEsp32": "Blynk", "WebSocketsServer": "WebSockets", "WebSocketsClient": "WebSockets",
+    "Firebase_ESP_Client": "Firebase Arduino Client Library for ESP8266 and ESP32",
+}
+_LIB_INDEX_MAX_AGE = 600  # s: install refreshes an older index so it takes the provider's newest release (P187)
 
 
 def _simide_local_store() -> str:
@@ -228,10 +241,31 @@ def _norm_lib(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+def _library_queries(stem: str) -> list:
+    """Search terms for a header stem: known library name, the stem, the stem without a 'lib' suffix (U8g2lib -> U8g2)."""
+    out = []
+    for q in (_KNOWN_HEADER_LIBRARIES.get(stem, ""), stem, re.sub(r"(?i)[_-]?lib(rary)?$", "", stem)):
+        if q and q not in out:
+            out.append(q)
+    return out
+
+
+def _name_score(key: str, nn: str, sentence: str) -> int:
+    if nn == key:
+        return 100
+    if nn.startswith(key) or key.startswith(nn):
+        return 60
+    if key in nn:
+        return 40
+    return 10 if key in sentence else 0
+
+
 def _rank_library_candidates(header: str, libraries: list, limit: int = 6) -> list:
     """Rank `arduino-cli lib search --format json` entries for a header name; exact name match first."""
     stem = header.rsplit(".", 1)[0]
+    known = _norm_lib(_KNOWN_HEADER_LIBRARIES.get(stem, ""))
     ns = _norm_lib(stem)
+    alt = [k for k in (_norm_lib(q) for q in _library_queries(stem)[1:]) if k and k != ns]
     ranked = []
     for lib in libraries or []:
         name = str(lib.get("name") or "")
@@ -239,42 +273,82 @@ def _rank_library_candidates(header: str, libraries: list, limit: int = 6) -> li
         nn = _norm_lib(name)
         if not nn or not _LIB_NAME_RE.match(name):
             continue
-        score = 0
-        if nn == ns:
-            score = 100
-        elif nn.startswith(ns) or ns.startswith(nn):
-            score = 60
-        elif ns in nn:
-            score = 40
-        elif ns in _norm_lib(latest.get("sentence", "")):
-            score = 10
+        sent = _norm_lib(latest.get("sentence", ""))
+        score = 100 if known and nn == known else max([_name_score(ns, nn, sent)] + [min(90, _name_score(k, nn, sent)) for k in alt])
         if score == 0:
             continue
+        exact = score >= 90
         if "Recommended" in (latest.get("types") or []) or "Arduino" in (latest.get("types") or []):
             score += 5
         ranked.append((-score, name.lower(), {
             "name": name, "version": str(latest.get("version") or ""),
             "author": str(latest.get("author") or "")[:80], "sentence": str(latest.get("sentence") or "")[:160],
-            "exact": score >= 100,
+            "exact": exact,
         }))
     ranked.sort(key=lambda t: (t[0], t[1]))
     return [t[2] for t in ranked[:limit]]
+
+
+def _cli_run(cli_bin: str, args: list, timeout: int):
+    """arduino-cli with the compile step's folders; output decoded as UTF-8 (Windows would use cp1252 and fail, P187)."""
+    env, cfg = b30._cli_env_and_cfg()
+    return subprocess.run([cli_bin] + args + cfg, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=timeout, env=env)
+
+
+def _cli_lib_search(cli_bin: str, query: str) -> list:
+    args = ["lib", "search", query, "--format", "json", "--omit-releases-details"]
+    try:
+        proc = _cli_run(cli_bin, args, 90)
+        if proc.returncode != 0 and "omit-releases-details" in (proc.stderr or ""):  # older arduino-cli
+            proc = _cli_run(cli_bin, args[:-1], 90)
+        return (json.loads(proc.stdout or "{}") or {}).get("libraries") or []
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
+def _refresh_library_index(cli_bin: str, max_age: float = _LIB_INDEX_MAX_AGE) -> str:
+    """Download the Library Manager index when missing or older than max_age; returns '' or an error line."""
+    a15 = b30._find_arduino15_and_user_dirs()[0]
+    try:
+        if a15 and time.time() - os.path.getmtime(os.path.join(a15, "library_index.json")) < max_age:
+            return ""
+    except OSError:
+        pass
+    try:
+        proc = _cli_run(cli_bin, ["lib", "update-index"], 300)
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"library index update failed: {e}"
+    return "" if proc.returncode == 0 else "library index update failed: " + ((proc.stderr or proc.stdout or "").strip())[-300:]
 
 
 def _search_library_candidates(header: str, cli_bin: str) -> list:
     stem = header.rsplit(".", 1)[0]
     if stem in _LIB_SEARCH_CACHE:
         return _LIB_SEARCH_CACHE[stem]
-    libs = []
-    try:
-        proc = subprocess.run([cli_bin, "lib", "search", stem, "--format", "json"], capture_output=True, text=True, timeout=90)
-        libs = (json.loads(proc.stdout or "{}") or {}).get("libraries") or []
-    except (OSError, ValueError, subprocess.SubprocessError):
-        libs = []
-    cands = _rank_library_candidates(header, libs)
+    found, cands = {}, []
+    for q in _library_queries(stem):
+        for lib in _cli_lib_search(cli_bin, q):
+            found.setdefault(str(lib.get("name") or ""), lib)
+        cands = _rank_library_candidates(header, list(found.values()))
+        if cands and cands[0]["exact"]:
+            break
+    known = _KNOWN_HEADER_LIBRARIES.get(stem)
+    if known and not any(c["name"] == known for c in cands):
+        cands.insert(0, {"name": known, "version": "", "author": "", "sentence": "", "exact": True})
     if cands:
         _LIB_SEARCH_CACHE[stem] = cands
     return cands
+
+
+def _updatable_libraries(cli_bin: str) -> list:
+    try:
+        proc = _cli_run(cli_bin, ["lib", "list", "--updatable", "--format", "json"], 90)
+        items = (json.loads(proc.stdout or "{}") or {}).get("installed_libraries") or []
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+    return [{"name": str((it.get("library") or {}).get("name") or ""), "installed": str((it.get("library") or {}).get("version") or ""),
+             "latest": str((it.get("release") or {}).get("version") or "")} for it in items if (it.get("library") or {}).get("name")]
 
 
 def resolve_missing_libraries(code: str, reported=None) -> dict:
@@ -286,6 +360,8 @@ def resolve_missing_libraries(code: str, reported=None) -> dict:
                                               _available_headers(lib_dirs, a15))
     user_map = _load_user_lib_map()
     items = []
+    if missing and cli_bin:
+        _refresh_library_index(cli_bin, max_age=float("inf"))  # fresh PC: no index yet (P187)
     for h in missing[:12]:
         cands = _search_library_candidates(h, cli_bin) if cli_bin else []
         for c in cands:
@@ -301,6 +377,9 @@ def install_libraries(selections) -> dict:
     cli_bin = b30.find_arduino_cli_binary()
     if not cli_bin:
         return {"status": "error", "message": "arduino-cli not found. Install Arduino IDE 2.x.", "results": []}
+    valid = [s for s in (selections or [])[:12] if isinstance(s, dict) and str(s.get("name") or "") in _LIB_OFFERED
+             and _LIB_NAME_RE.match(str(s.get("name") or ""))]
+    index_note = _refresh_library_index(cli_bin) if valid else ""  # newest release from the provider (P187)
     results = []
     for sel in (selections or [])[:12]:
         if not isinstance(sel, dict):
@@ -311,7 +390,7 @@ def install_libraries(selections) -> dict:
             results.append({"name": name[:80], "ok": False, "output": "rejected: library is not in the SimIDE candidate list"})
             continue
         try:
-            proc = subprocess.run([cli_bin, "lib", "install", name], capture_output=True, text=True, timeout=300)
+            proc = _cli_run(cli_bin, ["lib", "install", name], 300)
             ok = proc.returncode == 0
             out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()[-2000:]
         except (OSError, subprocess.SubprocessError) as e:
@@ -322,9 +401,21 @@ def install_libraries(selections) -> dict:
             except OSError:
                 pass
         results.append({"name": name, "header": header, "ok": ok, "output": out})
+    upgraded, updates = [], []
     if results and any(r["ok"] for r in results):
+        done = {r["name"] for r in results if r["ok"]}
+        for u in _updatable_libraries(cli_bin):  # P187: check the provider for a newer release after install
+            if u["name"] in done:
+                try:
+                    u["ok"] = _cli_run(cli_bin, ["lib", "upgrade", u["name"]], 300).returncode == 0
+                except (OSError, subprocess.SubprocessError):
+                    u["ok"] = False
+                upgraded.append(u)
+            else:
+                updates.append(u)
         b20._compile_cache_clear()
-    return {"status": "ok" if results and all(r["ok"] for r in results) else "error", "results": results}
+    return {"status": "ok" if results and all(r["ok"] for r in results) else "error", "results": results,
+            "index": index_note, "upgraded": upgraded, "updates_available": updates[:20]}
 
 
 # ---------------------------------------------------------------------------
@@ -352,7 +443,7 @@ def list_installed_libraries(firmware: dict = None) -> dict:
         return {"status": "error", "message": "arduino-cli not installed.", "libraries": []}
     env, cfg = b30._cli_env_and_cfg()
     try:
-        proc = subprocess.run([cli_bin, "lib", "list", "--format", "json"] + cfg, capture_output=True, text=True, timeout=90, env=env)
+        proc = subprocess.run([cli_bin, "lib", "list", "--format", "json"] + cfg, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90, env=env)
         items = (json.loads(proc.stdout or "{}") or {}).get("installed_libraries") or []
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         return {"status": "error", "message": f"arduino-cli lib list failed: {e}", "libraries": []}
@@ -400,7 +491,7 @@ def uninstall_libraries(names) -> dict:
             results.append({"name": name[:80], "ok": False, "output": "rejected: not a library in the user folder from the last list"})
             continue
         try:
-            proc = subprocess.run([cli_bin, "lib", "uninstall", name] + cfg, capture_output=True, text=True, timeout=120, env=env)
+            proc = subprocess.run([cli_bin, "lib", "uninstall", name] + cfg, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env=env)
             ok = proc.returncode == 0
             out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()[-1000:]
         except (OSError, subprocess.SubprocessError) as e:

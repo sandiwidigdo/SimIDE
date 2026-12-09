@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta name="simide-bundle" content="v=0.1.0-2ba12456;sha256=62428665117eba07f93c8ac59c677da5a73ec53da6118a0468c6c4e81cbffa71;built=2026-12-09T09:10:38Z">
+  <meta name="simide-bundle" content="v=0.1.0-ac029390;sha256=daebab790c1b7300182e8b2eb84d174c91a9d07266d75b19786dca7ba615dd17;built=2026-12-09T10:11:06Z">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimIDE - Microcontroller Studio</title>
@@ -49526,7 +49526,7 @@ Start SimIDE via the desktop launcher (start_simide.command / start_simide.bat) 
           <div style="padding:6px 10px">📚 Missing Firmware Libraries</div>
           <div style="padding:10px;overflow:auto;font-size:12px">
             ${blocked.length ? `<div style="color:#fbbf24;margin-bottom:8px">⚠️ Library folder not readable: ${esc3(blocked.join(", "))}. Grant Full Disk Access first; the library may already be installed.</div>` : ""}
-            <div style="color:#cbd5e1;margin-bottom:8px">The firmware uses the following headers, but no providing library was found. Select the libraries to install (guessed from the header name; verify first). Installation uses <span class="mono">arduino-cli lib install</span> including dependencies and requires internet access; simulation stays offline.</div>
+            <div style="color:#cbd5e1;margin-bottom:8px">The firmware uses the following headers, but no providing library was found. Select the libraries to install (guessed from the header name; verify first). Installation uses <span class="mono">arduino-cli lib install</span> including dependencies (newest release; the library index is refreshed first) and requires internet access; simulation stays offline.</div>
             <table style="width:100%;border-collapse:collapse"><thead><tr style="color:#94a3b8;font-size:11px;text-align:left"><th style="padding:2px 6px">Header</th><th style="padding:2px 6px">Library</th></tr></thead><tbody>${rows}</tbody></table>
             <pre data-lib-log class="mono" style="display:none;margin-top:8px;max-height:160px;overflow:auto;background:#0b1220;color:#cbd5e1;padding:6px;font-size:10.5px;white-space:pre-wrap"></pre>
           </div>
@@ -49558,7 +49558,7 @@ Start SimIDE via the desktop launcher (start_simide.command / start_simide.bat) 
         btn.disabled = true;
         btn.textContent = "⏳ Menginstal…";
         log.style.display = "block";
-        log.textContent = picks.map((p) => `arduino-cli lib install "${p.name}"`).join("\n") + "\n";
+        log.textContent = "arduino-cli lib update-index\n" + picks.map((p) => `arduino-cli lib install "${p.name}"`).join("\n") + "\n";
         let out = null;
         try {
           const r = await fetch(`${base}/sim/lib/install`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ libraries: picks }) });
@@ -49569,6 +49569,16 @@ Start SimIDE via the desktop launcher (start_simide.command / start_simide.bat) 
         const results = out && out.results || [];
         log.textContent += results.map((x) => `${x.ok ? "✅" : "❌"} ${x.name}
 ${x.output || ""}`).join("\n\n") || "❌ Bridge not responding.";
+        if (out && out.index) log.textContent += `
+⚠️ ${out.index}`;
+        (out && out.upgraded || []).forEach((u) => {
+          log.textContent += `
+${u.ok ? "⬆️" : "❌"} ${u.name} ${u.installed} → ${u.latest}`;
+        });
+        const upd = out && out.updates_available || [];
+        if (results.some((x) => x.ok)) log.textContent += upd.length ? `
+ℹ️ Updates available for other libraries: ${upd.map((u) => `${u.name} ${u.installed} → ${u.latest}`).join(", ")}` : "\n✅ Installed libraries are the newest release.";
+        if (results.some((x) => x.ok)) appendSerialLog("COMPILER", `[Library] ${log.textContent.split("\n").filter((l) => /^(⬆️|ℹ️|⚠️|✅ Installed)/.test(l)).join(" · ")}`, "text-sky-300");
         appendSerialLog("COMPILER", `[Library] ${results.map((x) => (x.ok ? "installed " : "FAILED ") + x.name).join(", ") || "install failed"}`, results.length && results.every((x) => x.ok) ? "text-emerald-300" : "text-rose-400");
         if (results.some((x) => x.ok)) {
           showToast("📚 Libraries installed. Recompiling…", "success");
