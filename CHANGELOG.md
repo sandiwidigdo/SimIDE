@@ -6,6 +6,9 @@ History before 0.1.0 (Requests 1–163) lives in `docs/SIMIDE_CONVERSATION_AND_C
 
 ## [Unreleased]
 
+### Changed
+- One source of agent rules: `AGENTS.md`; `CLAUDE.md` imports it, `GEMINI.md` points to it; anti-regression history moved to `docs/ANTI_REGRESSION_HISTORY.md`; QA S5.37 (FND-15).
+
 ### Added
 - Diagram schema v3 with first-class nets (`diagram.nets`); older SimIDE versions open v3 files read-only, and the bridge keeps `<file>.schema-v<old>.bak` on the first upgrading save (FND-A4, B1).
 - Check run rules ERC-PAGE-001 (device on a report page), ERC-COL-001/002 (IEC 60445 conductor colours), ERC-NET-001..003 (net definitions) (IEC-G1, IEC-G2, B2).

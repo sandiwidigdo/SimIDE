@@ -1500,6 +1500,13 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Deferred by the user:** AGT-3 (untrack `projects/*.bak2/.bak3` — keep them committed during development), AGT-8 (skip `runtime-qa` for docs-only PRs).
 **Files:** `.ignore`, `.cursorignore`, `.geminiignore`, `src/02b_wokwi_offline_svgs.js`, `src/02b_wokwi_svg_data.js` (new), `src/03b_canvas_part_renderers.js`, `src/03b_part_svg_data.js` (new), `simide_desktop.py`, `simide_desktop_icons.py` (new), `tools/long_lines.js` (new), `tools/finish.py` (new), `tools/ship.py` (new), `run_full_simide_qa.js` (S5.35, S5.36, `--quiet`), `.github/workflows/ci.yml`, `simide_bridge.py`, `tools/build_skills_bundle.py`, `tools/build_roadmap_html.py`, `tools/sync_drive.py`, tests, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, guardrails, `docs/GIT_WORKFLOW.md`, `docs/FOUNDATION_CHECKLIST.md`, `docs/CHECKPOINT_HISTORY.md` (new), `SIMIDE_WORK_CHECKPOINT.md`, roadmap Rev 155.
 
+
+### Request 186 — FND-15 one source of agent rules (9 Dec 2026)
+**User:** approved FND-15 (P180) and moved it to the front of tier 2 in P185 to cut agent tokens.
+**Root cause:** `CLAUDE.md` held the rules and `AGENTS.md` / `GEMINI.md` / the guardrails skill repeated parts of them; the skill carried ~35 KB of P1–P185 history in Tier 1; Tier-1 size claims were stale (e.g. "~35 KB").
+**Solution:** `AGENTS.md` is the single rule source; `CLAUDE.md` is a pointer that imports it (`@AGENTS.md`, so Claude Code still loads every rule); `GEMINI.md` is a pointer. The anti-regression list moved verbatim to `docs/ANTI_REGRESSION_HISTORY.md` (Tier 3, grep; entries stay binding); the guardrails skill keeps only current rules (56 → 18 KB) and points to `AGENTS.md` for the protocols. Sizes in the tier tables corrected. QA S5.6 / S5.9 / S5.12 / S5.14 check `AGENTS.md` + the pointers; new **S5.37** fails when a pointer grows rules, `CLAUDE.md` loses `@AGENTS.md`, the skill regains a protocol copy or history, or a stated Tier-1 size is off by more than 30 %. RESUME PROTOCOL and ROADMAP_RESUME references unchanged in content.
+**Files:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/skills/simide-engineering-guardrails/SKILL.md`, `docs/ANTI_REGRESSION_HISTORY.md` (new), `docs/WORKING_METHOD.md`, `SIMIDE_WORK_CHECKPOINT.md`, `run_full_simide_qa.js`, `CHANGELOG.md`, roadmap, `Skills/multi-agent-project-scaffold/SKILL.md`.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

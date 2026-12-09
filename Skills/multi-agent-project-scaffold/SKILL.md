@@ -9,7 +9,7 @@ Bootstrap any new software project with a token-efficient **3-Tier Markdown arch
 ## When to Use
 
 - Creating a brand-new software project (desktop, web, CLI, backend, or hardware/CAD tool) that will be developed iteratively with one or more AI agents.
-- Structuring repository `.md` documentation so onboarding stays fast (~35 KB) even as the codebase grows past 50,000+ lines.
+- Structuring repository `.md` documentation so onboarding stays small even as the codebase grows past 50,000+ lines.
 - Preventing multi-agent drift, silent overwrites, forgotten roadmap items, and stale documentation banners.
 - Establishing a repeatable per-request engineering workflow with proof-based verification and safe archive-before-write habits.
 
@@ -50,11 +50,13 @@ Organize project Markdown files into three strict reading tiers so agents never 
    - **Tier 1 (Always read on session start):** Entry point, `docs/WORKING_METHOD.md`, `.claude/skills/<project>-guardrails/SKILL.md`, `<PROJECT>_WORK_CHECKPOINT.md`, and `<PROJECT>_ROADMAP_RESUME.md`.
    - **Tier 2 (Read on demand by topic):** `docs/CODE_MAP.md`, `docs/QA_AUDIT_REPORT.md`, and domain rulebooks.
    - **Tier 3 (Lookup via `grep` only, never read whole up front):** `docs/CODE_INDEX.md`, `<PROJECT>_CONVERSATION_AND_CONTEXT_LOG.md`, `docs/ARCHITECTURE.md`, and `<PROJECT>_TASK_PROGRESS.md`.
-2. Add a short `GEMINI.md` pointing directly to the Tier 1 files so Gemini sessions follow the exact same onboarding path.
+2. **One source of agent rules (proven):** put every rule once in `AGENTS.md` (read natively by Codex, Cursor and others). `CLAUDE.md` is a 3-line pointer ending with a line `@AGENTS.md` — Claude Code's import syntax, so the rules still load automatically; `GEMINI.md` is a one-paragraph pointer. Never copy a protocol into the pointers or into the guardrails skill (the skill holds engineering rules only).
+3. Keep resolved-complaint / anti-regression history out of Tier 1: move it to `docs/ANTI_REGRESSION_HISTORY.md` (grep-only, entries stay binding) so the guardrails skill holds only current rules.
+4. Add a QA gate that fails when a pointer grows rules, `CLAUDE.md` loses `@AGENTS.md`, the skill regains a protocol copy or history list, or a size claim in the Tier-1 list (`**\`file\`** (~N KB`) is off by more than ~30 % — size claims go stale silently otherwise.
 
 ### 2. Embed the Resume Protocol and Roadmap Protocol
 
-1. **Resume Protocol (in `CLAUDE.md` §2 & `AGENTS.md` §2):** Whenever resuming after an interruption, compaction, or usage limit:
+1. **Resume Protocol (in `AGENTS.md` §2 only):** Whenever resuming after an interruption, compaction, or usage limit:
    - Read `<PROJECT>_WORK_CHECKPOINT.md` first.
    - Re-verify the real state of the last task on disk (git diff/grep, syntax checks, bundle/index `--check`, tests, cloud/remote hash) - never treat prior summaries or "done" messages as proof.
    - Finish or fix any incomplete step before marking it `DONE` and starting the next task.

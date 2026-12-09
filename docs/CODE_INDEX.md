@@ -2077,7 +2077,7 @@ build_simide_bundle.py:138                       def·    inline_js
 build_simide_bundle.py:163                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 2,047 lines
+### `run_full_simide_qa.js` — 2,083 lines
 
 ```text
 run_full_simide_qa.js:47                         const   ROOT
@@ -2095,22 +2095,25 @@ run_full_simide_qa.js:154                        fn      staticSuites
 run_full_simide_qa.js:922                        const   ID_MONTHS
 run_full_simide_qa.js:1022                       const   SIZE_BUDGET
 run_full_simide_qa.js:1023                       const   SIZE_CAPS
-run_full_simide_qa.js:1536                       fn      unitSuites
-run_full_simide_qa.js:1581                       fn      freePort
-run_full_simide_qa.js:1594                       fn      copyProject
-run_full_simide_qa.js:1626                       fn      purgeStaleQaTemp
-run_full_simide_qa.js:1643                       fn      findChromium
-run_full_simide_qa.js:1672                       fn      playwrightChromiums
-run_full_simide_qa.js:1704                       fn      headlessFlags
-run_full_simide_qa.js:1720                       fn      httpJson
-run_full_simide_qa.js:1736                       const   BANNER_CHECKS
-run_full_simide_qa.js:1737                       fn      writeTrackerBanners
-run_full_simide_qa.js:1807                       const   PERF_BASELINE
-run_full_simide_qa.js:1808                       fn      median
-run_full_simide_qa.js:1812                       fn      perfCheck
-run_full_simide_qa.js:1856                       fn      docsOnlyGuard
-run_full_simide_qa.js:1868                       fn      resultLabel
-run_full_simide_qa.js:1876                       fn      runtimeSuites
+run_full_simide_qa.js:1547                       const   AGENT_POINTERS
+run_full_simide_qa.js:1548                       const   GUARD_SKILL
+run_full_simide_qa.js:1550                       fn      singleRuleSourceProblems
+run_full_simide_qa.js:1572                       fn      unitSuites
+run_full_simide_qa.js:1617                       fn      freePort
+run_full_simide_qa.js:1630                       fn      copyProject
+run_full_simide_qa.js:1662                       fn      purgeStaleQaTemp
+run_full_simide_qa.js:1679                       fn      findChromium
+run_full_simide_qa.js:1708                       fn      playwrightChromiums
+run_full_simide_qa.js:1740                       fn      headlessFlags
+run_full_simide_qa.js:1756                       fn      httpJson
+run_full_simide_qa.js:1772                       const   BANNER_CHECKS
+run_full_simide_qa.js:1773                       fn      writeTrackerBanners
+run_full_simide_qa.js:1843                       const   PERF_BASELINE
+run_full_simide_qa.js:1844                       fn      median
+run_full_simide_qa.js:1848                       fn      perfCheck
+run_full_simide_qa.js:1892                       fn      docsOnlyGuard
+run_full_simide_qa.js:1904                       fn      resultLabel
+run_full_simide_qa.js:1912                       fn      runtimeSuites
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,695 lines
