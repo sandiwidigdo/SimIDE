@@ -9,7 +9,7 @@ Once everything is checked, the remaining CLEAN items (5b/6b/9b) are done on top
 - [x] This checklist exists and is referenced from `CLAUDE.md`/`AGENTS.md`.
 
 ## Phase 1 — Version control & basic automation
-- [x] GitHub repo `sandiwidigdo/SimIDE` + working copy `~/Developer/SimIDE`; Drive is only a mirror via `tools/sync_drive.py` (FND-1). Visibility: set private in P167, GitHub reports it public on 9 Dec 2026 — open decision in roadmap §3.
+- [x] GitHub repo `sandiwidigdo/SimIDE` + working copy `~/Developer/SimIDE`; Drive is only a mirror via `tools/sync_drive.py` (FND-1). Visibility: public by the owner's decision (P183, 9 Dec 2026); `LICENSE` stays proprietary.
 - [x] Per-task branch rule + release tags written down and in use; `main` guarded locally (P168: `tools/git-hooks/pre-push` blocks pushes to `main`, `tools/pr_merge.py` merges only with green `static-qa` + `runtime-qa`; no GitHub-side protection) (FND-1).
 - [x] CI: static QA + `tests_js` + `tests/` run automatically on every push/PR; failure = merge blocked (FND-2).
 - [x] JS + Python formatter, `.editorconfig`, pre-commit hook (format + lint + secret check) (FND-4).

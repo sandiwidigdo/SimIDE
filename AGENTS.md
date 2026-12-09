@@ -2,7 +2,7 @@
 
 > Full instructions are in **`CLAUDE.md`** (same folder). Follow the **3-Tier** reading order below so onboarding is fast, accurate, and token-efficient.
 
-> **Git repo (P158, FND-1):** working source = `~/Developer/SimIDE` (git, private remote `github.com/sandiwidigdo/SimIDE`). Edit and commit there; the Google Drive folder is only a **release mirror that must equal `main` exactly** (P172: `tools/drive_mirror_check.py`, run by `sync_drive.py`; local-only data listed in its `LOCAL_DATA`) (synced with the `_prev_` archive). Never commit the real `projects/server_workspace/dashboard_config.json` (bot token) — see `.gitignore`. Binding architecture decisions: **`docs/adr/`** (ADR-0001..0004: git/GitHub, esbuild, strict, data migration) and the foundation checklist **`docs/FOUNDATION_CHECKLIST.md`** — read them before changing structure, build, types, or data formats.
+> **Git repo (P158, FND-1):** working source = `~/Developer/SimIDE` (git, **public** remote `github.com/sandiwidigdo/SimIDE` — owner decision P183; `LICENSE` stays proprietary). Edit and commit there; the Google Drive folder is only a **release mirror that must equal `main` exactly** (P172: `tools/drive_mirror_check.py`, run by `sync_drive.py`; local-only data listed in its `LOCAL_DATA`) (synced with the `_prev_` archive). Never commit the real `projects/server_workspace/dashboard_config.json` (bot token) — see `.gitignore`. Binding architecture decisions: **`docs/adr/`** (ADR-0001..0004: git/GitHub, esbuild, strict, data migration) and the foundation checklist **`docs/FOUNDATION_CHECKLIST.md`** — read them before changing structure, build, types, or data formats.
 
 ## 1. Master Index of Instruction Files (3-Tier Onboarding)
 

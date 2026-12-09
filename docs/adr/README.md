@@ -6,7 +6,7 @@ Change history and old rationale move here, not to the anti-regression list (FND
 
 | ADR | Title | Status | Roadmap |
 | :--- | :--- | :--- | :--- |
-| [0001](0001-git-github-source-of-truth.md) | Private Git + GitHub as the source of truth, Drive as a mirror | Accepted (5 Dec 2026) | FND-A1, FND-1 |
+| [0001](0001-git-github-source-of-truth.md) | Private Git + GitHub as the source of truth, Drive as a mirror | Accepted (5 Dec 2026), amended 9 Dec 2026: public remote (P183) | FND-A1, FND-1 |
 | [0002](0002-esbuild-full-es-modules.md) | esbuild + ES modules for the entire codebase (single migration) | Accepted (5 Dec 2026) | FND-A2 |
 | [0003](0003-strict-types-everywhere.md) | Strict types across the entire codebase | Accepted (5 Dec 2026) | FND-A3 |
 | [0004](0004-project-data-schema-migrations.md) | Project data: migrations mandatory during pre-final, format 1.0 later | Accepted (5 Dec 2026) | FND-A4 |
