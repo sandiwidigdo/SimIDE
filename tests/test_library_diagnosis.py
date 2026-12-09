@@ -1,5 +1,6 @@
 """LIB-1 (P122): compile library diagnosis — blocked folders, missing headers, no caching of failures."""
 
+import json
 import os
 import sys
 import tempfile
@@ -108,10 +109,80 @@ class LibraryResolveInstallTests(unittest.TestCase):
                 mock.patch.object(b.subprocess, "run", return_value=done) as run,
             ):
                 out = b.install_libraries([{"name": "QaLib", "header": "QaLib.h"}])
-                self.assertEqual(run.call_args[0][0], ["/x/arduino-cli", "lib", "install", "QaLib"])
+                self.assertIn(["/x/arduino-cli", "lib", "install", "QaLib"], [c[0][0][:4] for c in run.call_args_list])
                 self.assertTrue(out["results"][0]["ok"])
                 self.assertEqual(b._load_user_lib_map(), {"QaLib": "QaLib"})
             self.assertEqual(b._COMPILE_CACHE, {})
+
+
+class LibraryLookupP187Tests(unittest.TestCase):
+    """P187: header name differs from the library name (U8g2lib.h -> U8g2), UTF-8 output, update check."""
+
+    def setUp(self):
+        b._LIB_SEARCH_CACHE.clear()
+
+    def test_lib_suffix_and_known_map(self):
+        self.assertEqual(b._library_queries("U8g2lib"), ["U8g2", "U8g2lib"])
+        self.assertEqual(b._library_queries("Foolib"), ["Foolib", "Foo"])
+        r = b._rank_library_candidates("Foolib.h", [{"name": "Foo", "latest": {}}, {"name": "Foolib", "latest": {}}])
+        self.assertEqual([c["name"] for c in r][:2], ["Foolib", "Foo"])  # original stem wins
+        self.assertTrue(r[1]["exact"])
+
+    def test_u8g2_found_when_stem_search_is_empty(self):
+        def fake(cli, args, timeout):
+            hits = {"U8g2": [{"name": "U8g2", "latest": {"version": "2.36.19"}}, {"name": "U8g2_for_TFT", "latest": {}}]}
+            return mock.Mock(returncode=0, stdout=json.dumps({"libraries": hits.get(args[2], [])}), stderr="")
+
+        with mock.patch.object(b.owner_module("_cli_run"), "_cli_run", side_effect=fake):
+            c = b._search_library_candidates("U8g2lib.h", "/x/cli")
+        self.assertEqual((c[0]["name"], c[0]["exact"]), ("U8g2", True))
+
+    def test_known_library_offered_when_search_fails(self):
+        with mock.patch.object(b.owner_module("_cli_run"), "_cli_run", side_effect=OSError("offline")):
+            c = b._search_library_candidates("DHT.h", "/x/cli")
+        self.assertEqual(c[0]["name"], "DHT sensor library")
+
+    def test_cli_output_decoded_as_utf8(self):
+        with mock.patch.object(b.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="{}", stderr="")) as run:
+            b._cli_run("/x/cli", ["lib", "search", "x"], 5)
+        self.assertEqual((run.call_args.kwargs["encoding"], run.call_args.kwargs["errors"]), ("utf-8", "replace"))
+
+    def test_install_refreshes_index_and_upgrades_installed(self):
+        calls = []
+
+        def fake(cli, args, timeout):
+            calls.append(args[:2] + args[2:3])
+            if args[:3] == ["lib", "list", "--updatable"]:
+                return mock.Mock(
+                    returncode=0,
+                    stderr="",
+                    stdout=json.dumps(
+                        {
+                            "installed_libraries": [
+                                {"library": {"name": "QaLib", "version": "1.0"}, "release": {"version": "1.1"}},
+                                {"library": {"name": "Other", "version": "2.0"}, "release": {"version": "3.0"}},
+                            ]
+                        }
+                    ),
+                )
+            return mock.Mock(returncode=0, stdout="ok", stderr="")
+
+        with tempfile.TemporaryDirectory() as store:
+            b._LIB_OFFERED.add("QaLib")
+            with (
+                mock.patch.object(b.owner_module("_simide_local_store"), "_simide_local_store", return_value=store),
+                mock.patch.object(b.owner_module("find_arduino_cli_binary"), "find_arduino_cli_binary", return_value="/x/cli"),
+                mock.patch.object(
+                    b.owner_module("_find_arduino15_and_user_dirs"), "_find_arduino15_and_user_dirs", return_value=(store, "", [])
+                ),
+                mock.patch.object(b.owner_module("_cli_run"), "_cli_run", side_effect=fake),
+            ):
+                out = b.install_libraries([{"name": "QaLib", "header": "QaLib.h"}])
+        self.assertEqual(calls[0], ["lib", "update-index"])
+        self.assertIn(["lib", "upgrade", "QaLib"], calls)
+        self.assertNotIn(["lib", "upgrade", "Other"], calls)  # other firmware may need the old version
+        self.assertEqual(out["upgraded"][0]["latest"], "1.1")
+        self.assertEqual(out["updates_available"][0]["name"], "Other")
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ def _hostfw_preprocess(code: str, filename: str, board_id: str, work: str) -> tu
     fqbn = (b20.BOARD_MEMORY_LIMITS.get(board_id) or {}).get("fqbn") or "esp32:esp32:esp32"
     if cli:
         try:
-            r = subprocess.run([cli, "compile", "--preprocess", "-b", fqbn, sk_dir], capture_output=True, text=True, timeout=180)
+            r = subprocess.run([cli, "compile", "--preprocess", "-b", fqbn, sk_dir], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
             if r.returncode == 0 and r.stdout.strip():
                 return r.stdout, "arduino-cli --preprocess"
         except (OSError, subprocess.SubprocessError):
@@ -149,7 +149,7 @@ def _build_host_firmware_with(cxx: str, code: str, filename: str, board_id: str,
         else:
             cmd.append("-lws2_32")  # FND-13: Winsock for the WiFi / WebServer shims (simide_net.h)
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         except (OSError, subprocess.SubprocessError) as exc:
             return {"ok": False, "reason": "compile_error", "message": str(exc)}
         if r.returncode == 0:
@@ -229,7 +229,7 @@ def build_avr_hex(code: str, filename: str = "sketch.ino", board_id: str = "simi
         t0 = time.time()
         try:
             r = subprocess.run([cli, "compile", "-b", fqbn, "--output-dir", os.path.join(root, "out"), sk] + cfg,
-                               capture_output=True, text=True, timeout=300, env=env)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, env=env)
         except (OSError, subprocess.SubprocessError) as exc:
             return {"ok": False, "reason": "compile_error", "message": str(exc)}
         if r.returncode != 0 or not os.path.isfile(hexf):
@@ -563,7 +563,7 @@ def _installed_cores(cli_bin: str, refresh: bool = False) -> set:
     cores = set()
     try:
         env, cfg = _cli_env_and_cfg()
-        proc = subprocess.run([cli_bin, "core", "list", "--format", "json"] + cfg, capture_output=True, text=True, timeout=60, env=env)
+        proc = subprocess.run([cli_bin, "core", "list", "--format", "json"] + cfg, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=env)
         d = json.loads(proc.stdout or "{}")
         items = d.get("platforms", d) if isinstance(d, dict) else d
         for it in items or []:
@@ -665,7 +665,7 @@ def _install_arduino_cli(log) -> str:
 
 def _run_cli_streaming(args, log, timeout=1800) -> bool:
     env, cfg = _cli_env_and_cfg()
-    proc = subprocess.Popen(args + cfg, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    proc = subprocess.Popen(args + cfg, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
     start = time.time()
     last = ""
     for line in proc.stdout:
@@ -1061,7 +1061,7 @@ def analyze_and_compile_ino(filename: str, board_id: str, code: str, active_conn
             env["ARDUINO_DIRECTORIES_USER"] = user_dir
 
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, env=env)
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, env=env)
             cli_stdout = _strip_ansi_codes((proc.stdout or "").strip())
             cli_stderr = _strip_ansi_codes((proc.stderr or "").strip())
             # Strip harmless deprecation notices from stderr

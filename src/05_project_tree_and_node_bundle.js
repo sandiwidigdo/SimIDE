@@ -1287,7 +1287,7 @@ function simideBind__(name, value) {
           <div style="padding:6px 10px">📚 Missing Firmware Libraries</div>
           <div style="padding:10px;overflow:auto;font-size:12px">
             ${blocked.length ? `<div style="color:#fbbf24;margin-bottom:8px">⚠️ Library folder not readable: ${esc(blocked.join(", "))}. Grant Full Disk Access first; the library may already be installed.</div>` : ""}
-            <div style="color:#cbd5e1;margin-bottom:8px">The firmware uses the following headers, but no providing library was found. Select the libraries to install (guessed from the header name; verify first). Installation uses <span class="mono">arduino-cli lib install</span> including dependencies and requires internet access; simulation stays offline.</div>
+            <div style="color:#cbd5e1;margin-bottom:8px">The firmware uses the following headers, but no providing library was found. Select the libraries to install (guessed from the header name; verify first). Installation uses <span class="mono">arduino-cli lib install</span> including dependencies (newest release; the library index is refreshed first) and requires internet access; simulation stays offline.</div>
             <table style="width:100%;border-collapse:collapse"><thead><tr style="color:#94a3b8;font-size:11px;text-align:left"><th style="padding:2px 6px">Header</th><th style="padding:2px 6px">Library</th></tr></thead><tbody>${rows}</tbody></table>
             <pre data-lib-log class="mono" style="display:none;margin-top:8px;max-height:160px;overflow:auto;background:#0b1220;color:#cbd5e1;padding:6px;font-size:10.5px;white-space:pre-wrap"></pre>
           </div>
@@ -1309,7 +1309,7 @@ function simideBind__(name, value) {
           if (!picks.length) { showToast("No library selected. Select at least one library, or click Cancel.", "warning"); return; }
           const btn = ev.currentTarget, log = ov.querySelector("[data-lib-log]");
           btn.disabled = true; btn.textContent = "⏳ Menginstal…"; log.style.display = "block";
-          log.textContent = picks.map(p => `arduino-cli lib install "${p.name}"`).join("\n") + "\n";
+          log.textContent = "arduino-cli lib update-index\n" + picks.map(p => `arduino-cli lib install "${p.name}"`).join("\n") + "\n";
           let out = null;
           try {
             const r = await fetch(`${base}/sim/lib/install`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ libraries: picks }) });
@@ -1317,6 +1317,12 @@ function simideBind__(name, value) {
           } catch (_) { out = null; }
           const results = (out && out.results) || [];
           log.textContent += results.map(x => `${x.ok ? "✅" : "❌"} ${x.name}\n${x.output || ""}`).join("\n\n") || "❌ Bridge not responding.";
+          // P187: index refresh + update check after install
+          if (out && out.index) log.textContent += `\n⚠️ ${out.index}`;
+          ((out && out.upgraded) || []).forEach(u => { log.textContent += `\n${u.ok ? "⬆️" : "❌"} ${u.name} ${u.installed} → ${u.latest}`; });
+          const upd = (out && out.updates_available) || [];
+          if (results.some(x => x.ok)) log.textContent += upd.length ? `\nℹ️ Updates available for other libraries: ${upd.map(u => `${u.name} ${u.installed} → ${u.latest}`).join(", ")}` : "\n✅ Installed libraries are the newest release.";
+          if (results.some(x => x.ok)) appendSerialLog("COMPILER", `[Library] ${log.textContent.split("\n").filter(l => /^(⬆️|ℹ️|⚠️|✅ Installed)/.test(l)).join(" · ")}`, "text-sky-300");
           appendSerialLog("COMPILER", `[Library] ${results.map(x => (x.ok ? "installed " : "FAILED ") + x.name).join(", ") || "install failed"}`, results.length && results.every(x => x.ok) ? "text-emerald-300" : "text-rose-400");
           if (results.some(x => x.ok)) {
             showToast("📚 Libraries installed. Recompiling…", "success");
