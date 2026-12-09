@@ -1015,6 +1015,10 @@ def start_sim_control_server(cluster: b50.VirtualSmartFactoryCluster, control_po
                 self._send_json(200, b30.start_toolchain_setup(str(data.get("board_id") or "")))
                 return
 
+            if route == "/sim/hostcxx/setup":
+                self._send_json(200, b30.start_host_cxx_setup())
+                return
+
             if route == "/sim/toolchain/job":
                 job = b30._TOOLCHAIN_JOBS.get(str(data.get("job_id") or ""))
                 self._send_json(200 if job else 404, dict(job) if job else {"status": "error", "message": "Job not found."})

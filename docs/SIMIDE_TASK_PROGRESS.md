@@ -8,7 +8,7 @@
 ## Current Status Summary (7 Dec 2026)
 * **Active Application Version**: `SimIDE - Microcontroller Studio v3.2 (Hardened Bridge + Universal Server Tab + 1:1 Renderer + Firmware-Driven Simulator + QA Gate v2)`
 * **Main Folder Location on Google Drive**: `SimIDE — Microcontroller & IoT Simulation` (`1piDXFbOdqyFfEzuLEK1kv4rWvlAQrL5_`)
-* **Runtime QA Status**: **PASSED — 221 PASS · 0 FAIL · 0 WARN · 0 SKIP** (9 Dec 2026, latest run 159.3 s; median tick 14.9 ms, cache-buster `0.1.0-ac029390`) (`node run_full_simide_qa.js --write-banners`, FND-17).
+* **Runtime QA Status**: **PASSED — 221 PASS · 0 FAIL · 0 WARN · 0 SKIP** (9 Dec 2026, latest run 153.0 s; median tick 13.5 ms, cache-buster `0.1.0-c0b99949`) (`node run_full_simide_qa.js --write-banners`, FND-17).
 
 ---
 

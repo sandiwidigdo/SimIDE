@@ -12,7 +12,7 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 188 / Batch 165 (`?v=0.1.0-ac029390`)
+* **Implementation Baseline:** Request 189 / Batch 165 (`?v=0.1.0-c0b99949`)
 * **QA Gate v2 Status:** **221 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
@@ -265,6 +265,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 159)** — Request 189: Windows without g++ — the firmware-logic twin can now install a portable compiler (w64devkit 2.12.0, pinned URL + SHA-256, ~70 MB, into the SimIDE data folder) after the user confirms in a dialog; the twins restart afterwards. User chose automatic install.
 * **9 Dec 2026 (Rev 158)** — Request 188: compile on Windows failed at link (`undefined reference to main / digitalWrite / micros`) after the libraries were installed: the cached Arduino core archive was stale or empty. The bridge now retries such a build once with `arduino-cli compile --clean`.
 * **9 Dec 2026 (Rev 157)** — Request 187: LIB-1 fix — header names that differ from the library name now resolve (`U8g2lib.h` → U8g2: known-name map + search without the `lib` suffix), arduino-cli output decoded as UTF-8 (Windows cp1252 emptied the candidate list), index refreshed before install and newer releases of just-installed libraries upgraded, other updatable libraries reported. No library source vendored (U8g2 alone is 48 MB; all project libraries are in Library Manager).
 * **9 Dec 2026 (Rev 156)** — Request 186: FND-15 `DONE` — one source of agent rules (`AGENTS.md`; `CLAUDE.md` imports it, `GEMINI.md` points to it), anti-regression history moved to `docs/ANTI_REGRESSION_HISTORY.md`, Tier-1 sizes corrected, QA S5.37; §6 card removed.

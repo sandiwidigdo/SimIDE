@@ -1519,6 +1519,12 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 - **Cause:** the Arduino core was not linked — the cached core archive (`core.a`) was stale or empty, typically after an interrupted earlier build.
 - **Fix:** `b30._core_link_broken(output)`; the compile step reruns once with `--clean` (timeout 420 s) when it matches. Test `CoreRelinkP188Tests`.
 
+### Request 189 — Windows: no host C++ compiler for the firmware twin (9 Dec 2026)
+- **Report:** after P188 the AVR MCU ran in the emulator, but the ESP32 bridge MCU fell back to the behavioural model: "No host C++ compiler (clang++ / g++) found".
+- **User decision:** install automatically (like arduino-cli).
+- **Fix:** `b30.W64DEVKIT` (pinned v2.12.0 URL + SHA-256 from the GitHub release digest), `_install_host_cxx` (download, verify, run the self-extracting 7z with `-y -o<store>`, delete it, check `g++ --version`), `start_host_cxx_setup` job (polled via `/sim/toolchain/job`), route `/sim/hostcxx/setup`; `find_host_cxx_all` prefers the local g++; `no_compiler` result has `installable` on Windows; `src/04e` `offerHostCxx()` dialog (once per session), restarts the canvas twins on success. Tests: `tests/test_host_cxx_setup.py`.
+- **Not verified on Windows** from the Mac (mocked tests only).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
