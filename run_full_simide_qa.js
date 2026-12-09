@@ -1893,7 +1893,7 @@ async function perfCheck() {
 function docsOnlyGuard() {
   say("\n[D] Docs-only guard");
   const { changedFiles, docsOnlyVerdict } = require(path.join(ROOT, "tools/docs_only.js"));
-  const v = docsOnlyVerdict(changedFiles({ cwd: ROOT }));
+  const v = docsOnlyVerdict(changedFiles({ cwd: ROOT }), { cwd: ROOT });
   record("D1", "docs-only guard: every file changed against origin/main is documentation", v.ok ? "PASS" : "FAIL", v.message);
 }
 

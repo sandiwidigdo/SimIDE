@@ -12,7 +12,7 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 191 / Batch 165 (`?v=0.1.0-c0b99949`)
+* **Implementation Baseline:** Request 192 / Batch 165 (`?v=0.1.0-c0b99949`)
 * **QA Gate v2 Status:** **222 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
@@ -265,6 +265,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 161)** — Request 192: docs-only guard accepts a `.gitattributes` change limited to GitHub Linguist rules (line-ending / -text / binary rules still need full QA); Gemini co-author trailer fixed to the `gemini-code-assist[bot]` identity.
 * **9 Dec 2026 (Rev 160)** — Request 190: faster failing for agents — `finish.py` runs type check, lint and module-chain/doc check before the build; QA `--fail-fast` skips the browser suites after a static failure (saves ~2 min and one rerun per mistake).
 * **9 Dec 2026 (Rev 159)** — Request 189: Windows without g++ — the firmware-logic twin can now install a portable compiler (w64devkit 2.12.0, pinned URL + SHA-256, ~70 MB, into the SimIDE data folder) after the user confirms in a dialog; the twins restart afterwards. User chose automatic install.
 * **9 Dec 2026 (Rev 158)** — Request 188: compile on Windows failed at link (`undefined reference to main / digitalWrite / micros`) after the libraries were installed: the cached Arduino core archive was stale or empty. The bridge now retries such a build once with `arduino-cli compile --clean`.

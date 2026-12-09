@@ -52,19 +52,48 @@ function changedFiles(opts = {}) {
   return [...new Set(all)].sort();
 }
 
+// P192: `.gitattributes` also sets line endings (eol=lf) and keeps vendored bytes exact (-text), which the hash/drift
+// checks depend on — so it is documentation only when every changed line is a GitHub Linguist rule, a comment or blank.
+const LINGUIST_LINE = /^\S+(\s+-?linguist-[A-Za-z-]+(=\S+)?)+\s*$/;
+
+/**
+ * @param {string} diffText `git diff -U0` output of .gitattributes
+ * @returns {boolean} true when the diff only adds/removes linguist-* rules, comments or blank lines
+ */
+function linguistOnlyDiff(diffText) {
+  const changed = diffText
+    .split("\n")
+    .filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l))
+    .map((l) => l.slice(1).trim());
+  return changed.length > 0 && changed.every((l) => !l || l.startsWith("#") || LINGUIST_LINE.test(l));
+}
+
+/**
+ * @param {{cwd?: string, base?: string}} [opts]
+ * @returns {boolean} true when .gitattributes changed only in linguist-* rules (committed or not)
+ */
+function attributesLinguistOnly(opts = {}) {
+  const cwd = opts.cwd || ROOT;
+  const mergeBase = git(["merge-base", "HEAD", opts.base || "origin/main"], cwd);
+  if (mergeBase === null) return false;
+  const diff = git(["diff", "-U0", "--no-renames", mergeBase.trim(), "--", ".gitattributes"], cwd);
+  return diff !== null && linguistOnlyDiff(diff);
+}
+
 /**
  * @param {string[] | null} files changed files, null when unknown
+ * @param {{cwd?: string, base?: string}} [opts] repository for the .gitattributes line check
  * @returns {{ok: boolean, other: string[], message: string}} the guard verdict
  */
-function docsOnlyVerdict(files) {
+function docsOnlyVerdict(files, opts = {}) {
   if (!files) return { ok: false, other: [], message: "git or origin/main not available — run the full QA" };
-  const other = files.filter((f) => !isDocPath(f));
+  const other = files.filter((f) => !isDocPath(f) && !(f === ".gitattributes" && attributesLinguistOnly(opts)));
   if (!other.length) return { ok: true, other, message: `${files.length} changed file(s), all documentation` };
   const shown = other.slice(0, 8).join(", ") + (other.length > 8 ? ` … (+${other.length - 8})` : "");
   return { ok: false, other, message: `not documentation: ${shown} — run the full QA` };
 }
 
-module.exports = { isDocPath, changedFiles, docsOnlyVerdict };
+module.exports = { isDocPath, changedFiles, docsOnlyVerdict, linguistOnlyDiff, attributesLinguistOnly };
 
 if (require.main === module) {
   const files = changedFiles();

@@ -1533,6 +1533,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 ### Request 191 — GitHub Linguist attributes (9 Dec 2026)
 - **User:** added `linguist-generated` for `simide_studio.html` and `SIMIDE_ROADMAP_RESUME.html`, `linguist-vendored` for `vendor_packages/**` and `assets/vendor/**` in `.gitattributes` (GitHub language bar only; no effect on checkout or line endings). Merged with Gemini as co-author at the user's request.
 
+### Request 192 — docs-only for Linguist-only .gitattributes; Gemini co-author identity (9 Dec 2026)
+- **User:** P191 (only `linguist-*` lines) ran full QA although it cannot change SimIDE behaviour; credit Gemini as `gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>`.
+- **Why the file still matters:** `.gitattributes` also holds `* text=auto eol=lf` (Windows checkouts and every hash/drift check) and `assets/vendor/** -text` (vendored bytes vs VENDOR.json).
+- **Change:** `tools/docs_only.js` `linguistOnlyDiff` / `attributesLinguistOnly` — `.gitattributes` counts as documentation when every changed line is a Linguist rule, a comment or blank; QA guard D1 and `finish.py` use it. Tests in `tests_js/test_docs_only.js`. `docs/GIT_WORKFLOW.md` gives the exact Gemini trailer. PR #38 keeps its old trailer (rewriting main history is not worth it).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

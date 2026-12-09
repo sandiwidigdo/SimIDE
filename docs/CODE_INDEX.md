@@ -2245,7 +2245,7 @@ tests_js/test_diagram_schema.js:12               const   ROOT
 tests_js/test_diagram_schema.js:32               const   SCHEMA
 ```
 
-### `tests_js/test_docs_only.js` — 111 lines
+### `tests_js/test_docs_only.js` — 124 lines
 
 ### `tests_js/test_firmware_pin_usage.js` — 755 lines
 
