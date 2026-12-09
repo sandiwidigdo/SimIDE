@@ -14,6 +14,7 @@
   opens or reuses the PR, waits for CI, merges via `tools/pr_merge.py`, pulls `main` and syncs Drive. The Drive folder comes
   from `$SIMIDE_DRIVE_DIR` or `drive_dir.txt` in the SimIDE app-data folder (never from the repo); without it ship prints
   the `## Drive sync PENDING` line instead. CI runs on pull requests and on `main` after a merge, not on each branch push.
+- **Gemini as co-author (P192, user):** when the owner asks to credit Gemini, add exactly `--trailer "Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>"` (the GitHub bot identity, so GitHub links it).
 - **Commits:** small, imperative subject (`Add coverage ratchet`), body says why; reference the roadmap id.
 - **Hooks:** `python3 tools/setup_devtools.py` installs pinned tools and sets `core.hooksPath = tools/git-hooks`
   (pre-commit: secret scan, format check, lint). `--no-verify` only in an emergency, and CI still checks.

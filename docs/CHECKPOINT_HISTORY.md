@@ -5,6 +5,7 @@
 > History, not a source of truth for current rules — `grep` it; do not read it in full.
 
 ## History (older entries)
+- **9 Dec 2026 — P187 DONE (library lookup):** `U8g2lib.h` → U8g2 (known-name map + `lib`-suffix search), arduino-cli output UTF-8 (Windows), index refresh before install + upgrade check after; no vendored source (48 MB).
 - **9 Dec 2026 — P186 DONE (FND-15 one source of agent rules):** `AGENTS.md` = rules, `CLAUDE.md` imports it (`@AGENTS.md`), `GEMINI.md` points to it; P1–P185 history → `docs/ANTI_REGRESSION_HISTORY.md` (skill 56 → 18 KB); Tier-1 sizes fixed; QA S5.6/9/12/14 adapted + S5.37.
 - **9 Dec 2026 — P185 DONE (agent efficiency):** search hygiene (`.ignore` + QA S5.35, long data moved to `src/02b_wokwi_svg_data.js`, `src/03b_part_svg_data.js`, `simide_desktop_icons.py`, proven identical), `tools/finish.py` + `tools/ship.py`, QA `--quiet`, 0 ResourceWarnings, CI push only on `main`, short resume + History capped at 5 (QA S5.36, older in `docs/CHECKPOINT_HISTORY.md`); AGT-3 and AGT-8 deferred by the user; FND-15 first in tier 2.
 - **9 Dec 2026 — P184 DONE:** `run_full_simide_qa.js --docs-only` + guard D1 `tools/docs_only.js` (test `tests_js/test_docs_only.js`, both directions proven); rules updated in CLAUDE / guardrails / WORKING_METHOD / GIT_WORKFLOW / skill. P183 merged as PR #30.

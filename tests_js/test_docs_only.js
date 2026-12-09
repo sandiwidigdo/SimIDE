@@ -8,7 +8,7 @@ const os = require("os");
 const path = require("path");
 const assert = require("assert");
 const { spawnSync } = require("child_process");
-const { isDocPath, changedFiles, docsOnlyVerdict } = require("../tools/docs_only.js");
+const { isDocPath, changedFiles, docsOnlyVerdict, linguistOnlyDiff } = require("../tools/docs_only.js");
 
 let failed = 0;
 const test = (name, fn) => {
@@ -108,3 +108,16 @@ if (failed) {
   process.exit(1);
 }
 console.log("\nall docs-only guard tests passed");
+
+// P192: .gitattributes is documentation only when the change is limited to GitHub Linguist rules
+{
+  const head = "diff --git a/.gitattributes b/.gitattributes\n--- a/.gitattributes\n+++ b/.gitattributes\n@@ -19,0 +20,4 @@\n";
+  assert.ok(
+    linguistOnlyDiff(head + "+\n+# GitHub Linguist\n+simide_studio.html linguist-generated=true\n+vendor_packages/** linguist-vendored\n"),
+  );
+  assert.ok(linguistOnlyDiff(head + "-docs/** linguist-documentation\n+docs/** -linguist-documentation linguist-detectable=false\n"));
+  assert.ok(!linguistOnlyDiff(head + "-* text=auto eol=lf\n+* text=auto\n"), "line-ending rule changes need full QA");
+  assert.ok(!linguistOnlyDiff(head + "+assets/vendor/** -text linguist-vendored\n"), "mixed rule needs full QA");
+  assert.ok(!linguistOnlyDiff(""), "no change is not a linguist change");
+  console.log("test_docs_only: linguist-only .gitattributes checks passed");
+}
