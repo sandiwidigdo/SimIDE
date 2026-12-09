@@ -7,6 +7,7 @@
 - **Merge rule:** `main` only takes pull requests whose CI checks `static-qa` and `runtime-qa` (full gate incl. the
   headless runtime suites, FND-3) are green (`.github/workflows/ci.yml`). Windows QA (`.github/workflows/windows-qa.yml`, FND-13) never runs automatically: start it on request with `gh workflow run windows-qa.yml --ref <branch>`. Timing (R11.1) only WARNs there; run
   `node run_full_simide_qa.js --perf` when a change may affect speed and say so in the PR description.
+  Documentation-only branches (P184) run `node run_full_simide_qa.js --docs-only` locally (guard D1 checks the changed files against `origin/main`); CI still runs `runtime-qa` before the merge.
 - **Commits:** small, imperative subject (`Add coverage ratchet`), body says why; reference the roadmap id.
 - **Hooks:** `python3 tools/setup_devtools.py` installs pinned tools and sets `core.hooksPath = tools/git-hooks`
   (pre-commit: secret scan, format check, lint). `--no-verify` only in an emergency, and CI still checks.

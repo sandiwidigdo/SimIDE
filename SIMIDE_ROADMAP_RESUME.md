@@ -12,8 +12,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 183 / Batch 165 (`?v=0.1.0-8c77f4ec`)
-* **QA Gate v2 Status:** **216 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 184 / Batch 165 (`?v=0.1.0-8c77f4ec`)
+* **QA Gate v2 Status:** **217 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -84,7 +84,7 @@ Former phase map F1–F9 is superseded by this table (F1 = tier 0, F2 = tier 4, 
 | **FU-5** | Live simulation status that is still tied to example IDs in `src/03b` (`us1`, `sw_flow_a`, … → node state) — turn into a generic descriptor. | P2 | 5 | 1.5–2.5 hours | `APPROVED` (P180: `PROPOSED` items counted as pending approval) | Finding from P63 (not a symbol rule). S1 (P136) did not cover these renderers. |
 | **FU-6** | Conductor annotations should also become obstacles for other conductors (currently they only leave room with respect to devices). | P3 | 5 | 1.5–2 hours | `APPROVED` (P180: `PROPOSED` items counted as pending approval) | P69. |
 | **FU-7** | Page frame per ISO 5457: 20 mm left binding margin, 10 mm on the other sides (currently a 5 mm zone on all sides). | P3 | 5 | 2–3 hours | `APPROVED` (P180: `PROPOSED` items counted as pending approval) | P74; affects the title block strip width and every page — confirm the migration of existing projects with the user before starting. |
-| **FU-8** | Dynamic QA per scope: an `--only R30,R31` option / changed-file mapping → related suites in `run_full_simide_qa.js`, full QA still before release. | P2 | 3 | 45–60 min | `PARTIAL` (P93: `--only`) | User request P75 (time & token efficiency). Done in Request 93: `--only=` in `run_full_simide_qa.js` + `qa/simide_runtime_suites.js` (WORKING_METHOD principle 5). Remaining: map changed files to suites. |
+| **FU-8** | Dynamic QA per scope: an `--only R30,R31` option / changed-file mapping → related suites in `run_full_simide_qa.js`, full QA still before release. | P2 | 3 | 45–60 min | `PARTIAL` (P93: `--only`; P184: `--docs-only`) | User request P75 (time & token efficiency). Done in Request 93: `--only=` in `run_full_simide_qa.js` + `qa/simide_runtime_suites.js` (WORKING_METHOD principle 5). Done in Request 184: `--docs-only` — guard D1 (`tools/docs_only.js`) derives "documentation only" from the files changed against `origin/main`; static + unit checks locally, runtime suites in CI before the merge. Remaining: map changed code files to suites. |
 | **FU-9** | In-app "Tidy labels" command: automatically move interruption point labels that overlap conductors (the algorithm the agent used in P75). | P2 | 4 | 1–2 hours | `APPROVED` (P180: `PROPOSED` items counted as pending approval) | P75 was done through an agent script; there is no button for the user yet. |
 | **UX-5** | Page navigation in 3 places (Schematic Tree, the "Page Navigator" tab, the bottom page bar with "Pages (P.6/11)" + "Pages" + dropdown) → bottom bar: ◀ dropdown ▶ only; Page Navigator merged into the tree. | P2 | 2 | 2 hours | `PARTIAL` (P90) | Done in Request 90: the bottom bar is ◀ dropdown ▶ (R30.6). Remaining: the "⚡ Page Navigator" sub-tab, which P90 kept on purpose — remove it only with the user's OK (all its actions are in the tree ⋮ menu). |
 | **UX-6** | Undo/Redo in the menubar **and** in the canvas ⋮ menu; "Verify (ERC)" in the ⋮ menu is now also in the menubar → remove the duplicate in the ⋮ menu (shortcut stays). | P2 | 1 | 30 min | `DONE` (P90) | Request 90: the canvas ⋮ menu has no Undo / Redo / Verify any more; R30.6 asserts it. The row stayed in the table by mistake (found in P182). |
@@ -257,6 +257,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 154)** — Request 184: documentation-only QA approved by the user — `node run_full_simide_qa.js --docs-only` runs the static + unit checks (~35 s) with guard D1 (`tools/docs_only.js`: every file changed against `origin/main` must be documentation, else FAIL); runtime suites run in CI before `tools/pr_merge.py` merges. FU-8 note and spec updated (changed-file → suite mapping for code still open). Rules in `CLAUDE.md`, guardrails §3, `docs/WORKING_METHOD.md` principle 5, `docs/GIT_WORKFLOW.md`.
 * **9 Dec 2026 (Rev 153)** — Request 183: repository visibility decided — the user keeps `sandiwidigdo/SimIDE` **public** (§3 closed); `LICENSE` stays proprietary; full git history scanned for tokens (only dummy values). FND-A1, FND-1 and LIC-OSS notes, the FND-10 / LIC-OSS specs, ADR-0001 (amendment), `docs/LICENSING.md`, `docs/GIT_WORKFLOW.md`, `docs/FOUNDATION_CHECKLIST.md`, `CLAUDE.md` / `AGENTS.md` updated. New open decision: GitHub-side protection (branch protection, secret scanning + push protection, Dependabot), tier 0.
 * **9 Dec 2026 (Rev 152)** — Request 182: roadmap tidy-up and audit. **False `DONE` corrected (13):** BENCH-6, BENCH-9, S1, BLE-1, TOOL-1, LANG-1, CLEAN-7 (679 `window.X =` publications remain), FND-A2, FND-4, FND-13, DOC-EN → `PARTIAL` with the remainder named; CLEAN-3 / CLEAN-3b → `SUPERSEDED` (reverted by CLEAN-6). Found done or partly done: UX-6 → `DONE` (P90); UX-5, C2, C3, C5, FU-8 → `PARTIAL`. FU-1/3/4/5/6/7/9 → `APPROVED` (P180 reading, §3), FU-2 → `MERGED` into SEL-4. New items: VER-6 (`.sim` double-click test) and B5 (net names in exports, potential in ERC-PWR). Rev 146 errors fixed: tier gap at 4, done items still in tiers, SEL-5 / NAV-1 / NAV-2 / SC-1 in no tier, stale approval notes, the FND-12 row split by an unescaped pipe, HTML badges keyed to old Indonesian status words. New header rule 7 (status discipline) and **§6 Item Specifications**: one card per open item (76), linked both ways in the HTML view (`tools/build_roadmap_html.py`, test `tests/test_roadmap_html.py`). Open decision added: the repository is PUBLIC on GitHub although P167 recorded private (§3). Secondary docs corrected: `docs/FOUNDATION_CHECKLIST.md`, `Skills/README.md`, `docs/UI_STYLE_RULES.md`, roadmap entry in `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`.
 * **9 Dec 2026 (Rev 151)** — Request 181: SEL-1 + SEL-2 `DONE` — multi-selection popover fields (Function, Location (+), Manufacturer, Part no.) for all selected devices with *VARIES* and one undo step, group Lock to one state; Select similar by type, IEC class letter, page or net (popover buttons + optional key in Settings › Shortcuts); Location in the Parts list tag, Manufacturer / Part no. in the BOM CSV. Tier 1 (user order P181) complete.
@@ -631,12 +632,12 @@ One card per item that is `PARTIAL` or not yet started, and per `PROPOSED` follo
 - **Open questions:** migrate existing projects (ADR-0004)? Where do the zone strips sit?
 
 #### FU-8 — Scope QA from changed files (remainder)
-- **Goal:** `--only` exists (Request 93); choosing suites from the changed files does not.
+- **Goal:** `--only` exists (Request 93) and `--docs-only` skips the browser suites when every changed file is documentation (Request 184); choosing runtime suites from changed **code** files does not exist yet.
 - **Source:** Request 75 (user); `--only` in Request 93 (27 Nov 2026).
 - **Scope:** a mapping file → suites.
 - **Acceptance:** an unmapped file triggers full QA; the output says "SCOPED, not a final gate"; full QA is still required before release / Drive sync.
-- **Touches:** `run_full_simide_qa.js` (arguments), a new data file in `tools/`.
-- **Depends on:** none. · **Tests:** a `tests_js` unit test for the mapping.
+- **Touches:** `run_full_simide_qa.js` (arguments), a new data file in `tools/`; reuse `changedFiles` from `tools/docs_only.js`.
+- **Depends on:** none. · **Tests:** a `tests_js` unit test for the mapping (pattern: `tests_js/test_docs_only.js`).
 - **Open questions:** option name? Hand-kept mapping or derived from `docs/CODE_MAP.md`?
 
 #### FU-9 — In-app "Tidy labels"

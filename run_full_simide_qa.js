@@ -6,6 +6,10 @@
  *
  *   node run_full_simide_qa.js                 static + unit + backend + runtime (browser) suites
  *   node run_full_simide_qa.js --static-only   skip the browser runtime suites (exit code 2 = incomplete)
+ *   node run_full_simide_qa.js --docs-only     documentation-only change (P184): static + unit checks and guard D1
+ *                                              (tools/docs_only.js — every file changed against origin/main must be
+ *                                              documentation, otherwise FAIL). Runtime suites run in CI (runtime-qa),
+ *                                              which tools/pr_merge.py requires before the merge. Exit 0 when green.
  *   node run_full_simide_qa.js --no-open       start the bridge, print the QA URL and wait
  *                                              (open it yourself, e.g. in an agent's browser)
  *   node run_full_simide_qa.js --browser=open  use the OS default browser instead of headless Chrome/Edge
@@ -22,7 +26,8 @@
  *   browser: Chrome/Edge/Chromium on PATH, a Playwright Chromium (/opt/pw-browsers, ~/.cache/ms-playwright) or
  *            SIMIDE_QA_BROWSER. With CI set and no browser, R0 fails instead of waiting (FND-3).
  *
- * Exit codes: 0 = everything PASS (WARN allowed) · 1 = at least one FAIL · 2 = runtime suites not run.
+ * Exit codes: 0 = everything PASS (WARN allowed) · 1 = at least one FAIL · 2 = runtime suites not run
+ *             (except --docs-only with a passing guard: 0).
  *
  * Runtime suites live in qa/simide_runtime_suites.js. The runner copies the project to a temp
  * folder, starts simide_bridge.py there on a free port with a fixed token, opens
@@ -1809,8 +1814,34 @@ async function perfCheck() {
   }
 }
 
+// P184 (`--docs-only`): a documentation-only change needs no local browser run — CI runs the runtime suites before
+// tools/pr_merge.py merges. Guard D1 proves the change really is documentation only (tools/docs_only.js).
+function docsOnlyGuard() {
+  console.log("\n[D] Docs-only guard");
+  const { changedFiles, docsOnlyVerdict } = require(path.join(ROOT, "tools/docs_only.js"));
+  const v = docsOnlyVerdict(changedFiles({ cwd: ROOT }));
+  record("D1", "docs-only guard: every file changed against origin/main is documentation", v.ok ? "PASS" : "FAIL", v.message);
+}
+
+/**
+ * @param {number} code exit code
+ * @param {string} rt runtime result ("ran", "skipped", "docs-only")
+ * @returns {string} coloured RESULT label
+ */
+function resultLabel(code, rt) {
+  if (code === 1) return C.r + "FAILED";
+  if (code === 2) return C.y + "INCOMPLETE (runtime not run)";
+  if (rt === "docs-only") return C.g + "DOCS-ONLY GREEN — runtime suites run in CI (runtime-qa) before the merge";
+  if (typeof ARGS.only === "string" && ARGS.only) return C.g + "SCOPED GREEN (" + ARGS.only + ") — not a final gate";
+  return C.g + "ALL GREEN";
+}
+
 async function runtimeSuites() {
   console.log("\n[R] Runtime browser suites");
+  if (ARGS["docs-only"]) {
+    record("R0", "runtime suites", "SKIP", "--docs-only: runtime suites run in CI (runtime-qa) before the merge");
+    return "docs-only";
+  }
   if (ARGS["static-only"] || ARGS.browser === "none") {
     record("R0", "runtime suites", "SKIP", "--static-only: runtime suites were NOT run");
     return "skipped";
@@ -1961,6 +1992,7 @@ async function runtimeSuites() {
   }
   staticSuites();
   unitSuites();
+  if (ARGS["docs-only"]) docsOnlyGuard();
   const rt = await runtimeSuites();
   if (ARGS["write-banners"]) writeTrackerBanners(rt, started);
   const fail = results.filter((r) => r.status === "FAIL").length;
@@ -1969,7 +2001,7 @@ async function runtimeSuites() {
   const skip = results.filter((r) => r.status === "SKIP").length;
   const code = fail ? 1 : rt === "skipped" ? 2 : 0;
   console.log(
-    `\nRESULT: ${pass} PASS · ${fail} FAIL · ${warn} WARN · ${skip} SKIP — ${((Date.now() - started) / 1000).toFixed(1)}s — ${code === 0 ? C.g + (typeof ARGS.only === "string" && ARGS.only ? "SCOPED GREEN (" + ARGS.only + ") — not a final gate" : "ALL GREEN") : code === 2 ? C.y + "INCOMPLETE (runtime not run)" : C.r + "FAILED"}${C.x}`,
+    `\nRESULT: ${pass} PASS · ${fail} FAIL · ${warn} WARN · ${skip} SKIP — ${((Date.now() - started) / 1000).toFixed(1)}s — ${resultLabel(code, rt)}${C.x}`,
   );
   if (ARGS.json)
     fs.writeFileSync(path.resolve(String(ARGS.json)), JSON.stringify({ when: new Date().toISOString(), code, results }, null, 2));
