@@ -82,7 +82,11 @@ def __getattr__(name):
 def bridge_source_text():
     """Whole bridge source (this file + every part, in load order) — for source-level checks in tests/QA."""
     paths = [os.path.join(_SIMIDE_DIR, "simide_bridge.py")] + [os.path.join(_SIMIDE_DIR, "bridge_parts", n + ".py") for n in SIMIDE_BRIDGE_PARTS]
-    return "\n".join(open(p, "r", encoding="utf-8").read() for p in paths)
+    texts = []
+    for p in paths:
+        with open(p, "r", encoding="utf-8") as f:  # P185: closed at once (no ResourceWarning noise in test output)
+            texts.append(f.read())
+    return "\n".join(texts)
 
 
 from bridge_parts.b80_runner import main  # noqa: E402  (public entry points)

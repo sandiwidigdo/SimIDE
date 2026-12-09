@@ -21,6 +21,7 @@ no personal data / secrets (emails, absolute home paths, token-like strings). Th
 The project-only guardrails skill lives in .claude/skills/simide-engineering-guardrails and is not part of this set.
 """
 
+import pathlib
 import hashlib
 import io
 import json
@@ -43,6 +44,17 @@ FORBIDDEN = [
 ]
 
 
+def _read(path):
+    """Text of a file, closed at once (P185: no ResourceWarning noise in test output)."""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
 def skills():
     if not os.path.isdir(DIR):
         return []
@@ -50,7 +62,7 @@ def skills():
 
 
 def parse(name):
-    txt = open(os.path.join(DIR, name, "SKILL.md"), encoding="utf-8").read()
+    txt = _read(os.path.join(DIR, name, "SKILL.md"))
     m = re.match(r"---\n(.*?)\n---\n", txt, re.S)
     meta = {}
     if m:
@@ -93,7 +105,7 @@ def index_md():
 
 
 def readme_with_index():
-    txt = open(README, encoding="utf-8").read() if os.path.isfile(README) else f"# SimIDE Skills\n\n{BEGIN}\n{END}\n"
+    txt = pathlib.Path(README).read_text(encoding="utf-8") if os.path.isfile(README) else f"# SimIDE Skills\n\n{BEGIN}\n{END}\n"
     return re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: index_md(), txt, flags=re.S)
 
 
@@ -102,7 +114,7 @@ def zip_bytes():
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         files = ["README.md"] + [f"{n}/SKILL.md" for n in skills()]
         for rel in files:
-            data = readme_with_index().encode("utf-8") if rel == "README.md" else open(os.path.join(DIR, rel), "rb").read()
+            data = readme_with_index().encode("utf-8") if rel == "README.md" else _read_bytes(os.path.join(DIR, rel))
             zi = zipfile.ZipInfo(rel, date_time=(1980, 1, 1, 0, 0, 0))
             zi.compress_type, zi.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
             z.writestr(zi, data)
@@ -119,11 +131,11 @@ def zip_entries(path):
 
 def check():
     errs = validate()
-    if not os.path.isfile(README) or BEGIN not in open(README, encoding="utf-8").read():
+    if not os.path.isfile(README) or BEGIN not in _read(README):
         errs.append("Skills/README.md missing or without the index markers")
     if not skills():
         errs.append("Skills/ has no skills")
-    if os.path.isfile(README) and open(README, encoding="utf-8").read() != readme_with_index():
+    if os.path.isfile(README) and _read(README) != readme_with_index():
         errs.append("Skills/README.md index is stale")
     want = zip_entries(io.BytesIO(zip_bytes()))
     have = zip_entries(ZIP)

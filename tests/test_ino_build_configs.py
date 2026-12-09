@@ -1,6 +1,7 @@
 """P118: stand-alone ESP32 firmware is the node's main MCU, and platformio.ini / simide.toml follow the active firmware
 without overwriting hand-edited files."""
 
+import pathlib
 import importlib.util
 import os
 import shutil
@@ -61,7 +62,7 @@ class InoBuildConfigTest(unittest.TestCase):
             fh.write('[simide]\nversion = 1\nproject = "Swan"\nnode = "node_main"\nfirmware = "sketch.ino"\ndiagram = "diagram.json"\n')
         res = br._write_node_build_configs(self.tmp, {"folder": "node_main"}, "v04.ino", ESP_BLE, "simide-esp32-devkit-v1", "Swan Project")
         self.assertEqual(res["simide.toml"], "written")
-        self.assertIn('firmware = "v04.ino"', open(os.path.join(self.tmp, "simide.toml")).read())
+        self.assertIn('firmware = "v04.ino"', pathlib.Path(os.path.join(self.tmp, "simide.toml")).read_text())
 
     def test_user_main_choice_wins(self):
         # P119: with an ESP32 picked as main (🎯 Main), another ESP32 sketch is a companion, the picked one is main
@@ -75,17 +76,17 @@ class InoBuildConfigTest(unittest.TestCase):
         node = {"folder": "node_main"}
         res = br._write_node_build_configs(self.tmp, node, "v04.ino", ESP_BLE, "simide-esp32-devkit-v1", "Swan")
         self.assertEqual(res["platformio.ini"], "written")
-        ini = open(os.path.join(self.tmp, "platformio.ini")).read()
+        ini = pathlib.Path(os.path.join(self.tmp, "platformio.ini")).read_text()
         self.assertIn("board = esp32dev", ini)
         self.assertIn("paulstoffregen/OneWire", ini)
         self.assertIn("milesburton/DallasTemperature", ini)
-        toml = open(os.path.join(self.tmp, "simide.toml")).read()
+        toml = pathlib.Path(os.path.join(self.tmp, "simide.toml")).read_text()
         self.assertIn('firmware = "v04.ino"', toml)
         with open(os.path.join(self.tmp, "platformio.ini"), "w") as fh:
             fh.write("[env:custom]\nboard = my_board\n")
         res = br._write_node_build_configs(self.tmp, node, "v05.ino", ESP_BLE, "simide-esp32-devkit-v1", "Swan")
         self.assertEqual(res["platformio.ini"], "kept (edited by user)")
-        self.assertIn("my_board", open(os.path.join(self.tmp, "platformio.ini")).read())
+        self.assertIn("my_board", pathlib.Path(os.path.join(self.tmp, "platformio.ini")).read_text())
 
 
 if __name__ == "__main__":

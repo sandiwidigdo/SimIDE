@@ -32,7 +32,8 @@
 
 ## 2. RESUME PROTOCOL (mandatory — details in `CLAUDE.md` §2)
 Whenever resuming interrupted work (usage limit, dropped session, summarized context, the command "continue"):
-1. Read `SIMIDE_WORK_CHECKPOINT.md`.
+0. **What to read (P185):** a new session reads all of Tier 1; a resume reads only the top of `SIMIDE_WORK_CHECKPOINT.md`, roadmap §1 + §1A, and `grep`s the item being worked on (§2 row + §6 card).
+1. Read the top of `SIMIDE_WORK_CHECKPOINT.md` (History keeps the 5 newest entries; older ones are in `docs/CHECKPOINT_HISTORY.md`).
 2. Re-verify the real state of the last task (files, tests, bundle/index, Drive sync, write-back) — notes or summaries are not evidence.
    - **Drive sync PENDING (P165):** a session that cannot reach the local Google Drive folder (cloud session, another machine) never skips the mirror silently: after merging to `main` it adds a line to the `## Drive sync PENDING` section of `SIMIDE_WORK_CHECKPOINT.md` — `` - `<base commit>..<merged commit>` <date> <task id> `` — and says so in its report. The next session running on the Mac finishes it first (resume step 2): `git pull`, `python3 -B tools/sync_drive.py . "<Drive folder>" <tag> <base commit> --apply`, then deletes the line (back to `(none)`).
 3. Finish / fix that task first if it is not complete, then mark it `DONE`.
@@ -45,4 +46,4 @@ Whenever resuming interrupted work (usage limit, dropped session, summarized con
 
 > **Markdown file layout (P99):** the root contains only onboarding files (CLAUDE/AGENTS/GEMINI, `SIMIDE_WORK_CHECKPOINT.md`, `SIMIDE_ROADMAP_RESUME.md`) + `README.md`; all other markdown lives in `docs/`. New markdown files are created in `docs/`.
 
-> **Folder map:** see `CLAUDE.md` §1 "Folder map" (source = `simide_studio_modular.html` + `src/`; `simide_studio.html` = build output; `projects/` = user data; `logs_sim_archive/` = archive). Paths ignored by search: `.ignore` (= `.cursorignore` = `.geminiignore`).
+> **Folder map:** see `CLAUDE.md` §1 "Folder map" (source = `simide_studio_modular.html` + `src/`; `simide_studio.html` = build output; `projects/` = user data; `logs_sim_archive/` = archive). Paths ignored by search: `.ignore` (= `.cursorignore` = `.geminiignore`). **Search hygiene (P185):** `rg` skips what `.ignore` lists (= `.cursorignore` = `.geminiignore`: the bundle, archives, SVG/icon data files, project JSON, `*.bak*`, the roadmap HTML). Use `rg -n --max-columns 300 <pattern> <path>` and narrow the path; for a broad term list the files first (`rg -l`, `rg -c`). Open an ignored data file only when the task changes it. QA S5.35 keeps every searchable line ≤ 10,000 chars — put long data in its own ignored file.

@@ -1,9 +1,10 @@
-# SimIDE CI (P161 FND-2): static QA gate + Node/Python unit tests on every push and pull request.
+# SimIDE CI (P161 FND-2): static QA gate (incl. Node/Python unit tests) on every pull request and on main after a merge.
 # FND-3: the runtime (browser) suites run headless in their own job (google-chrome on the runner, no manual navigation).
 name: CI
+# P185: one run per PR update (pull_request) plus one on main after a merge — not a second run for every branch push.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -28,19 +29,20 @@ jobs:
         run: echo "SIMIDE_DEVTOOLS=$RUNNER_TEMP/devtools" >> "$GITHUB_ENV"
       - name: Install pinned developer tools
         run: python3 tools/setup_devtools.py
-      - name: Secret scan
-        run: python3 tools/secret_scan.py
-      - name: Python unit tests (full output on failure)
-        run: python3 -m unittest discover -s tests
-      - name: Node unit tests
-        run: for t in tests_js/*.js; do node "$t" || exit 1; done
-      - name: Static QA gate (lint, types, format, coverage, docs, unit tests)
+      - name: Static QA gate (secret scan, lint, types, format, coverage, docs, unit tests)
         # exit 2 = all static checks green, runtime suites not run (expected here)
         run: |
           set +e
           node run_full_simide_qa.js --static-only
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+      # P185: the gate already runs the unit tests (U2/U3); full test output only when something failed
+      - name: Python unit tests (full output, on failure)
+        if: failure()
+        run: python3 -m unittest discover -s tests
+      - name: Node unit tests (full output, on failure)
+        if: failure()
+        run: for t in tests_js/*.js; do node "$t" || exit 1; done
 
   runtime-qa:
     # Full gate incl. the runtime suites in headless Chrome. Timing budgets (R11.1) are reported by the

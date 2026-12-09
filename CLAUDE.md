@@ -10,7 +10,7 @@
 ### Tier 1 — Required reading During Onboarding (±102 KB total)
 1. **`CLAUDE.md`** / **`AGENTS.md`** — agent entry point, 3-Tier index, Resume Protocol, and Roadmap Resume Protocol.
 2. **`.claude/skills/simide-engineering-guardrails/SKILL.md`** (~33 KB) — all hard engineering rules, the QA gate, the anti-duplicate Drive protocol, mandatory write-back, and the P1–P139 anti-regression list.
-3. **`SIMIDE_WORK_CHECKPOINT.md`** (~17 KB) — status of active tasks (`IN PROGRESS` / `BLOCKED`) and evidence of the last step.
+3. **`SIMIDE_WORK_CHECKPOINT.md`** (~3 KB; History keeps 5 entries, older ones in `docs/CHECKPOINT_HISTORY.md`) — status of active tasks (`IN PROGRESS` / `BLOCKED`) and evidence of the last step.
 4. **`SIMIDE_ROADMAP_RESUME.md`** — **the single official source** for all plans, concepts, and ideas not yet implemented (including `PENDING APPROVAL` status & the list of rejected ideas). Onboarding reads §1–§5 (~97 KB); **§6 = one specification card per open item (~59 KB), read on demand** with `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md` before working on that item.
 5. **`docs/WORKING_METHOD.md`** (~13 KB) — **the 4 core SimIDE principles from the user** (real industry standards, CAD muscle memory, one entry point & non-destructive automation, density + offline + QA discipline) and how agents work (8 working principles including *open-source prior art first*, the standard workflow, methods per type of work, lessons from issues, anti-patterns, report checklist).
 
@@ -55,13 +55,18 @@
 | `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md` | ~185 KB | Historical source of truth (Request 1–98). During onboarding just read Chapter 1, Chapter 3, or the last 2–3 requests; for the rest use `grep` when you need the chronology of old complaints. |
 | `docs/ARCHITECTURE.md` | ~101 KB | Read only the Chapter 1 diagram or the `§` sub-chapter relevant to the target module. |
 | `docs/SIMIDE_TASK_PROGRESS.md` | ~28 KB | Summary of Batch 1–99; just check the status header & the last 2–3 batches. |
+| `docs/CHECKPOINT_HISTORY.md` | ~31 KB | Older checkpoint History entries (P185). `grep` only. |
+
+**Search hygiene (P185):** `rg` skips what `.ignore` lists (= `.cursorignore` = `.geminiignore`: the bundle, archives, SVG/icon data files, project JSON, `*.bak*`, the roadmap HTML). Use `rg -n --max-columns 300 <pattern> <path>` and narrow the path; for a broad term list the files first (`rg -l`, `rg -c`). Open an ignored data file only when the task changes it. QA S5.35 keeps every searchable line ≤ 10,000 chars — put long data in its own ignored file.
 
 ## 2. RESUME PROTOCOL — mandatory
 Applies whenever work stops midway and is then resumed: usage limit, interrupted session,
 summarised context, app closed, or commands such as "lanjutkan" / "continue" / "it has reset now, please continue".
 
+**What to read (P185, user decision):** a **new session** reads all of Tier 1 as listed in §1. A **resume** of the same work (usage limit, interrupted or summarised session, "lanjutkan" / "continue") reads only: the top of `SIMIDE_WORK_CHECKPOINT.md` (In progress, Drive sync PENDING, the 5 History entries), `SIMIDE_ROADMAP_RESUME.md` §1 + §1A, and then `grep` for the item being worked on (its §2 row and its §6 card: `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md`). Open other files only when the re-check below needs them.
+
 **Do not jump straight to the next task.** The order is:
-1. **Read `SIMIDE_WORK_CHECKPOINT.md`.** Determine the last task with status `IN PROGRESS` and the last task marked `DONE`.
+1. **Read the top of `SIMIDE_WORK_CHECKPOINT.md`.** Determine the last task with status `IN PROGRESS` and the last task marked `DONE`.
 2. **Re-check the real state of that last task — do not trust the notes alone.**
    - Are the changes really in the files? (`git status` / `git diff` in the working copy, or `grep` on the target file.)
    - Are the changed files still valid? (`node --check`, `python3 -m py_compile`, `python3 build_simide_bundle.py --check`, `node tools/build_code_index.js --check`.)
@@ -79,7 +84,7 @@ summarised context, app closed, or commands such as "lanjutkan" / "continue" / "
   (changed files, tests that passed, commit, Drive sync status, next step).
 - One `IN PROGRESS` task at a time. Deferred tasks get status `BLOCKED` together with the reason.
 - When a request is entirely finished (QA green, log written, Drive synced), move its summary to the "History" section in the checkpoint
-  and clear the "In progress" section.
+  and clear the "In progress" section. History keeps only the **5 newest** entries; move the oldest to the top of `docs/CHECKPOINT_HISTORY.md` (P185, QA S5.36).
 - **ROADMAP RESUME PROTOCOL (MANDATORY):** `SIMIDE_ROADMAP_RESUME.md` is the **single reference for the roadmap & unimplemented ideas** for all agents. Whenever a new idea, concept change, priority shift, plan cancellation, or completion of a roadmap item occurs, the agent **MUST update `SIMIDE_ROADMAP_RESUME.md`** and then run `python3 tools/build_roadmap_html.py` (generates `SIMIDE_ROADMAP_RESUME.html`, a read view for the user/developer; QA S5.10 fails if it is out of sync) in the same session (including the "Roadmap Update History" section) and sync it to Google Drive (`_prev_` archive first). Items with status `PENDING APPROVAL` must not be executed without explicit approval from the user.
 
 - **SHARED SKILLS PROTOCOL (P117, mandatory):** every new feature that succeeds (QA green) or new way of fixing an issue → create or update a skill in **`Skills/<name>/SKILL.md`** in the same session, then `python3 tools/build_skills_bundle.py` (QA S5.14). Before working on a feature/issue, check the index `Skills/README.md` and follow the relevant skills. Full rules: `Skills/README.md`.
