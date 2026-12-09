@@ -739,6 +739,12 @@ def start_toolchain_setup(board_id: str) -> dict:
     return {"status": "ok", "job_id": jid}
 
 
+def _core_link_broken(out: str) -> bool:
+    """Linker found no Arduino core (no main / digitalWrite): the cached core archive is stale or empty (P188)."""
+    return "undefined reference to `main'" in out and ("undefined reference to `digitalWrite'" in out or "undefined reference to `micros'" in out
+                                                         or "undefined reference to `setup'" not in out)
+
+
 def find_arduino_cli_binary() -> str:
     """Locate native arduino-cli from PATH, Arduino IDE 2.x (macOS/Windows 11), or local bin."""
     pass  # (MOD-7: globals of other parts are now written as bNN.<name>)
@@ -1062,6 +1068,10 @@ def analyze_and_compile_ino(filename: str, board_id: str, code: str, active_conn
 
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, env=env)
+            if proc.returncode != 0 and _core_link_broken((proc.stdout or "") + (proc.stderr or "")):
+                # P188: stale/empty cached core.a (interrupted earlier build) → rebuild the core once
+                proc = subprocess.run(cmd[:2] + ["--clean"] + cmd[2:], capture_output=True, text=True, encoding="utf-8",
+                                      errors="replace", timeout=420, env=env)
             cli_stdout = _strip_ansi_codes((proc.stdout or "").strip())
             cli_stderr = _strip_ansi_codes((proc.stderr or "").strip())
             # Strip harmless deprecation notices from stderr

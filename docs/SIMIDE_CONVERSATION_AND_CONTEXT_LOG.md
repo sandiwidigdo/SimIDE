@@ -1514,6 +1514,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 - **Not done (decision):** no vendored library source — U8g2 is 48 MB unpacked and every library the projects use is in Library Manager.
 - **Evidence:** live lookup on this Mac — U8g2lib.h → U8g2 2.36.19 (exact), DHT.h → DHT sensor library; 5 new tests in `tests/test_library_diagnosis.py`.
 
+### Request 188 — Windows link error after library install (9 Dec 2026)
+- **Report:** after P187 installed U8g2/RTClib/BusIO, the Mega firmware failed to link: `undefined reference to 'main'`, `digitalWrite`, `micros` from Wire and U8g2.
+- **Cause:** the Arduino core was not linked — the cached core archive (`core.a`) was stale or empty, typically after an interrupted earlier build.
+- **Fix:** `b30._core_link_broken(output)`; the compile step reruns once with `--clean` (timeout 420 s) when it matches. Test `CoreRelinkP188Tests`.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

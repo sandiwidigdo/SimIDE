@@ -1752,7 +1752,7 @@ bridge_parts/b20_boards_and_compiler.py:373      def     _compile_cache_put
 bridge_parts/b20_boards_and_compiler.py:391      def     _compile_cache_clear
 ```
 
-### `bridge_parts/b30_host_firmware_twin.py` — 1,260 lines
+### `bridge_parts/b30_host_firmware_twin.py` — 1,270 lines
 
 > Every host C++ compiler for the firmware twin, best first. On Windows g++ (MinGW, own C++ library) comes first:
 > clang++ there uses the Visual Studio C++ library, which refuses clang versions it was not built for (FND-13).
@@ -1795,12 +1795,13 @@ bridge_parts/b30_host_firmware_twin.py:666       def     _run_cli_streaming
 bridge_parts/b30_host_firmware_twin.py:684       def     _toolchain_setup_worker
 bridge_parts/b30_host_firmware_twin.py:685       def·    log
 bridge_parts/b30_host_firmware_twin.py:727       def     start_toolchain_setup
-bridge_parts/b30_host_firmware_twin.py:742       def     find_arduino_cli_binary
-bridge_parts/b30_host_firmware_twin.py:801       def     _find_arduino15_and_user_dirs
-bridge_parts/b30_host_firmware_twin.py:837       def     _library_dir_access_report
-bridge_parts/b30_host_firmware_twin.py:864       def     _missing_headers_from_output
-bridge_parts/b30_host_firmware_twin.py:874       def     _parse_gcc_diagnostics
-bridge_parts/b30_host_firmware_twin.py:912       def     analyze_and_compile_ino
+bridge_parts/b30_host_firmware_twin.py:742       def     _core_link_broken
+bridge_parts/b30_host_firmware_twin.py:748       def     find_arduino_cli_binary
+bridge_parts/b30_host_firmware_twin.py:807       def     _find_arduino15_and_user_dirs
+bridge_parts/b30_host_firmware_twin.py:843       def     _library_dir_access_report
+bridge_parts/b30_host_firmware_twin.py:870       def     _missing_headers_from_output
+bridge_parts/b30_host_firmware_twin.py:880       def     _parse_gcc_diagnostics
+bridge_parts/b30_host_firmware_twin.py:918       def     analyze_and_compile_ino
 ```
 
 ### `bridge_parts/b40_node_state_and_libraries.py` — 552 lines
@@ -2575,7 +2576,7 @@ tests/test_ino_build_configs.py:67               def·    test_user_main_choice_
 tests/test_ino_build_configs.py:73               def·    test_configs_written_for_starter_and_kept_when_edited
 ```
 
-### `tests/test_library_diagnosis.py` — 190 lines
+### `tests/test_library_diagnosis.py` — 198 lines
 
 > LIB-1 (P122): compile library diagnosis — blocked folders, missing headers, no caching of failures.
 
@@ -2600,6 +2601,8 @@ tests/test_library_diagnosis.py:131              def·    test_u8g2_found_when_s
 tests/test_library_diagnosis.py:140              def·    test_known_library_offered_when_search_fails
 tests/test_library_diagnosis.py:145              def·    test_cli_output_decoded_as_utf8
 tests/test_library_diagnosis.py:150              def·    test_install_refreshes_index_and_upgrades_installed
+tests/test_library_diagnosis.py:188              class   CoreRelinkP188Tests
+tests/test_library_diagnosis.py:189              def·    test_core_link_broken_detection
 ```
 
 ### `tests/test_library_manager.py` — 79 lines
