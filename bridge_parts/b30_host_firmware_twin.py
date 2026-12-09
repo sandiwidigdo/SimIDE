@@ -37,11 +37,83 @@ def find_host_cxx_all() -> list:
     import shutil
     names = ("g++", "clang++", "c++") if sys.platform.startswith("win") else ("clang++", "g++", "c++")
     found = []
+    local = _local_host_cxx()
+    if local:
+        found.append(local)  # P189: w64devkit installed by SimIDE
     for name in names:
         p = shutil.which(name)
         if p and os.path.realpath(p) not in [os.path.realpath(x) for x in found]:
             found.append(p)
     return found
+
+
+# P189: portable MinGW g++ for Windows (w64devkit, Unlicense), pinned release + SHA-256 from the GitHub release digest.
+W64DEVKIT = {
+    "version": "2.12.0", "size_mb": 69,
+    "url": "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/w64devkit-x64-2.12.0.7z.exe",
+    "sha256": "1d4842404cc394b15e49978707e8995c8ba29da366bcd2c34561381ddd556d5e",
+}
+
+
+def _local_host_cxx() -> str:
+    exe = os.path.join(b40._simide_local_store(), "w64devkit", "bin", "g++.exe")
+    return exe if sys.platform.startswith("win") and os.path.isfile(exe) else ""
+
+
+def _install_host_cxx(log) -> str:
+    """Download w64devkit, verify SHA-256, unpack its self-extracting 7z into SimIDE's local store, check g++ runs."""
+    store = b40._simide_local_store()
+    os.makedirs(store, exist_ok=True)
+    log(f"Downloading w64devkit {W64DEVKIT['version']} (~{W64DEVKIT['size_mb']} MB, github.com/skeeto/w64devkit)…")
+    req = urllib.request.Request(W64DEVKIT["url"], headers={"User-Agent": "SimIDE"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        blob = r.read()
+    if hashlib.sha256(blob).hexdigest() != W64DEVKIT["sha256"]:
+        raise RuntimeError("SHA-256 checksum mismatch; download discarded")
+    log("SHA-256 checksum OK. Unpacking…")
+    sfx = os.path.join(store, "w64devkit-setup.7z.exe")
+    with open(sfx, "wb") as f:
+        f.write(blob)
+    try:
+        r = subprocess.run([sfx, "-y", "-o" + store], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    finally:
+        try:
+            os.remove(sfx)
+        except OSError:
+            pass
+    gxx = _local_host_cxx()
+    if r.returncode != 0 or not gxx:
+        raise RuntimeError("unpacking w64devkit failed: " + ((r.stderr or r.stdout or "").strip())[-300:])
+    v = subprocess.run([gxx, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    log((v.stdout or "").splitlines()[0] if v.stdout else "g++ installed")
+    return gxx
+
+
+def _host_cxx_setup_worker(job: dict) -> None:
+    def log(msg):
+        job["lines"].append(str(msg))
+        del job["lines"][:-400]
+    try:
+        gxx = _local_host_cxx() or _install_host_cxx(log)
+        job.update(state="done", ok=True, message=f"C++ compiler ready: {gxx}")
+    except Exception as e:  # network, checksum, unpack errors → shown to the user
+        log(f"❌ {e}")
+        job.update(state="done", ok=False, message=str(e))
+
+
+def start_host_cxx_setup() -> dict:
+    """POST /sim/hostcxx/setup: install the Windows host C++ compiler (user clicked). Poll /sim/toolchain/job."""
+    if not sys.platform.startswith("win"):
+        return {"status": "error", "message": "Automatic install is Windows-only. macOS: xcode-select --install; Linux: install g++."}
+    for j in _TOOLCHAIN_JOBS.values():
+        if j["state"] == "running":
+            return {"status": "ok", "job_id": j["id"], "already_running": True}
+    jid = f"cx{int(time.time() * 1000)}"
+    job = {"id": jid, "state": "running", "ok": False, "step": "hostcxx", "lines": [], "message": ""}
+    _TOOLCHAIN_JOBS.clear()
+    _TOOLCHAIN_JOBS[jid] = job
+    threading.Thread(target=_host_cxx_setup_worker, args=(job,), daemon=True).start()
+    return {"status": "ok", "job_id": jid}
 
 
 def find_host_cxx() -> str:
@@ -113,7 +185,8 @@ def _hostfw_generated_header(code: str) -> str:
 def build_host_firmware(code: str, filename: str = "sketch.ino", board_id: str = "simide-esp32-devkit-v1", force: bool = False) -> dict:
     compilers = find_host_cxx_all()
     if not compilers:
-        return {"ok": False, "reason": "no_compiler", "message": "No host C++ compiler (clang++ / g++) found — the BLE dashboard stays behavioral."}
+        return {"ok": False, "reason": "no_compiler", "installable": sys.platform.startswith("win"),
+                "message": "No host C++ compiler (clang++ / g++) found — the BLE dashboard stays behavioral."}
     first = None
     for cxx in compilers:  # FND-13: a broken toolchain must not hide a working one (e.g. clang++ vs the MSVC library)
         res = _build_host_firmware_with(cxx, code, filename, board_id, force)

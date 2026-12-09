@@ -1090,7 +1090,7 @@ src/04d_ble_virtual.js:526                       window  window.simideCloseBleDa
 src/04d_ble_virtual.js:539                       window  window.simideOpenBleDashboard
 ```
 
-### `src/04e_live_circuit_fx.js` — 939 lines
+### `src/04e_live_circuit_fx.js` — 981 lines
 
 ```text
 src/04e_live_circuit_fx.js:13                    fn      simideBind__
@@ -1119,38 +1119,39 @@ src/04e_live_circuit_fx.js:320                   fn      nodeTwinPlan
 src/04e_live_circuit_fx.js:332                   fn      bleTid
 src/04e_live_circuit_fx.js:333                   fn      bleTwin
 src/04e_live_circuit_fx.js:335                   window  window.simideTwin
-src/04e_live_circuit_fx.js:386                   fn      liveConns
-src/04e_live_circuit_fx.js:390                   fn      switchLevel
-src/04e_live_circuit_fx.js:402                   window  window.simideSwitchLevel
-src/04e_live_circuit_fx.js:405                   const   ESP32_A
-src/04e_live_circuit_fx.js:406                   fn      mcuPinNum
-src/04e_live_circuit_fx.js:419                   fn      levelSource
-src/04e_live_circuit_fx.js:435                   fn      mcuPinsOf
-src/04e_live_circuit_fx.js:452                   fn      computePartStates
-src/04e_live_circuit_fx.js:539                   fn      applyPartAttrs
-src/04e_live_circuit_fx.js:560                   fn      clearPartAttrs
-src/04e_live_circuit_fx.js:572                   window  window.simideTwinApplyPartAttrs
-src/04e_live_circuit_fx.js:573                   window  window.simideTwinPartStates
-src/04e_live_circuit_fx.js:578                   const   SUPPLY_RE
-src/04e_live_circuit_fx.js:579                   const   GND_RE
-src/04e_live_circuit_fx.js:585                   const   BUS_RE
-src/04e_live_circuit_fx.js:586                   fn      supplyVolts
-src/04e_live_circuit_fx.js:598                   fn      paramMa
-src/04e_live_circuit_fx.js:607                   fn      partDrawMa
-src/04e_live_circuit_fx.js:632                   fn      powerCurrents
-src/04e_live_circuit_fx.js:665                   window  window.simideFxSpeedOf
-src/04e_live_circuit_fx.js:667                   fn      wireModel
-src/04e_live_circuit_fx.js:753                   window  window.simideLiveFxModel
-src/04e_live_circuit_fx.js:755                   fn      pathEnds
-src/04e_live_circuit_fx.js:762                   fn      fxEnabled
-src/04e_live_circuit_fx.js:763                   fn      render
-src/04e_live_circuit_fx.js:847                   fn      scheduleFx
-src/04e_live_circuit_fx.js:864                   fn      ensureObserver
-src/04e_live_circuit_fx.js:874                   window  window.simideLiveFxRefresh
-src/04e_live_circuit_fx.js:875                   window  window.simideLiveFxState
-src/04e_live_circuit_fx.js:887                   fn      btnTarget
-src/04e_live_circuit_fx.js:888                   fn      setBtn
-src/04e_live_circuit_fx.js:909                   window  window.simideGenericPanelHtml
+src/04e_live_circuit_fx.js:363                   fn      offerHostCxx
+src/04e_live_circuit_fx.js:428                   fn      liveConns
+src/04e_live_circuit_fx.js:432                   fn      switchLevel
+src/04e_live_circuit_fx.js:444                   window  window.simideSwitchLevel
+src/04e_live_circuit_fx.js:447                   const   ESP32_A
+src/04e_live_circuit_fx.js:448                   fn      mcuPinNum
+src/04e_live_circuit_fx.js:461                   fn      levelSource
+src/04e_live_circuit_fx.js:477                   fn      mcuPinsOf
+src/04e_live_circuit_fx.js:494                   fn      computePartStates
+src/04e_live_circuit_fx.js:581                   fn      applyPartAttrs
+src/04e_live_circuit_fx.js:602                   fn      clearPartAttrs
+src/04e_live_circuit_fx.js:614                   window  window.simideTwinApplyPartAttrs
+src/04e_live_circuit_fx.js:615                   window  window.simideTwinPartStates
+src/04e_live_circuit_fx.js:620                   const   SUPPLY_RE
+src/04e_live_circuit_fx.js:621                   const   GND_RE
+src/04e_live_circuit_fx.js:627                   const   BUS_RE
+src/04e_live_circuit_fx.js:628                   fn      supplyVolts
+src/04e_live_circuit_fx.js:640                   fn      paramMa
+src/04e_live_circuit_fx.js:649                   fn      partDrawMa
+src/04e_live_circuit_fx.js:674                   fn      powerCurrents
+src/04e_live_circuit_fx.js:707                   window  window.simideFxSpeedOf
+src/04e_live_circuit_fx.js:709                   fn      wireModel
+src/04e_live_circuit_fx.js:795                   window  window.simideLiveFxModel
+src/04e_live_circuit_fx.js:797                   fn      pathEnds
+src/04e_live_circuit_fx.js:804                   fn      fxEnabled
+src/04e_live_circuit_fx.js:805                   fn      render
+src/04e_live_circuit_fx.js:889                   fn      scheduleFx
+src/04e_live_circuit_fx.js:906                   fn      ensureObserver
+src/04e_live_circuit_fx.js:916                   window  window.simideLiveFxRefresh
+src/04e_live_circuit_fx.js:917                   window  window.simideLiveFxState
+src/04e_live_circuit_fx.js:929                   fn      btnTarget
+src/04e_live_circuit_fx.js:930                   fn      setBtn
+src/04e_live_circuit_fx.js:951                   window  window.simideGenericPanelHtml
 ```
 
 ### `src/04f_avr_emulator.js` — 274 lines
@@ -1752,7 +1753,7 @@ bridge_parts/b20_boards_and_compiler.py:373      def     _compile_cache_put
 bridge_parts/b20_boards_and_compiler.py:391      def     _compile_cache_clear
 ```
 
-### `bridge_parts/b30_host_firmware_twin.py` — 1,270 lines
+### `bridge_parts/b30_host_firmware_twin.py` — 1,343 lines
 
 > Every host C++ compiler for the firmware twin, best first. On Windows g++ (MinGW, own C++ library) comes first:
 > clang++ there uses the Visual Studio C++ library, which refuses clang versions it was not built for (FND-13).
@@ -1760,48 +1761,54 @@ bridge_parts/b20_boards_and_compiler.py:391      def     _compile_cache_clear
 ```text
 bridge_parts/b30_host_firmware_twin.py:26        const   HOSTSIM_DIR
 bridge_parts/b30_host_firmware_twin.py:34        def     find_host_cxx_all
-bridge_parts/b30_host_firmware_twin.py:47        def     find_host_cxx
-bridge_parts/b30_host_firmware_twin.py:52        def     _hostsim_signature
-bridge_parts/b30_host_firmware_twin.py:66        def     _hostfw_preprocess
-bridge_parts/b30_host_firmware_twin.py:85        def     _hostfw_board_define
-bridge_parts/b30_host_firmware_twin.py:97        def     _hostfw_generated_header
-bridge_parts/b30_host_firmware_twin.py:113       def     build_host_firmware
-bridge_parts/b30_host_firmware_twin.py:126       def     _build_host_firmware_with
-bridge_parts/b30_host_firmware_twin.py:177       def     _hostfw_find_library
-bridge_parts/b30_host_firmware_twin.py:206       def     build_avr_hex
-bridge_parts/b30_host_firmware_twin.py:241       def     _hostfw_twin
-bridge_parts/b30_host_firmware_twin.py:245       def     _hostfw_reader
-bridge_parts/b30_host_firmware_twin.py:285       def     stop_host_firmware
-bridge_parts/b30_host_firmware_twin.py:314       def     _hostfw_lines
-bridge_parts/b30_host_firmware_twin.py:341       def     start_host_firmware
-bridge_parts/b30_host_firmware_twin.py:370       def     send_host_firmware
-bridge_parts/b30_host_firmware_twin.py:387       def     link_host_firmware
-bridge_parts/b30_host_firmware_twin.py:400       def     host_firmware_events
-bridge_parts/b30_host_firmware_twin.py:421       def     _get_safe_ascii_build_root
-bridge_parts/b30_host_firmware_twin.py:430       def     _strip_ansi_codes
-bridge_parts/b30_host_firmware_twin.py:438       def     _heal_gdrive_duplicate_filenames
-bridge_parts/b30_host_firmware_twin.py:449       def·    _move_to_trash
-bridge_parts/b30_host_firmware_twin.py:500       def     find_espressif_qemu_binary
-bridge_parts/b30_host_firmware_twin.py:523       const   CORE_INDEX_URLS
-bridge_parts/b30_host_firmware_twin.py:530       const   CORE_TITLES
-bridge_parts/b30_host_firmware_twin.py:539       def     _core_of_fqbn
-bridge_parts/b30_host_firmware_twin.py:544       def     _cli_env_and_cfg
-bridge_parts/b30_host_firmware_twin.py:559       def     _installed_cores
-bridge_parts/b30_host_firmware_twin.py:579       def     toolchain_status
-bridge_parts/b30_host_firmware_twin.py:600       def     _cli_release_asset_name
-bridge_parts/b30_host_firmware_twin.py:611       def     _install_arduino_cli
-bridge_parts/b30_host_firmware_twin.py:616       def·    get
-bridge_parts/b30_host_firmware_twin.py:666       def     _run_cli_streaming
-bridge_parts/b30_host_firmware_twin.py:684       def     _toolchain_setup_worker
-bridge_parts/b30_host_firmware_twin.py:685       def·    log
-bridge_parts/b30_host_firmware_twin.py:727       def     start_toolchain_setup
-bridge_parts/b30_host_firmware_twin.py:742       def     _core_link_broken
-bridge_parts/b30_host_firmware_twin.py:748       def     find_arduino_cli_binary
-bridge_parts/b30_host_firmware_twin.py:807       def     _find_arduino15_and_user_dirs
-bridge_parts/b30_host_firmware_twin.py:843       def     _library_dir_access_report
-bridge_parts/b30_host_firmware_twin.py:870       def     _missing_headers_from_output
-bridge_parts/b30_host_firmware_twin.py:880       def     _parse_gcc_diagnostics
-bridge_parts/b30_host_firmware_twin.py:918       def     analyze_and_compile_ino
+bridge_parts/b30_host_firmware_twin.py:51        const   W64DEVKIT
+bridge_parts/b30_host_firmware_twin.py:58        def     _local_host_cxx
+bridge_parts/b30_host_firmware_twin.py:63        def     _install_host_cxx
+bridge_parts/b30_host_firmware_twin.py:92        def     _host_cxx_setup_worker
+bridge_parts/b30_host_firmware_twin.py:93        def·    log
+bridge_parts/b30_host_firmware_twin.py:104       def     start_host_cxx_setup
+bridge_parts/b30_host_firmware_twin.py:119       def     find_host_cxx
+bridge_parts/b30_host_firmware_twin.py:124       def     _hostsim_signature
+bridge_parts/b30_host_firmware_twin.py:138       def     _hostfw_preprocess
+bridge_parts/b30_host_firmware_twin.py:157       def     _hostfw_board_define
+bridge_parts/b30_host_firmware_twin.py:169       def     _hostfw_generated_header
+bridge_parts/b30_host_firmware_twin.py:185       def     build_host_firmware
+bridge_parts/b30_host_firmware_twin.py:199       def     _build_host_firmware_with
+bridge_parts/b30_host_firmware_twin.py:250       def     _hostfw_find_library
+bridge_parts/b30_host_firmware_twin.py:279       def     build_avr_hex
+bridge_parts/b30_host_firmware_twin.py:314       def     _hostfw_twin
+bridge_parts/b30_host_firmware_twin.py:318       def     _hostfw_reader
+bridge_parts/b30_host_firmware_twin.py:358       def     stop_host_firmware
+bridge_parts/b30_host_firmware_twin.py:387       def     _hostfw_lines
+bridge_parts/b30_host_firmware_twin.py:414       def     start_host_firmware
+bridge_parts/b30_host_firmware_twin.py:443       def     send_host_firmware
+bridge_parts/b30_host_firmware_twin.py:460       def     link_host_firmware
+bridge_parts/b30_host_firmware_twin.py:473       def     host_firmware_events
+bridge_parts/b30_host_firmware_twin.py:494       def     _get_safe_ascii_build_root
+bridge_parts/b30_host_firmware_twin.py:503       def     _strip_ansi_codes
+bridge_parts/b30_host_firmware_twin.py:511       def     _heal_gdrive_duplicate_filenames
+bridge_parts/b30_host_firmware_twin.py:522       def·    _move_to_trash
+bridge_parts/b30_host_firmware_twin.py:573       def     find_espressif_qemu_binary
+bridge_parts/b30_host_firmware_twin.py:596       const   CORE_INDEX_URLS
+bridge_parts/b30_host_firmware_twin.py:603       const   CORE_TITLES
+bridge_parts/b30_host_firmware_twin.py:612       def     _core_of_fqbn
+bridge_parts/b30_host_firmware_twin.py:617       def     _cli_env_and_cfg
+bridge_parts/b30_host_firmware_twin.py:632       def     _installed_cores
+bridge_parts/b30_host_firmware_twin.py:652       def     toolchain_status
+bridge_parts/b30_host_firmware_twin.py:673       def     _cli_release_asset_name
+bridge_parts/b30_host_firmware_twin.py:684       def     _install_arduino_cli
+bridge_parts/b30_host_firmware_twin.py:689       def·    get
+bridge_parts/b30_host_firmware_twin.py:739       def     _run_cli_streaming
+bridge_parts/b30_host_firmware_twin.py:757       def     _toolchain_setup_worker
+bridge_parts/b30_host_firmware_twin.py:758       def·    log
+bridge_parts/b30_host_firmware_twin.py:800       def     start_toolchain_setup
+bridge_parts/b30_host_firmware_twin.py:815       def     _core_link_broken
+bridge_parts/b30_host_firmware_twin.py:821       def     find_arduino_cli_binary
+bridge_parts/b30_host_firmware_twin.py:880       def     _find_arduino15_and_user_dirs
+bridge_parts/b30_host_firmware_twin.py:916       def     _library_dir_access_report
+bridge_parts/b30_host_firmware_twin.py:943       def     _missing_headers_from_output
+bridge_parts/b30_host_firmware_twin.py:953       def     _parse_gcc_diagnostics
+bridge_parts/b30_host_firmware_twin.py:991       def     analyze_and_compile_ino
 ```
 
 ### `bridge_parts/b40_node_state_and_libraries.py` — 552 lines
@@ -1880,7 +1887,7 @@ bridge_parts/b50_gpio_matrix_and_cluster.py:1082 def     start_virtual_esp_http_
 bridge_parts/b50_gpio_matrix_and_cluster.py:1083 class   EspNodeHandler
 ```
 
-### `bridge_parts/b60_control_api.py` — 1,624 lines
+### `bridge_parts/b60_control_api.py` — 1,628 lines
 
 ```text
 bridge_parts/b60_control_api.py:28               def     start_sim_control_server
@@ -1913,29 +1920,30 @@ bridge_parts/b60_control_api.py:960              route   /sim/set
 bridge_parts/b60_control_api.py:1000             route   /sim/command
 bridge_parts/b60_control_api.py:1010             route   /sim/toolchain/status
 bridge_parts/b60_control_api.py:1014             route   /sim/toolchain/setup
-bridge_parts/b60_control_api.py:1018             route   /sim/toolchain/job
-bridge_parts/b60_control_api.py:1023             route   /sim/lib/list
-bridge_parts/b60_control_api.py:1028             route   /sim/lib/uninstall
-bridge_parts/b60_control_api.py:1032             route   /sim/lib/resolve
-bridge_parts/b60_control_api.py:1036             route   /sim/lib/install
-bridge_parts/b60_control_api.py:1040             route   /sim/avr/hex
-bridge_parts/b60_control_api.py:1044             route   /sim/hostfw/start
-bridge_parts/b60_control_api.py:1049             route   /sim/hostfw/send
-bridge_parts/b60_control_api.py:1053             route   /sim/hostfw/events
-bridge_parts/b60_control_api.py:1056             route   /sim/hostfw/link
-bridge_parts/b60_control_api.py:1059             route   /sim/hostfw/stop
-bridge_parts/b60_control_api.py:1063             route   /sim/compile
-bridge_parts/b60_control_api.py:1094             route   /sim/server/set_main_py
-bridge_parts/b60_control_api.py:1143             route   /sim/server/workspace
-bridge_parts/b60_control_api.py:1161             route   /sim/server/delete_file
-bridge_parts/b60_control_api.py:1190             route   /sim/server/offline_rewrite
-bridge_parts/b60_control_api.py:1205             route   /sim/layout/save_pdf
-bridge_parts/b60_control_api.py:1356             route   /sim/server/delete_folder
-bridge_parts/b60_control_api.py:1375             route   /sim/open_browser
-bridge_parts/b60_control_api.py:1416             route   /sim/dashboard/stop
-bridge_parts/b60_control_api.py:1436             route   /sim/dashboard/start
-bridge_parts/b60_control_api.py:1507             route   /sim/project/load
-bridge_parts/b60_control_api.py:1597             route   /sim/rfc2217
+bridge_parts/b60_control_api.py:1018             route   /sim/hostcxx/setup
+bridge_parts/b60_control_api.py:1022             route   /sim/toolchain/job
+bridge_parts/b60_control_api.py:1027             route   /sim/lib/list
+bridge_parts/b60_control_api.py:1032             route   /sim/lib/uninstall
+bridge_parts/b60_control_api.py:1036             route   /sim/lib/resolve
+bridge_parts/b60_control_api.py:1040             route   /sim/lib/install
+bridge_parts/b60_control_api.py:1044             route   /sim/avr/hex
+bridge_parts/b60_control_api.py:1048             route   /sim/hostfw/start
+bridge_parts/b60_control_api.py:1053             route   /sim/hostfw/send
+bridge_parts/b60_control_api.py:1057             route   /sim/hostfw/events
+bridge_parts/b60_control_api.py:1060             route   /sim/hostfw/link
+bridge_parts/b60_control_api.py:1063             route   /sim/hostfw/stop
+bridge_parts/b60_control_api.py:1067             route   /sim/compile
+bridge_parts/b60_control_api.py:1098             route   /sim/server/set_main_py
+bridge_parts/b60_control_api.py:1147             route   /sim/server/workspace
+bridge_parts/b60_control_api.py:1165             route   /sim/server/delete_file
+bridge_parts/b60_control_api.py:1194             route   /sim/server/offline_rewrite
+bridge_parts/b60_control_api.py:1209             route   /sim/layout/save_pdf
+bridge_parts/b60_control_api.py:1360             route   /sim/server/delete_folder
+bridge_parts/b60_control_api.py:1379             route   /sim/open_browser
+bridge_parts/b60_control_api.py:1420             route   /sim/dashboard/stop
+bridge_parts/b60_control_api.py:1440             route   /sim/dashboard/start
+bridge_parts/b60_control_api.py:1511             route   /sim/project/load
+bridge_parts/b60_control_api.py:1601             route   /sim/rfc2217
 ```
 
 ### `bridge_parts/b70_flask_shim_and_dashboard_hook.py` — 907 lines
@@ -2516,6 +2524,21 @@ tests/test_drive_mirror_check.py:18              class   DriveMirrorCheckTests
 tests/test_drive_mirror_check.py:19              def·    test_local_data_patterns
 tests/test_drive_mirror_check.py:31              def·    test_compare_extra_missing_different
 tests/test_drive_mirror_check.py:47              def·    test_user_data_in_projects_warns_only
+```
+
+### `tests/test_host_cxx_setup.py` — 73 lines
+
+> P189: Windows host C++ compiler (w64devkit) — pinned download, SHA-256 check, unpack, detection order.
+
+```text
+tests/test_host_cxx_setup.py:16                  class   HostCxxSetupTests
+tests/test_host_cxx_setup.py:17                  def·    test_pinned_release
+tests/test_host_cxx_setup.py:21                  def·    test_not_offered_outside_windows
+tests/test_host_cxx_setup.py:25                  def·    _install
+tests/test_host_cxx_setup.py:49                  def·    test_checksum_mismatch_discards
+tests/test_host_cxx_setup.py:54                  def·    test_install_ok_and_sfx_removed
+tests/test_host_cxx_setup.py:59                  def·    test_unpack_failure_reported
+tests/test_host_cxx_setup.py:63                  def·    test_local_compiler_preferred
 ```
 
 ### `tests/test_host_firmware_twin.py` — 176 lines

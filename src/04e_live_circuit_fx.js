@@ -358,6 +358,47 @@ function simideBind__(name, value) {
     stop(owner, tid) { stopTwin(tid || bleTid(), owner); }
   });
 
+  // P189: Windows without g++ → offer the portable compiler (w64devkit), install after the user confirms, restart the twins
+  let hostCxxOffered = false;
+  function offerHostCxx() {
+    if (hostCxxOffered || document.getElementById("simideHostCxxDialog")) return;
+    hostCxxOffered = true;
+    const ov = document.createElement("div");
+    ov.id = "simideHostCxxDialog";
+    ov.className = "fixed inset-0 flex items-center justify-center"; ov.style.zIndex = "10000";
+    ov.innerHTML = `<div style="width:min(560px,94vw)"><div style="padding:6px 10px">🛠 Install C++ compiler for firmware logic</div>
+      <div style="padding:10px;font-size:12px;color:#cbd5e1">An MCU needs a C++ compiler on this computer to run its real firmware logic. SimIDE can install <b>w64devkit</b> (portable g++, ~70 MB, from github.com/skeeto/w64devkit, SHA-256 verified) into its own data folder. Needs internet once; simulation stays offline.
+      <pre data-cx-log class="mono" style="display:none;margin-top:8px;max-height:140px;overflow:auto;background:#0b1220;padding:6px;font-size:10.5px;white-space:pre-wrap"></pre></div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;padding:8px 10px;border-top:1px solid #334155">
+        <button data-cx-cancel style="padding:3px 12px;border-radius:3px;border:1px solid #475569;background:#1e293b;color:#e2e8f0">Not now</button>
+        <button data-cx-install style="padding:3px 12px;border-radius:3px;border:1px solid #0e7490;background:#0e7490;color:#fff">Install</button></div></div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    const cancelBtn = /** @type {HTMLButtonElement} */ (ov.querySelector("[data-cx-cancel]"));
+    const btn = /** @type {HTMLButtonElement} */ (ov.querySelector("[data-cx-install]"));
+    const log = /** @type {HTMLElement} */ (ov.querySelector("[data-cx-log]"));
+    cancelBtn.onclick = close;
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = "⏳ Installing…"; log.style.display = "block";
+      const start = await call("/sim/hostcxx/setup", {}).catch(() => null);
+      let job = null;
+      while (start && start.job_id) {
+        await new Promise(res => setTimeout(res, 1500));
+        job = await call("/sim/toolchain/job", { job_id: start.job_id }).catch(() => null);
+        if (job) log.textContent = (job.lines || []).join("\n");
+        if (!job || job.state !== "running") break;
+      }
+      if (job && job.ok) {
+        showToast("🛠 C++ compiler installed. Restarting firmware logic…", "success");
+        close();
+        const ids = canvasTids; canvasTids = []; ids.forEach(id => stopTwin(id, "canvas")); // the 400 ms loop starts them again
+      } else {
+        log.textContent += `\n❌ ${(job && job.message) || (start && start.message) || "Bridge not responding."}`;
+        btn.disabled = false; btn.textContent = "Retry";
+      }
+    };
+  }
+
   // ▶ Start Simulation on the Canvas runs a twin for every MCU of the active node (owner "canvas")
   let canvasTids = [];
   setInterval(() => {
@@ -371,6 +412,7 @@ function simideBind__(name, value) {
         const ok = rs.filter(r => r && r.ok).length, bad = rs.filter(r => !(r && r.ok));
         const emu = rs.filter(r => r && r.ok && r.engine === "avr8js").length;
         if (ok) showToast(`🧠 Firmware logic running on this computer for ${ok} of ${rs.length} MCU${rs.length > 1 ? "s" : ""}${emu ? ` (${emu} as the real AVR binary in the emulator)` : ""} — the Canvas follows the real firmware outputs.`, "success");
+        if (bad.some(r => r && r.reason === "no_compiler" && r.installable)) offerHostCxx(); // P189
         bad.forEach(r => showToast("⚠️ Firmware logic not available for " + (r && r.id ? r.id.split("/").pop() : "an MCU") + " (" + ((r && r.message) || "host build failed") + "). That MCU uses the behavioural model.", "warn"));
       });
     } else if (!run && canvasTids.length) {
