@@ -12,7 +12,7 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 190 / Batch 165 (`?v=0.1.0-c0b99949`)
+* **Implementation Baseline:** Request 191 / Batch 165 (`?v=0.1.0-c0b99949`)
 * **QA Gate v2 Status:** **222 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
