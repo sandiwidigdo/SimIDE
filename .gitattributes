@@ -17,3 +17,9 @@ assets/vendor/** -text
 *.pdf binary
 *.hex binary
 *.bin binary
+
+# GitHub Linguist: exclude generated HTML bundles/reports and vendored code from Languages bar
+simide_studio.html linguist-generated=true
+SIMIDE_ROADMAP_RESUME.html linguist-generated=true
+vendor_packages/** linguist-vendored
+assets/vendor/** linguist-vendored

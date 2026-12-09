@@ -1530,6 +1530,9 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 - **Analysis (P185–P189 reruns):** every extra full QA run (~2.5 min + output) came from a static rule found late: S1.4 orphan module (bare import with a trailing comment), S5.1/S5.2 new module not in ARCHITECTURE, S5.16 `__pycache__`, S5.25 coverage of new code without a test, S5.22 type errors in new UI code. esbuild itself caused none.
 - **Change:** `tools/finish.py` full mode runs `quick: types` (typecheck), `quick: lint`, `quick: module order` (`tools/module_order.js --check`: orphan modules + module named in ARCHITECTURE and the context log) before the build, and prints the last 15 lines of a failing step; `run_full_simide_qa.js --fail-fast` skips the runtime suites when a non-banner static check failed. Tests: `tests_js/test_module_order.js`, `tests/test_agent_scripts.py`.
 
+### Request 191 — GitHub Linguist attributes (9 Dec 2026)
+- **User:** added `linguist-generated` for `simide_studio.html` and `SIMIDE_ROADMAP_RESUME.html`, `linguist-vendored` for `vendor_packages/**` and `assets/vendor/**` in `.gitattributes` (GitHub language bar only; no effect on checkout or line endings). Merged with Gemini as co-author at the user's request.
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:
