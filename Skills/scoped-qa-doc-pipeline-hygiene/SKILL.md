@@ -19,6 +19,7 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 1. Add a `--only=<prefix1,prefix2>` CLI flag to the QA runner that always executes fast static checks plus only the runtime browser suites whose IDs match the requested prefixes (passing the filter to the browser harness via query parameter or config).
 2. Clearly label scoped runs as `SCOPED GREEN - not a final gate` so no agent mistakes a partial pass for release sign-off.
 3. Enforce a clear QA tier policy:
+   - **Documentation-only edits:** a `--docs-only` mode that runs the static + unit checks and a guard that FAILS unless every file changed against the merge base with `origin/main` (committed, uncommitted, untracked; `git diff --no-renames` so a rename counts both paths) is on a documentation allowlist. Leave example projects and other app-loaded assets off the allowlist. The browser suites then run only in CI, which the merge script requires — so nothing reaches `main` untested, and a docs edit takes ~35 s instead of minutes.
    - **Data-only edits:** static checks + data validators.
    - **CSS/visual-only edits:** `--only=<relevant-ui-suite>` during iteration.
    - **JS logic or HTML structure edits:** full QA suite.
@@ -54,6 +55,7 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 ## Verification
 
 - Run `node run_full_simide_qa.js --only=<suite>` and confirm it runs only matching suites and prints the `SCOPED GREEN` disclaimer.
+- Docs-only guard: prove both directions — on a branch with a code file the mode must FAIL and name the file; in a throwaway clone (own refs: commit the runner there, `git update-ref refs/remotes/origin/main HEAD`, then edit one `.md`) it must exit 0. Unit-test the changed-file list in a temporary git repo (committed + unstaged + untracked + rename).
 - Run the HTML generator, modify one character in the `.md` source, and verify the SHA-256 QA gate fails until regenerated.
 - Verify `.ignore`, `.cursorignore`, and `.geminiignore` match byte-for-byte via the static QA check.
 - Roadmap with specs: a unit test builds a small Markdown sample and asserts `row-<id>` ↔ `spec-<id>` links both ways, no link for a row without a card, and status badges for every status word.

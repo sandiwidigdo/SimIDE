@@ -52,7 +52,8 @@ Every request, design, and proposal is tested against these four questions. If a
 5. **QA matched to scope (P93).** Choose the QA level from what can break:
    | Type of change | Required QA |
    |---|---|
-   | Data only (user project, documents) | check what is affected + `--static-only` |
+   | **Documentation only** — root `*.md`, `docs/`, `Skills/`, `.claude/skills/`, `LICENSE`/`NOTICE`, generated roadmap HTML / skills zip / release manifest (P184) | `node run_full_simide_qa.js --docs-only` (static + unit checks + guard D1; runtime suites run in CI before the merge) |
+   | Data only (user project files) | check what is affected + `--static-only` |
    | **CSS / appearance only** — no JS, no HTML id / structure read by code | `node run_full_simide_qa.js --only=<suite>` (static + the runtime suites that touch that element, e.g. `--only=R30.6` for the menubar) |
    | JS, HTML structure, bridge, parser | full `node run_full_simide_qa.js` (exit 0) |
    | **Before the last Drive sync in a session** if code has changed since the last full QA | full QA once (safety net) |
