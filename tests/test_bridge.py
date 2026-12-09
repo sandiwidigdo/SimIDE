@@ -8,6 +8,7 @@ The bridge is started as a subprocess from a TEMPORARY COPY of the needed files 
 (--no-virtual-nodes --no-port-cleanup --token test-token). The real project folder is never written.
 """
 
+import pathlib
 import http.client
 import importlib.util
 import json
@@ -28,7 +29,11 @@ def BRIDGE_SOURCE_TEXT():
     """P140: simide_bridge.py + bridge_parts/*.py in load order (the bridge body lives in the parts)."""
     parts = os.path.join(ROOT, "bridge_parts")
     files = [BRIDGE_SRC] + [os.path.join(parts, f) for f in sorted(os.listdir(parts)) if f.endswith(".py")]
-    return "\n".join(open(f, encoding="utf-8").read() for f in files)
+    texts = []
+    for f in files:
+        with open(f, encoding="utf-8") as fh:  # P185: closed at once (no ResourceWarning noise)
+            texts.append(fh.read())
+    return "\n".join(texts)
 
 
 TOKEN = "test-token"
@@ -249,7 +254,7 @@ class SafeJoinUnitTests(unittest.TestCase):
         with open(path, "w") as f:
             json.dump({"schema_version": 1, "tag": "changed"}, f)
         keep_copy(path, json.dumps({"schema_version": 2}))
-        self.assertEqual(json.load(open(kept))["tag"], "old", "never overwritten")
+        self.assertEqual(json.loads(pathlib.Path(kept).read_text())["tag"], "old", "never overwritten")
 
     def test_accepts_relative_paths(self):
         sj = self.mod.safe_join
@@ -729,7 +734,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         path = self._path(node)
         for suffix in (".bak", ".bak2", ".bak3"):
             self.assertTrue(os.path.isfile(path + suffix), suffix)
-        self.assertEqual(json.load(open(path + ".bak"))["rev"], rev1 + 1, ".bak = previous version")
+        self.assertEqual(json.loads(pathlib.Path(path + ".bak").read_text())["rev"], rev1 + 1, ".bak = previous version")
         status, _h, data = jreq("GET", "/sim/tree/state")
         self.assertEqual([n for n in data["nodes"] if n["id"] == node["id"]][0]["diagram_rev"], rev1 + 2)
 
@@ -738,13 +743,13 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         status, _h, data = self._save(node, self._diag(10), force=True)
         rev = data["saved_rev"]
         path = self._path(node)
-        before = open(path, encoding="utf-8").read()
+        before = pathlib.Path(path).read_text(encoding="utf-8")
         status, _h, data = self._save(node, self._diag(3), base_rev=rev)
         self.assertEqual((status, data["status"], data["parts_before"], data["parts_after"]), (409, "suspicious", 10, 3))
         for bad in ("{not json", json.dumps({"parts": "x", "connections": []}), json.dumps([1, 2])):
             status, _h, data = self._save(node, bad, base_rev=rev)
             self.assertEqual((status, data["status"]), (400, "invalid"), bad)
-        self.assertEqual(open(path, encoding="utf-8").read(), before, "rejected saves never touch the file")
+        self.assertEqual(pathlib.Path(path).read_text(encoding="utf-8"), before, "rejected saves never touch the file")
         status, _h, data = self._save(node, self._diag(3), base_rev=rev, force=True)
         self.assertEqual(status, 200, "force accepts the drop")
 
@@ -752,32 +757,32 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         node = self._node()
         status, _h, data = self._save(node, self._diag(6, {"namedViews": [{"id": "nv1"}], "futureKey": {"a": 1}}), force=True)
         path = self._path(node)
-        stored = json.load(open(path))
+        stored = json.loads(pathlib.Path(path).read_text())
         self.assertEqual((stored["namedViews"], stored["futureKey"]), ([{"id": "nv1"}], {"a": 1}), "unknown root keys kept")
         stored["schema_version"] = 99
-        open(path, "w").write(json.dumps(stored))
+        pathlib.Path(path).write_text(json.dumps(stored))
         status, _h, data = self._save(node, self._diag(6), force=True)
         self.assertEqual((status, data["status"]), (409, "newer_schema"))
-        self.assertEqual(json.load(open(path))["schema_version"], 99, "newer file untouched even with force")
+        self.assertEqual(json.loads(pathlib.Path(path).read_text())["schema_version"], 99, "newer file untouched even with force")
         stored["schema_version"] = 3
-        open(path, "w").write(json.dumps(stored))
+        pathlib.Path(path).write_text(json.dumps(stored))
 
     def test_schema_upgrade_keeps_pre_migration_copy(self):
         """FND-A4: the first save that raises the schema keeps the old file as .schema-v<old>.bak, never overwritten."""
         node = self._node()
         path = self._path(node)
         self._save(node, self._diag(6), force=True)
-        old = dict(json.load(open(path)), schema_version=1, legacy_marker="v1")
+        old = dict(json.loads(pathlib.Path(path).read_text()), schema_version=1, legacy_marker="v1")
         old.pop("rev", None)
-        open(path, "w").write(json.dumps(old))
+        pathlib.Path(path).write_text(json.dumps(old))
         keep = path + ".schema-v1.bak"
         if os.path.exists(keep):
             os.remove(keep)
         status, _h, data = self._save(node, self._diag(6, {"schema_version": 2}), force=True)
         self.assertEqual(status, 200)
-        self.assertEqual(json.load(open(keep))["legacy_marker"], "v1", "pre-migration original kept")
+        self.assertEqual(json.loads(pathlib.Path(keep).read_text())["legacy_marker"], "v1", "pre-migration original kept")
         status, _h, data = self._save(node, self._diag(6, {"schema_version": 2}), force=True)
-        self.assertEqual(json.load(open(keep))["legacy_marker"], "v1", "same-schema saves never touch it")
+        self.assertEqual(json.loads(pathlib.Path(keep).read_text())["legacy_marker"], "v1", "same-schema saves never touch it")
         os.remove(keep)
 
     def test_nets_are_sanitized_on_save(self):
@@ -792,7 +797,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         ]
         status, _h, data = self._save(node, self._diag(6, {"schema_version": 3, "nets": nets}), force=True)
         self.assertEqual(status, 200)
-        stored = json.load(open(self._path(node)))["nets"]
+        stored = json.loads(pathlib.Path(self._path(node)).read_text())["nets"]
         self.assertEqual(
             stored,
             [
@@ -814,7 +819,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         node = self._node()
         status, _h, data = self._save(node, self._diag(6), force=True)
         path = self._path(node)
-        before = open(path, encoding="utf-8").read()
+        before = pathlib.Path(path).read_text(encoding="utf-8")
         bridge_mod = _load_bridge_module()
         real = bridge_mod.os.replace
 
@@ -829,7 +834,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
                 bridge_mod._write_text_safely(path, '{"parts": [], "connections": []}', backups=False)
         finally:
             bridge_mod.os.replace = real
-        self.assertEqual(open(path, encoding="utf-8").read(), before, "original intact after a failed write")
+        self.assertEqual(pathlib.Path(path).read_text(encoding="utf-8"), before, "original intact after a failed write")
         self.assertFalse([f for f in os.listdir(os.path.dirname(path)) if f.endswith(".tmp")], "temp file removed")
 
     def test_stale_temp_cleanup(self):
@@ -838,7 +843,7 @@ class SafeDiagramPersistenceTests(unittest.TestCase):
         old_tmp = os.path.join(folder, ".diagram.json.abc.tmp")
         new_tmp = os.path.join(folder, ".diagram.json.def.tmp")
         for f in (old_tmp, new_tmp):
-            open(f, "w").write("x")
+            pathlib.Path(f).write_text("x")
         os.utime(old_tmp, (time.time() - 7200, time.time() - 7200))
         self.assertGreaterEqual(bridge_mod._cleanup_stale_temp_files(_STATE["base"]), 1)
         self.assertFalse(os.path.exists(old_tmp))

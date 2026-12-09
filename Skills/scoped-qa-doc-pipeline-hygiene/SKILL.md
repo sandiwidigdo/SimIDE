@@ -1,6 +1,6 @@
 ---
 name: scoped-qa-doc-pipeline-hygiene
-description: Implement tiered dynamic QA execution (--only filtering), deterministic Markdown-to-HTML human-readable roadmap generation with SHA-256 drift gates, and AI-optimized repository folder hygiene with synced ignore files. Use when speeding up browser QA suites for UI tweaks, generating offline HTML views of Markdown roadmaps, organizing onboarding vs archive docs to save AI tokens, keeping .ignore/.cursorignore/.geminiignore synchronized, or auditing a roadmap for false DONE statuses and giving every open item a specification card.
+description: Implement tiered dynamic QA execution (--only filtering), deterministic Markdown-to-HTML human-readable roadmap generation with SHA-256 drift gates, and AI-optimized repository folder hygiene with synced ignore files. Use when speeding up browser QA suites for UI tweaks, generating offline HTML views of Markdown roadmaps, organizing onboarding vs archive docs to save AI tokens, keeping .ignore/.cursorignore/.geminiignore synchronized, auditing a roadmap for false DONE statuses and giving every open item a specification card, or cutting AI-agent token use (search output blown up by long data lines, noisy QA/test output, duplicate CI runs, long resume reading).
 ---
 # Scoped QA, Doc Pipeline, and Repo Hygiene
 
@@ -52,16 +52,28 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 3. **Maintain a Folder Map:** Add a concise table in `README.md` and agent onboarding docs distinguishing editable source directories, generated build artifacts, test suites, user project data, and archives.
 4. **Synchronize AI ignore files:** Maintain identical `.ignore`, `.cursorignore`, and `.geminiignore` files excluding archives, compiled single-file bundles, vendor folders, `.app` bundles, caches, and PDF exports. Add a static QA gate that asserts all three ignore files are byte-identical.
 
+### 4. Cut Agent Token Use (measure first, then gate)
+
+1. **Measure:** `rg <common word> . | wc -c` (a search prints whole lines), `awk 'length>10000'` per file, the byte size of a green QA run and of `unittest` output, CI runs per change, and the KB an agent reads on resume.
+2. **Long data lines:** move SVG libraries, base64 icons and similar blobs into their own data module (JS: `export const X = {…}` one entry per line, imported and re-exported by the old module so callers do not change; Python: a sibling module imported by the app). Prove old == new before deleting: Node `assert.deepStrictEqual` on old and new (`Object.keys` too for key order), Python string equality plus decoded bytes == the asset files. List the data files and big project JSON / `*.bak*` / generated HTML in the ignore files.
+3. **Gate it:** a static check fails on any *searchable* line over 10,000 chars. Searchable = `git ls-files` minus what the search tool skips: `git -c core.excludesFile=.ignore check-ignore --no-index --stdin -z` matches both `.gitignore` and `.ignore` with git's own pattern rules (no glob re-implementation); skip binary files (NUL in the first 8 KB). Tell agents to use `rg -n --max-columns 300` and `rg -l` first for broad terms.
+4. **Quiet output:** a `--quiet` flag prints only non-PASS lines plus the RESULT line (JSON report keeps everything). Fix `ResourceWarning: unclosed file` at the source — `open(p).read()` / `json.load(open(p))` → `pathlib.Path(p).read_text()` / `with open` — instead of filtering warnings.
+5. **One finish command + one ship command:** finish = regenerate every derived file and run the right gate (docs-only vs full decided from the changed files); ship = commit if anything changed, push, open or reuse the PR, wait for checks (retry on network hiccups), merge through the guard script, pull, mirror sync. Keep machine paths (e.g. a Drive folder) out of the repo: env var or an app-data file. Unit-test the pure parts (step plan per mode, path lookup).
+6. **CI without duplicates:** trigger `push` only on `main` plus `pull_request` (else each branch push runs twice); run unit tests only inside the gate and re-run them verbosely with `if: failure()`.
+7. **Short resume:** new sessions read all of Tier 1; a resume reads only the checkpoint top, the roadmap's baseline + priority sections, and greps the item's row and spec card. Cap the checkpoint History (e.g. 5 entries) with a QA check and move older entries to `docs/CHECKPOINT_HISTORY.md` — only with the owner's approval (see Gotchas).
+
 ## Verification
 
 - Run `node run_full_simide_qa.js --only=<suite>` and confirm it runs only matching suites and prints the `SCOPED GREEN` disclaimer.
 - Docs-only guard: prove both directions — on a branch with a code file the mode must FAIL and name the file; in a throwaway clone (own refs: commit the runner there, `git update-ref refs/remotes/origin/main HEAD`, then edit one `.md`) it must exit 0. Unit-test the changed-file list in a temporary git repo (committed + unstaged + untracked + rename).
 - Run the HTML generator, modify one character in the `.md` source, and verify the SHA-256 QA gate fails until regenerated.
 - Verify `.ignore`, `.cursorignore`, and `.geminiignore` match byte-for-byte via the static QA check.
+- Long-line gate: a temp git repo test with a tracked long line (reported with `file:line (N chars)`), an `.ignore`d one, a `.gitignore`d one, an untracked one and a binary file (all skipped). Re-measure `rg` output after the move.
 - Roadmap with specs: a unit test builds a small Markdown sample and asserts `row-<id>` ↔ `spec-<id>` links both ways, no link for a row without a card, and status badges for every status word.
 
 ## Gotchas
 
 - Never use `--only` as a final sign-off before committing or syncing to shared storage; always run the full suite once at the end.
 - Do not prune historical context inside active onboarding/checkpoint/anti-regression logs without explicit owner approval, as agents rely on resolved-issue history to avoid regressions.
+- `git check-ignore` exits 1 when nothing is ignored — treat 0 and 1 as success. `rg` with no path argument and no TTY may read stdin and hang in scripts: pass `.` and `</dev/null`.
 - Avoid external Python packages (like `python-docx` or `markdown`) in doc generators so they run reliably in any offline environment.

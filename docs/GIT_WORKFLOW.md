@@ -8,6 +8,12 @@
   headless runtime suites, FND-3) are green (`.github/workflows/ci.yml`). Windows QA (`.github/workflows/windows-qa.yml`, FND-13) never runs automatically: start it on request with `gh workflow run windows-qa.yml --ref <branch>`. Timing (R11.1) only WARNs there; run
   `node run_full_simide_qa.js --perf` when a change may affect speed and say so in the PR description.
   Documentation-only branches (P184) run `node run_full_simide_qa.js --docs-only` locally (guard D1 checks the changed files against `origin/main`); CI still runs `runtime-qa` before the merge.
+- **Two scripts end every task (P185):** `python3 -B tools/finish.py --request <N>` regenerates every derived file and runs
+  the right QA gate quietly (docs-only or full, decided from the changed files; `--full` / `--docs-only` to force). Then
+  `python3 -B tools/ship.py --title "P<N>: …" --body-file <f> --trailer "Co-Authored-By: …"` commits what changed, pushes,
+  opens or reuses the PR, waits for CI, merges via `tools/pr_merge.py`, pulls `main` and syncs Drive. The Drive folder comes
+  from `$SIMIDE_DRIVE_DIR` or `drive_dir.txt` in the SimIDE app-data folder (never from the repo); without it ship prints
+  the `## Drive sync PENDING` line instead. CI runs on pull requests and on `main` after a merge, not on each branch push.
 - **Commits:** small, imperative subject (`Add coverage ratchet`), body says why; reference the roadmap id.
 - **Hooks:** `python3 tools/setup_devtools.py` installs pinned tools and sets `core.hooksPath = tools/git-hooks`
   (pre-commit: secret scan, format check, lint). `--no-verify` only in an emergency, and CI still checks.

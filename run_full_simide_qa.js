@@ -22,6 +22,8 @@
  *                                              (--perf-rounds=N, --update writes the baseline). The main gate only WARNs on timing.
  *   node run_full_simide_qa.js --write-banners --request=163   full run that also writes the QA status lines in
  *                                              docs/QA_AUDIT_REPORT.md, docs/SIMIDE_TASK_PROGRESS.md and roadmap §1 (FND-17)
+ *   node run_full_simide_qa.js --quiet         print only FAIL / WARN / SKIP lines and the RESULT line (P185, for
+ *                                              AI agents and scripts; combine with any mode). --json keeps every result.
  *   options: --timeout=240  --keep-temp  --json=qa_report.json
  *   browser: Chrome/Edge/Chromium on PATH, a Playwright Chromium (/opt/pw-browsers, ~/.cache/ms-playwright) or
  *            SIMIDE_QA_BROWSER. With CI set and no browser, R0 fails instead of waiting (FND-3).
@@ -55,8 +57,15 @@ const C = process.stdout.isTTY
   ? { g: "\x1b[32m", r: "\x1b[31m", y: "\x1b[33m", d: "\x1b[2m", x: "\x1b[0m" }
   : { g: "", r: "", y: "", d: "", x: "" };
 
+// P185 `--quiet`: print only what needs attention (FAIL / WARN / SKIP lines) and the RESULT line — for AI agents and
+// scripts that read the output (a green full run is 1 line instead of ~230). The --json report keeps every result.
+const QUIET = !!ARGS.quiet;
+const say = (...a) => {
+  if (!QUIET) console.log(...a);
+};
 function record(id, name, status, details) {
   results.push({ id, name, status, details: details || "" });
+  if (QUIET && status === "PASS") return;
   const col = status === "PASS" ? C.g : status === "FAIL" ? C.r : C.y;
   console.log(
     `  ${col}${status.padEnd(4)}${C.x} ${id} ${name}${details ? C.d + " — " + String(details).split("\n")[0].slice(0, 220) + C.x : ""}`,
@@ -143,7 +152,7 @@ function stripJsComments(src) {
 // 1. STATIC SUITES
 // ---------------------------------------------------------------------------------------------
 function staticSuites() {
-  console.log("\n[S] Static integrity & guardrails");
+  say("\n[S] Static integrity & guardrails");
   const mods = htmlModules();
   const jsMods = mods.filter((m) => m.rel.endsWith(".js"));
 
@@ -1343,6 +1352,24 @@ function staticSuites() {
     return bad.length ? `missing or without the resume protocol: ${bad.join(", ")}` : true;
   });
   check(
+    "S5.36",
+    "short checkpoint (P185): History in SIMIDE_WORK_CHECKPOINT.md keeps at most 5 entries and nothing after it; older entries live in docs/CHECKPOINT_HISTORY.md (resume reads only the checkpoint top)",
+    () => {
+      const ck = read("SIMIDE_WORK_CHECKPOINT.md");
+      const i = ck.indexOf("\n## History");
+      if (i < 0) return "section '## History' missing";
+      const tail = ck
+        .slice(i + 1)
+        .split("\n")
+        .slice(1);
+      const entries = tail.filter((l) => l.startsWith("- ")).length;
+      const extra = tail.filter((l) => l.startsWith("## "));
+      if (entries > 5) return `${entries} History entries — keep the 5 newest, move the rest to the top of docs/CHECKPOINT_HISTORY.md`;
+      if (extra.length) return "sections after History belong in docs/CHECKPOINT_HISTORY.md: " + extra.join(" | ");
+      return exists("docs/CHECKPOINT_HISTORY.md") ? true : "docs/CHECKPOINT_HISTORY.md missing";
+    },
+  );
+  check(
     "S5.30",
     "Drive sync PENDING (P165): the checkpoint has a '## Drive sync PENDING' section between 'In progress' and 'History'; every entry is '- `<base>..<head>` …' so the next Mac session can run tools/sync_drive.py from it",
     () => {
@@ -1397,6 +1424,15 @@ function staticSuites() {
     "diagram.json schema gate (FND-A4, ADR-0004): JS migration owner = bridge guard, an old-version fixture per schema version, and no root-key change without a schema bump (tools/diagram_schema.js)",
     () => {
       const r = run(process.execPath, ["tools/diagram_schema.js"]);
+      return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
+    },
+  );
+  check(
+    "S5.35",
+    "search hygiene (P185): no searchable text line over 10,000 chars — a search hit prints the whole line; data with long lines lives in files listed in .ignore (tools/long_lines.js)",
+    () => {
+      const r = run(process.execPath, ["tools/long_lines.js"]);
+      if (r.status === 2) return { status: "SKIP", details: String(r.stdout).trim() };
       return r.status === 0 ? true : String(r.stdout || r.stderr).trim();
     },
   );
@@ -1498,7 +1534,7 @@ function staticSuites() {
 // 2. UNIT + BACKEND SUITES
 // ---------------------------------------------------------------------------------------------
 function unitSuites() {
-  console.log("\n[U] Unit & backend tests");
+  say("\n[U] Unit & backend tests");
   check("U1.1", "src/00 core helpers (escape, safe path, SVG id scoping, bridge URL)", () => {
     const vm = require("vm");
     const sandbox = { location: { href: "http://127.0.0.1:5055/", port: "5055" }, URL, Headers, Map, Set, console };
@@ -1600,7 +1636,7 @@ function purgeStaleQaTemp(maxAgeMs = 3600 * 1000) {
       }
     } catch (e) {}
   }
-  if (n) console.log(`  ${C.d}removed ${n} stale QA temp folder(s) from earlier interrupted runs${C.x}`);
+  if (n) say(`  ${C.d}removed ${n} stale QA temp folder(s) from earlier interrupted runs${C.x}`);
   return n;
 }
 
@@ -1756,6 +1792,7 @@ function writeTrackerBanners(rt, started) {
   fs.writeFileSync(roadP, road);
   const html = spawnSync(PY, ["-B", path.join(ROOT, "tools/build_roadmap_html.py")], { cwd: ROOT, encoding: "utf8" });
   if (html.status !== 0) console.log(`  ${C.r}build_roadmap_html.py failed: ${html.stderr}${C.x}`);
+  // shown in --quiet too: it explains the S5.7/S5.15 FAIL lines printed before the banners were written
   console.log(`  ${C.g}tracker banners written: ${status} (Request ${request}, ?v=${v}) — re-checking ${BANNER_CHECKS.join(", ")}${C.x}`);
   results.splice(0, results.length, ...kept);
   STATIC_FILTER = new Set(BANNER_CHECKS);
@@ -1817,7 +1854,7 @@ async function perfCheck() {
 // P184 (`--docs-only`): a documentation-only change needs no local browser run — CI runs the runtime suites before
 // tools/pr_merge.py merges. Guard D1 proves the change really is documentation only (tools/docs_only.js).
 function docsOnlyGuard() {
-  console.log("\n[D] Docs-only guard");
+  say("\n[D] Docs-only guard");
   const { changedFiles, docsOnlyVerdict } = require(path.join(ROOT, "tools/docs_only.js"));
   const v = docsOnlyVerdict(changedFiles({ cwd: ROOT }));
   record("D1", "docs-only guard: every file changed against origin/main is documentation", v.ok ? "PASS" : "FAIL", v.message);
@@ -1837,7 +1874,7 @@ function resultLabel(code, rt) {
 }
 
 async function runtimeSuites() {
-  console.log("\n[R] Runtime browser suites");
+  say("\n[R] Runtime browser suites");
   if (ARGS["docs-only"]) {
     record("R0", "runtime suites", "SKIP", "--docs-only: runtime suites run in CI (runtime-qa) before the merge");
     return "docs-only";
@@ -1920,7 +1957,7 @@ async function runtimeSuites() {
     } else if (chromium) {
       profile = fs.mkdtempSync(path.join(os.tmpdir(), "simide_qa_profile_"));
       browser = spawn(chromium, headlessFlags(profile).concat([url]), { stdio: "ignore" });
-      console.log(`  ${C.d}headless browser: ${path.basename(chromium)}${C.x}`);
+      say(`  ${C.d}headless browser: ${path.basename(chromium)}${C.x}`);
     } else if (process.env.CI) {
       // FND-3: never wait for a person in CI — no headless browser is a clear failure, not a timeout
       record("R0", "headless browser found", "FAIL", "no Chrome/Edge/Chromium found (set SIMIDE_QA_BROWSER or --browser=/path)");
@@ -1969,7 +2006,7 @@ async function runtimeSuites() {
       return "failed";
     }
     for (const s of report.suites || []) record(s.id, s.name, s.status, s.details);
-    if (report.metrics) console.log(`  ${C.d}metrics: ${JSON.stringify(report.metrics)}${C.x}`);
+    if (report.metrics) say(`  ${C.d}metrics: ${JSON.stringify(report.metrics)}${C.x}`);
     lastRuntimeMetrics = report.metrics || {};
     return "ran";
   } catch (e) {
@@ -1983,7 +2020,7 @@ async function runtimeSuites() {
 // ---------------------------------------------------------------------------------------------
 (async () => {
   const started = Date.now();
-  console.log(`SimIDE Full QA — ${new Date().toISOString()} — ${ROOT}`);
+  say(`SimIDE Full QA — ${new Date().toISOString()} — ${ROOT}`);
   if (ARGS.perf) {
     await perfCheck();
     const failed = results.some((r) => r.status === "FAIL");

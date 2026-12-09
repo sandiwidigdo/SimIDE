@@ -3,6 +3,7 @@
 Protocol: refuse when the Drive file differs from the BASE blob (someone else changed it), archive the old Drive file to
 logs_sim_archive/_prev_<tag>_<flat name>, atomic replace, sha256 check. Usage: sync_drive.py <work> <drive> <tag> <base> [--apply]"""
 
+import pathlib
 import hashlib, os, shutil, subprocess, sys
 
 work, drive, tag, base = sys.argv[1:5]
@@ -18,9 +19,9 @@ for f in files:
     except subprocess.CalledProcessError:
         base_blob = None
     if os.path.exists(dst):
-        cur = open(dst, "rb").read()
+        cur = pathlib.Path(dst).read_bytes()
         if base_blob is None or sha(cur) != sha(base_blob):
-            if sha(cur) != sha(open(os.path.join(work, f), "rb").read()):
+            if sha(cur) != sha(pathlib.Path(os.path.join(work, f)).read_bytes()):
                 conflicts.append(f)
 if conflicts:
     print("CONFLICT (Drive changed since base):", *conflicts, sep="\n  ")
@@ -47,7 +48,7 @@ for f in files:
     tmp = dst + ".simide_tmp"
     shutil.copy2(src, tmp)
     os.replace(tmp, dst)
-    ok = sha(open(src, "rb").read()) == sha(open(dst, "rb").read())
+    ok = sha(pathlib.Path(src).read_bytes()) == sha(pathlib.Path(dst).read_bytes())
     print(("  ok " if ok else "  MISMATCH ") + f)
     if not ok:
         sys.exit(1)

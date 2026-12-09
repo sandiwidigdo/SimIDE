@@ -9,6 +9,8 @@ The 3-Tier onboarding instructions, Resume Protocol, and Roadmap Resume Protocol
 4. `SIMIDE_ROADMAP_RESUME.md` (the only reference for plans and ideas not yet implemented — must be updated whenever an idea/concept/status changes, then run `python3 tools/build_roadmap_html.py` so `SIMIDE_ROADMAP_RESUME.html` changes too) Onboarding reads §1–§5 (~97 KB); **§6 = one specification card per open item (~59 KB), read on demand** with `grep -n "#### <ID> —" SIMIDE_ROADMAP_RESUME.md` before working on that item.
 5. `docs/WORKING_METHOD.md` (the 4 core SimIDE principles from the user + the mandatory way of thinking and working methodology for all agents)
 
+**Resuming interrupted work (P185):** read only the top of `SIMIDE_WORK_CHECKPOINT.md`, roadmap §1 + §1A, and `grep` the item being worked on (§2 row + §6 card) — details in `CLAUDE.md` §2.
+
 - **Required before opening a full code file or proposing a new feature:** check `docs/CODE_MAP.md` §4 first, then `grep -n <symbol> docs/CODE_INDEX.md` for the exact line.
 - `docs/IEC_SCHEMATIC_RULES.md` — the IEC schematic engineering rules already applied (must be read before changing a schematic / tidying a project). `docs/UI_STYLE_RULES.md` — UI style rules (menubar, dialogs, popovers; required before changing the UI).
 

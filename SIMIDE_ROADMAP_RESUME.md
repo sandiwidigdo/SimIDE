@@ -12,8 +12,8 @@
 ## 1. Active Baseline
 
 * **Last Updated:** 9 Dec 2026
-* **Implementation Baseline:** Request 184 / Batch 165 (`?v=0.1.0-8c77f4ec`)
-* **QA Gate v2 Status:** **217 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
+* **Implementation Baseline:** Request 185 / Batch 165 (`?v=0.1.0-2ba12456`)
+* **QA Gate v2 Status:** **220 PASS · 0 FAIL · 0 WARN · 0 SKIP — ALL GREEN** (`node run_full_simide_qa.js --write-banners` exit 0, verified 9 Dec 2026)
 
 ## 1A. Priority Order (P180 — approved by the user, 9 Dec 2026)
 
@@ -23,7 +23,7 @@ All former `PENDING APPROVAL` items were approved by the user in P180 ("Semua pe
 | :---: | :--- | :--- | :---: | :--- |
 | **0** | User checks (parallel, needs the user) | VER-1..VER-6; FND-13 remainder (WebView2 desktop check, also closes the FND-A2 desktop condition); GitHub-side protection decision (§3); revoke the old Telegram bot tokens in BotFather; SKILL-SYNC upload + Cowork check; watch REL-1 / REL-2 | ~1–2 hours | Only the user can do these |
 | **1** | User order P181 (done 9 Dec 2026) | ~~FND-A4~~ → ~~IEC-G1 + IEC-G2~~ → ~~B1~~ → ~~B2~~ → ~~B4~~ → ~~SEL-1~~ → ~~SEL-2~~ | ~5–7 days | User decision 9 Dec 2026: data safety first, then the quick IEC rules, nets, selection |
-| **2** | Safety net for bridge & agents | FND-7 bridge integration tests, FND-10 security audit, FND-15 single agent-rule source, IEC-G3 | ~2–3 sessions | Remaining safety items |
+| **2** | Safety net for bridge & agents | FND-15 single agent-rule source (brought forward by the user in P185), FND-7 bridge integration tests, FND-10 security audit, IEC-G3 | ~2–3 sessions | Remaining safety items |
 | **3** | Rest of Package B, selection & navigation | B5, B3, SEL-3, SEL-4 (absorbs FU-2), SEL-5, NAV-1, NAV-2, SC-1 | ~3–4 days | Builds on tier 1 |
 | **4** | IEC documentation (EPLAN) | BENCH-11, BENCH-12 remainder, BENCH-8, BENCH-3 + E3 (need the user's =/+ codes), BENCH-9 remainder, BENCH-6 remainder, then E1 remainder → E4 | ~4–6 days | Completes the document set |
 | **5** | UX tidy-up | UX-5 remainder, P49-FIT remainder, FU-1, FU-3, FU-4, FU-5, FU-6, FU-7, FU-8 remainder, FU-9 | ~2–3 days | One control per action |
@@ -231,6 +231,14 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 | **FND-16** | Documents for humans: `CONTRIBUTING`, a concise architecture diagram (C4), Definition of Done in one place; the large log/ARCHITECTURE trimmed. | P2 | 3 | 1 session | `APPROVED` (P180) | **Audit P182 (9 Dec 2026):** not started. |
 | **FND-17** | QA reports & banners generated automatically from QA results (not retyped in 3–4 files). | P1 | 3 | ½ session | `DONE` (P163) | Done: `node run_full_simide_qa.js --write-banners --request=N` writes the QA report banner + Result, progress status and roadmap §1 from the run and re-checks S5.7/S5.15/S5.10. |
 | **DOC-EN** | The entire repo content to English in a developer style: all markdown (±1.36 MB including history ±0.75 MB), code comments, QA/tool messages; Indonesian QA keywords ("LULUS", "Permintaan", "Batch", "Hasil") replaced with English equivalents along with their checkers; new entries from then on are written in English. Conversation with the user remains in Indonesian. | P1 | 6 | several sessions | `PARTIAL` (P162: Markdown + QA keywords `DONE`) | All Markdown (≈880 KB across 29 files, history included) translated to developer English via 62 chunks; QA keywords switched (PASSED, Result, Request N, Last Updated, Chapter, In progress / History) together with their checks; `Permintaan N` → `Request N` in code comments/test names. Left as is: end-user UI text of the example dashboard (`assets/examples/groundtank/dashboard`) and project data under `projects/`. **Audit P182 (9 Dec 2026):** code comments are not finished — Indonesian comments / docstrings remain in about 17 code files (e.g. `src/03e`, `src/04`, `bridge_parts/b10` `b20` `b50` `b70` `b80`, `simide_bridge.py`), and `Permintaan N` remains in `simide_studio_modular.html` (3×) and `src/01_offline_tailwind.css` (4×). |
+| **AGT-1** | Search hygiene for AI agents: `.ignore` / `.cursorignore` / `.geminiignore` list data files, project JSON, `*.bak*` and the roadmap HTML; `rg --max-columns 300` guidance; no searchable line over 10,000 chars. | P1 | 2 | ½ session | `DONE` (P185) | QA S5.35 (`tools/long_lines.js`, `tests_js/test_long_lines.js`); guidance in `CLAUDE.md` Tier 3, `AGENTS.md`, guardrails "Finding code fast". `rg pin` 1.28 MB → ~0.5 MB. |
+| **AGT-2** | Data blobs out of code files: offline Wokwi SVG library, four board drawings, desktop base64 icons → separate ignored data files. | P1 | 2 | ½ session | `DONE` (P185) | `src/02b_wokwi_svg_data.js`, `src/03b_part_svg_data.js` (re-exported by `src/03b`), `simide_desktop_icons.py`; old vs new values proven identical (Node deep-equal incl. key order; Python string + decoded-bytes equality). |
+| **AGT-3** | Untrack the hand-made `projects/*.bak2` / `.bak3` backup copies (gitignore them, keep them on disk). | P3 | 1 | 15 min | `DEFERRED` (P185, user) | User (P185): "selama Development berjalan biarkan ini ter-commit". Search already skips them (AGT-1). |
+| **AGT-4** | Short resume: a resume reads only the checkpoint top, roadmap §1 + §1A and greps the item; checkpoint History keeps the 5 newest entries. | P1 | 2 | ½ session | `DONE` (P185) | User decision P185 (new sessions still read all of Tier 1). `CLAUDE.md` §2/§3, `AGENTS.md` §2, `GEMINI.md`; older History in `docs/CHECKPOINT_HISTORY.md`; QA S5.36. Checkpoint 33.5 KB → ~3 KB. |
+| **AGT-5** | One command to finish and one to ship a task. | P1 | 3 | ½ session | `DONE` (P185) | `tools/finish.py` (derived files + the right gate quietly, docs-only or full from the changed files), `tools/ship.py` (commit, push, PR, wait, `tools/pr_merge.py`, pull, Drive sync or the P165 PENDING line); `tests/test_agent_scripts.py`; `docs/GIT_WORKFLOW.md`, guardrails §3. |
+| **AGT-6** | Quiet QA output and no warning noise in the unit tests. | P1 | 2 | ½ session | `DONE` (P185) | `run_full_simide_qa.js --quiet` (only FAIL/WARN/SKIP + RESULT; `--json` keeps all); unclosed files fixed with `with open` / `pathlib` in bridge, tools and tests — 62 ResourceWarnings → 0, unittest output 24 KB → < 1 KB. |
+| **AGT-7** | CI without duplicate work; rules without duplicate checks. | P1 | 1 | 15 min | `DONE` (P185) | `.github/workflows/ci.yml`: `push` only on `main` + `pull_request` (was every branch push too); unit tests only inside the gate, full output re-run on failure; guardrails §3 no longer tells agents to re-run `node --check` / `py_compile` / unittest / code index. |
+| **AGT-8** | Skip `runtime-qa` in CI for documentation-only PRs (path filter or a D1-based job condition, `pr_merge.py` accepting the skip). | P3 | 3 | ½ session | `DEFERRED` (P185, user) | User (P185): "skip dulu". Saves ~3 min of CI per docs-only PR. |
 
 ## 3. Open Decisions (Awaiting User Approval)
 
@@ -257,6 +265,7 @@ Order: Phase 0 (FND-0, FND-A1..A4) → Phase 1 (FND-1, 2, 4, 5) → Phase 2 (FND
 
 ## 5. Roadmap Update History
 
+* **9 Dec 2026 (Rev 155)** — Request 185: agent-efficiency audit acted on (user: "Kerjakan 1, 2, 5, 6, 7", 4 with a note, 3 and 8 deferred). New §2-N rows AGT-1..AGT-8: AGT-1/2/4/5/6/7 `DONE` (search hygiene + QA S5.35, data blobs moved to ignored files, short resume + 5-entry checkpoint History + QA S5.36, `tools/finish.py` + `tools/ship.py`, `--quiet` + 0 ResourceWarnings, CI push only on `main`), AGT-3 and AGT-8 `DEFERRED` by the user with §6 cards. FND-15 moved to the front of tier 2 (user).
 * **9 Dec 2026 (Rev 154)** — Request 184: documentation-only QA approved by the user — `node run_full_simide_qa.js --docs-only` runs the static + unit checks (~35 s) with guard D1 (`tools/docs_only.js`: every file changed against `origin/main` must be documentation, else FAIL); runtime suites run in CI before `tools/pr_merge.py` merges. FU-8 note and spec updated (changed-file → suite mapping for code still open). Rules in `CLAUDE.md`, guardrails §3, `docs/WORKING_METHOD.md` principle 5, `docs/GIT_WORKFLOW.md`.
 * **9 Dec 2026 (Rev 153)** — Request 183: repository visibility decided — the user keeps `sandiwidigdo/SimIDE` **public** (§3 closed); `LICENSE` stays proprietary; full git history scanned for tokens (only dummy values). FND-A1, FND-1 and LIC-OSS notes, the FND-10 / LIC-OSS specs, ADR-0001 (amendment), `docs/LICENSING.md`, `docs/GIT_WORKFLOW.md`, `docs/FOUNDATION_CHECKLIST.md`, `CLAUDE.md` / `AGENTS.md` updated. New open decision: GitHub-side protection (branch protection, secret scanning + push protection, Dependabot), tier 0.
 * **9 Dec 2026 (Rev 152)** — Request 182: roadmap tidy-up and audit. **False `DONE` corrected (13):** BENCH-6, BENCH-9, S1, BLE-1, TOOL-1, LANG-1, CLEAN-7 (679 `window.X =` publications remain), FND-A2, FND-4, FND-13, DOC-EN → `PARTIAL` with the remainder named; CLEAN-3 / CLEAN-3b → `SUPERSEDED` (reverted by CLEAN-6). Found done or partly done: UX-6 → `DONE` (P90); UX-5, C2, C3, C5, FU-8 → `PARTIAL`. FU-1/3/4/5/6/7/9 → `APPROVED` (P180 reading, §3), FU-2 → `MERGED` into SEL-4. New items: VER-6 (`.sim` double-click test) and B5 (net names in exports, potential in ERC-PWR). Rev 146 errors fixed: tier gap at 4, done items still in tiers, SEL-5 / NAV-1 / NAV-2 / SC-1 in no tier, stale approval notes, the FND-12 row split by an unescaped pipe, HTML badges keyed to old Indonesian status words. New header rule 7 (status discipline) and **§6 Item Specifications**: one card per open item (76), linked both ways in the HTML view (`tools/build_roadmap_html.py`, test `tests/test_roadmap_html.py`). Open decision added: the repository is PUBLIC on GitHub although P167 recorded private (§3). Secondary docs corrected: `docs/FOUNDATION_CHECKLIST.md`, `Skills/README.md`, `docs/UI_STYLE_RULES.md`, roadmap entry in `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`.
@@ -1104,6 +1113,24 @@ One card per item that is `PARTIAL` or not yet started, and per `PROPOSED` follo
 - **Touches:** `README.md`, `docs/ARCHITECTURE.md`, `docs/SIMIDE_CONVERSATION_AND_CONTEXT_LOG.md`, `docs/WORKING_METHOD.md`, `docs/FOUNDATION_CHECKLIST.md`, `tools/release_manifest.py` (parses `### Request N`).
 - **Depends on:** FND-15. · **Tests:** S5.7, S5.15, S5.32, S5.12, `release_manifest.py --check`.
 - **Open questions:** size targets? CONTRIBUTING in the root needs an exception to P99? Diagram format?
+
+#### AGT-3 — Untrack hand-made project backups
+- **Goal:** `projects/*.bak2` / `.bak3` are hand-made backup copies tracked in git; they add noise to diffs and searches.
+- **Source:** P185 efficiency audit item 3; deferred by the user ("selama Development berjalan biarkan ini ter-commit").
+- **Scope:** add the patterns to `.gitignore`, `git rm --cached` the copies (files stay on disk), keep `tools/drive_mirror_check.py` `LOCAL_DATA` in step.
+- **Acceptance:** no `*.bak2` / `*.bak3` in `git ls-files`; the files still exist locally and in Drive; S5.13 and the mirror check green.
+- **Touches:** `.gitignore`, `tools/drive_mirror_check.py`, `docs/GIT_WORKFLOW.md`.
+- **Depends on:** the user un-deferring it (end of active development). · **Tests:** `tools/drive_mirror_check.py`, S5.13.
+- **Open questions:** keep the newest copy per project in git as a fixture, or none?
+
+#### AGT-8 — Skip runtime QA in CI for documentation-only PRs
+- **Goal:** a docs-only PR still spends ~3 min on `runtime-qa` although the browser suites test nothing in it.
+- **Source:** P185 efficiency audit item 8; deferred by the user ("skip dulu").
+- **Scope:** decide docs-only in CI with `tools/docs_only.js` (D1) and skip the runtime job; let `tools/pr_merge.py` accept a skipped `runtime-qa` only when D1 says docs-only.
+- **Acceptance:** a docs-only PR merges with `static-qa` green and `runtime-qa` skipped; any code file in the PR forces `runtime-qa`; tests for the `pr_merge.py` verdict.
+- **Touches:** `.github/workflows/ci.yml`, `tools/pr_merge.py`, `tests/`, `docs/GIT_WORKFLOW.md`.
+- **Depends on:** the user un-deferring it. · **Tests:** `pr_merge.verdict` unit tests, D1 tests.
+- **Open questions:** GitHub `paths-ignore` (simple, but a required check that never starts blocks the merge) vs a job-level condition?
 
 #### LIC-OSS — Publish the MIT parts
 - **Goal:** publish `assets/hostsim/` and `src/modules/` as their own public repos / packages, synced from the main repo.

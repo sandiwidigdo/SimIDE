@@ -1,5 +1,6 @@
 """P124 (Toolchain-A): arduino-cli is the only compiler; every catalog board maps to a real FQBN; one-click setup."""
 
+import pathlib
 import os
 import re
 import sys
@@ -12,7 +13,7 @@ import simide_bridge as b  # noqa: E402
 
 
 def catalog_board_ids():
-    src = open(os.path.join(HERE, "..", "src", "02_boards_and_subassembly_presets.js"), encoding="utf-8").read()
+    src = pathlib.Path(os.path.join(HERE, "..", "src", "02_boards_and_subassembly_presets.js")).read_text(encoding="utf-8")
     blk = src[src.index("const WOKWI_BOARDS = [") :]
     blk = blk[: blk.index("];")]
     return re.findall(r'id:\s*"([^"]+)"', blk)
@@ -35,7 +36,7 @@ class ToolchainTests(unittest.TestCase):
         self.assertTrue(b.BOARD_MEMORY_LIMITS["simide-attiny85"]["fqbn"].startswith("ATTinyCore:avr:attinyx5"))
 
     def test_gpp_fallback_removed(self):
-        src = open(b.__file__, encoding="utf-8").read()
+        src = pathlib.Path(b.__file__).read_text(encoding="utf-8")
         for gone in ("ARDUINO_SDK_HEADERS_BUNDLE", "_find_cpp_compiler_binary", "-fsyntax-only", "_ensure_sdk_headers_on_disk"):
             self.assertNotIn(gone, src)
 

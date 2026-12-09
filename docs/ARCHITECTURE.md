@@ -29,8 +29,10 @@
 |  02d_schematic_pages_and_part_specs.js  : Schematic pages, PART_CATALOG     |
 |  02e_ino_parser_and_wire_roles.js       : Browser .ino parser, wire roles   |
 |  02b_wokwi_offline_svgs.js              : Offline part images (Wokwi MIT)   |
+|  02b_wokwi_svg_data.js                  : Part drawing data (ignored, P185) |
 |  03_canvas_svg_and_wiring.js            : Canvas contract, cache, net graph |
 |  03b_canvas_part_renderers.js           : Offline parts, Wokwi element engine|
+|  03b_part_svg_data.js                   : 4 board drawings (ignored, P185)  |
 |  03b2_board_svgs_and_iec_symbols.js     : Board SVGs, IEC symbols (P142)    |
 |  03b3_part_visual_builder.js            : SIMIDE_PART_RENDERERS dispatcher  |
 |  03b5_part_renderers_boards_io.js       : Renderers: MCU, sensor, I/O (P144)|
@@ -82,8 +84,10 @@
 | `src/01_offline_tailwind.css` | Offline CSS utilities, theme variables, `--simide-*` variables from `SIMIDE_WIRE_STYLE`, PDF print styles. | 1,384 lines |
 | `src/02_boards_and_subassembly_presets.js` | `WOKWI_NATIVE_PIN_INFO` (the single source of pins), board catalog, sub-assembly presets, neutral default firmware, `simideLoadExampleAsset`. | 6,842 lines (371 KB, down from 906 KB) |
 | `src/02b_wokwi_offline_svgs.js` | `SIMIDE_WOKWI_OFFLINE_SVG` (41 static part images: 38 captures of `@wokwi/elements` 1.9.2 MIT + SimIDE-made Pi Pico, ATtiny85, MAX7219), `simideOfflinePartSvg(tag)` — used automatically by `renderWokwiElementPure1To1` / `renderWokwiElementScaled` (src/03b) |
+| `src/02b_wokwi_svg_data.js` | `WOKWI_OFFLINE_SVG_LIB` — the 41 part drawings used by `src/02b`, one part per line; a data file listed in `.ignore` so code searches stay short (P185, QA S5.35). | data |
 | `src/03_canvas_svg_and_wiring.js` | Canvas contract (`SIMIDE_WIRE_STYLE`, `simideNotifySchematicChanged`, `SIMIDE_ERC_RULES`), render cache, connectivity (cached net graph & expected list), canvas geometry, `getIecDesignatorForPart`. | 1,056 lines |
 | `src/03b_canvas_part_renderers.js` | Offline part library, Wokwi/IEC symbols, **one part renderer** (canvas/Paper/PDF), `renderSchematicCanvas`, `simideRenderLiveCanvas`. | 4,232 lines |
+| `src/03b_part_svg_data.js` | `ESP32_C3_SUPERMINI_PURE_SVG`, `LM2596_BUCK_PURE_SVG_TEMPLATE`, `LOGIC_LEVEL_SHIFTER_4CH_PURE_SVG`, `TTL_TO_RS485_PURE_SVG_TEMPLATE` — imported and re-exported by `src/03b`; listed in `.ignore` (P185). | data |
 | `src/03c_canvas_wire_router.js` | Auto-arrange, cached `computeAllArrangedWirePolylines`, `renderSchematicWires`. | 2,536 lines |
 | `src/02f_example_schematics_data.js` | `window.SIMIDE_EXAMPLE_SCHEMATICS`: built-in example schematic data (Mega 1/Mega 2 + sub-assembly), each entry returns a new object; loaded BEFORE src/02 because the initial schematic is created when src/02 loads (P147 CLEAN-3). | new |
 | `src/03d2_component_popover_sections.js` | `window.SIMIDE_POPOVER_SECTIONS`: per-part-kind popover content (ultrasonic … generic), called by the `openComponentPopover` dispatcher with `{ partId, part, titleEl, bodyEl, isMega2, activeNode, maxTank }` (P147 CLEAN-3). | new |

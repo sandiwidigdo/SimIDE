@@ -1,5 +1,6 @@
 """Shared agent skills (P117): tools/build_skills_bundle.py validates Skills/ and keeps the index and zip current."""
 
+import pathlib
 import importlib.util
 import os
 import shutil
@@ -45,7 +46,7 @@ class SkillsBundleTest(unittest.TestCase):
         self.build()
         self.assertEqual(sb.check(), [])
         self.assertEqual(sb.zip_bytes(), sb.zip_bytes())
-        self.assertIn("good-skill", open(sb.README, encoding="utf-8").read())
+        self.assertIn("good-skill", pathlib.Path(sb.README).read_text(encoding="utf-8"))
 
     def test_new_skill_makes_index_and_zip_stale(self):
         self.build()

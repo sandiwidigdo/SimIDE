@@ -15,6 +15,7 @@ Item specifications (P182): a heading "#### <ID> — <title>" in the specificati
 anchor "spec-<id>"; the item's table row links to it and the card links back to the row ("row-<id>").
 """
 
+import pathlib
 import hashlib
 import html
 import os
@@ -211,14 +212,16 @@ def build(md, sha):
 
 def html_sha():
     try:
-        m = re.search(r'name="simide-source-sha256" content="([0-9a-f]{64})"', open(DST, encoding="utf-8").read(4096))
+        with open(DST, encoding="utf-8") as f:
+            head = f.read(4096)
+        m = re.search(r'name="simide-source-sha256" content="([0-9a-f]{64})"', head)
         return m.group(1) if m else None
     except OSError:
         return None
 
 
 def main():
-    md = open(SRC, encoding="utf-8").read()
+    md = pathlib.Path(SRC).read_text(encoding="utf-8")
     sha = hashlib.sha256(md.encode("utf-8")).hexdigest()
     if "--check" in sys.argv:
         ok = html_sha() == sha

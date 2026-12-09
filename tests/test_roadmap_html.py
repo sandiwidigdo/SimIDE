@@ -53,6 +53,23 @@ class RoadmapHtmlTest(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertIn('<html lang="en">', a)
 
+    def test_html_sha_reads_the_source_hash_from_the_html_head(self):
+        import tempfile
+
+        old = rh.DST
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                rh.DST = os.path.join(d, "r.html")
+                self.assertIsNone(rh.html_sha(), "missing file -> None")
+                with open(rh.DST, "w", encoding="utf-8") as f:
+                    f.write('<meta name="simide-source-sha256" content="' + "a" * 64 + '">')
+                self.assertEqual(rh.html_sha(), "a" * 64)
+                with open(rh.DST, "w", encoding="utf-8") as f:
+                    f.write("<html></html>")
+                self.assertIsNone(rh.html_sha(), "no meta -> None")
+        finally:
+            rh.DST = old
+
 
 if __name__ == "__main__":
     unittest.main()

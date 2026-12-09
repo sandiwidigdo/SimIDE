@@ -13,3 +13,11 @@ __pycache__/
 projects/exports_pdf/
 projects/logs_sim/
 projects/workspace_tree.json.bak
+# P185 search hygiene: data with very long lines (a search hit prints the whole line) and generated duplicates.
+# Open these explicitly when a task needs them. QA S5.35 (tools/long_lines.js) keeps other files under 10,000 chars/line.
+src/02b_wokwi_svg_data.js
+src/03b_part_svg_data.js
+simide_desktop_icons.py
+SIMIDE_ROADMAP_RESUME.html
+projects/**/node_project.simide.json
+projects/**/*.bak*
