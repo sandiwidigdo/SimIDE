@@ -1481,6 +1481,11 @@ Main project folder: `SimIDE - Microcontroller & IoT Simulation` (`id: 1piDXFbOd
 **Specifications:** new §6 with one card per open item (goal, source, scope, acceptance, touches, dependencies, tests, open questions — facts only, unknowns as questions). `tools/build_roadmap_html.py` renders the cards, links each row to its card and back (`row-<id>` / `spec-<id>`), and knows the new statuses `SUPERSEDED` / `MERGED`; `tests/test_roadmap_html.py`. Header rule 7: `DONE` needs evidence for every part of a row; §1–§5 are onboarding, §6 is read on demand (entry noted in `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`).
 **Finding for the user:** `gh` reports `sandiwidigdo/SimIDE` as PUBLIC, while P167 recorded private and `LICENSE` is proprietary — left unchanged, open decision in roadmap §3.
 
+### Request 183 — repository stays public (9 Dec 2026)
+**User:** "Keep it public" (answer to the P182 finding that GitHub reports `sandiwidigdo/SimIDE` as PUBLIC although P167 recorded private).
+**Checks:** `gh api` — visibility public, branch protection none, secret scanning / push protection / Dependabot security updates disabled. Full git history (`git log --all -p`) searched for Telegram token patterns: only the dummy value `0000000000:…REPLACE_ME`; the real `dashboard_config.json` was never committed (only `dashboard_config.example.json` with a placeholder); `tools/secret_scan.py` OK.
+**Solution:** decision recorded — roadmap §3 closed (Rev 153), ADR-0001 amendment (public remote; `LICENSE` stays proprietary), `docs/LICENSING.md` (source-visible, not open source; GitHub's terms let users view and fork on GitHub), `docs/GIT_WORKFLOW.md` and `tools/pr_merge.py` docstring (GitHub protection available but not enabled — the local P168 guard stays the rule), `docs/FOUNDATION_CHECKLIST.md`, `CLAUDE.md` / `AGENTS.md`, FND-1 / FND-A1 / LIC-OSS rows and specs. Nothing changed on GitHub. New open decision for the owner: turn on GitHub-side protection (branch protection, secret scanning + push protection, Dependabot).
+
 ## 3. Multi-Agent Work Area Division & Mandatory Update Protocol
 
 * **Agent 1 (Canvas, SVG Hardware Components, & CAD Paper Space)**:

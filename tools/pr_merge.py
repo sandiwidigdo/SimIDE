@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge a PR only when every required CI check is green (P168, replaces GitHub branch protection on a private free repo).
+"""Merge a PR only when every required CI check is green (P168; GitHub branch protection is not enabled, see docs/GIT_WORKFLOW.md).
 
   python3 tools/pr_merge.py <PR number> [--dry-run]
 
