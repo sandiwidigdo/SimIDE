@@ -2092,43 +2092,44 @@ build_simide_bundle.py:138                       def·    inline_js
 build_simide_bundle.py:163                       def     check_bundle
 ```
 
-### `run_full_simide_qa.js` — 2,083 lines
+### `run_full_simide_qa.js` — 2,092 lines
 
 ```text
-run_full_simide_qa.js:47                         const   ROOT
-run_full_simide_qa.js:48                         const   ARGS
-run_full_simide_qa.js:62                         const   QUIET
-run_full_simide_qa.js:66                         fn      record
-run_full_simide_qa.js:74                         const   STATIC_FILTER
-run_full_simide_qa.js:75                         fn      check
-run_full_simide_qa.js:88                         const   BRIDGE_PARTS
-run_full_simide_qa.js:98                         const   SRC03B_PARTS
-run_full_simide_qa.js:105                        const   SRC05_PARTS
-run_full_simide_qa.js:118                        fn      htmlModules
-run_full_simide_qa.js:129                        fn      stripJsComments
-run_full_simide_qa.js:154                        fn      staticSuites
-run_full_simide_qa.js:922                        const   ID_MONTHS
-run_full_simide_qa.js:1022                       const   SIZE_BUDGET
-run_full_simide_qa.js:1023                       const   SIZE_CAPS
-run_full_simide_qa.js:1547                       const   AGENT_POINTERS
-run_full_simide_qa.js:1548                       const   GUARD_SKILL
-run_full_simide_qa.js:1550                       fn      singleRuleSourceProblems
-run_full_simide_qa.js:1572                       fn      unitSuites
-run_full_simide_qa.js:1617                       fn      freePort
-run_full_simide_qa.js:1630                       fn      copyProject
-run_full_simide_qa.js:1662                       fn      purgeStaleQaTemp
-run_full_simide_qa.js:1679                       fn      findChromium
-run_full_simide_qa.js:1708                       fn      playwrightChromiums
-run_full_simide_qa.js:1740                       fn      headlessFlags
-run_full_simide_qa.js:1756                       fn      httpJson
-run_full_simide_qa.js:1772                       const   BANNER_CHECKS
-run_full_simide_qa.js:1773                       fn      writeTrackerBanners
-run_full_simide_qa.js:1843                       const   PERF_BASELINE
-run_full_simide_qa.js:1844                       fn      median
-run_full_simide_qa.js:1848                       fn      perfCheck
-run_full_simide_qa.js:1892                       fn      docsOnlyGuard
-run_full_simide_qa.js:1904                       fn      resultLabel
-run_full_simide_qa.js:1912                       fn      runtimeSuites
+run_full_simide_qa.js:48                         const   ROOT
+run_full_simide_qa.js:49                         const   ARGS
+run_full_simide_qa.js:63                         const   QUIET
+run_full_simide_qa.js:67                         fn      record
+run_full_simide_qa.js:75                         const   STATIC_FILTER
+run_full_simide_qa.js:76                         fn      check
+run_full_simide_qa.js:89                         const   BRIDGE_PARTS
+run_full_simide_qa.js:99                         const   SRC03B_PARTS
+run_full_simide_qa.js:106                        const   SRC05_PARTS
+run_full_simide_qa.js:119                        fn      htmlModules
+run_full_simide_qa.js:130                        fn      stripJsComments
+run_full_simide_qa.js:155                        fn      staticSuites
+run_full_simide_qa.js:923                        const   ID_MONTHS
+run_full_simide_qa.js:1023                       const   SIZE_BUDGET
+run_full_simide_qa.js:1024                       const   SIZE_CAPS
+run_full_simide_qa.js:1548                       const   AGENT_POINTERS
+run_full_simide_qa.js:1549                       const   GUARD_SKILL
+run_full_simide_qa.js:1551                       fn      singleRuleSourceProblems
+run_full_simide_qa.js:1573                       fn      unitSuites
+run_full_simide_qa.js:1618                       fn      freePort
+run_full_simide_qa.js:1631                       fn      copyProject
+run_full_simide_qa.js:1663                       fn      purgeStaleQaTemp
+run_full_simide_qa.js:1680                       fn      findChromium
+run_full_simide_qa.js:1709                       fn      playwrightChromiums
+run_full_simide_qa.js:1741                       fn      headlessFlags
+run_full_simide_qa.js:1757                       fn      httpJson
+run_full_simide_qa.js:1773                       const   BANNER_CHECKS
+run_full_simide_qa.js:1774                       fn      writeTrackerBanners
+run_full_simide_qa.js:1844                       const   PERF_BASELINE
+run_full_simide_qa.js:1845                       fn      median
+run_full_simide_qa.js:1849                       fn      perfCheck
+run_full_simide_qa.js:1893                       fn      docsOnlyGuard
+run_full_simide_qa.js:1905                       fn      resultLabel
+run_full_simide_qa.js:1913                       fn      runtimeSuites
+run_full_simide_qa.js:1921                       const   BANNER_IDS
 ```
 
 ### `qa/simide_runtime_suites.js` — 3,695 lines
@@ -2285,6 +2286,8 @@ tests_js/test_iec_page_colour.js:30              const   PAGES
 
 ### `tests_js/test_long_lines.js` — 62 lines
 
+### `tests_js/test_module_order.js` — 27 lines
+
 ### `tests_js/test_nets.js` — 276 lines
 
 ### `tests_js/test_part_renderer_keys.js` — 68 lines
@@ -2340,7 +2343,7 @@ tests_js/test_trace_scenarios.js:41              fn      test
 tests_js/test_trace_scenarios.js:246             const   EXAMPLES
 ```
 
-### `tests/test_agent_scripts.py` — 71 lines
+### `tests/test_agent_scripts.py` — 97 lines
 
 > P185: tools/finish.py and tools/ship.py — the pure parts (step plan per mode, Drive folder lookup, tags, messages).
 
@@ -2350,10 +2353,12 @@ tests/test_agent_scripts.py:12                   def     load
 tests/test_agent_scripts.py:23                   class   FinishPlanTest
 tests/test_agent_scripts.py:24                   def·    test_docs_mode_never_touches_code_files
 tests/test_agent_scripts.py:31                   def·    test_full_mode_builds_everything_then_full_qa_with_banners
-tests/test_agent_scripts.py:42                   def·    test_lint_typecheck_coverage_are_not_run_twice
-tests/test_agent_scripts.py:48                   class   ShipHelpersTest
-tests/test_agent_scripts.py:49                   def·    test_drive_dir_from_env_then_app_data_file_and_none_when_missing
-tests/test_agent_scripts.py:62                   def·    test_sync_tag_and_commit_message
+tests/test_agent_scripts.py:43                   def·    test_quick_checks_run_before_the_build_and_coverage_only_in_qa
+tests/test_agent_scripts.py:51                   class   FinishMainTest
+tests/test_agent_scripts.py:52                   def·    test_failing_quick_step_stops_and_prints_its_tail
+tests/test_agent_scripts.py:74                   class   ShipHelpersTest
+tests/test_agent_scripts.py:75                   def·    test_drive_dir_from_env_then_app_data_file_and_none_when_missing
+tests/test_agent_scripts.py:88                   def·    test_sync_tag_and_commit_message
 ```
 
 ### `tests/test_app_bundle_sync.py` — 41 lines

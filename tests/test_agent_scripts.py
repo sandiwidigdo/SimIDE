@@ -31,18 +31,44 @@ class FinishPlanTest(unittest.TestCase):
     def test_full_mode_builds_everything_then_full_qa_with_banners(self):
         steps = finish.plan("full", "185")
         labels = [label for label, _ in steps]
-        self.assertEqual(labels[:4], ["version stamp", "format", "code index", "bundle"])
+        self.assertEqual(labels[:6], ["version stamp", "format", "quick: types", "quick: lint", "quick: module order", "code index"])
         qa = steps[-1][1]
         self.assertEqual(labels[-1], "QA full")
         self.assertIn("--write-banners", qa)
         self.assertIn("--request=185", qa)
         self.assertIn("--quiet", qa)
+        self.assertIn("--fail-fast", qa)
         self.assertNotIn("--request=None", finish.plan("full")[-1][1])
 
-    def test_lint_typecheck_coverage_are_not_run_twice(self):
+    def test_quick_checks_run_before_the_build_and_coverage_only_in_qa(self):
+        # P190: types + lint (~6 s) fail before bundle and full QA; the slow coverage run stays in the gate only (S5.25)
+        labels = [label for label, _ in finish.plan("full", "1")]
+        self.assertLess(labels.index("quick: types"), labels.index("bundle"))
         flat = " ".join(" ".join(cmd) for _, cmd in finish.plan("full", "1"))
-        for tool in ("tools/lint.js", "tools/typecheck.js", "tools/coverage.js"):
-            self.assertNotIn(tool, flat, "the QA gate runs it (S5.21/S5.22/S5.25)")
+        self.assertNotIn("tools/coverage.js", flat)
+
+
+class FinishMainTest(unittest.TestCase):
+    def test_failing_quick_step_stops_and_prints_its_tail(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest import mock
+
+        def fake(cmd, **kw):
+            bad = "tools/typecheck.js" in cmd
+            return mock.Mock(returncode=1 if bad else 0, stdout=("x.js:3 TS2339 boom\n" if bad else "ok\n"), stderr="")
+
+        buf = io.StringIO()
+        with (
+            mock.patch.object(finish.subprocess, "run", side_effect=fake) as run,
+            mock.patch.object(finish, "clean_pycache"),
+            redirect_stdout(buf),
+        ):
+            rc = finish.main(["--full"])
+        self.assertEqual(rc, 1)
+        self.assertIn("FAIL quick: types", buf.getvalue())
+        self.assertIn("x.js:3 TS2339 boom", buf.getvalue())
+        self.assertFalse(any("build_simide_bundle.py" in c.args[0] for c in run.call_args_list))  # stopped before the build
 
 
 class ShipHelpersTest(unittest.TestCase):

@@ -54,6 +54,8 @@ Speed up iterative development and multi-agent context efficiency using tiered Q
 
 ### 4. Cut Agent Token Use (measure first, then gate)
 
+**Fail fast (verified P190):** list which checks made agents rerun the full gate, run those as seconds-fast steps before the build (type check, lint, module chain + docs naming), print the failing step's last lines so nobody reruns it to read them, and give the gate a `--fail-fast` that skips slow browser suites after a static failure.
+
 1. **Measure:** `rg <common word> . | wc -c` (a search prints whole lines), `awk 'length>10000'` per file, the byte size of a green QA run and of `unittest` output, CI runs per change, and the KB an agent reads on resume.
 2. **Long data lines:** move SVG libraries, base64 icons and similar blobs into their own data module (JS: `export const X = {…}` one entry per line, imported and re-exported by the old module so callers do not change; Python: a sibling module imported by the app). Prove old == new before deleting: Node `assert.deepStrictEqual` on old and new (`Object.keys` too for key order), Python string equality plus decoded bytes == the asset files. List the data files and big project JSON / `*.bak*` / generated HTML in the ignore files.
 3. **Gate it:** a static check fails on any *searchable* line over 10,000 chars. Searchable = `git ls-files` minus what the search tool skips: `git -c core.excludesFile=.ignore check-ignore --no-index --stdin -z` matches both `.gitignore` and `.ignore` with git's own pattern rules (no glob re-implementation); skip binary files (NUL in the first 8 KB). Tell agents to use `rg -n --max-columns 300` and `rg -l` first for broad terms.
